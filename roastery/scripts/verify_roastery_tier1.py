@@ -374,9 +374,21 @@ def main():
                 and abs(vol[1] - 210.0) < 0.01 and vol[2] == 'ml'):
             exp_missed['volume'] = (vol, [250.0, 210.0, 'ml'])
         dr = prof.get('density_roasted') or []
-        if not (len(dr) == 4 and abs(dr[0] - 171.4) < 0.01
-                and abs(dr[2] - 210.0) < 0.01):
-            exp_missed['density_roasted'] = (dr, 'weight out over volume out')
+        # HUNT-156 (polish round 21): this check used to
+        # pin the old export behavior, rebuilding
+        # density_roasted from the weight out over the
+        # volume out. That silently replaced the stored
+        # roasted density (this fixture stores 700 g/L
+        # against a weight over volume of 816) and dropped
+        # it entirely when no volume was recorded. Artisan
+        # writes its stored density tuple back standalone;
+        # the export now rebuilds the list from
+        # RoastedDensityGL as a 1 litre list, so the round
+        # trip preserves the stored 700.
+        if not (len(dr) == 4 and abs(dr[0] - 700.0) < 0.01
+                and abs(dr[2] - 1000.0) < 0.01):
+            exp_missed['density_roasted'] = (
+                dr, 'stored density as a 1 litre list')
         check('exported .alog carries the Roast Properties back',
               not exp_missed, exp_missed)
         desk.screenshot(path=SHOTS + '/roastery-tier1-props-detail.png')
@@ -488,9 +500,25 @@ def main():
                          timeout=150)
         check('live AUC accumulates above the base', bool(auc),
               tag(B + '/AucLiveFMin'))
-        guide = tag(B + '/AucGuideElapsedSec')
+        guide_ok = wait_until(
+            lambda: int(tag(B + '/AucGuideElapsedSec') or -1) > 0,
+            timeout=60)
+        # Round 39 checker maintenance: the guide is now
+        # read with a wait, like the TP and AUC reads
+        # above. AUC begins at the turning point, where
+        # the smoothed RoR is still negative for a few
+        # seconds (the 20 s delta span lags the post
+        # charge plunge), and Artisan's guide cannot
+        # project a target crossing at a negative RoR, so
+        # the first AUC tick legitimately carries guide
+        # -1. Proven live in round 39: at the first AUC
+        # tick (0.3258 F-min) RoR was -34.9 and the guide
+        # was -1; six seconds later, at RoR +5.8, the
+        # guide projected 1195. A single immediate read
+        # raced that sign change and failed three battery
+        # runs on the same value.
         check('AUC guide projects a future elapsed time',
-              guide is not None and int(guide) > 0, guide)
+              bool(guide_ok), tag(B + '/AucGuideElapsedSec'))
         desk.wait_for_timeout(1500)
         # inner_text drops below fold content in this client,
         # so prove the tiles by their rendered text nodes
@@ -525,7 +553,10 @@ def main():
             check('saved document carries the AUC detail',
                   float(auc_doc.get('valueFMin') or 0) > 0
                   and auc_doc.get('begin') == 'TP', auc_doc)
-        psql('DELETE FROM batches WHERE batch_number = %d' % roast_no)
+        # HUNT-472 (round 67): the saved batch row stays
+        # until after Reset; deleting it first made the
+        # workspace an unsaved finished roast, which Reset
+        # now refuses and arms Discard Unsaved instead.
         # phase aware dock (polish phase 2): the Reset utility
         # is offered only at Complete, so walk the dropped
         # roast through Cool and Finish first (the old fixed
@@ -541,6 +572,7 @@ def main():
               (tag(B + '/TurningPointElapsedSec') or 0) == -1
               and float(tag(B + '/AucLiveFMin') or 0) == 0
               and tag(B + '/AlarmText') == '')
+        psql('DELETE FROM batches WHERE batch_number = %d' % roast_no)
 
         # ---------- settings: AUC section + alarm editor ---------
         desk.goto(BASE + '/settings', wait_until='networkidle',

@@ -71,7 +71,7 @@
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "if({view.params.lead}, 'roast-btn roast-btn-primary roast-btn-dock-lead', if({view.params.kind} = 'custom', 'roast-btn roast-btn-dock', if({view.params.kind} = 'utility', 'roast-btn roast-btn-reset roast-btn-dock', 'roast-btn roast-btn-dock')))"
+                "expression": "if({view.params.kind} = 'spacer', 'roast-btn roast-btn-dock roast-reserve', if({view.params.lead}, 'roast-btn roast-btn-primary roast-btn-dock-lead', if({view.params.kind} = 'custom', 'roast-btn roast-btn-dock', if({view.params.kind} = 'utility', 'roast-btn roast-btn-reset roast-btn-dock', 'roast-btn roast-btn-dock'))))"
               }
             }
           }

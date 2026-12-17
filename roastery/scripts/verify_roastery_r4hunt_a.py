@@ -174,6 +174,7 @@ def main():
                       # Polish round 6: slot 2 ships unnamed,
                       # so name it explicitly for this close
                       # events roast, then clear it again below.
+                      (B + '/CustomEvent1Name', 'Fan Boost'),
                       (B + '/CustomEvent2Name', 'Drum Note'),
                       ('[default]Roastery/AppSettings/ThemeMode',
                        'System')])
@@ -441,6 +442,7 @@ def main():
             P.write_tags([(B + '/BatchNumber', 1042),
                           (B + '/FanLevel', 5),
                           (B + '/HeatLevel', 5),
+                          (B + '/CustomEvent1Name', ''),
                           (B + '/CustomEvent2Name', '')])
         except Exception as e:
             print('cleanup issue', str(e)[:100], flush=True)
@@ -451,3 +453,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+    sys.exit(1 if FAILS else 0)

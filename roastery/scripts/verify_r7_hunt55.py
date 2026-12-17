@@ -117,7 +117,7 @@ def dropdown_texts(page):
 def pick(page, slot_idx, option_label):
     """slot_idx 0=A, 1=B, 2=C. Click the dropdown, then the
     option anchor in its popup list. Option labels are unique:
-    stubs 1045-1048 carry ' (stub)', 1042-1044 do not, the
+    stubs 1045-1048 carry ' (short record)', 1042-1044 do not, the
     fixtures carry their fixture names."""
     dds = page.locator('[data-component="ia.input.dropdown"]')
     dds.nth(slot_idx).click(timeout=20000)
@@ -243,9 +243,9 @@ def main():
                     # is the CompareAlignEvent default).
                     check('pickers carry startup defaults',
                           texts == ['Batch 1048 - Ethiopia Guji '
-                                    '(stub)',
+                                    '(short record)',
                                     'Batch 1047 - Ethiopia Guji '
-                                    '(stub)', 'None', 'CHARGE'],
+                                    '(short record)', 'None', 'CHARGE'],
                           texts)
                     caps = compare(pg)
                     check('defaults compare A=1048 B=1047',
@@ -253,7 +253,7 @@ def main():
                           and any('B = Batch 1047' in c
                                   for c in caps),
                           caps)
-                    pick(pg, 2, 'Batch 1046 - Ethiopia Guji (stub)')
+                    pick(pg, 2, 'Batch 1046 - Ethiopia Guji (short record)')
                     caps = compare(pg)
                     check('C=1046 stages, caption lists all three',
                           any('A = Batch 1048' in c for c in caps)
@@ -299,8 +299,8 @@ def main():
                           and texts[1].startswith('Batch 9920'),
                           texts)
                     pick(pg, 0, 'Batch 9920 - R5 Normal Fixture')
-                    pick(pg, 1, 'Batch 1048 - Ethiopia Guji (stub)')
-                    pick(pg, 2, 'Batch 1046 - Ethiopia Guji (stub)')
+                    pick(pg, 1, 'Batch 1048 - Ethiopia Guji (short record)')
+                    pick(pg, 2, 'Batch 1046 - Ethiopia Guji (short record)')
                     caps = compare(pg)
                     check('A=9920 B=1048 C=1046 all stage',
                           any('A = Batch 9920' in c for c in caps)
@@ -346,8 +346,8 @@ def main():
                 ctx, pg = open_log(browser, 360, 740)
                 try:
                     pick(pg, 0, 'Batch 9920 - R5 Normal Fixture')
-                    pick(pg, 1, 'Batch 1048 - Ethiopia Guji (stub)')
-                    pick(pg, 2, 'Batch 1046 - Ethiopia Guji (stub)')
+                    pick(pg, 1, 'Batch 1048 - Ethiopia Guji (short record)')
+                    pick(pg, 2, 'Batch 1046 - Ethiopia Guji (short record)')
                     caps = compare(pg)
                     check('360px: three batches stage',
                           any('A = Batch 9920' in c for c in caps)

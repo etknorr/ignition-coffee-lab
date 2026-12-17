@@ -194,6 +194,35 @@ def main():
         ('Tile', 'ValueLabel', 'props.style.classes'),
         ('BatchesPanel', 'ConfirmRow', 'props.style.classes'),
         ('BatchDetail', 'PressCard', 'props.style.classes'),
+        # Polish round 53 (HUNT-377): the table empty
+        # state labels select the hidden class from their
+        # table's row count, the PressCard pattern above.
+        ('BatchesPanel', 'BatchEmptyLabel',
+         'props.style.classes'),
+        ('BatchesPanel', 'BatchEmptyLabelPhone',
+         'props.style.classes'),
+        ('BatchesPanel', 'StockEmptyLabel',
+         'props.style.classes'),
+        ('BatchesPanel', 'SchedEmptyLabel',
+         'props.style.classes'),
+        ('BatchDetail', 'BlendsEmptyLabel',
+         'props.style.classes'),
+        ('SettingsTargets', 'PlanEmptyLabel',
+         'props.style.classes'),
+        ('SettingsAlarms', 'AlarmEmptyLabel',
+         'props.style.classes'),
+        # Polish round 59 (HUNT-422): the Log filter's no
+        # match label selects the hidden class from the
+        # filter text and the shown count, the same class
+        # selection pattern as the empty state labels.
+        ('BatchesPanel', 'FilterEmptyLabel',
+         'props.style.classes'),
+        # Polish round 61 (HUNT-434): the MetaCard's
+        # Source outcome row selects the hidden class
+        # from the Roast Again outcome tag, the same
+        # class selection pattern: the row exists only
+        # while a Roast Again staging is live.
+        ('MetaCard', 'Row7', 'props.style.classes'),
         # Polish phase 4: the same class selection pattern on
         # surfaces added after the list above was written. The
         # prompt strip Dismiss buttons hide through a class
@@ -243,21 +272,46 @@ def main():
         ('EventsStrip', 'CustomCell2', 'props.style.classes'),
         ('EventsStrip', 'CustomCell3', 'props.style.classes'),
         ('EventsStrip', 'CustomCell4', 'props.style.classes'),
-        # Polish round 6 (HUNT-50): the alarm banner and the
-        # prompt strip on the Roast page collapse to nothing
-        # when they have nothing to show, instead of holding
-        # a permanent 38px / 56px empty band. The alarm
-        # banner selects the hidden class when no alarm is
-        # active; the prompt strip selects it when no prompt
-        # is active and no background is loaded (a prompt can
-        # only fire with a background, so the strip stays
-        # reserved while one is loaded and no roast layout
-        # shifts when a prompt fires). Same class selection
-        # pattern as the Dismiss buttons above.
+        # Polish round 6 (HUNT-50), reshaped by round 35
+        # (HUNT-245): the alarm banner and the prompt strip
+        # on the Roast page hold their 38px / 56px slots at
+        # all times. While they have nothing to show they
+        # select the reserve class (visibility hidden, with
+        # a transparent background, so no dead band); the
+        # alarm banner goes active when an alarm fires and
+        # the prompt strip when a prompt is active or a
+        # background is loaded, and because the slot never
+        # collapses, no roast layout shifts when either
+        # appears. Same class selection pattern as the
+        # Dismiss buttons above.
         ('RoastPage', 'AlarmBanner', 'props.style.classes'),
         ('RoastPage', 'AlarmBannerMobile', 'props.style.classes'),
         ('RoastPage', 'PromptStrip', 'props.style.classes'),
         ('RoastPage', 'PromptStripMobile', 'props.style.classes'),
+        # Polish round 49 (HUNT-338): the batch editor's
+        # note label selects its kind class from the
+        # editNoteKind custom prop (roast-note-success on
+        # a save, roast-note-error on a refusal, the plain
+        # reserve otherwise), so a refusal never renders
+        # in the success green. Same class selection
+        # pattern as the entries above.
+        ('BatchEdit', 'EditNoteLabel', 'props.style.classes'),
+        # Polish round 69 (HUNT-483): the Abort Roast and
+        # Confirm Abort buttons select the hidden class
+        # from State and the AbortArmed tag, so exactly
+        # one shows in the fixed AbortSlot half while
+        # Roasting and neither shows otherwise. Same
+        # class selection pattern as the entries above.
+        ('ControlDock', 'AbortRoastButton',
+         'props.style.classes'),
+        ('ControlDock', 'ConfirmAbortButton',
+         'props.style.classes'),
+        # Polish round 70 (HUNT-492): the same AbortSlot
+        # pair on the desktop Controls rail.
+        ('Controls', 'AbortRoastButton',
+         'props.style.classes'),
+        ('Controls', 'ConfirmAbortButton',
+         'props.style.classes'),
     }
     inline_offenders = []
     binding_offenders = []
@@ -402,7 +456,11 @@ def main():
           and not hits and bogus >= 1
           and report['resources']['library_core']
           and report['resources']['library_batches']
-          and len(report['resources']['named_queries']) == 12
+          and len(report['resources']['named_queries']) == 24
+          # polish round 43: 19 with the Roastery/Blends set
+          # (16 through round 42, 12 before the Stock set)
+          # polish round 45: 23 with the Roastery/Schedule set
+          # polish round 48: 24 with Events/UpdateByCounter
           and report['resources']['roast_card_on_disk']
           and report['resources']['stylesheet_on_disk']
           and report['resources']['radius_offenders'] == []

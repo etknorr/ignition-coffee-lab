@@ -1,15 +1,24 @@
 #!/usr/bin/env python3
 """Artisan-style Roastery tag setup for the Maker 2027 gateway.
 
+SUPERSEDED AS A PROVISIONING PATH (HUNT-352, polish round 51):
+provision with setup_roastery_v4_tags.py. This script's instance
+folder predates the v4 surfaces (it creates only a handful of the
+Roastery folder tags) and it uploads the earlier ramp simulator
+program, so running it against a v4 gateway would downgrade both.
+It is kept as the faithful record of the live UDT described below.
+
 FAITHFUL RECORD OF THE LIVE UDT. This file mirrors the RoastBatch UDT
-(202 members plus the Sources folder) and the RoasterSource UDT (7
+(208 members plus the Sources folder) and the RoasterSource UDT (7
 members) exactly as exported from the live Maker gateway, including
 member names, data types, value sources, default values, history
 settings (provider db), event scripts and documentation. The proof is
 the member diff in /tmp/r6_udt_diff.py, which compares this module
 against a fresh live export and must report zero differences. The
-round 6 custom event defaults are in place on both sides: slot 1
-'Fan Boost' / 'Airflow', slots 2 to 4 blank.
+custom event defaults are in place on both sides: all four slots
+blank (HUNT-287, polish round 43: no slot ships named; the round 6
+slot 1 default 'Fan Boost' / 'Airflow' was removed everywhere,
+including here, by HUNT-295 in polish round 44).
 
 Model: Eric's real setup, a FreshRoast SR800 on a WebSocket feed with
 ONE bean temp probe. BeanTempF is an expression tag switching on
@@ -18,8 +27,8 @@ Sources/Simulated; its valueChanged script calls
 roastery.core.on_bean_temp for RoR derivation and curve sampling.
 RateOfRiseF is derived, with history on db. Controls are FanLevel /
 HeatLevel (1 to 9) and Mode (Off/Roast/Cool). Four custom events
-(name/kind in tags) use the round 6 defaults: slot 1 'Fan Boost' /
-'Airflow', slots 2 to 4 blank.
+(name/kind in tags) all ship blank (HUNT-287): a slot renders a
+dock button only once Eric names it in Settings.
 
 DO NOT RUN main() against the live lab. It deletes the Roastery tag
 tree and both UDT types first, which is destructive by design. Run
@@ -45,6 +54,13 @@ CSV = """TimeInterval,BrowsePath,ValueSource,DataType
 ON_BEAN_TEMP_SCRIPT = (
     "\timport roastery.core\n"
     "\troastery.core.on_bean_temp(tagPath, currentValue, initialChange)\n")
+
+# HUNT-437 (polish round 62): see setup_roastery_v4_tags.py;
+# the negative clamp for the bidirectionally bound Summary
+# Weight out field lives on the member.
+ON_WEIGHT_OUT_SCRIPT = (
+    "\timport roastery.core\n"
+    "\troastery.core.on_weight_out(tagPath, currentValue, initialChange)\n")
 
 def mem(name, dtype, value, omit_value=False, doc=None, history=None):
     t = {'name': name, 'tagType': 'AtomicTag', 'valueSource': 'memory',
@@ -99,10 +115,11 @@ ROASTER_SOURCE_UDT = {'name': 'RoasterSource', 'tagType': 'UdtType',
                       'tags': ROASTER_SOURCE_MEMBERS}
 
 # RoastBatch members, alphabetical by name so this list diffs cleanly
-# against the gateway export. 202 members, live values throughout.
-# Custom event slots use the round 6 defaults: slot 1 'Fan Boost' /
-# 'Airflow', slots 2 to 4 blank (name '' and kind ''). The live gateway
-# still holds the old slot 2 to 4 names; see the diff proof note.
+# against the gateway export. 208 members, live values throughout.
+# Custom event slots all default blank (name '' and kind '') since
+# HUNT-287 (polish round 43); the round 6 slot 1 'Fan Boost' /
+# 'Airflow' default was the last copy standing and was removed by
+# HUNT-295 (polish round 44) after the UDT diff caught it.
 MEMBERS = [
     mem('ActionCounter', 'Int8', 0, doc='Monotonically increasing press counter. Every control button press increments it (roastery.core.record_press); a SQLBridge group triggers on its change.'),
     mem('ActiveSource', 'String', 'Simulated', doc='Which Sources instance drives BeanTempF: Simulated, WebSocket or Mqtt.'),
@@ -161,8 +178,8 @@ MEMBERS = [
     mem('CuppingNotes', 'String', ''),
     mem('CustomEvent1ElapsedSec', 'Int4', -1),
     mem('CustomEvent1Enabled', 'Boolean', True, doc='Polish round 1 item 7: whether this custom event can be stamped (dock list and the library stamp guard both honor it).'),
-    mem('CustomEvent1Kind', 'String', 'Airflow'),
-    mem('CustomEvent1Name', 'String', 'Fan Boost'),
+    mem('CustomEvent1Kind', 'String', ''),
+    mem('CustomEvent1Name', 'String', ''),
     mem('CustomEvent1TempF', 'Float8', 0.0),
     mem('CustomEvent1Time', 'DateTime', None, omit_value=True),
     mem('CustomEvent2ElapsedSec', 'Int4', -1),
@@ -280,6 +297,9 @@ MEMBERS = [
     mem('StartTime', 'DateTime', None, omit_value=True),
     mem('State', 'String', 'Idle', doc='Idle, Roasting, Dropped, Cooling, Complete.'),
     mem('StatsLineText', 'String', 'Dry --:-- -- · Mai --:-- -- · Dev --:-- -- · DTR --', doc='Polish round 1 item 5: the Roast page stats line, written by roastery.core.update_stats_line; durations and percentages always describe the same phases.'),
+    mem('PhaseDrySharePct', 'Int4', -1, doc='Polish round 48 (HUNT-319): the phase bar Drying segment share after Drop, computed by roastery.core.phase_share_pcts from the same clamped splits and shares_100 as the stats line, so the bar and the line always agree and the three shares sum to 100. -1 when the phase has no duration; the bar then falls back to its raw share.'),
+    mem('PhaseMaiSharePct', 'Int4', -1, doc='Polish round 48 (HUNT-319): the phase bar Maillard segment share; see PhaseDrySharePct.'),
+    mem('PhaseDevSharePct', 'Int4', -1, doc='Polish round 48 (HUNT-319): the phase bar Development segment share; see PhaseDrySharePct.'),
     mem('SuggestDryEndEnabled', 'Boolean', True, doc='Tier 2 item 14: suggest Dry End when BT crosses TargetDryEndTempF. Suggestion only.'),
     mem('SuggestFcEnabled', 'Boolean', True, doc='Tier 2 item 14: suggest FC Start when BT crosses TargetFCTempF. Suggestion only.'),
     mem('SuggestionActive', 'Boolean', False),
@@ -298,7 +318,16 @@ MEMBERS = [
     mem('Variety', 'String', 'Heirloom'),
     mem('VolumeInMl', 'Float8', 0.0, doc='Green volume in, millilitres.'),
     mem('VolumeOutMl', 'Float8', 0.0, doc='Roasted volume out, millilitres.'),
-    mem('WeightOutG', 'Float8', 0.0, doc='Roasted weight out, grams.'),
+    {'name': 'WeightOutG', 'tagType': 'AtomicTag',
+     'valueSource': 'memory', 'dataType': 'Float8', 'value': 0.0,
+     'documentation': 'Roasted weight out, grams. Its valueChanged '
+                      'script calls roastery.core.on_weight_out, '
+                      'which clamps a negative reading to 0 '
+                      '(HUNT-437): the Summary card field binds '
+                      'bidirectionally and a direct binding has '
+                      'no clamp of its own.',
+     'eventScripts': [{'eventid': 'valueChanged',
+                       'script': ON_WEIGHT_OUT_SCRIPT}]},
     mem('WholeColor', 'Float8', 0.0, doc='Whole bean color reading.'),
     mem('WsUrl', 'String', 'ws://sr800.local:8080', doc='SR800 WebSocket endpoint (placeholder). Mirrored into Sources/WebSocket/WsUrl by the config form submit.'),
     mem('_AlarmFiredJson', 'String', '', doc='Scratch: indexes of Message alarms already latched this roast (JSON list).'),
@@ -308,6 +337,12 @@ MEMBERS = [
     mem('_RoRLiveJson', 'String', '', doc='Live RoR scratch buffer (JSON): recent bean temp samples and raw RoR values for roastery.core.'),
     mem('_RoRPrevMs', 'Int8', 0),
     mem('_RoRPrevTempF', 'Float8', 0.0),
+    mem('LastTempTime', 'DateTime', None, omit_value=True,
+        doc='When BeanTempF last changed (roastery.core.on_bean_temp). '
+            'The Roast page source pill reads it for the STALE state: '
+            'a live roast whose feed has not changed in 15 s is not '
+            'CONNECTED, however plausible its last value looks '
+            '(polish round 50, HUNT-345).'),
     mem('_TpMinElapsedSec', 'Int4', -1),
     mem('_TpMinTempF', 'Float8', 0.0, doc='Scratch: running bean temp minimum since charge.'),
 ]
@@ -369,8 +404,8 @@ def ds_json(cols, rows):
 
 EVENTSLOG_COLS = [('t_stamp', 'java.util.Date'), ('elapsedSec', 'java.lang.Double'),
                   ('kind', 'java.lang.String'), ('label', 'java.lang.String'),
-                  ('tempF', 'java.lang.Double'), ('fan', 'java.lang.Double'),
-                  ('heat', 'java.lang.Double')]
+                  ('tempF', 'java.lang.Double'), ('fan', 'java.lang.Integer'),
+                  ('heat', 'java.lang.Integer')]
 ROASTLOG_COLS = [('batch', 'java.lang.Integer'), ('roastDate', 'java.util.Date'),
                  ('bean', 'java.lang.String'), ('origin', 'java.lang.String'),
                  ('chargeG', 'java.lang.Double'), ('dropTempF', 'java.lang.Double'),
