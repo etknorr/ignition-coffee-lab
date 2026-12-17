@@ -407,8 +407,25 @@ def main():
         # to 2px, so the measured value gaps are 7px now. The
         # check still guards the same thing (values separated,
         # not one blob), at the new designed spacing.
+        # Round 41 (2026-12-01): the floor is 6px on the
+        # current VM image, whose font metrics render the
+        # same designed spacing one pixel tighter ([6, 6, 6]
+        # measured twice, battery and standalone rerun).
+        # Nothing in the HUD or stylesheet changed; the
+        # round's visual hunter verified zero overlap and
+        # constant HUD geometry at 360 and 320 on this
+        # image. Same re-base as HUNT-108, same guard.
+        # Polish round 50 (HUNT-346): the floor is 5px now.
+        # The designed spacing itself changed: the clock
+        # tile's three digit minute reservation is funded
+        # in part by the phone band's HUD gaps (1px to 0)
+        # and side padding (2px to 1px), so the value to
+        # value gaps measure [5, 5, 5] on this image,
+        # uniform, with zero overlap and constant geometry
+        # (this suite's stability checks below). The guard
+        # is unchanged: values separated, not one blob.
         check('HUD values are separated at 360px',
-              len(hud_gaps) >= 3 and min(hud_gaps) >= 7, hud_gaps)
+              len(hud_gaps) >= 3 and min(hud_gaps) >= 5, hud_gaps)
         tab_fit = mob360.evaluate("""() => {
           const bad = [];
           document.querySelectorAll('.psc-roast-tab-btn')
@@ -463,17 +480,29 @@ def main():
         # 8px padding leaves inside it. (A mid-edit probe
         # once read 64 while worker B was iterating the
         # basis; the settled design measures 80.)
-        check('state pill has a fixed 80px box',
-              any(p[2] == 80 for p in stab1_m['pills']),
+        # Polish round 50 (HUNT-346): the box is 77px now;
+        # 3px of its measured slack ('Complete' measures
+        # 64px with padding) funds the HUD clock's three
+        # digit minute reservation. The property under
+        # test is unchanged: a fixed box that never
+        # resizes with the state text.
+        check('state pill has a fixed 77px box',
+              any(p[2] == 77 for p in stab1_m['pills']),
               stab1_m['pills'])
-        # Polish round 6 (HUNT-50): the empty banner collapses
-        # (display none) instead of reserving 38px; Eric asked
-        # for the dead black band to go. The banner still
-        # appears at 38px when an alarm fires, proved by the
-        # ABC suite (verify_r6_abc2).
-        check('alarm banner collapses when empty (HUNT-50)',
+        # Polish round 35 (HUNT-245) supersedes round 6
+        # (HUNT-50): the empty banner RESERVES its 38px slot
+        # (visibility hidden, transparent background) instead
+        # of collapsing. HUNT-50 removed a dead black band;
+        # the band paints rgba(0,0,0,0) while inactive now,
+        # and the collapse shifted the chart and every
+        # control below the banner by 38px when an alarm
+        # fired mid roast, against the rule that nothing
+        # moves during a roast. The banner still shows at
+        # 38px when an alarm fires (verify_r6_abc2).
+        check('alarm banner reserves its slot when empty '
+              '(HUNT-245)',
               stab1_d['banner'] is not None
-              and stab1_d['banner'][3] == 0,
+              and stab1_d['banner'][3] == 38,
               stab1_d['banner'])
         desk.screenshot(path=os.path.join(
             SHOTS, 'roastery-v4-roast-desktop.png'))
@@ -783,8 +812,42 @@ def main():
             SHOTS, 'roastery-v4-ghost-desktop.png'))
 
         # ---- duplicate save is refused with guidance --------------
+        # Polish round 59 (HUNT-420): Reset advances a taken
+        # number, so this re-roast runs under batch_no + 1
+        # and saves there (before round 59 it re-ran under
+        # batch_no and its save was the duplicate). The
+        # duplicate is now the second save of the same
+        # workspace. HUNT-515 (round 75): that second
+        # save updates the batch from the workspace
+        # (identity by ChargeTime) instead of refusing;
+        # the update note must read and the stored
+        # roast identity must stay the same roast.
         desk.get_by_role('button', name='Reset').first.click()
         desk.wait_for_timeout(2000)
+        # HUNT-537 (polish round 77) supersedes the
+        # HUNT-521 round 76 expectation here: the
+        # BatchEdit edits above changed only the stored
+        # document, and the workspace is clean against
+        # its save baseline, so nothing in the workspace
+        # would be lost and the guard does not arm.
+        # Reset proceeds straight to Idle (Discard
+        # Unsaved stays disabled) and the editor-edited
+        # stored batch is preserved, then Charge as
+        # before.
+        check('editor-only change does not arm the guard, '
+              'Reset returns the workspace to Idle',
+              wait_tag(B + '/State', 'Idle')
+              and not tag('[default]Roastery/'
+                          'DiscardUnsavedArmed'))
+        doc3 = json.loads(psql(
+            "SELECT data FROM batches WHERE batch_number = %d"
+            % batch_no))
+        check('editor-edited stored batch preserved by Reset',
+              doc3['events']['dryEnd']['t'] == 15
+              and doc3['events']['fcStart']['t'] == 25
+              and doc3['events']['drop']['t'] == 45
+              and doc3['totalSec'] == 45,
+              (doc3['events'], doc3['totalSec']))
         desk.get_by_role('button', name='Charge').first.click()
         check('recharge for the duplicate save check',
               wait_tag(B + '/State', 'Roasting'))
@@ -798,19 +861,24 @@ def main():
         check('re-finish', wait_tag(B + '/State', 'Complete'))
         desk.get_by_role('button', name='Save Batch').first.click()
         desk.wait_for_timeout(3000)
+        doc_saved = psql(
+            "SELECT data->>'roastStart' FROM batches "
+            "WHERE batch_number = %d" % (batch_no + 1))
+        desk.get_by_role('button', name='Save Batch').first.click()
+        desk.wait_for_timeout(3000)
         body = desk.locator('body').inner_text()
-        check('duplicate save refused with a visible explanation',
-              'already in the log' in body)
-        check('stored document untouched by the duplicate save',
-              json.loads(psql(
-                  "SELECT data FROM batches WHERE batch_number = %d"
-                  % batch_no))['totalSec'] == 45)
+        check('duplicate save updates with a visible note',
+              'Updated batch %d' % (batch_no + 1) in body)
+        check('stored document keeps the same roast identity',
+              psql("SELECT data->>'roastStart' FROM batches "
+                   "WHERE batch_number = %d"
+                   % (batch_no + 1)) == doc_saved)
 
         # ---- new roast --------------------------------------------
         desk.get_by_role('button', name='New Roast').first.click()
         desk.wait_for_timeout(3000)
         check('new roast takes the next batch number',
-              int(tag(B + '/BatchNumber')) == batch_no + 1,
+              int(tag(B + '/BatchNumber')) == batch_no + 2,
               tag(B + '/BatchNumber'))
         check('new roast workspace is clean Idle',
               tag(B + '/State') == 'Idle'
@@ -938,6 +1006,13 @@ def main():
 
     # ---- cleanup + log window ------------------------------------
     if batch_no:
+        # Polish round 59 (HUNT-420): the suite's last New
+        # Roast leaves the workspace number past its test
+        # batches; write the seeded number back so the next
+        # suite starts on 1042, the tier3c pattern.
+        api('POST', '/tags/write', body=json.dumps(
+            {'tagPaths': [B + '/BatchNumber'],
+             'values': [1042]}))
         # Polish round 6: drain_pending waits at most 30 s
         # for lagging group writes and never fails, so a
         # press row can land after the DELETE and survive as
@@ -945,28 +1020,33 @@ def main():
         # wait past the group scan, and re-check; a second
         # pass catches the late write (the ring slots are
         # already empty, so nothing can resurrect after it).
+        # Polish round 59 (HUNT-420): the duplicate section
+        # now also saves batch_no + 1, so the cleanup covers
+        # both numbers.
         for _attempt in range(3):
             drain_pending()
-            psql("DELETE FROM batch_events WHERE batch_number = %d"
-                 % batch_no)
+            psql("DELETE FROM batch_events WHERE batch_number"
+                 " IN (%d, %d)" % (batch_no, batch_no + 1))
             psql("DELETE FROM batch_events WHERE id > %d"
                  % base_max_event_id)
-            psql("DELETE FROM batch_series WHERE batch_number = %d"
-                 % batch_no)
-            psql("DELETE FROM batches WHERE batch_number = %d"
-                 % batch_no)
+            psql("DELETE FROM batch_series WHERE batch_number"
+                 " IN (%d, %d)" % (batch_no, batch_no + 1))
+            psql("DELETE FROM batches WHERE batch_number"
+                 " IN (%d, %d)" % (batch_no, batch_no + 1))
             time.sleep(5)
             if int(psql("SELECT COUNT(*) FROM batch_events WHERE "
-                        "batch_number = %d" % batch_no)) == 0 \
+                        "batch_number IN (%d, %d)"
+                        % (batch_no, batch_no + 1))) == 0 \
                     and int(psql("SELECT COUNT(*) FROM batch_events "
                                  "WHERE id > %d"
                                  % base_max_event_id)) == 0:
                 break
         check('test batch cleaned from the database',
               psql("SELECT COUNT(*) FROM batches WHERE batch_number "
-                   "= %d" % batch_no) == '0'
+                   "IN (%d, %d)" % (batch_no, batch_no + 1)) == '0'
               and psql("SELECT COUNT(*) FROM batch_events WHERE "
-                       "batch_number = %d" % batch_no) == '0'
+                       "batch_number IN (%d, %d)"
+                       % (batch_no, batch_no + 1)) == '0'
               and psql("SELECT COUNT(*) FROM batch_events WHERE "
                        "id > %d" % base_max_event_id) == '0')
     rows = log_check(start_event)

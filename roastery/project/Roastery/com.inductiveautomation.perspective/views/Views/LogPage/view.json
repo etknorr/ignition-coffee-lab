@@ -101,6 +101,16 @@
                     "classes": "roast-btn roast-btn-sm roast-btn-green"
                   }
                 },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/CurrentBatch/State} = 'Idle' || {[default]Roastery/CurrentBatch/State} = 'Complete'"
+                      }
+                    }
+                  }
+                },
                 "events": {
                   "dom": {
                     "onClick": {
@@ -119,7 +129,7 @@
                   "name": "NewBatchButton"
                 },
                 "props": {
-                  "text": "New Batch",
+                  "text": "Add Past Batch",
                   "style": {
                     "classes": "roast-btn roast-btn-sm roast-btn-primary"
                   }

@@ -205,10 +205,14 @@ MEMBERS += [
     mem('RoRSmoothingSec', 'Int4', 30,
         doc='Rate of rise smoothing time constant, seconds.'),
 ]
-for i, (nm, kind) in enumerate([('Fan Boost', 'Airflow'),
-                                ('Drum Note', 'Note'),
-                                ('Custom 3', 'Info'),
-                                ('Custom 4', 'Info')], start=1):
+# HUNT-287 (polish round 43) / HUNT-295 (polish round 44): no
+# custom slot ships named. The v3 defaults below ('Fan Boost',
+# 'Drum Note', 'Custom 3', 'Custom 4') were the original sin the
+# HUNT-287 rule retired; all four slots are blank here too.
+for i, (nm, kind) in enumerate([('', ''),
+                                ('', ''),
+                                ('', ''),
+                                ('', '')], start=1):
     MEMBERS += [
         mem(f'CustomEvent{i}Name', 'String', nm),
         mem(f'CustomEvent{i}Kind', 'String', kind),
@@ -238,8 +242,8 @@ def ds_json(cols, rows):
 
 EVENTSLOG_COLS = [('t_stamp', 'java.util.Date'), ('elapsedSec', 'java.lang.Double'),
                   ('kind', 'java.lang.String'), ('label', 'java.lang.String'),
-                  ('tempF', 'java.lang.Double'), ('fan', 'java.lang.Double'),
-                  ('heat', 'java.lang.Double')]
+                  ('tempF', 'java.lang.Double'), ('fan', 'java.lang.Integer'),
+                  ('heat', 'java.lang.Integer')]
 ROASTLOG_COLS = [('batch', 'java.lang.Integer'), ('roastDate', 'java.util.Date'),
                  ('bean', 'java.lang.String'), ('origin', 'java.lang.String'),
                  ('chargeG', 'java.lang.Double'), ('dropTempF', 'java.lang.Double'),

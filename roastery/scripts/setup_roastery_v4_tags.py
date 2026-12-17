@@ -148,6 +148,16 @@ ROR_SCRIPT = (
     "\timport roastery.core\n"
     "\troastery.core.on_bean_temp(tagPath, currentValue, initialChange)\n")
 
+# Thin tag event script (HUNT-437, polish round 62): the
+# Summary card's Weight out field binds bidirectionally to
+# WeightOutG and a direct binding has no clamp, so the
+# negative guard lives on the member: the script calls
+# roastery.core.on_weight_out, which writes a negative
+# reading back as 0, matching the editor and form clamps.
+WOUT_SCRIPT = (
+    "\timport roastery.core\n"
+    "\troastery.core.on_weight_out(tagPath, currentValue, initialChange)\n")
+
 HIST = {'historyEnabled': True, 'historyProvider': 'db',
         'historySampleMode': 'Periodic', 'historySampleRate': 2,
         'historySampleRateUnits': 'SEC'}
@@ -252,6 +262,12 @@ MEMBERS = [
                  'batch RoR and ghost RoR. No RoR probe on an SR800.'),
     mem('_RoRPrevTempF', 'Float8', 0.0),
     mem('_RoRPrevMs', 'Int8', 0),
+    mem('LastTempTime', 'DateTime', None, omit_value=True,
+        doc='When BeanTempF last changed (roastery.core.on_bean_temp). '
+            'The Roast page source pill reads it for the STALE state: '
+            'a live roast whose feed has not changed in 15 s is not '
+            'CONNECTED, however plausible its last value looks '
+            '(polish round 50, HUNT-345).'),
     # source selection
     mem('ActiveSource', 'String', 'Simulated',
         doc='Which Sources instance drives BeanTempF: Simulated, '
@@ -288,7 +304,16 @@ MEMBERS += [
     mem('DensityGL', 'Float8', 680.0),
     mem('ChargeWeightG', 'Float8', 200.0,
         doc='Green coffee charged, grams (SR800 home scale).'),
-    mem('WeightOutG', 'Float8', 0.0, doc='Roasted weight out, grams.'),
+    {'name': 'WeightOutG', 'tagType': 'AtomicTag',
+     'valueSource': 'memory', 'dataType': 'Float8', 'value': 0.0,
+     'documentation': 'Roasted weight out, grams. Its valueChanged '
+                      'script calls roastery.core.on_weight_out, '
+                      'which clamps a negative reading to 0 '
+                      '(HUNT-437): the Summary card field binds '
+                      'bidirectionally and a direct binding has '
+                      'no clamp of its own.',
+     'eventScripts': [{'eventid': 'valueChanged',
+                       'script': WOUT_SCRIPT}]},
     mem('RoastLevel', 'String', 'City+'),
     mem('OperatorName', 'String', 'Eric'),
     mem('Notes', 'String', ''),
@@ -616,7 +641,7 @@ MEMBERS += [
     # live UDT gained it in round 8 and this script had not.
     mem('CompareAlignEvent', 'String', 'charge', doc='Polish round 8 (HUNT-56): compare alignment event, after Artisan 5.0.0 alignEvent. Stored keys: charge, dryEnd, fcStart, fcEnd, scStart, scEnd, drop (Artisan labels CHARGE, DRY, FCs, FCe, SCs, SCe, DROP). roastery.batches.build_compare shifts every compared curve so the chosen event lands on the same 30 s grid step, slot A as the reference; a batch missing the event falls back to its charge. Bound in Settings Display and on the Log compare row, one tag for both.'),
 ]
-for i, (nm, kind) in enumerate([('Fan Boost', 'Airflow'),
+for i, (nm, kind) in enumerate([('', ''),
                                 ('', ''),
                                 ('', ''),
                                 ('', '')], start=1):
@@ -660,6 +685,22 @@ MEMBERS += [
             'written by roastery.core.update_stats_line; '
             'durations and percentages always describe the '
             'same phases.'),
+    mem('PhaseDrySharePct', 'Int4', -1,
+        doc='Polish round 48 (HUNT-319): the phase bar '
+            'Drying segment share after Drop, computed by '
+            'roastery.core.phase_share_pcts from the same '
+            'clamped splits and shares_100 as the stats '
+            'line, so the bar and the line always agree '
+            'and the three shares sum to 100. -1 when the '
+            'phase has no duration; the bar then falls '
+            'back to its raw share.'),
+    mem('PhaseMaiSharePct', 'Int4', -1,
+        doc='Polish round 48 (HUNT-319): the phase bar '
+            'Maillard segment share; see PhaseDrySharePct.'),
+    mem('PhaseDevSharePct', 'Int4', -1,
+        doc='Polish round 48 (HUNT-319): the phase bar '
+            'Development segment share; see '
+            'PhaseDrySharePct.'),
 ]
 
 UDT = {'name': 'RoastBatch', 'tagType': 'UdtType', 'tags': MEMBERS}
@@ -794,6 +835,66 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
     mem('SelectedBatchNumber', 'Int4', 0,
         doc='Batch selected in the Log UI: detail view, slide over '
             'editor and ghost actions all read this.'),
+    # HUNT-434 (polish round 61): the Roast Again staging pair.
+    mem('RoastAgainSource', 'Int4', 0,
+        doc='Batch number the live workspace was templated from '
+            'by Roast Again (roastery.batches.roast_again); '
+            '0 when no Roast Again staging is live.'),
+    mem('RoastAgainOutcome', 'String', '',
+        doc='The Roast Again source batch outcome line '
+            '(roastery.batches.roast_again_outcome_text), '
+            'shown on the MetaCard while the staging is live.'),
+    # HUNT-461 (polish round 65): the backup freshness pair.
+    mem('LastBackupAt', 'DateTime', None, omit_value=True,
+        doc='When the last whole-log backup download '
+            'succeeded (roastery.batches.backup_download); '
+            'null until the first backup. The BatchesPanel '
+            'backup row freshness line reads it.'),
+    mem('LastBackupBatchCount', 'Int4', 0,
+        doc='How many batches the last successful whole-log '
+            'backup carried; the freshness line counts '
+            'batches since from it.'),
+    # HUNT-472 (polish round 67): the unsaved finished
+    # roast discard arm (core.guard_unsaved_finished).
+    mem('DiscardUnsavedArmed', 'Boolean', False,
+        doc='True after a destructive starter was refused '
+            'because the workspace holds a finished but '
+            'unsaved roast; enables the Summary card '
+            'Discard Unsaved button.'),
+    # HUNT-483 (polish round 69): guarded Abort Roast arm.
+    mem('AbortArmed', 'Boolean', False,
+        doc='True after Abort Roast was pressed while '
+            'Roasting; enables the distinct Confirm Abort '
+            'button in the control dock. Any roast-'
+            'continuing control disarms it.'),
+    # HUNT-486 (polish round 69): press temp for the
+    # PressEvents transaction group.
+    mem('LastActionTempF', 'Float8', 0.0,
+        doc='Bean temp at the last captured press, '
+            'stamped by roastery.core.record_press. The '
+            'PressEvents group reads this instead of the '
+            'live BeanTempF, so a press during the '
+            'simulator cooling seek records the last '
+            'real reading, not the seek artifact.'),
+    # HUNT-487 (polish round 69): suggestion showing at
+    # Drop, for Undo Drop latch re-arm.
+    mem('SuggestionAtDropKind', 'String', '',
+        doc='DryEnd or FCStart when that suggestion was '
+            'showing at Drop; Undo Drop re-arms only that '
+            'latch, never a dismissed suggestion.'),
+    # HUNT-509 (polish round 73): Undo Finish staging.
+    mem('FinishFromState', 'String', '',
+        doc='Dropped or Cooling, the state Finish came '
+            'from (roastery.core.finish); Undo Finish '
+            'restores it. Empty when there is no Finish '
+            'to take back. Per roast staging, cleared '
+            'on charge, reset and abort.'),
+    # HUNT-608 (polish round 82): numeric projection.
+    mem('ProjectionLineText', 'String', 'Proj: --',
+        doc='Numeric projection line text '
+            '(roastery.core.update_projection_line), '
+            'shown under the stats line on the Roast '
+            'page.'),
     mem('EditorCreateMode', 'Boolean', False,
         doc='Slide over editor mode: True creates a manual batch.'),
     mem('DetailDocJson', 'String', '',
@@ -816,8 +917,14 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
          # so a loss over 100 can no longer read a negative
          # expected weight and a negative loss can no longer
          # read an expected out above the charge.
-         'expression': '{[.]ChargeG} * (1 - max(0, min(100, '
-                       '{[.]LossPct})) / 100.0)'},
+         # HUNT-213 (polish round 30): the charge weight
+         # itself was unguarded, so a negative ChargeG
+         # (one typo in the bidirectional calculator
+         # field) read a negative expected out. Give it
+         # the ActualLossPct guard shape (HUNT-82): a
+         # non-positive charge reads an expected out
+         # of 0.
+         'expression': 'if({[.]ChargeG} > 0, {[.]ChargeG} * (1 - max(0, min(100, {[.]LossPct})) / 100.0), 0)'},
         {'name': 'ExpectedOutOz', 'tagType': 'AtomicTag',
          'valueSource': 'expr', 'dataType': 'Float8',
          'expression': '{[.]ExpectedOutG} / 28.349523125'},
@@ -848,6 +955,35 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
         {'name': 'ConvGOut', 'tagType': 'AtomicTag',
          'valueSource': 'expr', 'dataType': 'Float8',
          'expression': '{[.]ConvOzIn} * 28.349523125'},
+        # Polish round 41: blend calculator (the Artisan
+        # mapping's unreproduced blend calculator, in the
+        # standalone form; Artisan's own blend UI is the
+        # Plus stock dashboard). Percent inputs are
+        # memory tags; the per-component grams clamp each
+        # percent to 0..100 and a non-positive total to
+        # 0, the HUNT-90/213 guard shape. The percent
+        # total is the RAW sum on purpose: it is the
+        # check readout that tells the user the split
+        # does not add to 100.
+        mem('BlendTotalG', 'Float8', 200.0),
+        mem('BlendName1', 'String', ''),
+        mem('BlendPct1', 'Float8', 50.0),
+        {'name': 'BlendG1', 'tagType': 'AtomicTag',
+         'valueSource': 'expr', 'dataType': 'Float8',
+         'expression': 'if({[.]BlendTotalG} > 0, {[.]BlendTotalG} * max(0, min(100, {[.]BlendPct1})) / 100.0, 0)'},
+        mem('BlendName2', 'String', ''),
+        mem('BlendPct2', 'Float8', 50.0),
+        {'name': 'BlendG2', 'tagType': 'AtomicTag',
+         'valueSource': 'expr', 'dataType': 'Float8',
+         'expression': 'if({[.]BlendTotalG} > 0, {[.]BlendTotalG} * max(0, min(100, {[.]BlendPct2})) / 100.0, 0)'},
+        mem('BlendName3', 'String', ''),
+        mem('BlendPct3', 'Float8', 0.0),
+        {'name': 'BlendG3', 'tagType': 'AtomicTag',
+         'valueSource': 'expr', 'dataType': 'Float8',
+         'expression': 'if({[.]BlendTotalG} > 0, {[.]BlendTotalG} * max(0, min(100, {[.]BlendPct3})) / 100.0, 0)'},
+        {'name': 'BlendPctSum', 'tagType': 'AtomicTag',
+         'valueSource': 'expr', 'dataType': 'Float8',
+         'expression': '{[.]BlendPct1} + {[.]BlendPct2} + {[.]BlendPct3}'},
     ]},
     # ---- Tier 1: alarm editor staging (tag bound editor fields;
     # view.custom property bindings do not write user edits back
@@ -864,6 +1000,29 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
         mem('Value', 'Float8', 0.0),
         mem('Action', 'String', 'Banner'),
     ]},
+    # ---- Polish round 41: green bean stock editor staging
+    # (the AlarmEditor precedent: tag bound fields, because
+    # view.custom bindings do not write user edits back) ----
+    {'name': 'StockEditor', 'tagType': 'Folder', 'tags': [
+        mem('Name', 'String', ''),
+        mem('Grams', 'Float8', 0.0),
+    ]},
+    # ---- Polish round 43: saved blend recipe editor
+    # staging (the StockEditor precedent: one name field
+    # drives save, recall and delete for the recipe in
+    # the blend_recipes table) ----
+    {'name': 'BlendEditor', 'tagType': 'Folder', 'tags': [
+        mem('Name', 'String', ''),
+    ]},
+    # ---- Polish round 45: roast schedule editor staging
+    # (the StockEditor precedent: the Add row's fields are
+    # tag bound; the row actions work on the panel's own
+    # staged selection, not on tags) ----
+    {'name': 'ScheduleEditor', 'tagType': 'Folder', 'tags': [
+        mem('Bean', 'String', ''),
+        mem('TargetG', 'Float8', 0.0),
+        mem('Note', 'String', ''),
+    ]},
 ]}
 
 def ds_json(cols, rows):
@@ -872,8 +1031,8 @@ def ds_json(cols, rows):
 
 EVENTSLOG_COLS = [('t_stamp', 'java.util.Date'), ('elapsedSec', 'java.lang.Double'),
                   ('kind', 'java.lang.String'), ('label', 'java.lang.String'),
-                  ('tempF', 'java.lang.Double'), ('fan', 'java.lang.Double'),
-                  ('heat', 'java.lang.Double')]
+                  ('tempF', 'java.lang.Double'), ('fan', 'java.lang.Integer'),
+                  ('heat', 'java.lang.Integer')]
 ROASTLOG_COLS = [('batch', 'java.lang.Integer'), ('roastDate', 'java.util.Date'),
                  ('bean', 'java.lang.String'), ('origin', 'java.lang.String'),
                  ('chargeG', 'java.lang.Double'), ('dropTempF', 'java.lang.Double'),
@@ -900,13 +1059,24 @@ BGROR_COLS = [('t_stamp', 'java.util.Date'), ('bgRor', 'java.lang.Double')]
 BBP_COLS = [('t_offset_sec', 'java.lang.Double'),
             ('t_stamp', 'java.util.Date'),
             ('bean_temp_f', 'java.lang.Double')]
-LIVE_COLS = [('t_stamp', 'java.util.Date'), ('bean', 'java.lang.Double'),
+# HUNT-354 (polish round 51): the LiveCurveDS and DetailDS
+# initializations carry the library's full column shapes
+# (roastery.core LIVE_COLS, 15 names; the detail dataset's
+# five), so a fresh rebuild's tags match what the library
+# publishes from the first write on.
+LIVE_COLS = [('t_stamp', 'java.util.Date'), ('t_label', 'java.lang.String'),
+             ('t_sec', 'java.lang.Integer'), ('bean', 'java.lang.Double'),
              ('ror', 'java.lang.Double'), ('fan', 'java.lang.Double'),
              ('heat', 'java.lang.Double'), ('bg', 'java.lang.Double'),
              ('bgRor', 'java.lang.Double'),
              ('plan', 'java.lang.Double'),
-             ('proj', 'java.lang.Double')]
-DETAIL_COLS = [('t_stamp', 'java.util.Date'), ('bt', 'java.lang.Double'),
+             ('proj', 'java.lang.Double'),
+             ('bandDry', 'java.lang.Double'),
+             ('bandMai', 'java.lang.Double'),
+             ('bandDev', 'java.lang.Double'),
+             ('bandCool', 'java.lang.Double')]
+DETAIL_COLS = [('t_stamp', 'java.util.Date'), ('t_label', 'java.lang.String'),
+               ('t_sec', 'java.lang.Integer'), ('bt', 'java.lang.Double'),
                ('ror', 'java.lang.Double')]
 
 def main():

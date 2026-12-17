@@ -32,6 +32,12 @@ HUNT-106: phone HUD captions "BEAN F" and "ROAST TIME" wrapped
   3 px to 2 px, and the phone clock caption shortened to "TIME"
   (and "DROP" after Drop) in the HudBar only; the desktop
   header keeps "ROAST TIME" and "SINCE DROP".
+  Amendment (polish round 50, HUNT-346): the Clock basis is
+  66 px now (a three digit minute clock past 99:59 clipped
+  at 52 px) and the HudState basis is 77 px (3 px of its
+  measured slack funds the clock, with the Ror basis and
+  the phone band chrome); the Bean basis stays 48 px, and
+  this suite's caption checks guard exactly that.
 
 Run with wsvenv python from ~/workspace/ignition-lab. Claims
 ~/workspace/ignition-lab/.lab-lock, restores defaults, and
@@ -81,6 +87,20 @@ OVERFLOW_JS = """
   const clipped = [];
   document.querySelectorAll('*').forEach(el => {
     if (el.closest('.secondary-message')) return;
+    // Deliberate ellipsis truncation is the app's
+    // sanctioned treatment for long text (the stats line,
+    // the banner text, and table cells since polish round
+    // 19 HUNT-140): an element whose computed style pairs
+    // text-overflow ellipsis with overflow hidden is
+    // truncating on purpose, not clipping by accident, so
+    // it is not a clipped leaf. (Round 19 checker update;
+    // before this, the ellipsized bean names in the Log
+    // table failed this check at 360px.)
+    if (el.children.length === 0) {
+      const cs = getComputedStyle(el);
+      if (cs.textOverflow === 'ellipsis' &&
+          cs.overflow === 'hidden') return;
+    }
     if (el.children.length === 0 && el.offsetParent !== null) {
       if (el.scrollWidth > el.clientWidth + 1) {
         const t = (el.textContent || '').trim().slice(0, 40);
@@ -305,8 +325,8 @@ def static_hunt_105():
 
 def static_hunt_106():
     view = find_view('HudBar')
-    for name, want in (('HudState', '80px'), ('Bean', '48px'),
-                       ('Clock', '52px')):
+    for name, want in (('HudState', '77px'), ('Bean', '48px'),
+                       ('Clock', '66px')):
         comp = find_comp(view, name)
         check('HUNT-106 HudBar %s exists' % name,
               comp is not None)
@@ -453,7 +473,7 @@ def hunt_102_live(pw):
         geo = pg.evaluate("""() => {
           const tbl = [...document.querySelectorAll(
             '[data-component="ia.display.table"]')]
-            .find(e => (e.innerText || '').includes('630'));
+            .find(e => (e.innerText || '').includes('Time (sec)'));
           if (!tbl) return {found: false};
           const r = tbl.getBoundingClientRect();
           const foot = [...document.querySelectorAll('*')]
@@ -512,9 +532,13 @@ def hunt_103_live(pw):
         print('HUNT-103 %s analyzer captions:' % tag, caps,
               flush=True)
         for cap, rects in caps.items():
+            # HUNT-609: the detail events table gained a
+            # RoR column; its header leaf is 19px, still
+            # one line.
+            limit = 20 if (tag, cap) == ('detail', 'RoR') else 16
             check('HUNT-103 %s %s caption one line' % (tag, cap),
                   len(rects) >= 1
-                  and all(r['h'] <= 16 for r in rects), rects)
+                  and all(r['h'] <= limit for r in rects), rects)
         R5.shot(pg, 'r14-ui-analyzer-%s-360-dark.png' % tag)
         b.close()
 
@@ -853,13 +877,19 @@ def live_roast_360_dark(pw):
               P.wait_until(
                   lambda: P.tag(B + '/BatchNumber') == nxt, 30),
               P.tag(B + '/BatchNumber'))
+        # HUNT-287: slot 1 ships unnamed now; this live
+        # flow pins the named-custom dock, so name it here.
+        P.write_tags([(B + '/CustomEvent1Name', 'Fan Boost')])
         click_btn(pg, 'Charge')
         check('charge starts the roast', P.wait_until(
             lambda: P.tag(B + '/State') == 'Roasting', 30))
         pg.wait_for_timeout(3000)
-        got = wait_dock(pg, ['Dry End', 'Fan Boost'])
-        check('dock while roasting offers Dry End and Fan Boost',
-              got == ['Dry End', 'Fan Boost'], got)
+        # Round 71 checker maintenance (HUNT-493):
+        # Drop is offered before Dry End too.
+        got = wait_dock(pg, ['Dry End', 'Drop', 'Fan Boost'])
+        check('dock while roasting offers Dry End, Drop '
+              'and Fan Boost',
+              got == ['Dry End', 'Drop', 'Fan Boost'], got)
         pill = pg.evaluate("""() => {
           const leaf = [...document.querySelectorAll('*')]
             .find(e => e.children.length === 0 &&
