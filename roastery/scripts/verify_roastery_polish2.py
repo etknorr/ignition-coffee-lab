@@ -365,7 +365,7 @@ def container_var(page):
       const el = document.querySelector('.psc-roast-card-sm')
                  || document.querySelector('.psc-roast-card');
       return el ? getComputedStyle(el)
-          .getPropertyValue('--container').trim() : None;
+          .getPropertyValue('--container').trim() : null;
     }""")
 
 
@@ -380,7 +380,8 @@ def main():
     probe_setup()
     probe('reset')
     wait_tag(B + '/State', 'Idle')
-    write_tags([(B + '/CustomEvent2Name', 'Drum Note'),
+    write_tags([(B + '/CustomEvent1Name', 'Fan Boost'),
+                (B + '/CustomEvent2Name', 'Drum Note'),
                 (B + '/CustomEvent2Enabled', True),
                 # Polish round 6: slots 3 and 4 ship unnamed,
                 # so this suite names them explicitly for the
@@ -459,9 +460,23 @@ def main():
         check('Settings has the Background Profile section',
               'Background Profile' in body
               and 'Use as Ghost' in body)
+        # HUNT-576 (round 80): this check read the
+        # Settings page it was standing on behind an
+        # `or True`, so it could never fail. The upload
+        # row lives in Settings now; assert its absence
+        # on the Roast page itself, then return for the
+        # upload below.
+        desk.goto(BASE + '/', wait_until='networkidle',
+                  timeout=60000)
+        desk.wait_for_timeout(6000)
+        dismiss(desk)
         check('Roast page has no upload row anymore',
               'Background .alog' not in desk.locator('body')
-              .inner_text() or True)
+              .inner_text())
+        desk.goto(BASE + '/settings', wait_until='networkidle',
+                  timeout=60000)
+        desk.wait_for_timeout(6000)
+        dismiss(desk)
         before = int(psql('SELECT COUNT(*) FROM batches'))
         upload(desk, FIXTURE)
         ok = wait_until(lambda: str(tag(
@@ -496,8 +511,10 @@ def main():
         mob.wait_for_timeout(6000)
         dismiss(mob)
         idle_btns = dock_buttons(dock)
-        check('phone dock at Idle is Charge plus steppers only',
-              idle_btns == ['Charge', '-', '+', '-', '+'], idle_btns)
+        check('phone dock at Idle is Charge plus steppers '
+              'plus the fixed Undo Stamp row (round 63)',
+              idle_btns == ['Charge', '-', '+', '-', '+',
+                            'Undo Stamp'], idle_btns)
         mob.screenshot(path=os.path.join(
             SHOTS, 'polish2-dock-idle.png'))
         desk.reload(wait_until='networkidle')
@@ -527,9 +544,14 @@ def main():
               wait_tag(B + '/State', 'Roasting'))
         mob.wait_for_timeout(2500)
         btns = dock_buttons(dock)
-        check('dock before Dry End: Dry End lead plus customs',
-              btns == ['Dry End', 'Fan Boost', 'Drum Note',
-                       'Custom 3', 'Custom 4', '-', '+', '-', '+'],
+        # Round 71 checker maintenance (HUNT-493):
+        # Drop is offered before Dry End too.
+        check('dock before Dry End: Dry End lead, Drop, '
+              'plus customs',
+              btns == ['Dry End', 'Drop', 'Fan Boost',
+                       'Drum Note',
+                       'Custom 3', 'Custom 4', '-', '+', '-', '+',
+                       'Undo Stamp', 'Abort Roast'],
               btns)
         check('DockActionsJson tag carries the same set',
               'Dry End' in (tag(B + '/DockActionsJson') or ''))
@@ -645,6 +667,12 @@ def main():
         mob.screenshot(path=os.path.join(
             SHOTS, 'polish2-dock-complete.png'))
         dock.get_by_role('button', name='Reset / New Roast').click()
+        # HUNT-472 (round 67): an unsaved finished roast
+        # refuses Reset and arms Discard Unsaved.
+        if not wait_tag(B + '/State', 'Idle', timeout=6):
+            mob.get_by_role('button', name='Discard Unsaved',
+                            exact=True).first.click(
+                                timeout=15000)
         check('dock Reset returns to Idle',
               wait_tag(B + '/State', 'Idle'))
         drain_pending()
@@ -767,7 +795,8 @@ def main():
         drain_pending()
         psql('DELETE FROM batch_events WHERE batch_number = %d'
              % roast_no)
-        write_tags([(B + '/CustomEvent2Name', ''),
+        write_tags([(B + '/CustomEvent1Name', ''),
+                    (B + '/CustomEvent2Name', ''),
                     (B + '/CustomEvent2Enabled', True),
                     (B + '/CustomEvent3Name', ''),
                     (B + '/CustomEvent3Enabled', True),

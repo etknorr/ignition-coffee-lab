@@ -22,6 +22,16 @@ sys.path.insert(0, '/home/hatch/workspace/ignition-lab')
 from playwright.sync_api import sync_playwright
 import verify_roastery_polish2 as P
 
+FAILS = []
+
+
+def check(name, cond, detail=''):
+    print(('PASS ' if cond else 'FAIL ') + name,
+          '' if cond else str(detail)[:300], flush=True)
+    if not cond:
+        FAILS.append(name)
+
+
 BASE = P.BASE
 SHOTS = P.SHOTS
 B = P.B
@@ -136,6 +146,10 @@ def main():
             '/tmp/r4hunt-bad3.alog')
         hits = poll_toasts(pg, 25)
         print('SETTINGS toast hits:', hits, flush=True)
+        check('settings bad background upload surfaces '
+              'a toast or note',
+              bool(hits) or 'Background failed' in pg.locator(
+                  'body').inner_text(), hits)
         shot(pg, 'r4hunt-upload-after-bad-360.png')
         print('modal after upload:', modal_state(pg), flush=True)
         print('bg note area text present:',
@@ -185,13 +199,17 @@ def main():
             '/tmp/r4hunt-bad4.alog')
         hits2 = poll_toasts(pg2, 25)
         print('LOG toast hits:', hits2, flush=True)
+        check('log bad alog upload surfaces a toast',
+              bool(hits2), hits2)
         shot(pg2, 'r4hunt-upload-log-after-bad-360.png')
         print('log modal after upload:', modal_state(pg2),
               flush=True)
         mob.close()
         browser.close()
     print('PART D DONE', flush=True)
+    print('FAILS:', FAILS, flush=True)
 
 
 if __name__ == '__main__':
     main()
+    sys.exit(1 if FAILS else 0)

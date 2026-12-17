@@ -1,0 +1,2081 @@
+{
+  "custom": {
+    "stageNote": ""
+  },
+  "params": {},
+  "propConfig": {},
+  "props": {
+    "defaultSize": {
+      "width": 340,
+      "height": 560
+    }
+  },
+  "events": {
+    "system": {
+      "onStartup": {
+        "scope": "G",
+        "type": "script",
+        "config": {
+          "script": "\timport roastery.core\n\troastery.core.quick_stage_refresh(self)\n"
+        }
+      }
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "QuickStageRoot"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "roast-dock-editor"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "Title"
+        },
+        "props": {
+          "text": "Stage Next Roast",
+          "style": {
+            "classes": "roast-title-sm"
+          }
+        },
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "HelpNote"
+        },
+        "props": {
+          "text": "Bean, charge weight and target drop temp for the next roast. Changing the bean clears the old bean details (origin, region, farm, altitude, variety, process, moisture, density); use Edit on the Batch Metadata card for the full form.",
+          "style": {
+            "classes": "roast-note"
+          }
+        },
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.input.form",
+        "meta": {
+          "name": "QuickStageForm"
+        },
+        "props": {
+          "name": "quickStage",
+          "disabled": false,
+          "readOnly": false,
+          "columns": {
+            "align": "stretch",
+            "justify": "start",
+            "items": [
+              {
+                "visible": true,
+                "rows": {
+                  "align": "start",
+                  "justify": "start",
+                  "items": [
+                    {
+                      "align": "start",
+                      "justify": "start",
+                      "visible": true,
+                      "enabled": true,
+                      "widgets": [
+                        {
+                          "id": "BeanName",
+                          "type": "text",
+                          "text": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": true
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "email": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "multiple": false,
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "url": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "password": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "number": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "max": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "min": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "required": {
+                                  "enabled": false
+                                },
+                                "step": {
+                                  "enabled": false,
+                                  "value": ""
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "tel": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "text-area": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "spellCheck": true,
+                            "wrap": "soft",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "radio": {
+                            "options": [
+                              {
+                                "text": "text",
+                                "value": "value"
+                              }
+                            ],
+                            "layout": "row",
+                            "align": "center",
+                            "justify": "start",
+                            "textPosition": "right",
+                            "selectedIcon": {
+                              "path": "material/radio_button_checked",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "unselectedIcon": {
+                              "path": "material/radio_button_unchecked",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "optionStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "checkbox": {
+                            "type": "boolean",
+                            "options": [
+                              {
+                                "text": "text",
+                                "value": "",
+                                "triState": false
+                              }
+                            ],
+                            "layout": "row",
+                            "align": "center",
+                            "justify": "start",
+                            "textPosition": "right",
+                            "checkedIcon": {
+                              "path": "material/check_box",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "indeterminateIcon": {
+                              "path": "material/indeterminate_check_box",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "uncheckedIcon": {
+                              "path": "material/check_box_outline_blank",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "optionStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "toggle": {
+                            "type": "boolean",
+                            "options": [
+                              {
+                                "text": "text",
+                                "value": ""
+                              }
+                            ],
+                            "layout": "row",
+                            "align": "center",
+                            "justify": "start",
+                            "textPosition": "right",
+                            "color": {
+                              "selected": "",
+                              "unselected": ""
+                            },
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "optionStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "slider": {
+                            "labels": {
+                              "show": false,
+                              "interval": 20
+                            },
+                            "max": 100,
+                            "min": 0,
+                            "step": 1,
+                            "handleColor": "",
+                            "railColor": "",
+                            "trackColor": "",
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "dropdown": {
+                            "options": [
+                              {
+                                "value": "",
+                                "label": "",
+                                "isDisabled": false
+                              }
+                            ],
+                            "multiSelect": false,
+                            "wrapMultiSelectValues": true,
+                            "placeholder": {
+                              "text": "Select...",
+                              "color": "",
+                              "icon": {
+                                "path": "",
+                                "color": "",
+                                "style": {
+                                  "width": "16px",
+                                  "height": "16px"
+                                }
+                              }
+                            },
+                            "search": {
+                              "enabled": false,
+                              "matching": "any",
+                              "noResultsText": "No results found",
+                              "searchParam": ""
+                            },
+                            "showClearIcon": true,
+                            "allowCustomOptions": false,
+                            "textAlign": "left",
+                            "minMenuHeight": 150,
+                            "maxMenuHeight": 350,
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "optionStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "date-picker": {
+                            "defaultToNow": false,
+                            "displayType": "input",
+                            "minDate": null,
+                            "maxDate": null,
+                            "format": "ll",
+                            "placeholder": "Select date",
+                            "locale": "en",
+                            "dismissOnSelect": true,
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "modalStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "time-picker": {
+                            "defaultToNow": false,
+                            "minTime": null,
+                            "maxTime": null,
+                            "showSpinners": true,
+                            "format": "LT",
+                            "locale": "en",
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "date-time-picker": {
+                            "defaultToNow": false,
+                            "displayType": "input",
+                            "minDate": null,
+                            "maxDate": null,
+                            "format": "lll",
+                            "placeholder": "Select date",
+                            "locale": "en",
+                            "dismissOnSelect": true,
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "modalStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "file-upload": {
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                },
+                                "fileSizeLimit": {
+                                  "value": 10
+                                },
+                                "maxUploads": {
+                                  "enabled": true,
+                                  "value": 5
+                                },
+                                "supportedFileTypes": {
+                                  "enabled": false,
+                                  "value": []
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "visible": true,
+                          "enabled": true,
+                          "readOnly": false,
+                          "layout": "column",
+                          "label": {
+                            "text": "Bean name",
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "info": {
+                            "text": "",
+                            "type": "caption",
+                            "tooltip": {
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "location": "above",
+                              "pixelOffset": {
+                                "x": 0,
+                                "y": 0
+                              },
+                              "maxWidth": 360,
+                              "tail": true,
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "tabIndex": 0,
+                          "style": {
+                            "classes": ""
+                          }
+                        }
+                      ],
+                      "style": {}
+                    },
+                    {
+                      "align": "start",
+                      "justify": "start",
+                      "visible": true,
+                      "enabled": true,
+                      "widgets": [
+                        {
+                          "id": "ChargeWeightG",
+                          "type": "number",
+                          "text": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "email": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "multiple": false,
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "url": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "password": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "number": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "max": {
+                                  "enabled": true,
+                                  "value": 2000
+                                },
+                                "min": {
+                                  "enabled": true,
+                                  "value": 0
+                                },
+                                "required": {
+                                  "enabled": false
+                                },
+                                "step": {
+                                  "enabled": true,
+                                  "value": "any"
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "tel": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "text-area": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "spellCheck": true,
+                            "wrap": "soft",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "radio": {
+                            "options": [
+                              {
+                                "text": "text",
+                                "value": "value"
+                              }
+                            ],
+                            "layout": "row",
+                            "align": "center",
+                            "justify": "start",
+                            "textPosition": "right",
+                            "selectedIcon": {
+                              "path": "material/radio_button_checked",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "unselectedIcon": {
+                              "path": "material/radio_button_unchecked",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "optionStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "checkbox": {
+                            "type": "boolean",
+                            "options": [
+                              {
+                                "text": "text",
+                                "value": "",
+                                "triState": false
+                              }
+                            ],
+                            "layout": "row",
+                            "align": "center",
+                            "justify": "start",
+                            "textPosition": "right",
+                            "checkedIcon": {
+                              "path": "material/check_box",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "indeterminateIcon": {
+                              "path": "material/indeterminate_check_box",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "uncheckedIcon": {
+                              "path": "material/check_box_outline_blank",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "optionStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "toggle": {
+                            "type": "boolean",
+                            "options": [
+                              {
+                                "text": "text",
+                                "value": ""
+                              }
+                            ],
+                            "layout": "row",
+                            "align": "center",
+                            "justify": "start",
+                            "textPosition": "right",
+                            "color": {
+                              "selected": "",
+                              "unselected": ""
+                            },
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "optionStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "slider": {
+                            "labels": {
+                              "show": false,
+                              "interval": 20
+                            },
+                            "max": 100,
+                            "min": 0,
+                            "step": 1,
+                            "handleColor": "",
+                            "railColor": "",
+                            "trackColor": "",
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "dropdown": {
+                            "options": [
+                              {
+                                "value": "",
+                                "label": "",
+                                "isDisabled": false
+                              }
+                            ],
+                            "multiSelect": false,
+                            "wrapMultiSelectValues": true,
+                            "placeholder": {
+                              "text": "Select...",
+                              "color": "",
+                              "icon": {
+                                "path": "",
+                                "color": "",
+                                "style": {
+                                  "width": "16px",
+                                  "height": "16px"
+                                }
+                              }
+                            },
+                            "search": {
+                              "enabled": false,
+                              "matching": "any",
+                              "noResultsText": "No results found",
+                              "searchParam": ""
+                            },
+                            "showClearIcon": true,
+                            "allowCustomOptions": false,
+                            "textAlign": "left",
+                            "minMenuHeight": 150,
+                            "maxMenuHeight": 350,
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "optionStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "date-picker": {
+                            "defaultToNow": false,
+                            "displayType": "input",
+                            "minDate": null,
+                            "maxDate": null,
+                            "format": "ll",
+                            "placeholder": "Select date",
+                            "locale": "en",
+                            "dismissOnSelect": true,
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "modalStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "time-picker": {
+                            "defaultToNow": false,
+                            "minTime": null,
+                            "maxTime": null,
+                            "showSpinners": true,
+                            "format": "LT",
+                            "locale": "en",
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "date-time-picker": {
+                            "defaultToNow": false,
+                            "displayType": "input",
+                            "minDate": null,
+                            "maxDate": null,
+                            "format": "lll",
+                            "placeholder": "Select date",
+                            "locale": "en",
+                            "dismissOnSelect": true,
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "modalStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "file-upload": {
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                },
+                                "fileSizeLimit": {
+                                  "value": 10
+                                },
+                                "maxUploads": {
+                                  "enabled": true,
+                                  "value": 5
+                                },
+                                "supportedFileTypes": {
+                                  "enabled": false,
+                                  "value": []
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "visible": true,
+                          "enabled": true,
+                          "readOnly": false,
+                          "layout": "column",
+                          "label": {
+                            "text": "Charge weight (g)",
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "info": {
+                            "text": "",
+                            "type": "caption",
+                            "tooltip": {
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "location": "above",
+                              "pixelOffset": {
+                                "x": 0,
+                                "y": 0
+                              },
+                              "maxWidth": 360,
+                              "tail": true,
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "tabIndex": 0,
+                          "style": {
+                            "classes": ""
+                          }
+                        },
+                        {
+                          "id": "TargetDropTempF",
+                          "type": "number",
+                          "text": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "email": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "multiple": false,
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "url": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "password": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "number": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "max": {
+                                  "enabled": true,
+                                  "value": 500
+                                },
+                                "min": {
+                                  "enabled": true,
+                                  "value": 200
+                                },
+                                "required": {
+                                  "enabled": false
+                                },
+                                "step": {
+                                  "enabled": true,
+                                  "value": "any"
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "tel": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "pattern": {
+                                  "enabled": false,
+                                  "value": ""
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "text-area": {
+                            "autoComplete": "",
+                            "placeholder": "",
+                            "spellCheck": true,
+                            "wrap": "soft",
+                            "validation": {
+                              "constraints": {
+                                "maxLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "minLength": {
+                                  "enabled": false,
+                                  "value": null
+                                },
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "radio": {
+                            "options": [
+                              {
+                                "text": "text",
+                                "value": "value"
+                              }
+                            ],
+                            "layout": "row",
+                            "align": "center",
+                            "justify": "start",
+                            "textPosition": "right",
+                            "selectedIcon": {
+                              "path": "material/radio_button_checked",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "unselectedIcon": {
+                              "path": "material/radio_button_unchecked",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "optionStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "checkbox": {
+                            "type": "boolean",
+                            "options": [
+                              {
+                                "text": "text",
+                                "value": "",
+                                "triState": false
+                              }
+                            ],
+                            "layout": "row",
+                            "align": "center",
+                            "justify": "start",
+                            "textPosition": "right",
+                            "checkedIcon": {
+                              "path": "material/check_box",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "indeterminateIcon": {
+                              "path": "material/indeterminate_check_box",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "uncheckedIcon": {
+                              "path": "material/check_box_outline_blank",
+                              "color": {
+                                "enabled": "",
+                                "disabled": ""
+                              },
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "optionStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "toggle": {
+                            "type": "boolean",
+                            "options": [
+                              {
+                                "text": "text",
+                                "value": ""
+                              }
+                            ],
+                            "layout": "row",
+                            "align": "center",
+                            "justify": "start",
+                            "textPosition": "right",
+                            "color": {
+                              "selected": "",
+                              "unselected": ""
+                            },
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "optionStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "slider": {
+                            "labels": {
+                              "show": false,
+                              "interval": 20
+                            },
+                            "max": 100,
+                            "min": 0,
+                            "step": 1,
+                            "handleColor": "",
+                            "railColor": "",
+                            "trackColor": "",
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "dropdown": {
+                            "options": [
+                              {
+                                "value": "",
+                                "label": "",
+                                "isDisabled": false
+                              }
+                            ],
+                            "multiSelect": false,
+                            "wrapMultiSelectValues": true,
+                            "placeholder": {
+                              "text": "Select...",
+                              "color": "",
+                              "icon": {
+                                "path": "",
+                                "color": "",
+                                "style": {
+                                  "width": "16px",
+                                  "height": "16px"
+                                }
+                              }
+                            },
+                            "search": {
+                              "enabled": false,
+                              "matching": "any",
+                              "noResultsText": "No results found",
+                              "searchParam": ""
+                            },
+                            "showClearIcon": true,
+                            "allowCustomOptions": false,
+                            "textAlign": "left",
+                            "minMenuHeight": 150,
+                            "maxMenuHeight": 350,
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "optionStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "date-picker": {
+                            "defaultToNow": false,
+                            "displayType": "input",
+                            "minDate": null,
+                            "maxDate": null,
+                            "format": "ll",
+                            "placeholder": "Select date",
+                            "locale": "en",
+                            "dismissOnSelect": true,
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "modalStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "time-picker": {
+                            "defaultToNow": false,
+                            "minTime": null,
+                            "maxTime": null,
+                            "showSpinners": true,
+                            "format": "LT",
+                            "locale": "en",
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "date-time-picker": {
+                            "defaultToNow": false,
+                            "displayType": "input",
+                            "minDate": null,
+                            "maxDate": null,
+                            "format": "lll",
+                            "placeholder": "Select date",
+                            "locale": "en",
+                            "dismissOnSelect": true,
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            },
+                            "modalStyle": {
+                              "classes": ""
+                            }
+                          },
+                          "file-upload": {
+                            "validation": {
+                              "constraints": {
+                                "required": {
+                                  "enabled": false
+                                },
+                                "fileSizeLimit": {
+                                  "value": 10
+                                },
+                                "maxUploads": {
+                                  "enabled": true,
+                                  "value": 5
+                                },
+                                "supportedFileTypes": {
+                                  "enabled": false,
+                                  "value": []
+                                }
+                              },
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "message": {},
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "visible": true,
+                          "enabled": true,
+                          "readOnly": false,
+                          "layout": "column",
+                          "label": {
+                            "text": "Target drop temp (F)",
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "info": {
+                            "text": "",
+                            "type": "caption",
+                            "tooltip": {
+                              "icon": {
+                                "path": "",
+                                "color": ""
+                              },
+                              "location": "above",
+                              "pixelOffset": {
+                                "x": 0,
+                                "y": 0
+                              },
+                              "maxWidth": 360,
+                              "tail": true,
+                              "style": {
+                                "classes": ""
+                              }
+                            },
+                            "style": {
+                              "classes": ""
+                            }
+                          },
+                          "tabIndex": 0,
+                          "style": {
+                            "classes": ""
+                          }
+                        }
+                      ],
+                      "style": {}
+                    }
+                  ],
+                  "style": {}
+                },
+                "style": {}
+              }
+            ],
+            "style": {}
+          },
+          "actions": {
+            "disabled": false,
+            "fixed": false,
+            "layout": "row",
+            "align": "center",
+            "justify": "start",
+            "submit": {
+              "disabled": false,
+              "text": "Stage",
+              "icon": {},
+              "fireComponentEvent": true,
+              "fireSubmissionEvent": false,
+              "submissionHandler": "",
+              "includeDisabledFieldValues": true,
+              "includeHiddenFieldValues": true,
+              "autoDisable": true,
+              "resetOn": "success",
+              "awaitResponse": false,
+              "responseDisplay": {
+                "layout": "column",
+                "titleStyle": {},
+                "messageStyle": {},
+                "style": {}
+              },
+              "style": {
+                "flexBasis": "auto"
+              }
+            },
+            "cancel": {
+              "disabled": false,
+              "text": "Cancel",
+              "icon": {},
+              "fireComponentEvent": true,
+              "reset": false,
+              "style": {
+                "flexBasis": "auto"
+              }
+            },
+            "style": {}
+          },
+          "context": {},
+          "data": {},
+          "validation": {},
+          "style": {}
+        },
+        "events": {
+          "component": {
+            "onSubmitActionPerformed": {
+              "scope": "G",
+              "type": "script",
+              "config": {
+                "script": "\timport roastery.core\n\troastery.core.quick_stage_submit(self, event)\n"
+              }
+            },
+            "onCancelActionPerformed": {
+              "scope": "G",
+              "type": "script",
+              "config": {
+                "script": "\tsystem.perspective.closeDock('quickStage')\n"
+              }
+            }
+          }
+        },
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "StageNoteLabel"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "classes": "roast-note"
+          }
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.stageNote"
+              }
+            }
+          }
+        },
+        "position": {
+          "shrink": 0
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Footer"
+        },
+        "props": {
+          "direction": "row",
+          "justify": "flex-end"
+        },
+        "children": [
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CloseButton"
+            },
+            "props": {
+              "text": "Close",
+              "style": {
+                "classes": "roast-btn roast-btn-primary"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\tsystem.perspective.closeDock('quickStage')\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "shrink": 0
+            }
+          }
+        ],
+        "position": {
+          "shrink": 0
+        }
+      }
+    ],
+    "scripts": {
+      "messageHandlers": [
+        {
+          "messageType": "roastery-quickstage-open",
+          "script": "\timport roastery.core\n\troastery.core.quick_stage_refresh(self)\n",
+          "sessionScope": true,
+          "pageScope": true,
+          "viewScope": false
+        }
+      ]
+    }
+  }
+}

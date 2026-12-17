@@ -224,22 +224,17 @@
                       "name": "PbSoundNote"
                     },
                     "props": {
-                      "text": "Sound is visual only in this build: the Perspective client has no clean beep API reachable from its scripting layer, so the banner prompt is the signal and this switch is stored for when a sound route exists.",
+                      "text": "Sound is visual only for now: prompts show as a banner and do not beep. This switch is saved for when sound works.",
                       "style": {
                         "classes": "roast-note"
                       }
-                    },
-                    "position": {
-                      "grow": 1,
-                      "shrink": 1,
-                      "basis": "0px"
                     }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "0px"
+                  "basis": "300px"
                 }
               }
             ]

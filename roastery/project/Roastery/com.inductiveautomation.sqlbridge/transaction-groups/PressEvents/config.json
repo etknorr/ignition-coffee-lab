@@ -59,7 +59,7 @@
         {
             "type_key": "grouptag_sqltref",
             "name": "BeanTempF",
-            "driving_tag_path": "[default]Roastery/CurrentBatch/BeanTempF",
+            "driving_tag_path": "[default]Roastery/LastActionTempF",
             "target_data_type": "Float8",
             "target_name": "bean_temp_f",
             "target_type": "DB_FIELD"

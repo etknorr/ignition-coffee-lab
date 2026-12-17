@@ -38,7 +38,7 @@
           "name": "RoasterSectionDesc"
         },
         "props": {
-          "text": "Where the bean temperature comes from. The app always reads the canonical probe tag; switching the active source switches the transport underneath it, live.",
+          "text": "Where the bean temperature comes from. Switching the active source switches the feed the app reads, live.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -275,9 +275,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/Sources/WebSocket/WsUrl",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.source_endpoint_submit(self, 'websocket', currentValue.value)\n"
                     }
                   }
                 }
@@ -332,9 +336,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/Sources/Mqtt/BrokerUrl",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.source_endpoint_submit(self, 'mqtt-broker', currentValue.value)\n"
                     }
                   }
                 }
@@ -389,9 +397,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/Sources/Mqtt/Topic",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.source_endpoint_submit(self, 'mqtt-topic', currentValue.value)\n"
                     }
                   }
                 }

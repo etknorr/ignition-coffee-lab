@@ -1,7 +1,9 @@
 {
   "custom": {
     "editNote": "",
-    "editorTitle": "Edit Batch"
+    "editNoteKind": "",
+    "editorTitle": "Edit Batch",
+    "editorCarried": ""
   },
   "params": {},
   "propConfig": {},
@@ -8213,7 +8215,7 @@
                               "constraints": {
                                 "max": {
                                   "enabled": true,
-                                  "value": 600
+                                  "value": 500
                                 },
                                 "min": {
                                   "enabled": true,
@@ -30709,7 +30711,7 @@
                           "readOnly": false,
                           "layout": "column",
                           "label": {
-                            "text": "Roast Events - times are mm:ss from charge; clear a time to remove the event. Charge is always 00:00.",
+                            "text": "Roast Events - times are mm:ss from charge; clear a time to remove the event. Charge time is fixed at 00:00 and cannot be changed.",
                             "style": {
                               "classes": ""
                             }
@@ -39403,7 +39405,7 @@
         "props": {
           "text": "",
           "style": {
-            "classes": "roast-note-success"
+            "classes": "roast-note-editor roast-note"
           }
         },
         "propConfig": {
@@ -39412,6 +39414,14 @@
               "type": "property",
               "config": {
                 "path": "view.custom.editNote"
+              }
+            }
+          },
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.editNoteKind} = 'error', 'roast-note-editor roast-note-error', if({view.custom.editNoteKind} = 'ok', 'roast-note-editor roast-note-success', 'roast-note-editor roast-note'))"
               }
             }
           }

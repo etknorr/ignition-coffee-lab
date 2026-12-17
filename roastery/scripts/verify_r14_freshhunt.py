@@ -122,6 +122,20 @@ OVERFLOW_JS = """
   const clipped = [];
   document.querySelectorAll('*').forEach(el => {
     if (el.closest('.secondary-message')) return;
+    // Deliberate ellipsis truncation is the app's
+    // sanctioned treatment for long text (the stats line,
+    // the banner text, and table cells since polish round
+    // 19 HUNT-140): an element whose computed style pairs
+    // text-overflow ellipsis with overflow hidden is
+    // truncating on purpose, not clipping by accident, so
+    // it is not a clipped leaf. (Round 19 checker update;
+    // before this, the ellipsized bean names in the Log
+    // table failed this check at 360px.)
+    if (el.children.length === 0) {
+      const cs = getComputedStyle(el);
+      if (cs.textOverflow === 'ellipsis' &&
+          cs.overflow === 'hidden') return;
+    }
     if (el.children.length === 0 && el.offsetParent !== null) {
       if (el.scrollWidth > el.clientWidth + 1) {
         const t = (el.textContent || '').trim().slice(0, 40);
@@ -365,10 +379,13 @@ def static_fan_heat_backfill():
     at 90 s to 100 percent: every sample before 60 s reads
     fan 5, the fan steps to 9 at 60 s, the heat steps to 9
     at 90 s."""
+    # Round 29: _etypes_of reads its fields through
+    # _list_or since HUNT-209, so the helper joins the
+    # extraction set.
     ns = extract_fns(ARTISAN, ['_fan_heat_series', '_etypes_of',
                                '_pct_from_internal', '_num',
                                '_level_from_pct',
-                               '_pct_from_level'],
+                               '_pct_from_level', '_list_or'],
                      extra={'DEFAULT_ETYPES': ['Air', 'Drum',
                                                'Damper', 'Burner',
                                                '--']})
@@ -617,6 +634,16 @@ def click_until_state(page, name, state, timeout=40):
             return True
         click_visible(page, name)
         time.sleep(1.2)
+        # HUNT-472 (round 67): see tier3b.
+        if name.startswith('Reset') \
+                and P.tag(B + '/State') == 'Complete':
+            page.evaluate("""() => {
+              const els = [...document.querySelectorAll('button')]
+                .filter(e => e.textContent.replace(/\\s+/g, ' ').trim()
+                  === 'Discard Unsaved' && !e.disabled);
+              if (els.length) { els[0].click(); return true; }
+              return false; }""")
+            time.sleep(1.2)
     return P.tag(B + '/State') == state
 
 
@@ -938,8 +965,14 @@ def bbp_live(pw):
           P.tag(BBP + '/WindowActive') is True)
     mob.wait_for_timeout(1600)
     roast2 = roast1 + 1
-    P.write_tags([(B + '/BatchNumber', roast2),
-                  (B + '/AucBegin', 'Dry End'),
+    # HUNT-472 (round 67): save roast 1 first, see r13.
+    desk.get_by_role('button', name='Save Batch').first.click()
+    check('HUNT-97 roast 1 saved before roast 2 charge',
+          P.wait_until(
+              lambda: int(P.psql(
+                  'SELECT COUNT(*) FROM batches WHERE '
+                  'batch_number = %d' % roast1)) == 1, 30))
+    P.write_tags([(B + '/AucBegin', 'Dry End'),
                   (B + '/AucBaseFromEvent', True),
                   (B + '/AucBaseTempF', 212.0)])
     mob.wait_for_timeout(1500)
@@ -1097,8 +1130,8 @@ def bbp_live(pw):
                        BBP + '/SampleCount']))
     b_desk.close()
     b_mob.close()
-    P.psql('DELETE FROM batches WHERE batch_number = %d'
-           % roast2)
+    P.psql('DELETE FROM batches WHERE batch_number IN (%d, %d)'
+           % (roast1, roast2))
     P.drain_pending()
     P.psql('DELETE FROM batch_events WHERE id > %d'
            % max_event_id)
@@ -1141,6 +1174,12 @@ def bbp_live(pw):
     P.psql('DELETE FROM batch_events WHERE id > %d'
            % max_event_id)
     time.sleep(3)
+    # Polish round 59: the probe reset now runs HUNT-420,
+    # so a taken fixture number advances by design; write
+    # the seeded number back before verifying (the tier3c
+    # pattern).
+    P.write_tags([(B + '/BatchNumber', 1042)])
+    time.sleep(1)
     state2 = P.read_tags([B + '/State', B + '/Mode',
                           B + '/BatchNumber'])
     end2 = (int(P.psql('SELECT COUNT(*) FROM batches')),
