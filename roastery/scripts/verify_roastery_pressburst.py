@@ -179,7 +179,10 @@ SEQUENCE = [
     ('Cool', 'Cool'),
     ('FANPLUS', 'Fan +1'),
     ('Finish', 'Finish'),
-    ('Reset / New Roast', 'Reset'),
+    # HUNT-472 (round 67): Reset at Complete with an
+    # unsaved roast refuses and arms Discard Unsaved;
+    # the discard press records the Reset row.
+    ('Discard Unsaved', 'Reset'),
 ]
 
 
@@ -299,7 +302,20 @@ def main():
             dock = mob.locator('.psc-roast-controldock')
 
             def click_btn(btn):
-                if btn == 'FANPLUS':
+                if btn == 'Discard Unsaved':
+                    dock.get_by_role(
+                        'button',
+                        name='Reset / New Roast').click(
+                            timeout=30000)
+                    wait_until(
+                        lambda: tag('[default]Roastery/'
+                                    'DiscardUnsavedArmed')
+                        is True, timeout=15)
+                    mob.get_by_role(
+                        'button', name='Discard Unsaved',
+                        exact=True).first.click(
+                            timeout=30000)
+                elif btn == 'FANPLUS':
                     dock.locator('button', has_text='+').first.click(
                         timeout=30000)
                 else:

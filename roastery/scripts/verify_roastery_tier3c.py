@@ -600,7 +600,11 @@ def main():
 
         # CHARGE roast 2: the window finalizes into staged metrics.
         roast2 = roast1 + 1
-        write_tags([(B + '/BatchNumber', roast2)])
+        # HUNT-472 (round 67): do not write the next
+        # number onto the Complete workspace; that made
+        # it read as an unsaved finished roast and Charge
+        # refused. Charge advances the saved number to
+        # roast2 itself (HUNT-420).
         mob.wait_for_timeout(1500)
         t_charge_click = time.time()
         dock.get_by_role('button', name='Charge').click()
@@ -742,7 +746,13 @@ def main():
                              B + '/TargetDryEndSec',
                              B + '/TargetDryEndTempF', B + '/TargetFCSec',
                              B + '/TargetFCTempF', B + '/TargetDropSec',
-                             B + '/TargetDropTempF']) == legacy0)
+                             B + '/TargetDropTempF']) == legacy0,
+              (plan_json(), read_tags(
+                  [B + '/TargetChargeTempF',
+                   B + '/TargetDryEndSec',
+                   B + '/TargetDryEndTempF', B + '/TargetFCSec',
+                   B + '/TargetFCTempF', B + '/TargetDropSec',
+                   B + '/TargetDropTempF']), legacy0))
         body = desk.evaluate("document.body.textContent")
         check('reset note and 4 point count are visible',
               'Points in plan: 4' in body, body[-200:])
@@ -755,8 +765,8 @@ def main():
         # dock offers Cool and Finish; the Reset utility is
         # offered at Complete under its full label. Walk the
         # roast closed first (the window stays open through
-        # Cooling and Complete, so the discard assertion
-        # below still tests Reset itself).
+        # Cooling and Complete, and since HUNT-572 the
+        # Discard Unsaved remedy preserves it too).
         click_visible(desk, 'Cool')
         wait_tag(B + '/State', 'Cooling')
         # a click dispatched while the dock re-renders its
@@ -769,15 +779,35 @@ def main():
                     return True
                 click_visible(desk, name)
                 time.sleep(1.2)
+                # HUNT-472 (round 67): Reset at Complete
+                # with an unsaved roast refuses and arms
+                # Discard Unsaved; click it to finish.
+                if name.startswith('Reset') \
+                        and tag(B + '/State') == 'Complete':
+                    desk.evaluate("""() => {
+                    const els = [...document.querySelectorAll('button')]
+                      .filter(e => e.textContent.replace(/\\s+/g, ' ').trim()
+                        === 'Discard Unsaved' && !e.disabled);
+                    if (els.length) { els[0].click(); return true; }
+                    return false; }""")
+                    time.sleep(1.2)
             return tag(B + '/State') == state
         click_until('Finish', 'Complete')
         check('reset through its button',
               click_until('Reset / New Roast', 'Idle'))
-        check('reset discarded the window opened by roast 2 drop',
-              read_tags([BBP + '/WindowActive', BBP + '/HasMetrics',
-                         BBP + '/SampleCount']) == [False, False, 0],
-              read_tags([BBP + '/WindowActive', BBP + '/HasMetrics',
-                         BBP + '/SampleCount']))
+        # HUNT-572 (round 80): Reset at Complete refused
+        # and the Discard Unsaved remedy ran, which now
+        # preserves the between-batch window the drop
+        # opened (the staging flow's setup) instead of
+        # reset_batch clearing it. Plain reset still
+        # clears; this suite's end probe reset does.
+        _bbp = read_tags([BBP + '/WindowActive',
+                          BBP + '/HasMetrics',
+                          BBP + '/SampleCount'])
+        check('discard preserved the window opened by '
+              'roast 2 drop',
+              _bbp[0] is True and _bbp[1] is False
+              and int(_bbp[2] or 0) >= 1, _bbp)
         # Polish round 6: the ghost staged earlier in this
         # suite was never cleared (reset_batch does not clear
         # the background by design), so the restore section's
@@ -845,6 +875,12 @@ def main():
     _slots = ['[default]Roastery/PressSlots/Slot%02d' % i
               for i in range(16)]
     write_tags([(s, '') for s in _slots])
+    # Polish round 59 (HUNT-420): the probe reset above is
+    # a real reset_batch, which now advances a taken
+    # workspace number by design (1042 is taken by the
+    # seed), so write the seeded number back before the
+    # final verification, the restore section's pattern.
+    write_tags([(B + '/BatchNumber', 1042)])
     time.sleep(2)
     psql('DELETE FROM batch_events WHERE id > %d' % max_event_id)
     time.sleep(3)

@@ -169,7 +169,22 @@ def main():
             if want:
                 P.wait_until(
                     lambda w=want: P.tag(B + '/State') == w,
-                    90)
+                    20)
+                # HUNT-472 (round 67): Reset refuses an
+                # unsaved finished roast and arms Discard
+                # Unsaved; click it to finish the walk.
+                if label.startswith('Reset') \
+                        and P.tag(B + '/State') == 'Complete':
+                    try:
+                        pg.get_by_role(
+                            'button', name='Discard Unsaved',
+                            exact=True).first.click(
+                                timeout=15000)
+                    except Exception:
+                        pass
+                    P.wait_until(
+                        lambda w=want: P.tag(B + '/State') == w,
+                        90)
             else:
                 pg.wait_for_timeout(1200)
         b.close()

@@ -1,42 +1,23 @@
----
+# BW Design Group ignition-lint, required on every commit.
+# Standard declaration per the ignition-lint documentation:
+# the hook definition (entry, args, file types) comes from
+# the tool's own .pre-commit-hooks.yaml; its default args
+# point at the standard rule config in .ignition-lint-
+# precommit.json at this repo's root. Never bypass this
+# hook (no --no-verify, no SKIP=): if it fails, fix the
+# view or, only where a rule genuinely conflicts with an
+# established project rule, adjust the lint config and
+# document the deviation.
 repos:
-  - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+  - repo: https://github.com/bw-design-group/ignition-lint
+    rev: v0.6.4
     hooks:
-      - id: check-json
-      - id: trailing-whitespace
-        args: [--markdown-linebreak-ext=md]
-      - id: mixed-line-ending
-        args: [--fix=lf]
-
-  - repo: https://github.com/Lucas-C/pre-commit-hooks
-    rev: v1.5.5
-    hooks:
-      - id: remove-tabs
-        args: [--whitespaces-count, '2']
-
-  - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
-    hooks:
-      - id: shellcheck
-        files: '.*\.sh$'
-
-  - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.45.0
-    hooks:
-      - id: markdownlint
-        args:
-          - "--config=.lint/.markdownlint.json"
-          - "--ignore-path=.lint/.markdownlintignore"
-
-  - repo: https://github.com/tcort/markdown-link-check
-    rev: v3.13.7
-    hooks:
-      - id: markdown-link-check
-        files: \.md$
-
-  - repo: https://github.com/adrienverge/yamllint
-    rev: v1.37.1
-    hooks:
-      - id: yamllint
-        args: ["--config-file=.lint/.yamllint.yml", "--format=standard"]
+      - id: ign-lint
+        # --ignore-warnings keeps the tool's own severity
+        # design intact: error-severity findings block the
+        # commit, warning-severity findings stay advisory
+        # (the standard config deliberately grades e.g.
+        # property naming as warning). Without it ign-lint
+        # exits 1 on warnings alone.
+        args: ['--config=.ignition-lint-precommit.json',
+               '--ignore-warnings']

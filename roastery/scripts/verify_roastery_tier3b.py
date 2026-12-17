@@ -686,6 +686,18 @@ def main():
                     return True
                 click_visible(desk, name)
                 time.sleep(1.2)
+                # HUNT-472 (round 67): Reset at Complete
+                # with an unsaved roast refuses and arms
+                # Discard Unsaved; click it to finish.
+                if name.startswith('Reset') \
+                        and tag(B + '/State') == 'Complete':
+                    desk.evaluate("""() => {
+                    const els = [...document.querySelectorAll('button')]
+                      .filter(e => e.textContent.replace(/\\s+/g, ' ').trim()
+                        === 'Discard Unsaved' && !e.disabled);
+                    if (els.length) { els[0].click(); return true; }
+                    return false; }""")
+                    time.sleep(1.2)
             return tag(B + '/State') == state
         # Polish round 2 part A: reload recovery. If a final
         # walk step exhausts its click_until budget (the aged
@@ -718,7 +730,13 @@ def main():
         browser.close()
 
     # ---------- restore ------------------------------------------
-    write_tags([(B + '/DispBtWidth', 3), (B + '/DispBtStyle', 'solid'),
+    # Polish round 59 (HUNT-420): the final walk's Reset
+    # now advances the workspace number past the batch
+    # this suite saved (1042 is taken once saved), so the
+    # restore writes the seeded number back explicitly,
+    # the tier3c pattern.
+    write_tags([(B + '/BatchNumber', 1042),
+                (B + '/DispBtWidth', 3), (B + '/DispBtStyle', 'solid'),
                 (B + '/DispRorWidth', 2), (B + '/DispRorStyle', 'solid'),
                 (B + '/DispGhostWidth', 2), (B + '/DispGhostStyle', 'solid'),
                 (B + '/DispRorFill', False), (B + '/DispMarkerSize', 4),

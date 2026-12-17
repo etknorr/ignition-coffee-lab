@@ -66,3 +66,50 @@ ALTER TABLE batch_events
 
 CREATE UNIQUE INDEX IF NOT EXISTS batch_events_press_counter_uidx
     ON batch_events (batch_number, press_counter);
+
+-- Polish round 41: green bean stock (lite), the local take
+-- on Artisan Plus stock. One row per bean name, grams on
+-- hand; written only through the Roastery/Stock named
+-- queries from the roastery library. (Added to this file
+-- in polish round 42, HUNT-274: the DDL landed in the lab
+-- script only, so a fresh Docker database had no table
+-- and every Stock query faulted.)
+CREATE TABLE IF NOT EXISTS bean_stock (
+    bean_name   TEXT PRIMARY KEY,
+    stock_g     DOUBLE PRECISION NOT NULL DEFAULT 0,
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Polish round 43: saved blend recipes, completing the
+-- round 41 blend calculator. One row per recipe name:
+-- the blend total and the three component names and
+-- percents the calculator tags hold; written only
+-- through the Roastery/Blends named queries from the
+-- roastery library.
+CREATE TABLE IF NOT EXISTS blend_recipes (
+    recipe_name TEXT PRIMARY KEY,
+    total_g     DOUBLE PRECISION NOT NULL DEFAULT 0,
+    name1       TEXT NOT NULL DEFAULT '',
+    pct1        DOUBLE PRECISION NOT NULL DEFAULT 0,
+    name2       TEXT NOT NULL DEFAULT '',
+    pct2        DOUBLE PRECISION NOT NULL DEFAULT 0,
+    name3       TEXT NOT NULL DEFAULT '',
+    pct3        DOUBLE PRECISION NOT NULL DEFAULT 0,
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Polish round 45: roast schedule lite, a manual
+-- to-roast list. One row per planned roast (the same
+-- bean can appear more than once, so the key is a
+-- surrogate id, not the bean name): bean, target
+-- charge weight, a free note and a done flag; written
+-- only through the Roastery/Schedule named queries
+-- from the roastery library.
+CREATE TABLE IF NOT EXISTS roast_schedule (
+    id          SERIAL PRIMARY KEY,
+    bean_name   TEXT NOT NULL,
+    target_g    DOUBLE PRECISION NOT NULL DEFAULT 0,
+    note        TEXT NOT NULL DEFAULT '',
+    done        BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);

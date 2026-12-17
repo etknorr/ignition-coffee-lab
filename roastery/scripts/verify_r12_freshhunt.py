@@ -92,6 +92,20 @@ OVERFLOW_JS = """
   const clipped = [];
   document.querySelectorAll('*').forEach(el => {
     if (el.closest('.secondary-message')) return;
+    // Deliberate ellipsis truncation is the app's
+    // sanctioned treatment for long text (the stats line,
+    // the banner text, and table cells since polish round
+    // 19 HUNT-140): an element whose computed style pairs
+    // text-overflow ellipsis with overflow hidden is
+    // truncating on purpose, not clipping by accident, so
+    // it is not a clipped leaf. (Round 19 checker update;
+    // before this, the ellipsized bean names in the Log
+    // table failed this check at 360px.)
+    if (el.children.length === 0) {
+      const cs = getComputedStyle(el);
+      if (cs.textOverflow === 'ellipsis' &&
+          cs.overflow === 'hidden') return;
+    }
     if (el.children.length === 0 && el.offsetParent !== null) {
       if (el.scrollWidth > el.clientWidth + 1) {
         const t = (el.textContent || '').trim().slice(0, 40);
@@ -153,7 +167,8 @@ def extract_fns(path, names, extra=None):
         if isinstance(n, ast.Assign) and any(
                 isinstance(t, ast.Name) and t.id in (
                     'AXIS_GRID_STEP_SEC', 'COMPARE_ALIGN_LABELS',
-                    'COMPARE_ALIGN_EVENTS')
+                    'COMPARE_ALIGN_EVENTS', 'ROR_CHART_MAX_F',
+                    'COMPARE_ROR_CHART_MAX_F')
                 for t in n.targets):
             exec(compile(ast.Module(body=[n], type_ignores=[]),
                          path, 'exec'), ns)
@@ -189,13 +204,20 @@ def _slot_data():
 def static_compare_fallback():
     """HUNT-84: align_compare_slots must name each slot
     lacking the align event exactly once in fallbacks."""
-    cns = extract_fns(CORE, ['grid_bucket'])
+    cns = extract_fns(CORE, ['grid_bucket', 'chart_ror'])
 
     class CoreStub(object):
         pass
 
     cs = CoreStub()
     cs.grid_bucket = staticmethod(cns['grid_bucket'])
+    # HUNT-160 (round 21): align_compare_slots clamps the
+    # placed RoR through core.chart_ror against the
+    # compare axis max; the stub must carry both.
+    cs.chart_ror = staticmethod(cns['chart_ror'])
+    cs.COMPARE_ROR_CHART_MAX_F = cns[
+        'COMPARE_ROR_CHART_MAX_F']
+    cs.ROR_CHART_MAX_F = cns['ROR_CHART_MAX_F']
     ns = extract_fns(BATCHES, ['align_compare_slots'],
                      extra={'core': cs})
     fn = ns['align_compare_slots']
@@ -333,7 +355,11 @@ def static_new_roast_reuse():
     of bumping again on a re-delivered press."""
     src = open(BATCHES).read()
     i = src.index('def new_roast')
-    seg = src[i:i + 1500]
+    # Polish round 59: the HUNT-421 guard and its docstring
+    # pushed the number rule past the old 1500 char window;
+    # the pin reads the whole function body now.
+    j = src.index('\ndef ', i + 1)
+    seg = src[i:j]
     check('HUNT-86 new_roast reuses a number above max_db',
           'int(cur) > max_db' in seg, seg[:200])
     check('HUNT-86 new_roast keeps the untaken number',
@@ -439,7 +465,7 @@ def drop_clear_live(pw):
                         timezone_id='America/Denver')
     pg = R5.open_page(ctx, '/log')
     pg.wait_for_timeout(1500)
-    pg.get_by_role('button', name='New Batch').first.click(
+    pg.get_by_role('button', name='Add Past Batch').first.click(
         timeout=20000)
     pg.wait_for_timeout(4000)
     form = pg.locator('[data-component="ia.input.form"]')

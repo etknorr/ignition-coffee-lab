@@ -42,6 +42,61 @@
    here, keyed to the same class name. */
 .psc-roast-hidden { display: none !important; }
 
+/* Reserved slots (polish round 35, HUNT-245): the Roast
+   page's alarm banner and prompt strip carry fixed slots
+   (38px and 56px flex bases), but hiding them with
+   roast-hidden collapsed the slot, so a banner appearing
+   mid roast pushed the chart and every control below it
+   down by the slot height. Their inactive state now uses
+   this class instead: the box stays in the flow, the
+   paint goes, and the banner background bindings already
+   paint transparent while inactive. Appearance and
+   clearing now move nothing. */
+.psc-roast-reserve { visibility: hidden !important; }
+
+/* Banner overlays (polish round 43, HUNT-288): Eric's
+   verdict on the reserved slots was that 94px of dead
+   space between the HUD and the chart is a meaningless
+   waste, however stable it is. The banners now leave
+   the flow entirely: the strips position absolutely
+   over the top of the page content (the page roots
+   carry roast-app and become the offset parents), so
+   inactive they occupy nothing at all, and active
+   they float at their old heights (alarm 38px, prompt
+   56px) without pushing the chart or any control by a
+   single pixel. Appearance and clearing still move
+   nothing; there is simply no slot left to see. The
+   desktop strips start below the 66px app header; the
+   mobile strips start below the 54px HUD dock (alarm
+   54, prompt 54 + 38 = 92), measured live: anchored at
+   the page top they covered the HUD and sat inside the
+   toast band, which the polish3 toast check caught.
+   If a future round changes the header or HUD height,
+   these tops change with it. */
+.psc-roast-app { position: relative; }
+.psc-roast-overlay-alarm-sm { position: absolute;
+  top: 54px; left: 0; right: 0; height: 38px; z-index: 40;
+  pointer-events: none; }
+.psc-roast-overlay-prompt-sm { position: absolute;
+  top: 92px; left: 0; right: 0; height: 56px;
+  z-index: 40; pointer-events: none; }
+.psc-roast-overlay-alarm-lg { position: absolute;
+  top: 66px; left: 0; right: 0; height: 38px;
+  z-index: 40; pointer-events: none; }
+.psc-roast-overlay-prompt-lg { position: absolute;
+  top: 104px; left: 0; right: 0; height: 56px;
+  z-index: 40; pointer-events: none; }
+
+/* The strips are informational: they must never block
+   a click meant for the content floating under them
+   (the battery's desktop New Roast click died on the
+   active prompt strip within the hour). The one
+   interactive element, the prompt's Dismiss button,
+   takes its pointer events back. */
+.psc-roast-overlay-prompt-sm button,
+.psc-roast-overlay-prompt-lg button {
+  pointer-events: auto; }
+
 /* Statistics summary line (Tier 3 item 19): single line, never
    wraps, truncates with an ellipsis instead of pushing the
    layout at 360px (the class compiler carries these text
@@ -63,6 +118,71 @@
    actually shrink below its content size. */
 .psc-roast-banner-text { white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; min-width: 0; }
+
+/* Label truncation (polish round 20, HUNT-152 and HUNT-150):
+   a Perspective label renders its text in a child span, and
+   the span is the box the text actually overflows. The
+   ellipsis trio on the label root alone never paints: the
+   root clips the span's box and the glyph is never drawn
+   (the banner hard cut mid sentence at 360px with a long
+   alarm set, measured live). The span itself needs
+   overflow hidden with the ellipsis so its own text
+   truncates with the glyph. The banner rule and the
+   composable roast-ellipsis class (the desktop chart head
+   ghost chip) share the treatment. */
+.psc-roast-banner-text > span { overflow: hidden;
+  text-overflow: ellipsis; }
+.psc-roast-ellipsis { min-width: 0; }
+.psc-roast-ellipsis > span { overflow: hidden;
+  text-overflow: ellipsis; }
+
+/* Label truncation, second sweep (polish round 21,
+   HUNT-159 and HUNT-161): two more labels carried the
+   ellipsis trio on the root only and hard cut their text
+   mid glyph. The phase stats line (BatchDetail and under
+   the Roast chart) clipped the last character of the DTR
+   figure at 360px once Development reached two digit
+   minutes (span scrollWidth 289 against a 286px box, the
+   final % sliced with no glyph painted), and the desktop
+   app bar batch chip cut a very long bean name mid word
+   at 1024px (span 1235 against 980). Same span treatment:
+   the text truncates with the glyph instead. */
+.psc-roast-stats-line > span { overflow: hidden;
+  text-overflow: ellipsis; }
+.psc-roast-chip > span { overflow: hidden;
+  text-overflow: ellipsis; }
+
+/* Dropdown option truncation (polish round 20, HUNT-153):
+   Perspective's own option rule sets white-space nowrap and
+   text-overflow ellipsis on .ia_dropdown__option but leaves
+   overflow visible, so a long option (a 97 character batch
+   name in the Compare picker) hard cut mid word with no
+   glyph. overflow hidden completes the trio Perspective
+   started; the option box and list geometry are unchanged. */
+.ia_dropdown__option { overflow: hidden; }
+
+/* Table cell text (polish round 19, HUNT-140): a Perspective
+   table cell renders its text in a .content div inside
+   .ia_table__cell, and nothing stopped a long value from
+   wrapping: a 90 character bean name in the Log table's
+   68px phone Bean column wrapped onto eleven lines and the
+   row grew from its configured 40px to a measured 209px,
+   squeezing every other column on the row (DOM probe,
+   2026-11-25). Cell text now stays on one line and
+   truncates with an ellipsis, the same treatment as the
+   stats line and the banner text above. display block is
+   what makes the ellipsis render: the default flex
+   .content wraps its text in an anonymous flex item, which
+   clips without ellipsizing (measured live: flex kept
+   clipped at "Ethiopia Y", block renders "Ethiopia...").
+   Scoped to the two roast table classes, which between
+   them cover every table in the app, and no table cell in
+   the app renders a subview, so block is safe there. The
+   full value stays one tap away on the detail page. */
+.psc-roast-table .ia_table__cell .content,
+.psc-roast-table-sm .ia_table__cell .content {
+  display: block; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }
 
 /* Phase bar segments size by percentage widths that must sum
    to the bar. Two sizing traps, both proven at 360px on
@@ -160,6 +280,23 @@
    so the floor lives here, next to the compact 28px floor. */
 .psc-roast-note-success { min-height: 18px; }
 
+/* HUNT-338 (polish round 49): the BatchEdit note's error
+   kind reserves the same line (the class compiler strips
+   min-height from the roast-note-error style class too),
+   and the editor note wrapper reserves it in every kind,
+   so a note appearing never shifts the editor footer. */
+.psc-roast-note-error { min-height: 18px; }
+.psc-roast-note-editor { min-height: 18px; }
+
+/* HUNT-336 (polish round 49): banner buttons never wrap
+   their text or shrink: at 320px the delete confirm
+   banner's Confirm Delete wrapped to two lines ('Confirm'
+   over 'Delete') and grew the banner. The banner label
+   takes the squeeze instead (it ellipsizes, the
+   roast-banner-text rule). */
+.psc-roast-banner .psc-roast-btn { white-space: nowrap;
+  flex-shrink: 0; }
+
 /* Gear buttons keep a square 40px footprint in headers and
    the HUD. */
 .psc-roast-gear-btn { min-height: 40px; }
@@ -171,6 +308,76 @@
    both fit at 360px. */
 .psc-roast-hud { gap: 2px !important; padding: 3px 4px !important; }
 .psc-roast-hud-field { padding-left: 4px !important; }
+
+/* HUNT-269 (polish round 40): the Phase tile is the HUD's
+   one growing field and its content is the phase label, so
+   the tile's width followed the widest label it had shown:
+   "Development" measured 87px at 360px in Dark, but
+   "Second Crack" is wider, so at SC Start the tile widened
+   and the gear and probe buttons behind it shifted right
+   for the rest of the roast. The tile now reserves the
+   widest label in every state, the HUNT-265 pattern; the
+   reservation lives here because the style class compiler
+   drops minWidth. The reserved width is 92px (border-box):
+   the phase value renders in a generic monospace at 12px,
+   whose advance varies with the session's font fallback
+   (one hunt session measured the Second Crack tile at
+   89px, another at 92px), so the reservation covers the
+   widest measured rendering, and max-width caps it so the
+   tile can never outgrow the reservation in a wider font
+   session (the value takes the sanctioned ellipsis if a
+   font ever exceeds it). Below 360 the round 32
+   rules size the tile from the tightened 11px phase
+   font, where Second Crack already fits the absorbed
+   width (measured: no movement at 320 in either theme),
+   so the reservation steps aside there and the 320px
+   geometry is unchanged.
+   Correction within the round, caught by the battery
+   (verify_r33_freshhunt and verify_r34_freshhunt inner
+   scroller checks): the reservation alone consumed the
+   row's slack, and in a wide font session the HUD row
+   measured 365px at a 360px viewport (children 343px,
+   gaps 14px, padding 8px), an inner horizontal scroller
+   on the Roast, Compare and Detail pages. The phone band
+   below wins the space back from the row's gaps and side
+   padding (11px), reusing the exact values the round 32
+   sub-360 rules already set, so the row fits with the
+   reservation in every measured font session: 354px in
+   the widest, and the 320px geometry is unchanged.
+   Polish round 50 (HUNT-346) trims the band further
+   (gaps to 0, side padding to 1px, 9px more) toward the
+   clock tile's three digit minute reservation; the
+   sub-360 band keeps the values above, so the 320px
+   geometry is still unchanged. */
+.psc-roast-hud-phase { min-width: 92px; max-width: 92px; }
+@media (max-width: 599.98px) {
+  .psc-roast-hud { gap: 0px !important;
+    padding: 3px 1px !important; }
+}
+
+/* HUNT-346 (polish round 50): the Clock tile's 52px basis
+   fits a two digit minute clock ('59:59'), but a roast
+   that runs past 99:59 grows a third minute digit
+   ('153:03'), and the value ellipsized to '153:0' in the
+   HUD while the same reading rendered whole in the stats
+   line. The tile's basis is 66px in the view (measured on
+   the live image: the six character clock needs a 61px
+   label box, exactly what the 66px tile leaves), and the
+   min/max pair here guards the reservation against a
+   future basis edit, the HUNT-269 pattern. The 14px is
+   funded inside the row: the Ror basis gives back 2px
+   and the state pill 3px in the view, and the phone
+   band above gives back 9px (gaps 1px to 0, side
+   padding 2px to 1px; the sub 360 band below keeps its
+   own values, so the 320px geometry is unchanged). The
+   Bean basis is not a funding source: at 42px its
+   'BEAN F' caption wraps, the original HUNT-106 defect,
+   as the round 50 battery's r14_ui run proved when an
+   earlier draft of this fix tried it. Below 360 the
+   round 32 rules already size the field from its
+   tightened 14px font, so the min steps aside there
+   exactly as the Phase one does. */
+.psc-roast-hud-clock { min-width: 66px; max-width: 66px; }
 
 /* ---- polish round 9: compare row caption gap (item 8) ------------
    The Log compare row mixes bare batch pickers with one
@@ -219,9 +426,147 @@
    monospace). At phone widths the HUD values drop to 15px,
    which needs about 45px and leaves room. Desktop keeps
    16px. The phase value is unaffected: its tile grows to fit
-   ("Development" and "Second Crack" both measure exact). */
-@media (max-width: 560px) {
+   ("Development" and "Second Crack" both measure exact).
+   Polish round 26 (HUNT-194): the 15px step stopped at
+   560px, but the tiles keep their fixed bases at every
+   width under 900 (the Phase tile absorbs the extra room),
+   so from 600 to 850px the clock leaf was still 47px wide
+   while its 16px glyphs need 50px, and the last digit was
+   bisected by the Phase divider in both themes (measured
+   scrollWidth 50 against clientWidth 47). The HUD only
+   exists below 900px (the dock hides at 900 and up), so
+   the 15px value size now covers the HUD's whole range;
+   at 560 and below nothing changes. */
+@media (max-width: 899.98px) {
   .psc-roast-hud-value { font-size: 15px !important; } }
+
+/* ---- polish round 32: the 320px floor (HUNT-222) -------------
+   Eric, 2026-11-28: "It could be this narrow, must be
+   dynamic." 320px (small Android phones, foldable cover
+   screens) is a standard width from this round on. The
+   HUD row is exactly full at 360px, so at 320 the gear
+   button sat at x 305 with its right edge at 336 and
+   was clipped by half in the Idle state (the Phase
+   tile's "Pre-charge" is the widest readout; mid-roast
+   the shorter phase names left room). Below 360 the
+   bar tightens the same way it did for 360 in phase 2:
+   gaps, side padding and field padding shrink first,
+   then the value, phase and pill sizes step down 1px
+   and the gear's side padding narrows. One more piece
+   is mechanical: the flex runtime pins every HUD child
+   at a fixed flex basis measured from the style class
+   sizes (the pill at 80px, the Bean tile at 48px), so
+   the row cannot shrink on its own however small the
+   fonts get. Below 360 the tiles' bases go back to
+   auto, so they size from the tightened sizes above,
+   the Phase tile keeps its grow role and absorbs what
+   is left, and the pill takes a fixed 72px, which
+   still fits its longest state word ("Roasting") at
+   11px. Nothing wraps, nothing ellipsizes: every
+   readout keeps its full text, the gear renders whole
+   inside the viewport, and at 360 and above nothing
+   changes. */
+@media (max-width: 359.98px) {
+  .psc-roast-hud { gap: 1px !important;
+    padding: 3px 2px !important; }
+  .psc-roast-hud-field { padding-left: 2px !important;
+    flex-basis: auto !important; }
+  .psc-roast-hud-phase { min-width: 0; }
+  .psc-roast-hud-clock { min-width: 0; }
+  .psc-roast-hud-value { font-size: 14px !important; }
+  .psc-roast-hud-value-phase { font-size: 11px !important; }
+  .psc-roast-hud-cap { font-size: 9px !important; }
+  .psc-roast-pill { font-size: 11px !important;
+    padding: 4px 6px !important;
+    flex-basis: 72px !important; }
+  .psc-roast-gear-btn { padding: 6px 4px !important; } }
+
+/* ---- polish round 32: 320px page chrome (HUNT-223) -----------
+   The same floor one level down: the content column
+   carries 20px side padding and the cards 16px, a
+   72px frame that the 360px layouts were precision
+   fit inside (every phone table's column sum equals
+   its content width exactly at 360: the Log phone
+   table is 284px in a 284px card). At 320 the frame
+   leaves 244px, so the Log, phase analysis, events
+   and target plan tables all gained an inner
+   horizontal scroll (284/266/250/272 against 244),
+   the control dock's stepper rows (two 58px buttons
+   and a 44px value, 160px) overflowed their 150px
+   halves by 5px, and the big bean temp readout
+   ("392.0" at 30px) clipped 4px in its tile. Below
+   360 the frame narrows instead: content padding
+   20px to 8px and card padding 16px to 8px widen
+   every container by 40px, which covers the widest
+   table with room to spare and widens the tiles and
+   dock halves with it, and the stepper buttons take
+   a 50px basis (row 144px) so the dock fits even
+   where the frame does not reach. No content moves
+   or shrinks; at 360 and above nothing changes. */
+@media (max-width: 359.98px) {
+  .psc-roast-content { padding-left: 8px !important;
+    padding-right: 8px !important; }
+  .psc-roast-card, .psc-roast-card-sm {
+    padding-left: 8px !important;
+    padding-right: 8px !important; }
+  .psc-roast-btn-step-lg { flex-basis: 50px !important; } }
+
+/* ---- polish round 33: unbroken tokens (HUNT-229, HUNT-230) --
+   The wrapping text surfaces had no protection against a
+   long unbroken token: a bean name pasted as one token
+   (a SKU string, a file name) wraps at its spaces, then
+   the token itself runs past the card edge and is cut
+   off mid-run with its remainder nowhere visible, and
+   the surface's card gains an inner horizontal scroll
+   from the token's min-content width. Proven on the
+   Compare caption (a roast-note: the token clipped at
+   856px of scroll width in a 286px card, the Batches
+   panel card scrolling 864 against 302 at 320px) and
+   on the BatchDetail title (a roast-title-sm: 1498
+   against 304). overflow-wrap: anywhere lets the token
+   break like the rest of the prose, so the full text
+   stays readable and the min-content width collapses,
+   which removes the inner scroll with it. Spaced names
+   wrap exactly as before, and the surfaces that
+   ellipsize (table cells, metadata values, dropdowns)
+   are different classes and are untouched. */
+.psc-roast-note, .psc-roast-title-sm {
+  overflow-wrap: anywhere; }
+
+/* ---- polish round 47: the detail title bound (HUNT-312) --
+   The BatchDetail title is the one prose surface whose
+   text is unbounded user data with no bound of its own:
+   the round 33 wrap rule kept a long bean name fully
+   readable, but a 500 character name wrapped the title
+   to some 25 lines at 320px (19 at 360), filled the
+   whole first screen and pushed Use as Ghost, Roast
+   Again and Edit below the fold, while every other
+   surface that shows the name (the Log tables, the
+   stock and schedule cards) ellipsizes it. The title
+   now composes roast-ellipsis (the HUNT-150 treatment:
+   the trio on the root, the child span rule above
+   paints the glyph) and truncates on one line; the
+   full name stays readable in the metadata card on
+   the same page. No new CSS: the span rule the banner
+   and the stats line already use covers it. */
+
+/* ---- polish round 34: unbroken tokens (HUNT-236) -------
+   The Roast page Batch Metadata card measured its Bean
+   value (a roast-value) at 1070 px of scroll width in a
+   143 px column for a bean name dominated by one
+   unbroken token, textOverflow clip, and the metadata
+   row became an inner horizontal scroller: the round 33
+   wrap rule covered the prose surfaces (roast-note,
+   roast-title-sm) but the card's value text never got
+   it. overflow-wrap: anywhere lets the token break
+   inside the column like the prose surfaces, so the
+   full name stays readable and the row's min-content
+   collapse removes the inner scroll. Spaced names wrap
+   exactly as before, and the ellipsizing surfaces
+   (table cells, dropdowns, the detail metadata values)
+   are different classes and are untouched. */
+.psc-roast-value {
+  overflow-wrap: anywhere; }
 
 /* ---- polish round 2: phone column sets (HUNT-13) ------------
    The three wide tables (Log, Alarms, Phase Analysis) ship in
@@ -280,9 +625,57 @@
    the repeater instance floors in Views/Controls and
    Views/ControlDock, which give every dock button a slot
    wide enough for the standard labels at this size. */
+/* ---- polish round 44, HUNT-293 ------------------------
+   The percentage bases in the dock transform fixed the
+   widths, but the phase buttons still halved in HEIGHT
+   when a named custom added a second row: the repeater
+   reserves 96px (HUNT-260) and its flex lines split the
+   box, so one row stretched to 96 and two rows landed
+   near 48 each. The dock button height is now pinned
+   at 44px: a lone row sits at the top of the
+   reservation at the same height it has in two rows,
+   and two rows plus the 8px gap fill the 96px
+   reservation exactly. A fixed button's full rect is
+   count-invariant now. */
 .psc-roast-btn-dock, .psc-roast-btn-dock-lead {
   white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; min-width: 0; height: 44px; }
+
+/* ---- polish round 18: dock button text element (HUNT-133) --
+   The HUNT-39 rule above styles the button root, but a
+   Perspective button renders its label in an inner .text
+   element inside a centering flex wrapper, and that element
+   sizes to its content: a long custom event name (38 chars,
+   about 250px of text) overflowed its 134px dock slot and
+   the button's overflow hidden clipped it at BOTH ends
+   (the button read "heckpoint Number On"), so the stamp's
+   own button was unreadable mid-roast while the event tile
+   and chart handled the same name fine. The text element
+   itself now takes the nowrap and ellipsis treatment and
+   may shrink below its content size, so a long name
+   truncates at the end with an ellipsis and its beginning
+   stays readable. Standard labels already fit and are
+   untouched. */
+.psc-roast-btn-dock .text, .psc-roast-btn-dock-lead .text {
+  white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; min-width: 0; }
+
+/* ---- polish round 38, HUNT-260 --------------------------
+   The dock actions repeater (Views/Controls in the page
+   and Views/ControlDock in the phone dock) holds one row
+   of buttons outside a roast (Charge alone, Cool/Finish,
+   Charge/Reset) and two rows while Roasting (the phase
+   action, Drop when offered, and up to four customs), so
+   its box grew from 49px to 96px at Charge and shrank
+   back at Drop: the steppers and everything below the
+   Controls card shifted 47px in the scroll content, and
+   the dock's own buttons rode 47px up the screen. The
+   repeater now reserves the two row height at all times
+   (the roast-dock-repeater class carries the same
+   minHeight; this rule is the guarantee, the HUNT-245
+   pattern). Nothing inside or below either repeater
+   moves when a roast starts or ends. */
+.psc-roast-dock-repeater { min-height: 96px; }
 
 /* ---- polish round 5, HUNT-43 --------------------------------------
    The New Roast utility button is not a dock button, so the
@@ -316,7 +709,19 @@
    Roaster Controls and the pill color still codes the mode
    (gray, red, blue). The nowrap pins it to one line so a
    future longer mode value cannot wrap it again. */
-.psc-roast-mode-pill { white-space: nowrap; }
+.psc-roast-mode-pill { white-space: nowrap; min-width: 55px; text-align: center; }
+
+/* HUNT-265 (polish round 39): the min-width above reserves
+   the pill at its widest label (Roast, 55px). The pill text
+   is the Mode tag (Off 41px, Roast 55px, Cool 48px) and the
+   Controls HeadRow's natural width exactly equaled its
+   container at Off, so the pill's growth in Roast mode
+   shrank the heading and the New Roast button (the button
+   moved at Charge and again at Cool). With the reservation
+   the header geometry is the Roast geometry in every mode.
+   The reservation lives here, not in the style class: the
+   Perspective style class compiler drops minWidth (the
+   computed value stayed 0px with it in style.json). */
 
 /* ---- polish round 6: unnamed custom event cells (HUNT-47) --------
    An unnamed custom slot has no button and no name, so its
