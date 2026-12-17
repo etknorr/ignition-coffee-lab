@@ -15,6 +15,16 @@ sys.path.insert(0, '/home/hatch/workspace/ignition-lab')
 from playwright.sync_api import sync_playwright
 import verify_roastery_polish2 as P
 
+FAILS = []
+
+
+def check(name, cond, detail=''):
+    print(('PASS ' if cond else 'FAIL ') + name,
+          '' if cond else str(detail)[:300], flush=True)
+    if not cond:
+        FAILS.append(name)
+
+
 BASE = P.BASE
 SHOTS = P.SHOTS
 B = P.B
@@ -121,6 +131,13 @@ def main():
           return out;
         }""")
         print('settings content probe:', geo, flush=True)
+        check('settings sections render at 360px',
+              geo['hasDisplay'] and geo['hasAlarms']
+              and geo['hasCustom'] and geo['hasRor'], geo)
+        check('settings tables do not overflow their '
+              'containers',
+              all(t['sw'] <= t['cw'] + 1
+                  for t in geo['tables']), geo['tables'])
         mob.close()
         desk = browser.new_context(
             viewport={'width': 1360, 'height': 900},
@@ -148,6 +165,8 @@ def main():
             25)
         print('PressEvents wrote the Charge row:', bool(ok),
               flush=True)
+        check('PressEvents wrote the Charge row',
+              bool(ok))
         P.probe('reset')
         P.wait_until(lambda: P.tag(B + '/State') == 'Idle', 30)
         P.drain_pending()
@@ -158,6 +177,8 @@ def main():
            int(P.psql('SELECT COUNT(*) FROM batch_series')),
            int(P.psql('SELECT COUNT(*) FROM batch_events')))
     print('final counts:', end, flush=True)
+    check('final counts are the clean baseline',
+          end == (7, 101, 0), end)
     print('final tags: State=%s Batch=%s Fan=%s Heat=%s '
           'Theme=%s Fmt=%s Periscope=%s Seeking=%s Pause=%s '
           'SlotsCleared=%s' % (
@@ -173,7 +194,9 @@ def main():
                             'Slot%02d' % i) for i in range(16))),
           flush=True)
     print('PART E DONE', flush=True)
+    print('FAILS:', FAILS, flush=True)
 
 
 if __name__ == '__main__':
     main()
+    sys.exit(1 if FAILS else 0)

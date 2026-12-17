@@ -11,7 +11,7 @@
       "binding": {
         "type": "expr",
         "config": {
-          "expression": "if(({[default]Roastery/CurrentBatch/DropTime} != null && ({[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling' || {[default]Roastery/CurrentBatch/State} = 'Complete')), numberFormat(floor((now() - {[default]Roastery/CurrentBatch/DropTime}) / 60000), '00') + ':' + numberFormat(floor(((now() - {[default]Roastery/CurrentBatch/DropTime}) / 1000) % 60), '00'), if({[default]Roastery/CurrentBatch/State} = 'Roasting', numberFormat(floor((now() - {[default]Roastery/CurrentBatch/StartTime}) / 60000), '00') + ':' + numberFormat(floor(((now() - {[default]Roastery/CurrentBatch/StartTime}) / 1000) % 60), '00'), '00:00'))"
+          "expression": "if(({[default]Roastery/CurrentBatch/DropTime} != null && ({[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling' || {[default]Roastery/CurrentBatch/State} = 'Complete')), numberFormat(floor((now(1000) - {[default]Roastery/CurrentBatch/DropTime}) / 60000), '00') + ':' + numberFormat(floor(((now(1000) - {[default]Roastery/CurrentBatch/DropTime}) / 1000) % 60), '00'), if({[default]Roastery/CurrentBatch/State} = 'Roasting', numberFormat(floor((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 60000), '00') + ':' + numberFormat(floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000) % 60), '00'), '00:00'))"
         }
       }
     },
@@ -84,7 +84,7 @@
         "position": {
           "grow": 0,
           "shrink": 0,
-          "basis": "80px"
+          "basis": "77px"
         },
         "propConfig": {
           "props.text": {
@@ -256,7 +256,7 @@
         "position": {
           "grow": 0,
           "shrink": 0,
-          "basis": "36px"
+          "basis": "34px"
         }
       },
       {
@@ -267,7 +267,7 @@
         "props": {
           "direction": "column",
           "style": {
-            "classes": "roast-hud-field"
+            "classes": "roast-hud-field roast-hud-clock"
           }
         },
         "children": [
@@ -319,7 +319,7 @@
         "position": {
           "grow": 0,
           "shrink": 0,
-          "basis": "52px"
+          "basis": "66px"
         }
       },
       {
@@ -330,7 +330,7 @@
         "props": {
           "direction": "column",
           "style": {
-            "classes": "roast-hud-field"
+            "classes": "roast-hud-field roast-hud-phase"
           }
         },
         "children": [

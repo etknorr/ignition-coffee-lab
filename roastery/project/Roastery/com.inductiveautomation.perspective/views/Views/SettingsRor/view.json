@@ -38,7 +38,7 @@
           "name": "RorSectionDesc"
         },
         "props": {
-          "text": "Artisan parameters, applied live by the one library implementation (roastery.core.compute_ror_series) and re-applied to saved batches when they are loaded as a detail or a ghost. Defaults are Artisan 5.0.0 defaults: span 20 s, curve filter 1, delta filter 3, smooth spikes on, clip -18 to 81 F/min.",
+          "text": "Artisan parameters. The span and filters apply live and to saved batches; smooth spikes and the clip apply to saved batches, ghosts and compare only. Saved batches are re-checked with these settings when they are loaded as a detail or a ghost. Defaults are Artisan 5.0.0 defaults: span 20 s, curve filter 1, delta filter 3, smooth spikes on, clip -18 to 81 F/min.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -314,7 +314,7 @@
                   "name": "SpikesFieldCap"
                 },
                 "props": {
-                  "text": "Smooth spikes (median, saved)",
+                  "text": "Smooth spikes (median, saved batches only)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
@@ -500,7 +500,7 @@
                   "name": "ClipLoFieldCap"
                 },
                 "props": {
-                  "text": "Clip low (F/min)",
+                  "text": "Clip low, saved (F/min)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
@@ -557,7 +557,7 @@
                   "name": "ClipHiFieldCap"
                 },
                 "props": {
-                  "text": "Clip high (F/min)",
+                  "text": "Clip high, saved (F/min)",
                   "style": {
                     "classes": "roast-form-caption"
                   }

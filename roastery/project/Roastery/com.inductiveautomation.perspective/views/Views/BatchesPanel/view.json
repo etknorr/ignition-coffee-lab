@@ -11,7 +11,22 @@
     "compareDs": null,
     "compareCaption": "Pick up to three batches and press Compare.",
     "showAllCols": false,
-    "compareRefLines": []
+    "compareRefLines": [],
+    "stockDs": null,
+    "stockNote": "Set, add to, or remove stock for the bean named in the editor row.",
+    "schedDs": null,
+    "schedNote": "Add a bean to the list, then select a row to roast it, check it off, or remove it.",
+    "schedSelId": 0,
+    "schedSelLabel": "",
+    "batchesCount": 0,
+    "filterText": "",
+    "batchesShown": 0,
+    "stockCount": 0,
+    "schedCount": 0,
+    "schedSelDone": false,
+    "backupNote": "Back up the whole log to one file, or stage a backup file and restore it.",
+    "backupText": "",
+    "backupName": ""
   },
   "params": {},
   "propConfig": {},
@@ -45,6 +60,60 @@
     },
     "children": [
       {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "FilterRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "FilterCap"
+            },
+            "props": {
+              "text": "Filter",
+              "style": {
+                "classes": "roast-caption"
+              }
+            }
+          },
+          {
+            "type": "ia.input.text-field",
+            "meta": {
+              "name": "BatchFilterIn"
+            },
+            "props": {
+              "text": "",
+              "placeholder": "Bean name or batch number",
+              "deferUpdates": false,
+              "style": {
+                "classes": "roast-input"
+              }
+            },
+            "propConfig": {
+              "props.text": {
+                "onChange": {
+                  "enabled": true,
+                  "script": "\timport roastery.batches\n\troastery.batches.filter_text_changed(self, currentValue.value)\n"
+                }
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "160px"
+            }
+          }
+        ]
+      },
+      {
         "type": "ia.display.table",
         "meta": {
           "name": "BatchTable"
@@ -54,6 +123,7 @@
           "columns": [
             {
               "field": "batch_number",
+              "sortable": true,
               "header": {
                 "title": "Batch"
               },
@@ -61,15 +131,17 @@
             },
             {
               "field": "roast_start",
+              "sortable": true,
               "header": {
                 "title": "Date"
               },
               "width": 132,
               "render": "date",
-              "dateFormat": "MM-DD h:mm a"
+              "dateFormat": "MM-DD-YY h:mm a"
             },
             {
               "field": "bean_name",
+              "sortable": true,
               "header": {
                 "title": "Bean"
               },
@@ -77,6 +149,7 @@
             },
             {
               "field": "drop_temp_f",
+              "sortable": true,
               "header": {
                 "title": "Drop (F)"
               },
@@ -84,6 +157,7 @@
             },
             {
               "field": "total_sec",
+              "sortable": true,
               "header": {
                 "title": "Total (s)"
               },
@@ -91,6 +165,7 @@
             },
             {
               "field": "dtr_pct",
+              "sortable": true,
               "header": {
                 "title": "DTR %"
               },
@@ -98,6 +173,7 @@
             },
             {
               "field": "roast_degree",
+              "sortable": true,
               "header": {
                 "title": "Degree"
               },
@@ -105,6 +181,7 @@
             },
             {
               "field": "id",
+              "sortable": true,
               "header": {
                 "title": "ID"
               },
@@ -142,7 +219,13 @@
                 },
                 "designerUseLimit": true,
                 "bypassCache": false
-              }
+              },
+              "transforms": [
+                {
+                  "type": "script",
+                  "code": "\timport roastery.batches\n\treturn roastery.batches.filter_batches_dataset(self, value)\n"
+                }
+              ]
             }
           }
         },
@@ -161,6 +244,28 @@
           "grow": 0,
           "shrink": 0,
           "basis": "430px"
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "BatchEmptyLabel"
+        },
+        "props": {
+          "text": "No batches yet. Save a roast or import an .alog file to add one.",
+          "style": {
+            "classes": "roast-note-sm roast-cols-full"
+          }
+        },
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.batchesCount} = 0, 'roast-note-sm roast-cols-full', 'roast-note-sm roast-cols-full roast-hidden')"
+              }
+            }
+          }
         }
       },
       {
@@ -234,33 +339,37 @@
               "columns": [
                 {
                   "field": "batch_number",
+                  "sortable": true,
                   "header": {
                     "title": "Batch"
                   },
-                  "width": 54
+                  "width": 50
                 },
                 {
                   "field": "roast_start",
+                  "sortable": true,
                   "header": {
                     "title": "Date"
                   },
-                  "width": 100,
+                  "width": 94,
                   "render": "date",
-                  "dateFormat": "MM-DD h:mm a"
+                  "dateFormat": "MM-DD-YY h:mm a"
                 },
                 {
                   "field": "bean_name",
+                  "sortable": true,
                   "header": {
                     "title": "Bean"
                   },
-                  "width": 68
+                  "width": 64
                 },
                 {
                   "field": "drop_temp_f",
+                  "sortable": true,
                   "header": {
                     "title": "Drop (F)"
                   },
-                  "width": 62
+                  "width": 60
                 }
               ],
               "pager": {
@@ -293,7 +402,13 @@
                     },
                     "designerUseLimit": true,
                     "bypassCache": false
-                  }
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.batches\n\treturn roastery.batches.filter_batches_dataset(self, value)\n"
+                    }
+                  ]
                 }
               },
               "props.style.classes": {
@@ -332,6 +447,7 @@
               "columns": [
                 {
                   "field": "batch_number",
+                  "sortable": true,
                   "header": {
                     "title": "Batch"
                   },
@@ -339,15 +455,17 @@
                 },
                 {
                   "field": "roast_start",
+                  "sortable": true,
                   "header": {
                     "title": "Date"
                   },
                   "width": 132,
                   "render": "date",
-                  "dateFormat": "MM-DD h:mm a"
+                  "dateFormat": "MM-DD-YY h:mm a"
                 },
                 {
                   "field": "bean_name",
+                  "sortable": true,
                   "header": {
                     "title": "Bean"
                   },
@@ -355,6 +473,7 @@
                 },
                 {
                   "field": "drop_temp_f",
+                  "sortable": true,
                   "header": {
                     "title": "Drop (F)"
                   },
@@ -362,6 +481,7 @@
                 },
                 {
                   "field": "total_sec",
+                  "sortable": true,
                   "header": {
                     "title": "Total (s)"
                   },
@@ -369,6 +489,7 @@
                 },
                 {
                   "field": "dtr_pct",
+                  "sortable": true,
                   "header": {
                     "title": "DTR %"
                   },
@@ -376,6 +497,7 @@
                 },
                 {
                   "field": "roast_degree",
+                  "sortable": true,
                   "header": {
                     "title": "Degree"
                   },
@@ -383,6 +505,7 @@
                 },
                 {
                   "field": "id",
+                  "sortable": true,
                   "header": {
                     "title": "ID"
                   },
@@ -420,7 +543,13 @@
                     },
                     "designerUseLimit": true,
                     "bypassCache": false
-                  }
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.batches\n\treturn roastery.batches.filter_batches_dataset(self, value)\n"
+                    }
+                  ]
                 }
               },
               "props.style.classes": {
@@ -448,12 +577,56 @@
               "shrink": 0,
               "basis": "430px"
             }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "BatchEmptyLabelPhone"
+            },
+            "props": {
+              "text": "No batches yet. Save a roast or import an .alog file to add one.",
+              "style": {
+                "classes": "roast-note-sm"
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.batchesCount} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+                  }
+                }
+              }
+            }
           }
         ],
         "position": {
           "grow": 0,
           "shrink": 0,
           "basis": "auto"
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "FilterEmptyLabel"
+        },
+        "props": {
+          "text": "No batches match the filter.",
+          "style": {
+            "classes": "roast-note-sm roast-hidden"
+          }
+        },
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.filterText} != '' && {view.custom.batchesShown} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+              }
+            }
+          }
         }
       },
       {
@@ -486,7 +659,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "'Delete batch ' + {view.custom.selBatchNumber} + ', its curve and its press log?'"
+                    "expression": "'Delete batch ' + {view.custom.selBatchNumber} + '?'"
                   }
                 }
               }
@@ -705,6 +878,39 @@
           {
             "type": "ia.input.button",
             "meta": {
+              "name": "RoastAgainButton"
+            },
+            "props": {
+              "text": "Roast Again",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "propConfig": {
+              "props.enabled": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "({view.custom.selBatchNumber} > 0)"
+                  }
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.roast_again(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
               "name": "DeleteButton"
             },
             "props": {
@@ -830,6 +1036,182 @@
                   "type": "property",
                   "config": {
                     "path": "view.custom.importNote"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "BackupRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "BackupLabel"
+            },
+            "props": {
+              "text": "Log backup",
+              "style": {
+                "classes": "roast-note"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "92px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "BackupButton"
+            },
+            "props": {
+              "text": "Backup Log",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.backup_download(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.fileupload",
+            "meta": {
+              "name": "BackupUpload"
+            },
+            "props": {
+              "maxUploads": 1,
+              "supportedFileTypes": [
+                "json"
+              ],
+              "fileSizeLimit": 25
+            },
+            "events": {
+              "component": {
+                "onFileReceived": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.restore_stage_upload(self, event)\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "190px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "RestoreButton"
+            },
+            "props": {
+              "text": "Restore Backup",
+              "style": {
+                "classes": "roast-btn roast-btn-sm"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.restore_backup(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "LastBackupLabel"
+            },
+            "props": {
+              "text": "No backup taken yet",
+              "style": {
+                "classes": "roast-note roast-ellipsis"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "220px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if(isNull({[default]Roastery/LastBackupAt}), 'No backup taken yet', 'Last backup ' + dateFormat({[default]Roastery/LastBackupAt}, 'yyyy-MM-dd') + ', ' + if({view.custom.batchesCount} - {[default]Roastery/LastBackupBatchCount} < 0, 'log changed since', if({view.custom.batchesCount} - {[default]Roastery/LastBackupBatchCount} = 0, 'no batches since', toString({view.custom.batchesCount} - {[default]Roastery/LastBackupBatchCount}) + if({view.custom.batchesCount} - {[default]Roastery/LastBackupBatchCount} = 1, ' batch since', ' batches since'))))"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "BackupNoteRow"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "BackupNote"
+            },
+            "props": {
+              "text": "Back up the whole log to one file, or stage a backup file and restore it.",
+              "style": {
+                "classes": "roast-note"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.backupNote"
                   }
                 }
               }
@@ -2754,6 +3136,794 @@
           "grow": 0,
           "shrink": 0,
           "basis": "300px"
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "StockHead"
+        },
+        "props": {
+          "text": "Green Bean Stock",
+          "style": {
+            "classes": "roast-section-title"
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "StockHelp"
+        },
+        "props": {
+          "text": "Green coffee on hand, in grams. Saving a roast deducts its charge weight from the row for the same bean name. Batches shows how many full charges the grams make at the charge weight set on the Roast page.",
+          "style": {
+            "classes": "roast-note-sm"
+          }
+        }
+      },
+      {
+        "type": "ia.display.table",
+        "meta": {
+          "name": "StockTable"
+        },
+        "props": {
+          "data": [],
+          "columns": [
+            {
+              "field": "bean",
+              "header": {
+                "title": "Bean"
+              },
+              "width": 100
+            },
+            {
+              "field": "grams",
+              "header": {
+                "title": "Grams"
+              },
+              "width": 58
+            },
+            {
+              "field": "batches",
+              "header": {
+                "title": "Batches"
+              },
+              "width": 58
+            },
+            {
+              "field": "status",
+              "header": {
+                "title": "Status"
+              },
+              "width": 64
+            }
+          ],
+          "pager": {
+            "enabled": false
+          },
+          "rows": {
+            "height": 32
+          },
+          "header": {
+            "height": 32
+          },
+          "style": {
+            "classes": "roast-table-sm"
+          }
+        },
+        "propConfig": {
+          "props.data": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.stockDs"
+              }
+            }
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "190px"
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "StockEmptyLabel"
+        },
+        "props": {
+          "text": "No beans in stock yet. Add one below.",
+          "style": {
+            "classes": "roast-note-sm"
+          }
+        },
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.stockCount} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "StockEditRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "flex-end",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "StockNameField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8 roast-compare-field"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "StockNameFieldCap"
+                },
+                "props": {
+                  "text": "Bean name",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.text-field",
+                "meta": {
+                  "name": "StockNameIn"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/StockEditor/Name",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "StockGramsField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8 roast-compare-field"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "StockGramsFieldCap"
+                },
+                "props": {
+                  "text": "Grams",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "StockGramsIn"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/StockEditor/Grams",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "110px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "StockSetButton"
+            },
+            "props": {
+              "text": "Set Stock",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.stock_editor_set(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "StockAddButton"
+            },
+            "props": {
+              "text": "Add",
+              "style": {
+                "classes": "roast-btn roast-btn-sm"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.stock_editor_add(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "StockDeleteButton"
+            },
+            "props": {
+              "text": "Remove",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.stock_editor_delete(self)\n"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "StockNote"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "classes": "roast-note"
+          }
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.stockNote"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "SchedHead"
+        },
+        "props": {
+          "text": "Roast Schedule",
+          "style": {
+            "classes": "roast-section-title"
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "SchedHelp"
+        },
+        "props": {
+          "text": "The to-roast list. Roast starts a fresh roast set up for the selected row and checks it off.",
+          "style": {
+            "classes": "roast-note-sm"
+          }
+        }
+      },
+      {
+        "type": "ia.display.table",
+        "meta": {
+          "name": "SchedTable"
+        },
+        "props": {
+          "data": [],
+          "columns": [
+            {
+              "field": "bean",
+              "header": {
+                "title": "Bean"
+              },
+              "width": 90
+            },
+            {
+              "field": "target",
+              "header": {
+                "title": "Target"
+              },
+              "width": 54
+            },
+            {
+              "field": "note",
+              "header": {
+                "title": "Note"
+              },
+              "width": 80
+            },
+            {
+              "field": "state",
+              "header": {
+                "title": "State"
+              },
+              "width": 56
+            },
+            {
+              "field": "id",
+              "header": {
+                "title": "ID"
+              },
+              "width": 50,
+              "visible": false
+            }
+          ],
+          "pager": {
+            "enabled": false
+          },
+          "rows": {
+            "height": 32
+          },
+          "header": {
+            "height": 32
+          },
+          "style": {
+            "classes": "roast-table-sm"
+          }
+        },
+        "propConfig": {
+          "props.data": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.schedDs"
+              }
+            }
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "190px"
+        },
+        "events": {
+          "component": {
+            "onRowClick": {
+              "scope": "G",
+              "type": "script",
+              "config": {
+                "script": "\timport roastery.batches\n\troastery.batches.schedule_select_row(self, event)\n"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "SchedEmptyLabel"
+        },
+        "props": {
+          "text": "Nothing scheduled. Add a bean below.",
+          "style": {
+            "classes": "roast-note-sm"
+          }
+        },
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.schedCount} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "SchedEditRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "flex-end",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "SchedBeanField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8 roast-compare-field"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SchedBeanFieldCap"
+                },
+                "props": {
+                  "text": "Bean name",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.text-field",
+                "meta": {
+                  "name": "SchedBeanIn"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ScheduleEditor/Bean",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "SchedTargetField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8 roast-compare-field"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SchedTargetFieldCap"
+                },
+                "props": {
+                  "text": "Target g",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "SchedTargetIn"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ScheduleEditor/TargetG",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "110px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "SchedNoteField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8 roast-compare-field"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SchedNoteFieldCap"
+                },
+                "props": {
+                  "text": "Note",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.text-field",
+                "meta": {
+                  "name": "SchedNoteIn"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ScheduleEditor/Note",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "SchedAddButton"
+            },
+            "props": {
+              "text": "Add",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.schedule_editor_add(self)\n"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "SchedActionRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "SchedRoastButton"
+            },
+            "props": {
+              "text": "Roast",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.schedule_roast(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "SchedDoneButton"
+            },
+            "props": {
+              "text": "Done",
+              "style": {
+                "classes": "roast-btn roast-btn-sm"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.schedule_toggle_done(self)\n"
+                  }
+                }
+              }
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.schedSelDone}, 'Reopen', 'Done')"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "SchedDeleteButton"
+            },
+            "props": {
+              "text": "Remove",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.schedule_delete(self)\n"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "SchedNote"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "classes": "roast-note"
+          }
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.schedNote"
+              }
+            }
+          }
         }
       }
     ],

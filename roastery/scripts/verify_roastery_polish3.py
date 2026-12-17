@@ -807,6 +807,12 @@ def main():
     # through the group; sweep until no late row remains.
     sweep_events(max_event_id)
     probe_teardown()
+    # Polish round 59: the restore reset now runs HUNT-420,
+    # so a taken number advances by design; write the
+    # seeded number back before verifying (the tier3c
+    # pattern).
+    write_tags([(B + '/BatchNumber', 1042)])
+    time.sleep(1)
     end_counts = (int(psql('SELECT COUNT(*) FROM batches')),
                   int(psql('SELECT COUNT(*) FROM batch_series')),
                   int(psql('SELECT COUNT(*) FROM batch_events')))

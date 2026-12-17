@@ -142,14 +142,21 @@
    "Batches/SelectById",
    "Batches/SelectMaxNumber",
    "Batches/Update",
+   "Blends/Delete",
+   "Blends/SelectAll",
+   "Blends/Set",
    "Events/DeleteByBatch",
    "Events/InsertPress",
    "Events/SelectByBatch",
    "Events/SelectByCounter",
    "Series/InsertBatch",
-   "Series/SelectByBatch"
+   "Series/SelectByBatch",
+   "Stock/Adjust",
+   "Stock/Delete",
+   "Stock/SelectAll",
+   "Stock/Set"
   ],
-  "style_classes_on_disk": 92,
+  "style_classes_on_disk": 95,
   "roast_card_on_disk": true,
   "stylesheet_on_disk": true,
   "radius_offenders": [],
@@ -157,7 +164,9 @@
   "style_binding_offenders": [],
   "classic_chart_offenders": []
  },
- "roastery_warnings": [],
+ "roastery_warnings": [
+  "WARN SQL Bridge.Roastery.PressEvents: <html>The table for the group could not be verified: the database connection is unavailable.<br>The group will continue to execute, but may not work correctly."
+ ],
  "drill_window_warnings": [],
  "bogus_control_warnings": 1
 }

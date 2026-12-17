@@ -136,7 +136,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0, numberFormat(floor({[default]Roastery/CurrentBatch/DryEndElapsedSec} / 60), '00') + ':' + numberFormat({[default]Roastery/CurrentBatch/DryEndElapsedSec} % 60, '00'), '--:--')"
+                    "expression": "if({[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0, numberFormat(floor({[default]Roastery/CurrentBatch/DryEndElapsedSec} / 60), '00') + ':' + numberFormat({[default]Roastery/CurrentBatch/DryEndElapsedSec} % 60, '00'), if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} < 0, numberFormat(floor({[default]Roastery/CurrentBatch/DropElapsedSec} / 60), '00') + ':' + numberFormat({[default]Roastery/CurrentBatch/DropElapsedSec} % 60, '00'), '--:--'))"
                   }
                 }
               }
@@ -191,7 +191,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0, numberFormat(floor(({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) / 60), '00') + ':' + numberFormat(({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) % 60, '00'), '--:--')"
+                    "expression": "if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0, numberFormat(floor(({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) / 60), '00') + ':' + numberFormat(({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) % 60, '00'), if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} < 0, numberFormat(floor(({[default]Roastery/CurrentBatch/DropElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) / 60), '00') + ':' + numberFormat(({[default]Roastery/CurrentBatch/DropElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) % 60, '00'), '--:--'))"
                   }
                 }
               }
@@ -427,7 +427,7 @@
         "props": {
           "direction": "row",
           "justify": "space-between",
-          "alignItems": "baseline",
+          "alignItems": "center",
           "style": {
             "classes": "roast-gap-10"
           }
@@ -439,7 +439,7 @@
               "name": "WOutCap"
             },
             "props": {
-              "text": "Weight out",
+              "text": "Weight out (g)",
               "style": {
                 "classes": "roast-caption"
               }
@@ -451,22 +451,42 @@
             }
           },
           {
-            "type": "ia.display.label",
+            "type": "ia.input.numeric-entry-field",
             "meta": {
-              "name": "WOutVal"
+              "name": "WOutIn"
             },
             "props": {
-              "text": "",
+              "value": 0,
+              "format": "0",
+              "inputBounds": {
+                "minimum": 0
+              },
               "style": {
-                "classes": "roast-value-right"
+                "classes": "roast-input"
               }
             },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "110px"
+            },
             "propConfig": {
-              "props.text": {
+              "props.value": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/CurrentBatch/WeightOutG",
+                    "mode": "direct",
+                    "bidirectional": true
+                  },
+                  "bidirectional": true
+                }
+              },
+              "props.enabled": {
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/WeightOutG} > 0, numberFormat({[default]Roastery/CurrentBatch/WeightOutG}, '0') + ' g', 'not entered')"
+                    "expression": "({[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling' || {[default]Roastery/CurrentBatch/State} = 'Complete') && {[default]Roastery/CurrentBatch/DropElapsedSec} >= 0"
                   }
                 }
               }
@@ -521,7 +541,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/WeightOutG} > 0 && {[default]Roastery/CurrentBatch/ChargeWeightG} > 0, numberFormat(({[default]Roastery/CurrentBatch/ChargeWeightG} - {[default]Roastery/CurrentBatch/WeightOutG}) * 100.0 / {[default]Roastery/CurrentBatch/ChargeWeightG}, '0.0') + '%', '--')"
+                    "expression": "if({[default]Roastery/CurrentBatch/WeightOutG} > 0 && {[default]Roastery/CurrentBatch/ChargeWeightG} > 0, numberFormat(if({[default]Roastery/CurrentBatch/WeightOutG} >= {[default]Roastery/CurrentBatch/ChargeWeightG}, 0.0, ({[default]Roastery/CurrentBatch/ChargeWeightG} - {[default]Roastery/CurrentBatch/WeightOutG}) * 100.0 / {[default]Roastery/CurrentBatch/ChargeWeightG}), '0.0') + '%', '--')"
                   }
                 }
               }
@@ -631,7 +651,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/ChargeWeightG} > 0 && {[default]Roastery/CurrentBatch/WeightOutG} > 0, numberFormat(({[default]Roastery/CurrentBatch/ChargeWeightG} - ({[default]Roastery/CurrentBatch/WeightOutG} - {[default]Roastery/CurrentBatch/DefectsWeightG})) * 100.0 / {[default]Roastery/CurrentBatch/ChargeWeightG}, '0.0') + '%', '--')"
+                    "expression": "if({[default]Roastery/CurrentBatch/ChargeWeightG} > 0 && {[default]Roastery/CurrentBatch/WeightOutG} > 0 && ({[default]Roastery/CurrentBatch/WeightOutG} - {[default]Roastery/CurrentBatch/DefectsWeightG}) > 0, numberFormat(if(({[default]Roastery/CurrentBatch/WeightOutG} - {[default]Roastery/CurrentBatch/DefectsWeightG}) >= {[default]Roastery/CurrentBatch/ChargeWeightG}, 0.0, ({[default]Roastery/CurrentBatch/ChargeWeightG} - ({[default]Roastery/CurrentBatch/WeightOutG} - {[default]Roastery/CurrentBatch/DefectsWeightG})) * 100.0 / {[default]Roastery/CurrentBatch/ChargeWeightG}), '0.0') + '%', '--')"
                   }
                 }
               }
@@ -686,7 +706,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/ChargeWeightG} > 0 && {[default]Roastery/CurrentBatch/WeightOutG} > 0, numberFormat(({[default]Roastery/CurrentBatch/WeightOutG} - {[default]Roastery/CurrentBatch/DefectsWeightG}) * 100.0 / {[default]Roastery/CurrentBatch/ChargeWeightG}, '0.0') + '%', '--')"
+                    "expression": "if({[default]Roastery/CurrentBatch/ChargeWeightG} > 0 && {[default]Roastery/CurrentBatch/WeightOutG} > 0 && ({[default]Roastery/CurrentBatch/WeightOutG} - {[default]Roastery/CurrentBatch/DefectsWeightG}) > 0, numberFormat(if(({[default]Roastery/CurrentBatch/WeightOutG} - {[default]Roastery/CurrentBatch/DefectsWeightG}) >= {[default]Roastery/CurrentBatch/ChargeWeightG}, 100.0, if(({[default]Roastery/CurrentBatch/WeightOutG} - {[default]Roastery/CurrentBatch/DefectsWeightG}) <= 0, 0.0, ({[default]Roastery/CurrentBatch/WeightOutG} - {[default]Roastery/CurrentBatch/DefectsWeightG}) * 100.0 / {[default]Roastery/CurrentBatch/ChargeWeightG})), '0.0') + '%', '--')"
                   }
                 }
               }
@@ -796,7 +816,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/MoisturePct} > 0 && {[default]Roastery/CurrentBatch/RoastedMoisturePct} > 0, numberFormat({[default]Roastery/CurrentBatch/MoisturePct} - {[default]Roastery/CurrentBatch/RoastedMoisturePct}, '0.0') + '%', '--')"
+                    "expression": "if({[default]Roastery/CurrentBatch/MoisturePct} > 0 && {[default]Roastery/CurrentBatch/RoastedMoisturePct} > 0 && ({[default]Roastery/CurrentBatch/MoisturePct} - {[default]Roastery/CurrentBatch/RoastedMoisturePct}) > 0, numberFormat({[default]Roastery/CurrentBatch/MoisturePct} - {[default]Roastery/CurrentBatch/RoastedMoisturePct}, '0.0') + '%', '--')"
                   }
                 }
               }
@@ -851,7 +871,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/MoisturePct} > 0 && {[default]Roastery/CurrentBatch/RoastedMoisturePct} > 0 && {[default]Roastery/CurrentBatch/WeightOutG} > 0 && {[default]Roastery/CurrentBatch/ChargeWeightG} > 0, numberFormat(({[default]Roastery/CurrentBatch/ChargeWeightG} - {[default]Roastery/CurrentBatch/WeightOutG}) * 100.0 / {[default]Roastery/CurrentBatch/ChargeWeightG} - ({[default]Roastery/CurrentBatch/MoisturePct} - {[default]Roastery/CurrentBatch/RoastedMoisturePct}), '0.0') + '%', '--')"
+                    "expression": "if({[default]Roastery/CurrentBatch/MoisturePct} > 0 && {[default]Roastery/CurrentBatch/RoastedMoisturePct} > 0 && ({[default]Roastery/CurrentBatch/MoisturePct} - {[default]Roastery/CurrentBatch/RoastedMoisturePct}) > 0 && {[default]Roastery/CurrentBatch/WeightOutG} > 0 && {[default]Roastery/CurrentBatch/WeightOutG} < {[default]Roastery/CurrentBatch/ChargeWeightG}, numberFormat(if((({[default]Roastery/CurrentBatch/ChargeWeightG} - {[default]Roastery/CurrentBatch/WeightOutG}) * 100.0 / {[default]Roastery/CurrentBatch/ChargeWeightG} - ({[default]Roastery/CurrentBatch/MoisturePct} - {[default]Roastery/CurrentBatch/RoastedMoisturePct})) > 100.0, 100.0, if((({[default]Roastery/CurrentBatch/ChargeWeightG} - {[default]Roastery/CurrentBatch/WeightOutG}) * 100.0 / {[default]Roastery/CurrentBatch/ChargeWeightG} - ({[default]Roastery/CurrentBatch/MoisturePct} - {[default]Roastery/CurrentBatch/RoastedMoisturePct})) < 0, 0.0, ({[default]Roastery/CurrentBatch/ChargeWeightG} - {[default]Roastery/CurrentBatch/WeightOutG}) * 100.0 / {[default]Roastery/CurrentBatch/ChargeWeightG} - ({[default]Roastery/CurrentBatch/MoisturePct} - {[default]Roastery/CurrentBatch/RoastedMoisturePct}))), '0.0') + '%', '--')"
                   }
                 }
               }
@@ -1202,37 +1222,94 @@
         },
         "children": [
           {
-            "type": "ia.input.button",
+            "type": "ia.container.flex",
             "meta": {
-              "name": "SaveButton"
+              "name": "SaveRow"
             },
             "props": {
-              "text": "Save Batch",
+              "direction": "row",
               "style": {
-                "classes": "roast-btn roast-btn-green"
+                "classes": "roast-gap-8"
               }
             },
-            "propConfig": {
-              "props.enabled": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "{[default]Roastery/CurrentBatch/DropElapsedSec} >= 0"
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "SaveButton"
+                },
+                "props": {
+                  "text": "Save Batch",
+                  "style": {
+                    "classes": "roast-btn roast-btn-green"
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "({[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling' || {[default]Roastery/CurrentBatch/State} = 'Complete') && {[default]Roastery/CurrentBatch/DropElapsedSec} >= 0"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.core, roastery.batches\n\troastery.batches.save_current_batch(self)\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "DiscardUnsavedButton"
+                },
+                "props": {
+                  "text": "Discard Unsaved",
+                  "style": {
+                    "classes": "roast-btn roast-btn-reset"
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/DiscardUnsavedArmed} && {[default]Roastery/CurrentBatch/State} = 'Complete' && {[default]Roastery/CurrentBatch/DropElapsedSec} >= 0"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.core, roastery.batches\n\troastery.batches.discard_unsaved(self)\n"
+                      }
+                    }
                   }
                 }
               }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.save_current_batch(self)\n"
-                  }
-                }
-              }
-            }
+            ]
           },
           {
             "type": "ia.display.label",
