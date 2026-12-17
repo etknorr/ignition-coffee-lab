@@ -122,6 +122,20 @@ OVERFLOW_JS = """() => {
   const clipped = [];
   document.querySelectorAll('*').forEach(el => {
     if (el.closest('.secondary-message')) return;
+    // Deliberate ellipsis truncation is the app's
+    // sanctioned treatment for long text (the stats line,
+    // the banner text, and table cells since polish round
+    // 19 HUNT-140): an element whose computed style pairs
+    // text-overflow ellipsis with overflow hidden is
+    // truncating on purpose, not clipping by accident, so
+    // it is not a clipped leaf. (Round 19 checker update;
+    // before this, the ellipsized bean names in the Log
+    // table failed this check at 360px.)
+    if (el.children.length === 0) {
+      const cs = getComputedStyle(el);
+      if (cs.textOverflow === 'ellipsis' &&
+          cs.overflow === 'hidden') return;
+    }
     if (el.children.length === 0 && el.offsetParent !== null) {
       if (el.scrollWidth > el.clientWidth + 1) {
         const t = (el.textContent || '').trim().slice(0, 40);
@@ -228,7 +242,12 @@ def static_computed_for():
         # the r13 suite's stub.
         _volume_increase = staticmethod(bns['_volume_increase'])
 
-    ns = extract_fns(ARTISAN, ['_computed_for', '_num', '_proper'],
+    # Round 29: _computed_for reads stored members
+    # through _dict_or since HUNT-206, so the helper
+    # joins the extraction set. Round 32: the HUNT-219
+    # baseF read adds _finite_float, so it joins too.
+    ns = extract_fns(ARTISAN, ['_computed_for', '_num', '_proper',
+                               '_dict_or', '_finite_float'],
                      extra={'batches': BatchesStub})
     fn = ns['_computed_for']
     timex = [float(t) for t in range(0, 601, 60)]
@@ -310,15 +329,22 @@ def static_computed_for():
           c5.get('TP_time') == 60.0, c5.get('TP_time'))
     check('HUNT-81 TP temp reads 340.0 F',
           c5.get('TP_BT') == 340.0, c5.get('TP_BT'))
-    # AUC from the TP (segments 1..9 above 212 F, in C-min):
-    # 133 + 145.5 + 160.5 + 173 + 183 + 192 + 198 + 201.5 + 203
-    # = 1589.5 F-min, x5/9 = 883.06, int 883.
-    check('HUNT-81 AUC starts at the TP (883 C-min, not 968)',
-          c5.get('AUC') == 883, c5.get('AUC'))
+    # AUC from the TP, Artisan ts() segments: ts(1, 10)
+    # sums calcAUC(i) for i in 1..9, the segments ENDING
+    # at i, (0,1)..(8,9), above 212 F, in C-min:
+    # 153 + 133 + 145.5 + 160.5 + 173 + 183 + 192 + 198
+    # + 201.5 = 1539.5 F-min, x5/9 = 855.28, int 855.
+    # (HUNT-253, polish round 37: this expectation read
+    # 883 under the pre-fix window [timex[a], timex[b]];
+    # the value now follows Artisan profileAUC exactly,
+    # and the not-968 point of HUNT-81, that the AUC
+    # starts at the TP and not at charge, is unchanged.)
+    check('HUNT-81 AUC starts at the TP (855 C-min, not 968)',
+          c5.get('AUC') == 855, c5.get('AUC'))
     ti_dry = [0, 2, 0, 0, 0, 0, 10, 0]
     c6 = fn({}, timex, temp1, dip, ti_dry, 'F', doc5)
     check('HUNT-81 TP is the same dip with a Dry End stamped',
-          c6.get('TP_idx') == 1 and c6.get('AUC') == 883,
+          c6.get('TP_idx') == 1 and c6.get('AUC') == 855,
           (c6.get('TP_idx'), c6.get('AUC')))
 
 
@@ -643,7 +669,7 @@ def create_batch_live(pw):
     pg.wait_for_timeout(1500)
     set_theme_ui(pg, 'Light')
     pg.wait_for_timeout(1200)
-    pg.get_by_role('button', name='New Batch').first.click(
+    pg.get_by_role('button', name='Add Past Batch').first.click(
         timeout=20000)
     pg.wait_for_timeout(4000)
     form = pg.locator('[data-component="ia.input.form"]')

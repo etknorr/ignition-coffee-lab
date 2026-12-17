@@ -131,8 +131,15 @@ def static_checks():
     a = src(ARTISAN)
     check('HUNT-111 save path compensates with NQ_DELETE',
           'partial' in b and '_run(NQ_DELETE' in b)
+    # Round 49 (HUNT-324): delete_batch refunds the
+    # stock deduction by default now, and the import
+    # compensation delete passes settle_stock=False
+    # (an imported batch was never deducted; a refund
+    # would fabricate stock). The compensation still
+    # goes through delete_batch, as HUNT-111 requires.
     check('HUNT-111 import path compensates via delete_batch',
-          'batches.delete_batch(number)' in a)
+          'batches.delete_batch(number, settle_stock=False)'
+          in a)
     check('HUNT-112 curve_auc takes end_sec and build_document '
           'passes DropElapsedSec',
           'def curve_auc(points, charge_temp_f, end_sec=None)' in b

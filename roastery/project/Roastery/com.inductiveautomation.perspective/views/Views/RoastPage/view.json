@@ -16,7 +16,7 @@
       "binding": {
         "type": "expr",
         "config": {
-          "expression": "if(({[default]Roastery/CurrentBatch/DropTime} != null && ({[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling' || {[default]Roastery/CurrentBatch/State} = 'Complete')), numberFormat(floor((now() - {[default]Roastery/CurrentBatch/DropTime}) / 60000), '00') + ':' + numberFormat(floor(((now() - {[default]Roastery/CurrentBatch/DropTime}) / 1000) % 60), '00'), if({[default]Roastery/CurrentBatch/State} = 'Roasting', numberFormat(floor((now() - {[default]Roastery/CurrentBatch/StartTime}) / 60000), '00') + ':' + numberFormat(floor(((now() - {[default]Roastery/CurrentBatch/StartTime}) / 1000) % 60), '00'), '00:00'))"
+          "expression": "if(({[default]Roastery/CurrentBatch/DropTime} != null && ({[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling' || {[default]Roastery/CurrentBatch/State} = 'Complete')), numberFormat(floor((now(1000) - {[default]Roastery/CurrentBatch/DropTime}) / 60000), '00') + ':' + numberFormat(floor(((now(1000) - {[default]Roastery/CurrentBatch/DropTime}) / 1000) % 60), '00'), if({[default]Roastery/CurrentBatch/State} = 'Roasting', numberFormat(floor((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 60000), '00') + ':' + numberFormat(floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000) % 60), '00'), '00:00'))"
         }
       }
     },
@@ -244,7 +244,7 @@
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "if({[default]Roastery/CurrentBatch/BeanTempF} > 0, {[default]Roastery/CurrentBatch/ActiveSource} + ' CONNECTED', {[default]Roastery/CurrentBatch/ActiveSource} + ' OFFLINE')"
+                            "expression": "if({[default]Roastery/CurrentBatch/BeanTempF} <= 0, {[default]Roastery/CurrentBatch/ActiveSource} + ' OFFLINE', if(((({[default]Roastery/CurrentBatch/State} = 'Roasting') || ({[default]Roastery/CurrentBatch/State} = 'Dropped') || ({[default]Roastery/CurrentBatch/State} = 'Cooling')) && {[default]Roastery/CurrentBatch/LastTempTime} != null && secondsBetween({[default]Roastery/CurrentBatch/LastTempTime}, now(1000)) > 15), {[default]Roastery/CurrentBatch/ActiveSource} + ' STALE', {[default]Roastery/CurrentBatch/ActiveSource} + ' CONNECTED'))"
                           }
                         }
                       },
@@ -252,7 +252,7 @@
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "if({[default]Roastery/CurrentBatch/BeanTempF} > 0, '#166534', '#7f1d1d')"
+                            "expression": "if({[default]Roastery/CurrentBatch/BeanTempF} <= 0, '#7f1d1d', if(((({[default]Roastery/CurrentBatch/State} = 'Roasting') || ({[default]Roastery/CurrentBatch/State} = 'Dropped') || ({[default]Roastery/CurrentBatch/State} = 'Cooling')) && {[default]Roastery/CurrentBatch/LastTempTime} != null && secondsBetween({[default]Roastery/CurrentBatch/LastTempTime}, now(1000)) > 15), '#b45309', '#166534'))"
                           }
                         }
                       }
@@ -487,7 +487,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner', 'roast-banner roast-hidden')"
+                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner roast-overlay-alarm-lg', 'roast-banner roast-overlay-alarm-lg roast-reserve')"
                   }
                 }
               }
@@ -506,34 +506,6 @@
               }
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "PromptStripText"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-banner-text"
-                  }
-                },
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "0px"
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "property",
-                      "config": {
-                        "path": "view.custom.promptText"
-                      }
-                    }
-                  }
-                },
-                "children": []
-              },
               {
                 "type": "ia.input.button",
                 "meta": {
@@ -580,6 +552,34 @@
                   "shrink": 0,
                   "basis": "92px"
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "PromptStripText"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-banner-text"
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.promptText"
+                      }
+                    }
+                  }
+                },
+                "children": []
               }
             ],
             "position": {
@@ -600,7 +600,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/PlaybackActive} || {[default]Roastery/CurrentBatch/SuggestionActive} || {[default]Roastery/BackgroundLabel} != '', 'roast-banner', 'roast-banner roast-hidden')"
+                    "expression": "if({[default]Roastery/CurrentBatch/PlaybackActive} || {[default]Roastery/CurrentBatch/SuggestionActive} || {[default]Roastery/BackgroundLabel} != '', 'roast-banner roast-overlay-prompt-lg', 'roast-banner roast-overlay-prompt-lg roast-reserve')"
                   }
                 }
               }
@@ -664,7 +664,12 @@
                                 "classes": "roast-value-strong"
                               }
                             },
-                            "children": []
+                            "children": [],
+                            "position": {
+                              "grow": 0,
+                              "shrink": 0,
+                              "basis": "auto"
+                            }
                           },
                           {
                             "type": "ia.display.label",
@@ -674,7 +679,7 @@
                             "props": {
                               "text": "",
                               "style": {
-                                "classes": "roast-note"
+                                "classes": "roast-note roast-ellipsis"
                               }
                             },
                             "propConfig": {
@@ -687,7 +692,12 @@
                                 }
                               }
                             },
-                            "children": []
+                            "children": [],
+                            "position": {
+                              "grow": 0,
+                              "shrink": 1,
+                              "basis": "auto"
+                            }
                           }
                         ],
                         "position": {
@@ -1573,7 +1583,7 @@
                               "min": 150,
                               "ticks": {
                                 "displayInside": false,
-                                "majorSplit": 6,
+                                "majorSplit": 3,
                                 "minorSplit": 0,
                                 "visible": true
                               },
@@ -1682,7 +1692,7 @@
                               "transforms": [
                                 {
                                   "type": "script",
-                                  "code": "\treturn roastery.core.event_reference_lines()\n"
+                                  "code": "\treturn roastery.core.event_reference_lines(self)\n"
                                 }
                               ]
                             }
@@ -2042,6 +2052,36 @@
                           }
                         },
                         "children": []
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "ProjectionLine"
+                        },
+                        "props": {
+                          "text": "Proj: --",
+                          "style": {
+                            "classes": "roast-stats-line"
+                          }
+                        },
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "20px"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/ProjectionLineText",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false
+                            }
+                          }
+                        }
                       },
                       {
                         "type": "ia.container.flex",
@@ -2984,7 +3024,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "748px"
+                      "basis": "776px"
                     }
                   },
                   {
@@ -3559,7 +3599,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner', 'roast-banner roast-hidden')"
+                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner roast-overlay-alarm-sm', 'roast-banner roast-overlay-alarm-sm roast-reserve')"
                   }
                 }
               }
@@ -3578,34 +3618,6 @@
               }
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "PromptStripMobileText"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-banner-text"
-                  }
-                },
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "0px"
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "property",
-                      "config": {
-                        "path": "view.custom.promptText"
-                      }
-                    }
-                  }
-                },
-                "children": []
-              },
               {
                 "type": "ia.input.button",
                 "meta": {
@@ -3652,6 +3664,34 @@
                   "shrink": 0,
                   "basis": "92px"
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "PromptStripMobileText"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-banner-text"
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.promptText"
+                      }
+                    }
+                  }
+                },
+                "children": []
               }
             ],
             "position": {
@@ -3672,7 +3712,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/PlaybackActive} || {[default]Roastery/CurrentBatch/SuggestionActive} || {[default]Roastery/BackgroundLabel} != '', 'roast-banner', 'roast-banner roast-hidden')"
+                    "expression": "if({[default]Roastery/CurrentBatch/PlaybackActive} || {[default]Roastery/CurrentBatch/SuggestionActive} || {[default]Roastery/BackgroundLabel} != '', 'roast-banner roast-overlay-prompt-sm', 'roast-banner roast-overlay-prompt-sm roast-reserve')"
                   }
                 }
               }
@@ -4767,7 +4807,7 @@
                           "transforms": [
                             {
                               "type": "script",
-                              "code": "\treturn roastery.core.event_reference_lines_compact()\n"
+                              "code": "\treturn roastery.core.event_reference_lines_compact(self)\n"
                             }
                           ]
                         }
@@ -5127,6 +5167,36 @@
                       }
                     },
                     "children": []
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ProjectionLine"
+                    },
+                    "props": {
+                      "text": "Proj: --",
+                      "style": {
+                        "classes": "roast-stats-line"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "20px"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/ProjectionLineText",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false
+                        }
+                      }
+                    }
                   },
                   {
                     "type": "ia.container.flex",
@@ -5577,7 +5647,7 @@
                 "position": {
                   "grow": 0,
                   "shrink": 0,
-                  "basis": "518px"
+                  "basis": "546px"
                 }
               },
               {

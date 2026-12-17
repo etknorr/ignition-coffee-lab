@@ -437,6 +437,28 @@
         }
       },
       {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "AlarmEmptyLabel"
+        },
+        "props": {
+          "text": "No alarms defined. Add one below.",
+          "style": {
+            "classes": "roast-note-sm"
+          }
+        },
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.alarmCount} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+              }
+            }
+          }
+        }
+      },
+      {
         "type": "ia.container.flex",
         "meta": {
           "name": "AlarmLoadRow"

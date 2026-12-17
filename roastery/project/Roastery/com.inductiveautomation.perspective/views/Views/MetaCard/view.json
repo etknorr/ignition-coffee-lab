@@ -44,27 +44,75 @@
             }
           },
           {
-            "type": "ia.input.button",
+            "type": "ia.container.flex",
             "meta": {
-              "name": "EditButton"
+              "name": "HeadActions"
             },
             "props": {
-              "text": "Edit",
+              "direction": "row",
+              "alignItems": "center",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+                "classes": "roast-gap-8"
               }
             },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\tsystem.perspective.navigate(page='/settings')\n"
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "StageButton"
+                },
+                "props": {
+                  "text": "Stage",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm"
+                  }
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/CurrentBatch/State} = 'Idle' || {[default]Roastery/CurrentBatch/State} = 'Complete'"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.core, roastery.batches\n\troastery.core.open_quick_stage(self)\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "EditButton"
+                },
+                "props": {
+                  "text": "Edit",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-primary"
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\tsystem.perspective.navigate(page='/settings')\n"
+                      }
+                    }
                   }
                 }
               }
-            }
+            ]
           }
         ]
       },
@@ -857,6 +905,158 @@
             }
           }
         ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Row6"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "StockPair"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "StockCap"
+                },
+                "props": {
+                  "text": "Stock",
+                  "style": {
+                    "classes": "roast-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "V60"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/CurrentBatch/BeanName} + '|' + {[default]Roastery/CurrentBatch/ChargeWeightG}"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\timport roastery.batches\n\treturn roastery.batches.stock_line_text()\n"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "128px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Row7"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap"
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "SourceoutcomePair"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SourceoutcomeCap"
+                },
+                "props": {
+                  "text": "Source outcome",
+                  "style": {
+                    "classes": "roast-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "V70"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/RoastAgainOutcome",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "128px"
+            }
+          }
+        ],
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({[default]Roastery/RoastAgainOutcome} != '', 'roast-gap-12', 'roast-gap-12 roast-hidden')"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.display.label",

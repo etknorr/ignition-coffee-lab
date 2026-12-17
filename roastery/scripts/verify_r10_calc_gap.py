@@ -212,6 +212,20 @@ OVERFLOW_JS = """() => {
   const clipped = [];
   document.querySelectorAll('*').forEach(el => {
     if (el.closest('.secondary-message')) return;
+    // Deliberate ellipsis truncation is the app's
+    // sanctioned treatment for long text (the stats line,
+    // the banner text, and table cells since polish round
+    // 19 HUNT-140): an element whose computed style pairs
+    // text-overflow ellipsis with overflow hidden is
+    // truncating on purpose, not clipping by accident, so
+    // it is not a clipped leaf. (Round 19 checker update;
+    // before this, the ellipsized bean names in the Log
+    // table failed this check at 360px.)
+    if (el.children.length === 0) {
+      const cs = getComputedStyle(el);
+      if (cs.textOverflow === 'ellipsis' &&
+          cs.overflow === 'hidden') return;
+    }
     if (el.children.length === 0 && el.offsetParent !== null) {
       if (el.scrollWidth > el.clientWidth + 1) {
         const t = (el.textContent || '').trim().slice(0, 40);
@@ -288,11 +302,21 @@ def detail_geometry(pw, width, height, scheme, tag):
               g['rules'])
         check('%s: calc card computed gap is 10px' % tag,
               g['cardGap'] == '10px', g['cardGap'])
+        # Round 41 checker maintenance: the blend calculator
+        # section grew the card (4 more rows, 11 more fields,
+        # 6 more card children). The gap guards are unchanged;
+        # only the counts moved, exactly by the blend section.
+        # Round 43: the Saved Blends section added 5 more card
+        # children (head, note, table, edit row, note), so the
+        # gap count moves 11 to 16, all still 10px.
+        # Round 53 (HUNT-377): the Saved Blends empty
+        # state label added one more card child, so the
+        # gap count moves 16 to 17, all still 10px.
         check('%s: calc card child gaps are all 10px' % tag,
-              len(g['cardGaps']) == 5
+              len(g['cardGaps']) == 17
               and all(x == 10 for x in g['cardGaps']), g['cardGaps'])
-        check('%s: four calc rows present' % tag,
-              len(g['rows']) == 4, len(g['rows']))
+        check('%s: eight calc rows present' % tag,
+              len(g['rows']) == 8, len(g['rows']))
         check('%s: every calc row computes gap 12px' % tag,
               all(r['gap'] == '12px' for r in g['rows']),
               [r['gap'] for r in g['rows']])
@@ -300,10 +324,10 @@ def detail_geometry(pw, width, height, scheme, tag):
               % tag,
               all(all(x == 12 for x in r['gaps']) for r in g['rows']),
               [r['gaps'] for r in g['rows']])
-        check('%s: fourteen calc fields present' % tag,
-              g['nFields'] == 14, g['nFields'])
+        check('%s: twenty-five calc fields present' % tag,
+              g['nFields'] == 25, g['nFields'])
         check('%s: every calc field computes gap 8px' % tag,
-              len(g['fieldGaps']) == 14
+              len(g['fieldGaps']) == 25
               and all(x == '8px' for x in g['fieldGaps']),
               g['fieldGaps'])
         tg = g.get('tempGap') or {}
@@ -438,8 +462,8 @@ def math_check(pw):
             '.psc-roast-calc-card '
             '[data-component="ia.input.numeric-entry-field"] '
             'input').count()
-        check('calculator has seven numeric inputs',
-              n_inputs == 7, n_inputs)
+        check('calculator has eleven numeric inputs',
+              n_inputs == 11, n_inputs)
         # DOM order: Charge, Loss, Out, TempF, TempCIn, ConvG,
         # ConvOzIn. TempF is index 3.
         fill_input(pg, 3, 212)

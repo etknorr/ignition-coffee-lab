@@ -71,6 +71,10 @@ services:
     volumes:
       - ignition-data:/usr/local/bin/ignition/data
       - ./project:/usr/local/bin/ignition/data/projects
+      # HUNT-587: the roastsystem theme ThemeMode System
+      # points at; without this mount a fresh stack has
+      # no such theme and System falls back silently.
+      - ./services/themes/roastsystem:/usr/local/bin/ignition/data/config/resources/core/com.inductiveautomation.perspective/themes/roastsystem
       - ./services/ignition/config/resources/core:/usr/local/bin/ignition/data/config/resources/core
       - ./services/ignition/config/resources/local:/usr/local/bin/ignition/data/config/resources/local
     environment:

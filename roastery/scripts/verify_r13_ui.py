@@ -91,6 +91,20 @@ OVERFLOW_JS = """
   const clipped = [];
   document.querySelectorAll('*').forEach(el => {
     if (el.closest('.secondary-message')) return;
+    // Deliberate ellipsis truncation is the app's
+    // sanctioned treatment for long text (the stats line,
+    // the banner text, and table cells since polish round
+    // 19 HUNT-140): an element whose computed style pairs
+    // text-overflow ellipsis with overflow hidden is
+    // truncating on purpose, not clipping by accident, so
+    // it is not a clipped leaf. (Round 19 checker update;
+    // before this, the ellipsized bean names in the Log
+    // table failed this check at 360px.)
+    if (el.children.length === 0) {
+      const cs = getComputedStyle(el);
+      if (cs.textOverflow === 'ellipsis' &&
+          cs.overflow === 'hidden') return;
+    }
     if (el.children.length === 0 && el.offsetParent !== null) {
       if (el.scrollWidth > el.clientWidth + 1) {
         const t = (el.textContent || '').trim().slice(0, 40);
@@ -246,7 +260,9 @@ def _dock_labels(state, stamped, customs=None):
     names among DryEndElapsedSec, FirstCrackStartElapsedSec,
     FirstCrackEndElapsedSec, SecondCrackStartElapsedSec,
     SecondCrackEndElapsedSec. customs maps slot number to
-    (name, enabled); slot 1 defaults to Fan Boost enabled."""
+    (name, enabled); every slot defaults to unnamed and
+    enabled (polish round 43, HUNT-287: no slot ships
+    named)."""
     vals = {'State': state}
     for m in ('DryEndElapsedSec', 'FirstCrackStartElapsedSec',
               'FirstCrackEndElapsedSec',
@@ -255,16 +271,25 @@ def _dock_labels(state, stamped, customs=None):
         vals[m] = 10 if m in stamped else -1
     customs = customs or {}
     for i in (1, 2, 3, 4):
-        name, enabled = customs.get(i, ('Fan Boost', True)
-                                     if i == 1 else ('', True))
+        name, enabled = customs.get(i, ('', True))
         vals['CustomEvent%dName' % i] = name
         vals['CustomEvent%dEnabled' % i] = enabled
 
     def read_members(members):
         return {m: vals.get(m) for m in members}
 
-    ns = extract_fns(CORE, ['dock_actions'],
-                     extra={'read_members': read_members})
+    reserved = None
+    for n in ast.parse(open(CORE).read()).body:
+        if isinstance(n, ast.Assign) and any(
+                isinstance(t, ast.Name) and
+                t.id == 'RESERVED_CUSTOM_NAMES'
+                for t in n.targets):
+            reserved = ast.literal_eval(n.value)
+    ns = extract_fns(CORE, ['dock_actions',
+                       'reserved_custom_name'],
+                     extra={'read_members': read_members,
+                            'RESERVED_CUSTOM_NAMES': reserved,
+                            'basestring': str})
     return ns['dock_actions']()
 
 
@@ -316,28 +341,36 @@ def static_dock_contract():
         ('Complete', set(), ['Charge', 'Reset / New Roast']),
         ('Dropped', set(), ['Cool', 'Finish']),
         ('Cooling', set(), ['Finish']),
-        ('Roasting', set(), ['Dry End', 'Fan Boost']),
+        # Round 71 checker maintenance (HUNT-493):
+        # Drop is offered before FC Start.
+        ('Roasting', set(), ['Dry End', 'Drop']),
         ('Roasting', {'DryEndElapsedSec'},
-         ['FC Start', 'Fan Boost']),
+         ['FC Start', 'Drop']),
         ('Roasting', {'DryEndElapsedSec',
                       'FirstCrackStartElapsedSec'},
-         ['FC End', 'Drop', 'Fan Boost']),
+         ['FC End', 'Drop']),
         ('Roasting', {'DryEndElapsedSec',
                       'FirstCrackStartElapsedSec',
                       'FirstCrackEndElapsedSec'},
-         ['SC Start', 'Drop', 'Fan Boost']),
+         ['SC Start', 'Drop']),
         ('Roasting', {'DryEndElapsedSec',
                       'FirstCrackStartElapsedSec',
                       'FirstCrackEndElapsedSec',
                       'SecondCrackStartElapsedSec'},
-         ['SC End', 'Drop', 'Fan Boost']),
+         ['SC End', 'Drop']),
         ('Roasting', {'DryEndElapsedSec',
                       'FirstCrackStartElapsedSec',
                       'FirstCrackEndElapsedSec',
                       'SecondCrackStartElapsedSec',
                       'SecondCrackEndElapsedSec'},
-         ['Drop', 'Fan Boost']),
+         ['Drop', '']),
     ]
+    # Polish round 39 checker maintenance (HUNT-264): the
+    # one action Roasting states carry an invisible spacer
+    # descriptor (label '') in the second slot so the dock
+    # set's shape is constant through the roast; the three
+    # Roasting expectations above and the two custom
+    # visibility checks below include it.
     for state, stamped, want in cases:
         got = _dock_labels(state, stamped)
         labels = [d['label'] for d in got]
@@ -368,15 +401,18 @@ def static_dock_contract():
                                 3: ('Drum Note', False),
                                 4: ('', True)})
     check('dock hides unnamed and disabled customs',
-          [d['label'] for d in got] == ['Dry End', 'Fan Boost'],
+          [d['label'] for d in got]
+          == ['Dry End', 'Drop', 'Fan Boost'],
           got)
     got = _dock_labels('Roasting', set(),
                        customs={1: ('Fan Boost', True),
                                 2: ('Drum Note', True)})
     check('dock shows a named enabled custom',
           [d['label'] for d in got]
-          == ['Dry End', 'Fan Boost', 'Drum Note'], got)
-    got = _dock_labels('Roasting', set(), customs={})
+          == ['Dry End', 'Drop', 'Fan Boost',
+              'Drum Note'], got)
+    got = _dock_labels('Roasting', set(),
+                       customs={1: ('Fan Boost', True)})
     check('dock standard actions carry customIndex 0 and '
           'the custom carries its slot',
           all(d['customIndex'] == 0
@@ -665,7 +701,14 @@ def calculator_live_edit(pw):
     pg.wait_for_timeout(1200)
     scroll_into_view(pg, 'Yield and Conversion Calculator')
     inputs = pg.locator('.psc-roast-calc-card input')
-    check('calculator inputs found', inputs.count() == 7,
+    # Round 41 checker maintenance: the blend calculator
+    # section added 7 inputs to the card (blend total, three
+    # component names, three percents); the original seven
+    # keep their DOM order, so nth(0) is still Charge.
+    # Round 43: the Saved Blends section appended one more
+    # input (the recipe name field) at the end of the card,
+    # so the count moves 14 to 15 and no nth() index moved.
+    check('calculator inputs found', inputs.count() == 15,
           inputs.count())
     if inputs.count() == 0:
         b.close()
@@ -784,6 +827,9 @@ def live_roast_360_dark(pw):
                   lambda: P.tag(B + '/BatchNumber') == nxt, 30),
               P.tag(B + '/BatchNumber'))
         P.write_tags([(B + '/AlarmDefsJson', temp_alarms)])
+        # HUNT-287: slot 1 ships unnamed now; this live
+        # flow pins the named-custom dock, so name it here.
+        P.write_tags([(B + '/CustomEvent1Name', 'Fan Boost')])
         click_btn(pg, 'Charge')
         check('charge starts the roast', P.wait_until(
             lambda: P.tag(B + '/State') == 'Roasting', 30))
@@ -792,18 +838,21 @@ def live_roast_360_dark(pw):
                   lambda: P.tag(B + '/AlarmActive') is True, 60),
               repr(P.tag(B + '/AlarmText')))
         pg.wait_for_timeout(3000)
-        got = wait_dock(pg, ['Dry End', 'Fan Boost'])
-        check('dock while roasting offers Dry End and Fan Boost',
-              got == ['Dry End', 'Fan Boost'], got)
+        # Round 71 checker maintenance (HUNT-493):
+        # Drop is offered before Dry End too.
+        got = wait_dock(pg, ['Dry End', 'Drop', 'Fan Boost'])
+        check('dock while roasting offers Dry End, Drop '
+              'and Fan Boost',
+              got == ['Dry End', 'Drop', 'Fan Boost'], got)
         measure(pg, 'roast live 360-dark')
         R5.shot(pg, 'r13-ui-roast-live-360-dark.png')
         click_btn(pg, 'Dry End')
         check('dry end stamps', P.wait_until(
             lambda: (P.tag(B + '/DryEndElapsedSec') or -1) >= 0,
             30))
-        got = wait_dock(pg, ['FC Start', 'Fan Boost'])
-        check('dock after Dry End offers FC Start',
-              got == ['FC Start', 'Fan Boost'], got)
+        got = wait_dock(pg, ['FC Start', 'Drop', 'Fan Boost'])
+        check('dock after Dry End offers FC Start and Drop',
+              got == ['FC Start', 'Drop', 'Fan Boost'], got)
         pg.wait_for_timeout(3000)
         click_btn(pg, 'FC Start')
         check('fc start stamps', P.wait_until(
@@ -888,6 +937,15 @@ def live_roast_360_dark(pw):
                            'WHERE batch_number = %d' % nxt) == '1',
             30))
         click_btn(pg, 'Reset')
+        # HUNT-521 (polish round 76): curve samples keep
+        # accruing at Complete after the save, so the
+        # workspace can read dirty against the stored
+        # batch and Reset arms the guard instead of
+        # wiping them. Discard the workspace copy (the
+        # saved batch stays), then Idle as before.
+        pg.wait_for_timeout(2000)
+        if P.tag('[default]Roastery/DiscardUnsavedArmed'):
+            click_btn(pg, 'Discard Unsaved')
         check('reset returns to Idle', P.wait_until(
             lambda: P.tag(B + '/State') == 'Idle', 30))
         delete_batch_ui(pg, nxt)
