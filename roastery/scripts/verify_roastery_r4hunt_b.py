@@ -304,6 +304,13 @@ def main():
                 lambda: P.tag(B + '/State') == 'Complete', 25),
                 P.tag(B + '/State'))
             press('Reset / New Roast')
+            # HUNT-472 (round 67): see polish2.
+            if not P.wait_until(
+                    lambda: P.tag(B + '/State') == 'Idle', 6):
+                pg.get_by_role('button',
+                               name='Discard Unsaved',
+                               exact=True).first.click(
+                                   timeout=25000)
             check('reset to Idle', P.wait_until(
                 lambda: P.tag(B + '/State') == 'Idle', 25))
             # Quiesce, then the capture invariant.
@@ -350,7 +357,7 @@ def main():
             shot(dp, 'r4hunt-log-desktop-default.png')
             body = dp.locator('body').inner_text()
             check('log stub marker visible on desktop',
-                  '(stub)' in body)
+                  '(short record)' in body)
             # No all-columns toggle on desktop: a live probe
             # (round 7) counts exactly one 'All columns'
             # button on /log at 1360px and it is not visible
@@ -605,3 +612,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+    sys.exit(1 if FAILS else 0)

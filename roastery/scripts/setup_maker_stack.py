@@ -1,10 +1,22 @@
 #!/usr/bin/env python3
 """Set up the live data stack on the 2027 beta gateway: CoreHistorian,
-NorthPlantSim device + program, NorthPlant tags, and (via the roastery
-script) RoasterSim + RoastBatch UDT + instance. Uses api27.py (2027 token).
-Idempotent-ish. Run with wsvenv python.
+the `db` database connection and `db` SQL historian provider the
+Roastery app runs on, the RoasterSim device (the roastery v4 script
+uploads its program and builds the RoastBatch UDT + instance on top),
+NorthPlantSim device + program, and NorthPlant tags.
+Uses api27.py (2027 token). Idempotent-ish. Run with wsvenv python.
+
+HUNT-351 (polish round 51): the RoasterSim device, the `db`
+connection and the `db` historian used to be created by nothing
+in this repo (they reached the lab gateway through the Docker
+config resources), so the script provisioning path exited at the
+v4 script's first step on a bare gateway. They are created here
+now. The connection password is never committed: it comes from
+the DB_PASSWORD environment variable (the same variable the
+Docker compose file reads), falling back to the lab's local
+.roastery-pgpass file when that exists.
 """
-import json, sys
+import json, os, sys
 from api27m import api
 
 NP_CSV = """TimeInterval,BrowsePath,ValueSource,DataType
@@ -42,6 +54,102 @@ def upload_csv(name, csv, sig):
                   ctype='application/octet-stream')
     print(f'{name} csv upload HTTP', st, str(out)[:160])
 
+def _db_password():
+    pw = os.environ.get('DB_PASSWORD')
+    if pw:
+        return pw
+    for cand in (os.path.expanduser(
+            '~/workspace/ignition-lab/.roastery-pgpass'),):
+        try:
+            with open(cand) as f:
+                pw = f.read().strip()
+            if pw:
+                return pw
+        except Exception:
+            pass
+    return None
+
+
+def _encrypt(plaintext):
+    """Encrypt a secret through the gateway's own encryption
+    endpoint: an Embedded secret's data is a JWE object, and
+    posting the plaintext in its place creates a connection
+    whose datasource faults on an undecryptable secret
+    (learned live in the HUNT-351 proof)."""
+    st, out = api('POST', '/encryption/encrypt', body=plaintext,
+                  ctype='text/plain')
+    if st != 200 or not isinstance(out, dict):
+        print('secret encryption failed', st, str(out)[:300])
+        sys.exit(1)
+    return out
+
+
+def create_db_connection():
+    """The `db` Postgres connection every Roastery named query
+    runs on (HUNT-351). Mirrors the live resource exactly."""
+    st, out = api('GET', '/resources/find/ignition/database-connection/db')
+    if st == 200:
+        print('database connection db already exists')
+        return
+    pw = _db_password()
+    if not pw:
+        print('database connection db is missing and no password '
+              'is available: set DB_PASSWORD (see README) and '
+              'rerun. Nothing else was provisioned for the '
+              'Roastery stack.')
+        sys.exit(1)
+    config = {
+        'connectURL': 'jdbc:postgresql://localhost:5432/db',
+        'connectionProps': '', 'connectionResetParams': '',
+        'defaultTransactionLevel': 'DEFAULT',
+        'driver': 'PostgreSQL', 'evictionRate': -1,
+        'evictionTests': 3, 'evictionTime': 1800000,
+        'failoverMode': 'STANDARD',
+        'includeSchemaInTableName': False,
+        # The config API reads the password as a secret
+        # object whose data is the gateway-encrypted JWE
+        # (see _encrypt); a bare string fails its 'type'
+        # check and the plaintext faults decryption.
+        'password': {'type': 'Embedded', 'data': _encrypt(pw)},
+        'poolInitSize': 0, 'poolMaxActive': 8, 'poolMaxIdle': 8,
+        'poolMaxWait': 5000, 'poolMinIdle': 0,
+        'slowQueryLogThreshold': 60000, 'testOnBorrow': True,
+        'testOnReturn': False, 'testWhileIdle': False,
+        'translator': 'POSTGRES', 'username': 'ignition',
+        'validationQuery': 'SELECT 1', 'validationSleepTime': 10000}
+    body = {'name': 'db', 'config': config}
+    st, out = api('POST', '/resources/ignition/database-connection',
+                  body=json.dumps([body]))
+    print('database connection db create HTTP', st)
+    if st not in (200, 201):
+        print(json.dumps(out)[:600]); sys.exit(1)
+
+
+def create_sql_historian():
+    """The `db` SQL historian provider the app's history enabled
+    tags record to (HUNT-351). Mirrors the live resource."""
+    st, out = api('GET', '/resources/find/com.inductiveautomation.historian/historian-provider/db')
+    if st == 200:
+        print('historian db already exists')
+        return
+    body = {'name': 'db', 'config': {
+        'profile': {'type': 'SqlHistorian'},
+        'settings': {'database': 'db',
+                     'partition': {'enabled': True,
+                                   'optimized': False,
+                                   'optimizedWindowSeconds': 60,
+                                   'partitionSeedQueryLimit': 2,
+                                   'size': 1, 'sizeUnits': 'MONTH'},
+                     'pruning': {'age': 1, 'ageUnits': 'YEAR',
+                                 'enabled': False},
+                     'staleMultiplier': 2, 'trackSce': True}}}
+    st, out = api('POST', '/resources/com.inductiveautomation.historian/historian-provider',
+                  body=json.dumps([body]))
+    print('historian db create HTTP', st)
+    if st not in (200, 201):
+        print(json.dumps(out)[:600]); sys.exit(1)
+
+
 def opc(name, item, device, history=False):
     t = {'name': name, 'tagType': 'AtomicTag', 'valueSource': 'opc',
          'dataType': 'Float8', 'opcServer': 'Ignition OPC UA Server',
@@ -71,6 +179,13 @@ def main():
         print('historian create HTTP', st)
         if st not in (200, 201):
             print(json.dumps(out)[:600]); sys.exit(1)
+
+    # ---- the Roastery stack's data plumbing (HUNT-351):
+    # the db connection, the db historian on it, and the
+    # RoasterSim device the v4 script programs.
+    create_db_connection()
+    create_sql_historian()
+    create_device('RoasterSim')
 
     # ---- NorthPlantSim device + program
     sig = create_device('NorthPlantSim')

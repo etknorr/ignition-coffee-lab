@@ -367,38 +367,55 @@ def main():
     def keys(ds):
         return [(d['key'], d['kind'], d['lead']) for d in ds]
 
-    # Polish round 6: only slot 1 ships with a name (Fan
-    # Boost). Slots 2 to 4 are unnamed by default and stay
-    # hidden until Eric names them in Settings.
+    # Polish round 6: a named slot shows on the dock and
+    # an unnamed one stays hidden. Polish round 43
+    # (HUNT-287): no slot ships named anymore, so this
+    # suite names slot 1 itself for the contract checks.
+    write_tags([(B + '/CustomEvent1Name', 'Fan Boost')])
     CUSTOMS = [('Fan Boost', 'custom', False)]
+    # Polish round 39 checker maintenance (HUNT-264): the
+    # one action Roasting states now carry an invisible
+    # spacer descriptor in the second slot, so the dock
+    # set's shape is constant through the roast and the
+    # custom buttons never move when Drop joins at FC
+    # Start. The expectations below include it.
+    SPACER = [('', 'spacer', False)]
+    # Round 71 checker maintenance (HUNT-493): Drop is
+    # offered before FC Start in the spacer slot, so
+    # the pre Dry End and pre FC Start sets carry Drop
+    # secondary; the spacer remains after SC End.
+    DROP2 = [('Drop', 'secondary', False)]
     check('dock at Idle is Charge only',
           keys(dock()) == [('Charge', 'primary', True)])
     write_tags([(B + '/State', 'Roasting')])
     check('dock before Dry End: Dry End lead plus the one '
           'named custom',
-          keys(dock()) == [('Dry End', 'primary', True)] + CUSTOMS,
+          keys(dock()) == [('Dry End', 'primary', True)]
+          + DROP2 + CUSTOMS,
           keys(dock()))
     # Naming an unnamed slot puts its button on the dock;
     # clearing the name hides it again.
     write_tags([(B + '/CustomEvent3Name', 'Test Note')])
     check('dock gains a slot once it is named',
-          [x['key'] for x in dock()] == ['Dry End', 'Fan Boost',
+          [x['key'] for x in dock()] == ['Dry End', 'Drop',
+                                         'Fan Boost',
                                          'Test Note'],
           [x['key'] for x in dock()])
     write_tags([(B + '/CustomEvent3Name', '')])
     check('dock drops the slot again once its name is cleared',
-          keys(dock()) == [('Dry End', 'primary', True)] + CUSTOMS,
+          keys(dock()) == [('Dry End', 'primary', True)]
+          + DROP2 + CUSTOMS,
           keys(dock()))
     write_tags([(B + '/CustomEvent1Enabled', False)])
     d = dock()
     check('dock drops a disabled custom',
-          [x['key'] for x in d] == ['Dry End'],
+          [x['key'] for x in d] == ['Dry End', 'Drop'],
           [x['key'] for x in d])
     write_tags([(B + '/CustomEvent1Enabled', True),
                 (B + '/DryEndElapsedSec', 100)])
     check('dock after Dry End: FC Start lead plus customs',
           keys(dock()) == [('First Crack Start', 'primary', True)]
-          + CUSTOMS, keys(dock()))
+          + DROP2 + CUSTOMS, keys(dock()))
     write_tags([(B + '/FirstCrackStartElapsedSec', 300)])
     check('dock after FC Start: FC End lead, Drop secondary',
           keys(dock()) == [('First Crack End', 'primary', True),
@@ -416,7 +433,8 @@ def main():
           keys(dock()))
     write_tags([(B + '/SecondCrackEndElapsedSec', 560)])
     check('dock after SC End: Drop lead plus customs',
-          keys(dock()) == [('Drop', 'primary', True)] + CUSTOMS,
+          keys(dock()) == [('Drop', 'primary', True)]
+          + SPACER + CUSTOMS,
           keys(dock()))
     write_tags([(B + '/State', 'Dropped')])
     check('dock at Dropped: Cool lead, then Finish',

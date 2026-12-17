@@ -729,7 +729,7 @@ def main():
             check('projection is display only and never stored',
                   '"proj"' not in raw_doc
                   and 'projection' not in raw_doc.lower())
-        psql('DELETE FROM batches WHERE batch_number = %d' % roast_no)
+        # HUNT-472 (round 67): delete after Reset, see tier1.
         # phase aware dock (polish phase 2): the Reset utility
         # is offered only at Complete, so walk the dropped
         # roast through Cool and Finish first (the old fixed
@@ -741,6 +741,7 @@ def main():
         desk.get_by_role('button', name='Reset').first.click()
         check('reset returns the workspace to Idle',
               wait_tag(B + '/State', 'Idle'))
+        psql('DELETE FROM batches WHERE batch_number = %d' % roast_no)
         for n in imported:
             psql('DELETE FROM batches WHERE batch_number = %d' % n)
         drain_pending()
@@ -939,6 +940,28 @@ def main():
             pb_seen.append(str(tag(B + '/PlaybackText') or ''))
         desk.get_by_role('button', name='Dismiss').first.click()
         desk.wait_for_timeout(1500)
+        # HUNT-318 (polish round 48): a suggestion raised
+        # behind a playback prompt was never presented, so
+        # its latch survived the shared Dismiss and it
+        # presents again on the next sample; each queued
+        # ghost prompt takes its own Dismiss before the
+        # suggestion's own Dismiss can land. Dismiss until
+        # the suggestion is the one cleared (bounded: the
+        # ghost queue is finite), recording each playback
+        # text the dismissals pass, the pb_seen contract
+        # item 11 already keeps for prompts that fire
+        # before it starts.
+        for _ in range(6):
+            if tag(B + '/PlaybackActive'):
+                txt = str(tag(B + '/PlaybackText') or '')
+                if txt and (not pb_seen
+                            or pb_seen[-1] != txt):
+                    pb_seen.append(txt)
+            if not tag(B + '/SuggestionActive'):
+                break
+            desk.get_by_role('button', name='Dismiss') \
+                .first.click()
+            desk.wait_for_timeout(1500)
         check('dismiss clears the suggestion without stamping',
               not tag(B + '/SuggestionActive')
               and int(tag(B + '/FirstCrackStartElapsedSec')) == -1)
@@ -1158,7 +1181,7 @@ def main():
                   len(shared) >= 5 and all(
                       abs(stored[s] - raw_now[s]) < 0.01 for s in shared),
                   len(shared))
-        psql('DELETE FROM batches WHERE batch_number = %d' % roast2_no)
+        # HUNT-472 (round 67): delete after Reset, see tier1.
         # phase aware dock (polish phase 2): the Reset utility
         # is offered only at Complete, so walk the dropped
         # roast through Cool and Finish first (the old fixed
@@ -1167,9 +1190,18 @@ def main():
         wait_tag(B + '/State', 'Cooling')
         desk.get_by_role('button', name='Finish').first.click()
         wait_tag(B + '/State', 'Complete')
+        # HUNT-521 (polish round 76): Cool and Finish after
+        # the Dropped save are post-save changes, so Reset
+        # alone now arms the dirty guard instead of wiping
+        # them. Save again first (the HUNT-515 update), then
+        # Reset returns to Idle as before.
+        desk.get_by_role('button', name='Save Batch').first.click()
+        desk.wait_for_timeout(3000)
+        dismiss(desk)
         desk.get_by_role('button', name='Reset').first.click()
         check('reset returns the workspace to Idle after roast 2',
               wait_tag(B + '/State', 'Idle'))
+        psql('DELETE FROM batches WHERE batch_number = %d' % roast2_no)
         for n in t2_imported:
             psql('DELETE FROM batches WHERE batch_number = %d' % n)
         # 1042 is in the list because New Roast records its

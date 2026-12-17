@@ -118,7 +118,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "{[default]Roastery/CurrentBatch/State} != 'Roasting'"
+                    "expression": "{[default]Roastery/CurrentBatch/State} = 'Idle' || {[default]Roastery/CurrentBatch/State} = 'Complete'"
                   }
                 }
               }
@@ -169,7 +169,7 @@
           "useDefaultViewWidth": false,
           "useDefaultViewHeight": false,
           "style": {
-            "classes": "roast-gap-8"
+            "classes": "roast-gap-8 roast-dock-repeater"
           }
         },
         "position": {
@@ -190,7 +190,7 @@
               "transforms": [
                 {
                   "type": "script",
-                  "code": "\timport system\n\titems = system.util.jsonDecode(value) or []\n\tout = []\n\tfor d in items:\n\t\tinst = dict(d)\n\t\tif d.get('lead'):\n\t\t\tpos = {'grow': 2, 'shrink': 0, 'basis': '108px'}\n\t\telif d.get('kind') == 'utility':\n\t\t\tpos = {'grow': 1, 'shrink': 0, 'basis': '148px'}\n\t\telse:\n\t\t\tpos = {'grow': 1, 'shrink': 0, 'basis': '88px'}\n\t\tinst['instancePosition'] = pos\n\t\tout.append(inst)\n\treturn out\n"
+                  "code": "\t# HUNT-293 (polish round 44): percentage bases make\n\t# every button's width depend only on its role, never\n\t# on how many buttons share the row. The phase pair\n\t# always splits its row 60/40, customs quarter the\n\t# row underneath (four across at most, so the full\n\t# set never needs a third row and the HUNT-260 two\n\t# row reservation holds with every slot named), and\n\t# a lone action takes the full row. The old grow\n\t# distribution resized the fixed event buttons\n\t# whenever a custom joined or left the set.\n\timport system\n\titems = system.util.jsonDecode(value) or []\n\tout = []\n\tfor d in items:\n\t\tinst = dict(d)\n\t\tif d.get('kind') == 'custom':\n\t\t\tpos = {'grow': 0, 'shrink': 0, 'basis': 'calc(25% - 6px)'}\n\t\telif len(items) == 1:\n\t\t\tpos = {'grow': 0, 'shrink': 0, 'basis': '100%'}\n\t\telif d.get('lead'):\n\t\t\tpos = {'grow': 0, 'shrink': 0, 'basis': 'calc(60% - 4px)'}\n\t\telse:\n\t\t\tpos = {'grow': 0, 'shrink': 0, 'basis': 'calc(40% - 4px)'}\n\t\tinst['instancePosition'] = pos\n\t\tout.append(inst)\n\treturn out\n"
                 }
               ]
             }
@@ -490,6 +490,177 @@
               "grow": 1,
               "shrink": 1,
               "basis": "150px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "UndoRow"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "classes": "roast-gap-8 roast-flexmin"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "UndoStampButton"
+            },
+            "props": {
+              "text": "Undo Stamp",
+              "style": {
+                "classes": "roast-btn roast-btn-reset roast-btn-nowrap"
+              }
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({[default]Roastery/CurrentBatch/State} = 'Cooling', 'Undo Cool', if({[default]Roastery/CurrentBatch/State} = 'Complete', 'Undo Finish', 'Undo Stamp'))"
+                  }
+                }
+              },
+              "props.enabled": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "({[default]Roastery/CurrentBatch/State} = 'Roasting' && ({[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0 || {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0 || {[default]Roastery/CurrentBatch/FirstCrackEndElapsedSec} >= 0 || {[default]Roastery/CurrentBatch/SecondCrackStartElapsedSec} >= 0 || {[default]Roastery/CurrentBatch/SecondCrackEndElapsedSec} >= 0 || {[default]Roastery/CurrentBatch/CustomEvent1ElapsedSec} >= 0 || {[default]Roastery/CurrentBatch/CustomEvent2ElapsedSec} >= 0 || {[default]Roastery/CurrentBatch/CustomEvent3ElapsedSec} >= 0 || {[default]Roastery/CurrentBatch/CustomEvent4ElapsedSec} >= 0)) || ({[default]Roastery/CurrentBatch/State} = 'Dropped' && {[default]Roastery/CurrentBatch/DropElapsedSec} >= 0) || ({[default]Roastery/CurrentBatch/State} = 'Cooling' && {[default]Roastery/CurrentBatch/DropElapsedSec} >= 0) || ({[default]Roastery/CurrentBatch/State} = 'Complete' && {[default]Roastery/CurrentBatch/DropElapsedSec} >= 0)"
+                  }
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core\n\troastery.core.unstamp_last_event(self)\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "AbortSlot"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "classes": "roast-flexmin"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "AbortRoastButton"
+                },
+                "props": {
+                  "text": "Abort Roast",
+                  "style": {
+                    "classes": "roast-btn roast-btn-reset roast-btn-nowrap roast-hidden"
+                  }
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/CurrentBatch/State} = 'Roasting' && !{[default]Roastery/AbortArmed}"
+                      }
+                    }
+                  },
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && !{[default]Roastery/AbortArmed}, 'roast-btn roast-btn-reset roast-btn-nowrap', 'roast-btn roast-btn-reset roast-btn-nowrap roast-hidden')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.core\n\troastery.core.arm_abort_roast(self)\n"
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "ConfirmAbortButton"
+                },
+                "props": {
+                  "text": "Confirm Abort",
+                  "style": {
+                    "classes": "roast-btn roast-btn-charge roast-btn-nowrap roast-hidden"
+                  }
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/CurrentBatch/State} = 'Roasting' && {[default]Roastery/AbortArmed}"
+                      }
+                    }
+                  },
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && {[default]Roastery/AbortArmed}, 'roast-btn roast-btn-charge roast-btn-nowrap', 'roast-btn roast-btn-charge roast-btn-nowrap roast-hidden')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.core\n\troastery.core.confirm_abort_roast(self)\n"
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
             }
           }
         ]

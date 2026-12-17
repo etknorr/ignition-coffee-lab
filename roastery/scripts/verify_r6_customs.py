@@ -6,7 +6,8 @@ fluid bed roaster, he has no drum).
 
 Live proof, desktop plus 360px:
 - the Controls rail and the phone dock show one custom button
-  (Fan Boost) during a roast, not four;
+  (Fan Boost, named by this suite: since polish round 43,
+  HUNT-287, no slot ships named) during a roast, not four;
 - the Roast Events strip shows only the Fan Boost cell among
   the customs, no blank cells;
 - naming slot 3 in Settings puts its button on the dock and
@@ -175,13 +176,19 @@ def main():
           tag(B + '/State') == 'Idle'
           and int(tag(B + '/BatchNumber') or 0) == 1042,
           (tag(B + '/State'), tag(B + '/BatchNumber')))
-    check('slots 2 to 4 ship unnamed',
-          read_tags([B + '/CustomEvent2Name',
+    check('all four slots ship unnamed (HUNT-287)',
+          read_tags([B + '/CustomEvent1Name',
+                     B + '/CustomEvent2Name',
                      B + '/CustomEvent3Name',
-                     B + '/CustomEvent4Name']) == ['', '', ''],
-          read_tags([B + '/CustomEvent2Name',
+                     B + '/CustomEvent4Name'])
+          == ['', '', '', ''],
+          read_tags([B + '/CustomEvent1Name',
+                     B + '/CustomEvent2Name',
                      B + '/CustomEvent3Name',
                      B + '/CustomEvent4Name']))
+    # HUNT-287: slot 1 ships unnamed now, so name it here
+    # for the one-named-custom checks below.
+    write_tags([(B + '/CustomEvent1Name', 'Fan Boost')])
     max_event_id = int(psql('SELECT COALESCE(MAX(id), 0) '
                             'FROM batch_events'))
 
@@ -208,14 +215,19 @@ def main():
         desk.wait_for_timeout(2000)
 
         btns = dock_buttons(mob)
-        check('phone dock before Dry End: Dry End lead plus '
-              'only Fan Boost',
-              btns == ['Dry End', 'Fan Boost', '-', '+', '-', '+'],
+        # Round 71 checker maintenance (HUNT-493):
+        # Drop is offered before Dry End too.
+        check('phone dock before Dry End: Dry End lead, '
+              'Drop, only Fan Boost',
+              btns == ['Dry End', 'Drop', 'Fan Boost',
+                       '-', '+', '-', '+',
+              'Undo Stamp', 'Abort Roast'],
               btns)
         rail = rail_buttons(desk)
-        check('Controls rail before Dry End: Dry End lead plus '
-              'only Fan Boost',
-              rail == ['Dry End', 'Fan Boost'], rail)
+        check('Controls rail before Dry End: Dry End '
+              'lead, Drop, only Fan Boost',
+              rail == ['Dry End', 'Drop', 'Fan Boost'],
+              rail)
         names = strip_names(desk)
         check('Events strip shows Fan Boost and no blank or '
               'placeholder custom cell',
@@ -321,7 +333,8 @@ def main():
 
     # Cleanup: reset the roast, drain the ring, delete this
     # run's press rows for batch 1042 only.
-    write_tags([(B + '/CustomEvent3Name', '')])
+    write_tags([(B + '/CustomEvent3Name', ''),
+                (B + '/CustomEvent1Name', '')])
     st, out = api('GET', '/tags/read', body=json.dumps(
         {'tags': [B + '/State']}))
     if out['results'][0]['value'] != 'Idle':
@@ -345,8 +358,16 @@ def main():
             body=json.dumps({'tags': ['[default]R6Probe']}),
             params={'confirm': 'true'})
     drain_pending()
-    psql('DELETE FROM batch_events WHERE batch_number = 1042 '
-         'AND id > %d' % max_event_id)
+    # Polish round 59: HUNT-420 advances the workspace
+    # number when a Reset or Charge runs under a number
+    # that is already a saved batch (the seeded 1042 is
+    # one), so this run's press rows can sit under the
+    # advanced number too; delete by id alone, which can
+    # only name this run's rows, and write the seeded
+    # number back before the final checks.
+    psql('DELETE FROM batch_events WHERE id > %d'
+         % max_event_id)
+    write_tags([(B + '/BatchNumber', 1042)])
     time.sleep(3)
     end_counts = (int(psql('SELECT COUNT(*) FROM batches')),
                   int(psql('SELECT COUNT(*) FROM batch_series')),
