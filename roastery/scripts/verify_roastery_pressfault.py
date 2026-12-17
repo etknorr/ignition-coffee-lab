@@ -598,7 +598,25 @@ def main():
             check('B: State Complete after Finish while faulted',
                   bool(wait_until(lambda: state_is('Complete'), 90)),
                   tag(B + '/State'))
-            drive.press('Reset / New Roast', 'Reset', B_PRESSES)
+            # HUNT-472 (round 67): with the database
+            # faulted the guard cannot verify the roast
+            # is saved, so Reset refuses and arms Discard
+            # Unsaved; the discard press records Reset.
+            drive.click_raw('Reset / New Roast')
+            check('B: faulted Reset arms Discard Unsaved',
+                  bool(wait_until(
+                      lambda: tag('[default]Roastery/'
+                                  'DiscardUnsavedArmed')
+                      is True, 30)))
+            _before = int(tag(B + '/ActionCounter') or 0)
+            mob.get_by_role('button', name='Discard Unsaved',
+                            exact=True).first.click(
+                                timeout=30000)
+            wait_until(
+                lambda: int(tag(B + '/ActionCounter') or 0)
+                > _before, timeout=30)
+            _c = int(tag(B + '/ActionCounter') or 0)
+            B_PRESSES.append(('Reset', _c))
             check('B: State Idle after Reset while faulted',
                   bool(wait_until(lambda: state_is('Idle'), 90)),
                   tag(B + '/State'))

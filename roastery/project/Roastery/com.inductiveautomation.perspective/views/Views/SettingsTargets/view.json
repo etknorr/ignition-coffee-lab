@@ -104,6 +104,10 @@
                 "props": {
                   "value": 0,
                   "format": "0",
+                  "inputBounds": {
+                    "minimum": 50,
+                    "maximum": 500
+                  },
                   "style": {
                     "classes": "roast-input"
                   }
@@ -115,9 +119,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/TargetChargeTempF",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.target_scalar_submit(self, 'TargetChargeTempF', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -161,6 +169,10 @@
                 "props": {
                   "value": 0,
                   "format": "0",
+                  "inputBounds": {
+                    "minimum": 0,
+                    "maximum": 7200
+                  },
                   "style": {
                     "classes": "roast-input"
                   }
@@ -172,9 +184,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/TargetDryEndSec",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.target_scalar_submit(self, 'TargetDryEndSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -218,6 +234,10 @@
                 "props": {
                   "value": 0,
                   "format": "0",
+                  "inputBounds": {
+                    "minimum": 50,
+                    "maximum": 500
+                  },
                   "style": {
                     "classes": "roast-input"
                   }
@@ -229,9 +249,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/TargetDryEndTempF",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.target_scalar_submit(self, 'TargetDryEndTempF', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -290,6 +314,10 @@
                 "props": {
                   "value": 0,
                   "format": "0",
+                  "inputBounds": {
+                    "minimum": 0,
+                    "maximum": 7200
+                  },
                   "style": {
                     "classes": "roast-input"
                   }
@@ -301,9 +329,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/TargetFCSec",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.target_scalar_submit(self, 'TargetFCSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -347,6 +379,10 @@
                 "props": {
                   "value": 0,
                   "format": "0",
+                  "inputBounds": {
+                    "minimum": 50,
+                    "maximum": 500
+                  },
                   "style": {
                     "classes": "roast-input"
                   }
@@ -358,9 +394,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/TargetFCTempF",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.target_scalar_submit(self, 'TargetFCTempF', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -404,6 +444,10 @@
                 "props": {
                   "value": 0,
                   "format": "0",
+                  "inputBounds": {
+                    "minimum": 0,
+                    "maximum": 7200
+                  },
                   "style": {
                     "classes": "roast-input"
                   }
@@ -415,9 +459,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/TargetDropSec",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.target_scalar_submit(self, 'TargetDropSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -461,6 +509,10 @@
                 "props": {
                   "value": 0,
                   "format": "0",
+                  "inputBounds": {
+                    "minimum": 50,
+                    "maximum": 500
+                  },
                   "style": {
                     "classes": "roast-input"
                   }
@@ -472,9 +524,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/TargetDropTempF",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.target_scalar_submit(self, 'TargetDropTempF', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -749,7 +805,7 @@
           "name": "DesignerDesc"
         },
         "props": {
-          "text": "Edit the plan point by point. Times must be strictly increasing and the first point stays at 0 sec; an out of order save is rejected and nothing changes. The four fields above seed the default plan and the Reset button returns to them.",
+          "text": "Edit the plan point by point. Times must be strictly increasing and the first point stays at 0 sec; an out of order save is rejected and nothing changes. The fields above seed the default plan (four points) and the Reset button returns to them. With a longer plan stored, the Dry end and First crack fields above are the suggestion thresholds only.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -822,6 +878,28 @@
           "grow": 0,
           "shrink": 1,
           "basis": "210px"
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "PlanEmptyLabel"
+        },
+        "props": {
+          "text": "No plan points. Press Reset for the default four.",
+          "style": {
+            "classes": "roast-note-sm"
+          }
+        },
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.targetPlanCount} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+              }
+            }
+          }
         }
       },
       {

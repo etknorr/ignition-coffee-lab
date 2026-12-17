@@ -25,11 +25,20 @@ Perspective project, the tag and UDT setup, and the view builder.
    come from its environment variables).
 4. From `scripts/`, run `setup_maker_stack.py`, then
    `setup_roastery_v4_tags.py` (v4 tag model; the v3 and v2 tag
-   scripts are kept for history). Set the gateway's Gateway
-   Scripting Project to Roastery.
+   scripts are kept for history). `setup_maker_stack.py` creates
+   the `db` database connection, the `db` historian provider and
+   the RoasterSim device; it reads the Postgres password from
+   the `DB_PASSWORD` environment variable (the lab fallback is
+   the local `.roastery-pgpass` file), never from this repo.
+   Set the gateway's Gateway Scripting Project to Roastery.
 5. Either copy `project/Roastery` into the gateway at
    `data/projects/` and scan projects, or regenerate it with
    `build_roastery_v4.py`. Open the Roastery client.
+6. For toast feedback, install the Embr Periscope module and
+   set `[default]Roastery/AppSettings/PeriscopeAvailable` to
+   True (PACKAGING.md step 7 has the full procedure). Until
+   then every toast call no-ops silently and the banners and
+   status labels carry the feedback alone.
 
 ## What it does
 
@@ -39,9 +48,8 @@ Perspective project, the tag and UDT setup, and the view builder.
   with the primary event flow and the Fan and Heat steppers. The
   Roast page uses a breakpoint container: trend first on desktop
   (chart hero plus a control rail), control first on the phone.
-- Live roast curve (classic XY chart; the 2027 canvas line chart
-  has no markLine support and drew dual axis history incorrectly
-  on this beta) plotted against elapsed roast time (mm:ss,
+- Live roast curve (the 2027 canvas line chart, like every
+  chart in the app) plotted against elapsed roast time (mm:ss,
   Artisan style): the bean temperature line and the rate of rise
   line are built by the library from the recorded curve samples
   (never a wall clock tag history query), with a dashed target
@@ -132,12 +140,15 @@ those levels and nothing else.
 
 - `project/Roastery/`: the Perspective project exactly as it
   runs on the Maker gateway (project.json, page config with the
-  shared docks, the 22 views: RoastPage, SettingsPage, LogPage,
+  shared docks, the 30 views: RoastPage, SettingsPage, LogPage,
   BatchDetail, TabBar, HudBar, ControlDock, SettingsRoaster,
   SettingsTargets, SettingsRor, SettingsAlarms, SettingsMetadata,
   SettingsCustoms, BatchesPanel, BatchEdit, Tile, EventCell,
-  EventsStrip, PhasesBar, Controls, MetaCard, Summary, the
-  `roastery` scripting library, the ten named queries under
+  EventsStrip, PhasesBar, Controls, MetaCard, Summary,
+  QuickStage, AppSettings, DockButton, SettingsAuc,
+  SettingsProjection, SettingsPlayback, SettingsDisplay,
+  SettingsBackground, the
+  `roastery` scripting library, the 24 named queries under
   `ignition/named-query/Roastery/`, and the Perspective style
   classes plus the advanced stylesheet). All application
   Python lives in the project library (packages `roastery.core`,
@@ -151,19 +162,33 @@ those levels and nothing else.
     (never committed; see below) and is imported by the other
     scripts.
   - `setup_maker_stack.py`: creates the shared stack the app
-    depends on: the CoreHistorian provider and the Programmable
-    Device Simulator devices with their programs.
-  - `setup_roastery_artisan_tags.py`: creates the RoastBatch
-    UDT (81 members) and the `Roastery/CurrentBatch` instance,
-    including history on the probe tags and the RoR derivation
-    event script.
+    depends on: the CoreHistorian provider, the `db` database
+    connection and `db` SQL historian provider, and the
+    Programmable Device Simulator devices (RoasterSim for the
+    roaster, NorthPlantSim for ChartLab).
+  - `setup_roastery_v4_tags.py`: the provisioning tag script:
+    creates the RoastBatch UDT (208 members), the
+    `Roastery/CurrentBatch` instance and the Roastery folder
+    tags, including history on the probe tags and the RoR
+    derivation event script.
+  - `setup_roastery_artisan_tags.py`: the earlier tag script,
+    kept as a faithful record of the live UDT; its instance
+    folder predates the v4 surfaces, so provision with the v4
+    script above.
   - `build_roastery_v4.py`: generates the whole v4 project:
     views, the `roastery` script library, the named queries,
-    the style classes, the advanced stylesheet, and the page
-    config (shared tab bar and HUD docks, the editor dock). On a
-    fresh gateway you can equally copy `project/Roastery` into
-    the gateway and scan it; see below. (The v2 and v3 builders
-    are kept for history.)
+    the style classes, the advanced stylesheet, the page
+    config (shared tab bar and HUD docks, the editor dock),
+    `project.json`, and the PressEvents transaction group.
+    With no arguments it writes the lab gateway project
+    (`gateway-2027-maker/data/projects/Roastery` beside the
+    scripts); `--output DIR` writes the whole project to
+    DIR instead, and needs nothing outside this repo (the
+    form widget template is vendored as
+    `form_schema_template.json`). On a fresh gateway you
+    can equally copy `project/Roastery` into the gateway
+    and scan it; see below. (The v2 and v3 builders are
+    kept for history.)
   - `setup_roastery_v4_tags.py`: creates the v4 tag model: the
     RoastBatch UDT with the source abstraction (ActiveSource
     plus nested RoasterSource instances), the capture and RoR
@@ -216,10 +241,12 @@ the Roast Setup popup:
 
 ## Development
 
-The project is generated code. Edit `build_roastery_v3.py`,
-run it, rescan projects on the gateway, and re-run
-`validate_roastery_artisan.py` and `verify_roastery_v3.py`.
-The tag model lives in `setup_roastery_v3_tags.py` and is
+The project is generated code. Edit `build_roastery_v4.py`
+(the library code rides in it verbatim), run it, rescan
+projects on the gateway, and re-run
+`validate_roastery_artisan.py` and the current
+`verify_rNN_freshhunt.py` suite. The tag model lives in
+`setup_roastery_v4_tags.py` and is
 applied through the gateway REST API, and the database schema
 lives in `setup_roastery_db.py`, so a fresh environment
 reaches the same state by running the scripts in order.
@@ -254,7 +281,7 @@ without running the builder.
 
 4. Create the data stack, from `scripts/`:
    `python3 setup_maker_stack.py`, then
-   `python3 setup_roastery_artisan_tags.py`.
+   `python3 setup_roastery_v4_tags.py`.
 5. Install the project: copy `project/Roastery` into the
    gateway at `data/projects/Roastery`, then ask the gateway
    to scan for it (POST `/data/api/v1/scan/projects` with the

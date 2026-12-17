@@ -43,7 +43,7 @@ def check(label, cond, detail=''):
 def load_ror():
     src = open('/home/hatch/workspace/ignition-lab/'
                'build_roastery_v4.py').read()
-    code = re.search(r"CORE_CODE = '''(.*?)'''", src, re.S).group(1)
+    code = re.search(r"CORE_CODE = r'''(.*?)'''", src, re.S).group(1)
     lines = code.split('\n')
     start = next(i for i, l in enumerate(lines)
                  if l.strip() == 'import math'

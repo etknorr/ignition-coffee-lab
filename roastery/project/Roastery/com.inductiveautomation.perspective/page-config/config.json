@@ -13,6 +13,16 @@
             "anchor": "fixed",
             "handle": "hide",
             "resizable": false
+          },
+          {
+            "id": "quickStage",
+            "viewPath": "Views/QuickStage",
+            "size": 340,
+            "show": "onDemand",
+            "content": "cover",
+            "anchor": "fixed",
+            "handle": "hide",
+            "resizable": false
           }
         ]
       }

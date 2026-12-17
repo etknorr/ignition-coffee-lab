@@ -151,6 +151,20 @@ OVERFLOW_JS = """
   const clipped = [];
   document.querySelectorAll('*').forEach(el => {
     if (el.closest('.secondary-message')) return;
+    // Deliberate ellipsis truncation is the app's
+    // sanctioned treatment for long text (the stats line,
+    // the banner text, and table cells since polish round
+    // 19 HUNT-140): an element whose computed style pairs
+    // text-overflow ellipsis with overflow hidden is
+    // truncating on purpose, not clipping by accident, so
+    // it is not a clipped leaf. (Round 19 checker update;
+    // before this, the ellipsized bean names in the Log
+    // table failed this check at 360px.)
+    if (el.children.length === 0) {
+      const cs = getComputedStyle(el);
+      if (cs.textOverflow === 'ellipsis' &&
+          cs.overflow === 'hidden') return;
+    }
     if (el.children.length === 0 && el.offsetParent !== null) {
       if (el.scrollWidth > el.clientWidth + 1) {
         const t = (el.textContent || '').trim().slice(0, 40);
@@ -297,8 +311,13 @@ def static_computed_for():
         _weight_loss = staticmethod(bns['_weight_loss'])
         _volume_increase = staticmethod(bns['_volume_increase'])
 
+    # Round 29: _computed_for reads stored members
+    # through _dict_or since HUNT-206, so the helper
+    # joins the extraction set. Round 32: the HUNT-219
+    # baseF read adds _finite_float, so it joins too.
     ns = extract_fns(ARTISAN, ['_computed_for', '_num',
-                                '_proper', '_to_f', '_from_f'],
+                                '_proper', '_to_f', '_from_f',
+                                '_dict_or', '_finite_float'],
                      extra={'batches': BatchesStub})
     fn = ns['_computed_for']
     timex, temp1, temp2, ti, doc = _computed_inputs()
@@ -312,8 +331,8 @@ def static_computed_for():
           c.get('AUCfromeventflag'))
     check('HUNT-88 default AUCbase 212.0',
           c.get('AUCbase') == 212.0, c.get('AUCbase'))
-    check('HUNT-88 default AUC 914 C-min',
-          c.get('AUC') == 914, c.get('AUC'))
+    check('HUNT-88 default AUC 885 C-min',
+          c.get('AUC') == 885, c.get('AUC'))
     check('HUNT-91 weight_loss 14.0',
           c.get('weight_loss') == 14.0, c.get('weight_loss'))
     check('HUNT-91 total_yield 162.0 g, not a percent',
@@ -365,15 +384,15 @@ def static_computed_for():
           c.get('total_ror') == 8.8, c.get('total_ror'))
     check('HUNT-91 FCs RoR 12.0',
           c.get('fcs_ror') == 12.0, c.get('fcs_ror'))
-    check('HUNT-91 dry phase AUC 250',
-          c.get('dry_phase_AUC') == 250, c.get('dry_phase_AUC'))
-    check('HUNT-91 mid phase AUC 303',
-          c.get('mid_phase_AUC') == 303, c.get('mid_phase_AUC'))
-    check('HUNT-91 finish phase AUC 446',
-          c.get('finish_phase_AUC') == 446,
+    check('HUNT-91 dry phase AUC 162',
+          c.get('dry_phase_AUC') == 162, c.get('dry_phase_AUC'))
+    check('HUNT-91 mid phase AUC 285',
+          c.get('mid_phase_AUC') == 285, c.get('mid_phase_AUC'))
+    check('HUNT-91 finish phase AUC 438',
+          c.get('finish_phase_AUC') == 438,
           c.get('finish_phase_AUC'))
-    check('HUNT-91 total_ts_BT 999',
-          c.get('total_ts_BT') == 999, c.get('total_ts_BT'))
+    check('HUNT-91 total_ts_BT 885',
+          c.get('total_ts_BT') == 885, c.get('total_ts_BT'))
     check('HUNT-89 TP index 1 on the plain curve',
           c.get('TP_idx') == 1, c.get('TP_idx'))
     check('HUNT-89 TP time 60 s on the plain curve',
@@ -386,8 +405,8 @@ def static_computed_for():
     c2 = fn({}, timex, temp1, temp2, ti, 'F', doc)
     check('HUNT-88 Charge begin spells CHARGE',
           c2.get('AUCbegin') == 'CHARGE', c2.get('AUCbegin'))
-    check('HUNT-88 Charge begin AUC 999',
-          c2.get('AUC') == 999, c2.get('AUC'))
+    check('HUNT-88 Charge begin AUC 885',
+          c2.get('AUC') == 885, c2.get('AUC'))
     check('HUNT-88 Charge begin flag stays 0',
           c2.get('AUCfromeventflag') == 0,
           c2.get('AUCfromeventflag'))
@@ -405,8 +424,8 @@ def static_computed_for():
     check('HUNT-88 Dry End flag is 1',
           c3.get('AUCfromeventflag') == 1,
           c3.get('AUCfromeventflag'))
-    check('HUNT-88 Dry End AUC 96',
-          c3.get('AUC') == 96, c3.get('AUC'))
+    check('HUNT-88 Dry End AUC 75',
+          c3.get('AUC') == 75, c3.get('AUC'))
 
     # HUNT-88: FC Start begin with fromEvent.
     timex, temp1, temp2, ti, doc = _computed_inputs()
@@ -417,8 +436,8 @@ def static_computed_for():
           c4.get('AUCbegin') == 'FCs', c4.get('AUCbegin'))
     check('HUNT-88 FC Start base is the FC temp 405.0',
           c4.get('AUCbase') == 405.0, c4.get('AUCbase'))
-    check('HUNT-88 FC Start AUC 17',
-          c4.get('AUC') == 17, c4.get('AUC'))
+    check('HUNT-88 FC Start AUC 10',
+          c4.get('AUC') == 10, c4.get('AUC'))
 
     # HUNT-88: C mode with no aucDetail (an imported batch)
     # defaults to a 100 C base from the turning point.
@@ -429,8 +448,8 @@ def static_computed_for():
     c5 = fn({}, timex, temp1, temp2c, ti, 'C', doc)
     check('HUNT-88 C mode AUCbase 100.0',
           c5.get('AUCbase') == 100.0, c5.get('AUCbase'))
-    check('HUNT-88 C mode AUC 877',
-          c5.get('AUC') == 877, c5.get('AUC'))
+    check('HUNT-88 C mode AUC 852',
+          c5.get('AUC') == 852, c5.get('AUC'))
     check('HUNT-88 C mode flag 0',
           c5.get('AUCfromeventflag') == 0,
           c5.get('AUCfromeventflag'))
@@ -470,19 +489,19 @@ def static_computed_for():
           'total_ror' not in cm, cm.get('total_ror'))
     check('HUNT-91 TP at the first sample skips FCs RoR',
           'fcs_ror' not in cm, cm.get('fcs_ror'))
-    check('HUNT-91 monotonic dry phase AUC still 172',
-          cm.get('dry_phase_AUC') == 172,
+    check('HUNT-91 monotonic dry phase AUC still 109',
+          cm.get('dry_phase_AUC') == 109,
           cm.get('dry_phase_AUC'))
-    check('HUNT-91 monotonic mid phase AUC still 222',
-          cm.get('mid_phase_AUC') == 222,
+    check('HUNT-91 monotonic mid phase AUC still 205',
+          cm.get('mid_phase_AUC') == 205,
           cm.get('mid_phase_AUC'))
-    check('HUNT-91 monotonic finish phase AUC still 373',
-          cm.get('finish_phase_AUC') == 373,
+    check('HUNT-91 monotonic finish phase AUC still 351',
+          cm.get('finish_phase_AUC') == 351,
           cm.get('finish_phase_AUC'))
-    check('HUNT-91 monotonic total_ts_BT still 767',
-          cm.get('total_ts_BT') == 767, cm.get('total_ts_BT'))
-    check('HUNT-91 monotonic AUC 767',
-          cm.get('AUC') == 767, cm.get('AUC'))
+    check('HUNT-91 monotonic total_ts_BT still 665',
+          cm.get('total_ts_BT') == 665, cm.get('total_ts_BT'))
+    check('HUNT-91 monotonic AUC 665',
+          cm.get('AUC') == 665, cm.get('AUC'))
 
 
 def static_phase_analysis_tp_tie():
@@ -591,6 +610,16 @@ def click_until_state(page, name, state, timeout=40):
             return True
         click_visible(page, name)
         time.sleep(1.2)
+        # HUNT-472 (round 67): see tier3b.
+        if name.startswith('Reset') \
+                and P.tag(B + '/State') == 'Complete':
+            page.evaluate("""() => {
+              const els = [...document.querySelectorAll('button')]
+                .filter(e => e.textContent.replace(/\\s+/g, ' ').trim()
+                  === 'Discard Unsaved' && !e.disabled);
+              if (els.length) { els[0].click(); return true; }
+              return false; }""")
+            time.sleep(1.2)
     return P.tag(B + '/State') == state
 
 
@@ -707,15 +736,24 @@ def calc_live():
 
 
 def auc_int(timex, temp2, a, b, base_f, mode='F'):
-    """Independent trapezoid area above base over sample
-    indices [a, b], in C-min, the shape _computed_for uses
-    (the HUNT-62 exact integral, not Artisan's off-by-one)."""
+    """Independent replication of Artisan's ts() and
+    calcAUC, in C-min: ts(a, b) sums calcAUC(i) for i
+    in range(a, b), and calcAUC(i) integrates the
+    segment ENDING at i, (i-1, i), contributing
+    max(0, avg(endpoints) - base) * dt. HUNT-253
+    (polish round 37) moved the export computed block
+    to this window; before that this helper replicated
+    the old [timex[a], timex[b]] window and the
+    expectations below read the old values."""
     total = 0.0
-    for i in range(a, min(b, len(temp2) - 1)):
-        dt = (float(timex[i + 1]) - float(timex[i])) / 60.0
+    for i in range(a, min(b, len(temp2))):
+        j = i - 1
+        if j < 0:
+            continue
+        dt = (float(timex[j + 1]) - float(timex[j])) / 60.0
         if dt <= 0:
             continue
-        avg = (float(temp2[i]) + float(temp2[i + 1])) / 2.0
+        avg = (float(temp2[j]) + float(temp2[j + 1])) / 2.0
         avg -= base_f
         if avg > 0:
             total += avg * dt
@@ -954,14 +992,27 @@ def import_tie_live(pw):
           approx(comp.get('finish_phase_delta_temp'),
                  round(drop_bt - fc_bt, 1), 0.15),
           comp.get('finish_phase_delta_temp'))
+    # HUNT-361 (polish round 52): the recompute base is
+    # the export's own resolved AUCbase, not a hardcoded
+    # 212.0. Artisan's profileAUC resolves the base at
+    # the AUC begin event when AUCfromeventflag is set
+    # (main.py ts()/profileAUC), and the computed block
+    # writes that resolved base as AUCbase; before round
+    # 52 an imported batch carried no aucDetail, so the
+    # export always fell back to the fixed 212 default
+    # this recompute was written against. Imports now
+    # carry the file's settings, so the recompute reads
+    # the stated base and still integrates the exported
+    # arrays independently.
+    _auc_base = float(comp.get('AUCbase'))
     want_dauc = auc_int(timex, temp2, int(ti[0]), int(ti[1]),
-                        212.0, 'F')
+                        _auc_base, 'F')
     want_mauc = auc_int(timex, temp2, int(ti[1]), int(ti[2]),
-                        212.0, 'F')
+                        _auc_base, 'F')
     want_fauc = auc_int(timex, temp2, int(ti[2]), int(ti[6]),
-                        212.0, 'F')
+                        _auc_base, 'F')
     want_ts = auc_int(timex, temp2, int(ti[0]), int(ti[6]),
-                      212.0, 'F')
+                      _auc_base, 'F')
     check('HUNT-91 tie export dry AUC matches the recompute',
           comp.get('dry_phase_AUC') == want_dauc,
           (comp.get('dry_phase_AUC'), want_dauc))
@@ -974,8 +1025,15 @@ def import_tie_live(pw):
     check('HUNT-91 tie export total_ts_BT matches the recompute',
           comp.get('total_ts_BT') == want_ts,
           (comp.get('total_ts_BT'), want_ts))
-    check('HUNT-91 tie export AUCfromeventflag is 0 by default',
-          comp.get('AUCfromeventflag') == 0,
+    # HUNT-361 (polish round 52): the flag round-trips
+    # the source file's setting (the tie fixture's
+    # computed block carries AUCfromeventflag 1); before
+    # round 52 the import dropped the file's AUC
+    # settings, so the export always wrote the 0
+    # default this check was written against.
+    check('HUNT-91 tie export AUCfromeventflag '
+          'round-trips the source file',
+          comp.get('AUCfromeventflag') == 1,
           comp.get('AUCfromeventflag'))
     R5.shot(pg2, 'r13-fresh-detail-tie-export.png')
     delete_batch_ui(pg, nxt)
@@ -1060,8 +1118,9 @@ def bbp_live(pw):
     metrics. The curve shape makes the full-leg averages
     differ from the old span slopes by more than 40 F/min
     on both legs, so the comparison proves which definition
-    the gateway used. Roast 1 is never saved; roast 2 is
-    saved and deleted, and the workspace is reset."""
+    the gateway used. Roast 1 is saved before the
+    second Charge (HUNT-472: an unsaved finished roast
+    refuses Charge); both roasts are deleted, and the workspace is reset."""
     base = (int(P.psql('SELECT COUNT(*) FROM batches')),
             int(P.psql('SELECT COUNT(*) FROM batch_series')),
             int(P.psql('SELECT COUNT(*) FROM batch_events')))
@@ -1165,7 +1224,15 @@ def bbp_live(pw):
           P.tag(BBP + '/WindowActive') is True)
     mob.wait_for_timeout(1600)
     roast2 = roast1 + 1
-    P.write_tags([(B + '/BatchNumber', roast2)])
+    # HUNT-472 (round 67): save roast 1 first (the BBP
+    # window survives Save); Charge then advances the
+    # saved number to roast2 itself (HUNT-420).
+    desk.get_by_role('button', name='Save Batch').first.click()
+    check('HUNT-87 roast 1 saved before roast 2 charge',
+          P.wait_until(
+              lambda: int(P.psql(
+                  'SELECT COUNT(*) FROM batches WHERE '
+                  'batch_number = %d' % roast1)) == 1, 30))
     mob.wait_for_timeout(1500)
     t_charge_click = time.time()
     dock.get_by_role('button', name='Charge').click()
@@ -1267,8 +1334,8 @@ def bbp_live(pw):
                        BBP + '/SampleCount']))
     b_desk.close()
     b_mob.close()
-    P.psql('DELETE FROM batches WHERE batch_number = %d'
-           % roast2)
+    P.psql('DELETE FROM batches WHERE batch_number IN (%d, %d)'
+           % (roast1, roast2))
     P.drain_pending()
     P.psql('DELETE FROM batch_events WHERE id > %d'
            % max_event_id)
@@ -1304,6 +1371,12 @@ def bbp_live(pw):
     P.psql('DELETE FROM batch_events WHERE id > %d'
            % max_event_id)
     time.sleep(3)
+    # Polish round 59: the probe reset now runs HUNT-420,
+    # so a taken fixture number advances by design; write
+    # the seeded number back before verifying (the tier3c
+    # pattern).
+    P.write_tags([(B + '/BatchNumber', 1042)])
+    time.sleep(1)
     state2 = P.read_tags([B + '/State', B + '/Mode',
                           B + '/BatchNumber'])
     end2 = (int(P.psql('SELECT COUNT(*) FROM batches')),

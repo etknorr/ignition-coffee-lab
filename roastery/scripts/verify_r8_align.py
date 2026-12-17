@@ -691,7 +691,7 @@ def main():
                 write_tags([(TM, 'Light'), (ALIGN_TAG, 'charge')])
                 ctx, pg = open_log(browser, 1360, 900)
                 try:
-                    pg.get_by_role('button', name='New Batch').first.\
+                    pg.get_by_role('button', name='Add Past Batch').first.\
                         click(timeout=20000)
                     pg.wait_for_timeout(3500)
                     fields = pg.locator(
