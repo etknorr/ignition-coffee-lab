@@ -204,10 +204,22 @@ def main():
     for dp, _dn, fn in os.walk(nq_root):
         if 'query.sql' in fn:
             nq_names.append(os.path.relpath(dp, nq_root))
-    check('gateway serves 12 named queries including '
-          'Events/DeleteByBatch',
-          len(nq_names) == 12
-          and 'Events/DeleteByBatch' in nq_names,
+    # Polish round 43: the count grows 16 to 19 with the
+    # three Roastery/Blends queries (saved blend recipes).
+    # Polish round 45: the count grows 19 to 23 with the
+    # four Roastery/Schedule queries (roast schedule lite).
+    # Polish round 48: the count grows 23 to 24 with
+    # Events/UpdateByCounter (the press reconcile context
+    # correction, HUNT-316).
+    check('gateway serves 24 named queries including '
+          'Events/DeleteByBatch, Events/UpdateByCounter, '
+          'the Stock set, the Blends set and the Schedule set',
+          len(nq_names) == 24
+          and 'Events/DeleteByBatch' in nq_names
+          and 'Events/UpdateByCounter' in nq_names
+          and 'Stock/SelectAll' in nq_names
+          and 'Blends/SelectAll' in nq_names
+          and 'Schedule/SelectAll' in nq_names,
           sorted(nq_names))
 
     try:

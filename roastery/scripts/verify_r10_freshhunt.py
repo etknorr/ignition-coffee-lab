@@ -106,6 +106,20 @@ OVERFLOW_JS = """() => {
   const clipped = [];
   document.querySelectorAll('*').forEach(el => {
     if (el.closest('.secondary-message')) return;
+    // Deliberate ellipsis truncation is the app's
+    // sanctioned treatment for long text (the stats line,
+    // the banner text, and table cells since polish round
+    // 19 HUNT-140): an element whose computed style pairs
+    // text-overflow ellipsis with overflow hidden is
+    // truncating on purpose, not clipping by accident, so
+    // it is not a clipped leaf. (Round 19 checker update;
+    // before this, the ellipsized bean names in the Log
+    // table failed this check at 360px.)
+    if (el.children.length === 0) {
+      const cs = getComputedStyle(el);
+      if (cs.textOverflow === 'ellipsis' &&
+          cs.overflow === 'hidden') return;
+    }
     if (el.children.length === 0 && el.offsetParent !== null) {
       if (el.scrollWidth > el.clientWidth + 1) {
         const t = (el.textContent || '').trim().slice(0, 40);
@@ -236,8 +250,12 @@ def static_loss():
     below zero (moisture_percent); the stored computed
     block keeps the raw subtraction, the detail page is
     the dialog side."""
+    # Round 29: loss_yield_density reads its input
+    # through _dict_or since HUNT-207, so the helper
+    # joins the extraction set.
     ns = extract_fns(BATCHES, ['loss_yield_density',
-                                '_weight_loss', '_volume_increase'])
+                                '_weight_loss', '_volume_increase',
+                                '_dict_or'])
     fn = ns['loss_yield_density']
     meta = {'ChargeWeightG': 200.0, 'WeightOutG': 184.0,
             'MoisturePct': 12.0, 'RoastedMoisturePct': 2.0}
@@ -319,7 +337,8 @@ def static_edit_recompute():
     document, and both submit paths call it."""
     ns = extract_fns(BATCHES, ['_recompute_loss',
                                 'loss_yield_density',
-                                '_weight_loss', '_volume_increase'])
+                                '_weight_loss', '_volume_increase',
+                                '_dict_or'])
     fn = ns['_recompute_loss']
     doc = {'metadata': {'ChargeWeightG': 200.0,
                         'WeightOutG': 184.0, 'MoisturePct': 12.0,

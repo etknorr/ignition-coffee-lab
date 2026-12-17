@@ -1,5 +1,7 @@
 {
-  "custom": {},
+  "custom": {
+    "customNote": ""
+  },
   "params": {},
   "propConfig": {},
   "props": {
@@ -100,9 +102,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/CustomEvent1Name",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.custom_name_submit(self, 1, currentValue.value)\n"
                     }
                   }
                 }
@@ -286,9 +292,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/CustomEvent2Name",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.custom_name_submit(self, 2, currentValue.value)\n"
                     }
                   }
                 }
@@ -472,9 +482,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/CustomEvent3Name",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.custom_name_submit(self, 3, currentValue.value)\n"
                     }
                   }
                 }
@@ -658,9 +672,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/CustomEvent4Name",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.custom_name_submit(self, 4, currentValue.value)\n"
                     }
                   }
                 }
@@ -787,6 +805,28 @@
             ]
           }
         ]
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "CustomNoteLabel"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "classes": "roast-note"
+          }
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.customNote"
+              }
+            }
+          }
+        }
       }
     ]
   }

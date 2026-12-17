@@ -1,0 +1,65 @@
+{
+  "scope": "G",
+  "version": 2,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "query.sql"
+  ],
+  "attributes": {
+    "type": "UpdateQuery",
+    "database": "db",
+    "parameters": [
+      {
+        "type": "Parameter",
+        "identifier": "recipe_name",
+        "sqlType": 7
+      },
+      {
+        "type": "Parameter",
+        "identifier": "total_g",
+        "sqlType": 5
+      },
+      {
+        "type": "Parameter",
+        "identifier": "name1",
+        "sqlType": 7
+      },
+      {
+        "type": "Parameter",
+        "identifier": "pct1",
+        "sqlType": 5
+      },
+      {
+        "type": "Parameter",
+        "identifier": "name2",
+        "sqlType": 7
+      },
+      {
+        "type": "Parameter",
+        "identifier": "pct2",
+        "sqlType": 5
+      },
+      {
+        "type": "Parameter",
+        "identifier": "name3",
+        "sqlType": 7
+      },
+      {
+        "type": "Parameter",
+        "identifier": "pct3",
+        "sqlType": 5
+      }
+    ],
+    "permissions": [],
+    "enabled": true,
+    "fallbackEnabled": false,
+    "fallbackValue": "",
+    "description": "Roastery v3",
+    "useMaxReturnSize": false,
+    "maxReturnSize": 1000,
+    "cacheEnabled": false,
+    "cacheAmount": 1,
+    "autoBatchEnabled": false
+  }
+}

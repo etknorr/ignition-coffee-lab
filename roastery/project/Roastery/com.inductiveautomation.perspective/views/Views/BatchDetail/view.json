@@ -31,7 +31,16 @@
     "dBbp": "",
     "dStatsLine": "",
     "showAllCols": false,
-    "dSeedNote": ""
+    "dSeedNote": "",
+    "blendsDs": null,
+    "blendNote": "",
+    "blendsCount": 0,
+    "segMode": "x2",
+    "segSummary": "",
+    "segDs": null,
+    "closestText": "",
+    "closestNumber": 0,
+    "selBatchNumber": 0
   },
   "params": {},
   "propConfig": {},
@@ -138,7 +147,7 @@
                     "props": {
                       "text": "Batch",
                       "style": {
-                        "classes": "roast-title-sm"
+                        "classes": "roast-title-sm roast-ellipsis"
                       }
                     },
                     "propConfig": {
@@ -244,6 +253,16 @@
                     "classes": "roast-btn roast-btn-sm roast-btn-purple"
                   }
                 },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "({view.custom.batchNumber} > 0)"
+                      }
+                    }
+                  }
+                },
                 "events": {
                   "dom": {
                     "onClick": {
@@ -259,12 +278,55 @@
               {
                 "type": "ia.input.button",
                 "meta": {
+                  "name": "RoastAgainButton"
+                },
+                "props": {
+                  "text": "Roast Again",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-primary"
+                  }
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "({view.custom.batchNumber} > 0)"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.core, roastery.batches\n\troastery.batches.roast_again(self)\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
                   "name": "EditButton"
                 },
                 "props": {
                   "text": "Edit",
                   "style": {
                     "classes": "roast-btn roast-btn-sm roast-btn-primary"
+                  }
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "({view.custom.batchNumber} > 0)"
+                      }
+                    }
                   }
                 },
                 "events": {
@@ -290,6 +352,16 @@
                     "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                   }
                 },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "({view.custom.batchNumber} > 0)"
+                      }
+                    }
+                  }
+                },
                 "events": {
                   "dom": {
                     "onClick": {
@@ -311,6 +383,16 @@
                   "text": "Export CSV",
                   "style": {
                     "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                  }
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "({view.custom.batchNumber} > 0)"
+                      }
+                    }
                   }
                 },
                 "events": {
@@ -336,6 +418,16 @@
                     "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                   }
                 },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "({view.custom.batchNumber} > 0)"
+                      }
+                    }
+                  }
+                },
                 "events": {
                   "dom": {
                     "onClick": {
@@ -357,6 +449,16 @@
                   "text": "Print Summary",
                   "style": {
                     "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                  }
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "({view.custom.batchNumber} > 0)"
+                      }
+                    }
                   }
                 },
                 "events": {
@@ -406,6 +508,11 @@
                   }
                 }
               }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
             }
           },
           {
@@ -443,7 +550,8 @@
                     "backgroundColor": "",
                     "colorPalette": [
                       "#3b82f6",
-                      "#14b8a6"
+                      "#14b8a6",
+                      "#f59e0b"
                     ]
                   },
                   "axisPointer": {
@@ -597,6 +705,71 @@
                       },
                       "smooth": true,
                       "value": "ror",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": true,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "Fit",
+                      "line": {
+                        "type": "dashed",
+                        "width": 2,
+                        "color": "#8b5cf6"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": true,
+                      "value": "fit",
                       "visible": true
                     }
                   ],
@@ -838,7 +1011,7 @@
                       "transforms": [
                         {
                           "type": "script",
-                          "code": "\treturn roastery.batches.detail_reference_lines()\n"
+                          "code": "\treturn roastery.batches.detail_reference_lines(self)\n"
                         }
                       ]
                     }
@@ -1027,7 +1200,8 @@
                     "backgroundColor": "",
                     "colorPalette": [
                       "#3b82f6",
-                      "#14b8a6"
+                      "#14b8a6",
+                      "#f59e0b"
                     ]
                   },
                   "axisPointer": {
@@ -1181,6 +1355,71 @@
                       },
                       "smooth": true,
                       "value": "ror",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": true,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "Fit",
+                      "line": {
+                        "type": "dashed",
+                        "width": 2,
+                        "color": "#8b5cf6"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": true,
+                      "value": "fit",
                       "visible": true
                     }
                   ],
@@ -1422,7 +1661,7 @@
                       "transforms": [
                         {
                           "type": "script",
-                          "code": "\treturn roastery.batches.detail_reference_lines_compact()\n"
+                          "code": "\treturn roastery.batches.detail_reference_lines_compact(self)\n"
                         }
                       ]
                     }
@@ -1687,6 +1926,16 @@
                             "classes": "roast-btn-ghost roast-btn-compact"
                           }
                         },
+                        "propConfig": {
+                          "props.enabled": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "({view.custom.batchNumber} > 0)"
+                              }
+                            }
+                          }
+                        },
                         "events": {
                           "dom": {
                             "onClick": {
@@ -1745,6 +1994,16 @@
                             "classes": "roast-btn-ghost roast-btn-compact"
                           }
                         },
+                        "propConfig": {
+                          "props.enabled": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "({view.custom.batchNumber} > 0)"
+                              }
+                            }
+                          }
+                        },
                         "events": {
                           "dom": {
                             "onClick": {
@@ -1771,6 +2030,16 @@
                           "text": "Latest",
                           "style": {
                             "classes": "roast-btn-ghost roast-btn-compact"
+                          }
+                        },
+                        "propConfig": {
+                          "props.enabled": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "({view.custom.batchNumber} > 0)"
+                              }
+                            }
                           }
                         },
                         "events": {
@@ -2104,21 +2373,28 @@
                           "header": {
                             "title": "Event"
                           },
-                          "width": 110
+                          "width": 92
                         },
                         {
                           "field": "time",
                           "header": {
                             "title": "Time"
                           },
-                          "width": 70
+                          "width": 56
                         },
                         {
                           "field": "temp",
                           "header": {
                             "title": "Temp"
                           },
-                          "width": 70
+                          "width": 56
+                        },
+                        {
+                          "field": "ror",
+                          "header": {
+                            "title": "RoR"
+                          },
+                          "width": 52
                         }
                       ],
                       "pager": {
@@ -2421,7 +2697,7 @@
                           "name": "AucCap"
                         },
                         "props": {
-                          "text": "AUC",
+                          "text": "AUC (F min)",
                           "style": {
                             "classes": "roast-kv-cap"
                           }
@@ -2557,37 +2833,43 @@
                           "field": "phase",
                           "header": {
                             "title": "Phase"
-                          }
+                          },
+                          "width": 96
                         },
                         {
                           "field": "time",
                           "header": {
                             "title": "Time"
-                          }
+                          },
+                          "width": 50
                         },
                         {
                           "field": "share",
                           "header": {
                             "title": "Share"
-                          }
+                          },
+                          "width": 50
                         },
                         {
                           "field": "gain",
                           "header": {
                             "title": "Gain"
-                          }
+                          },
+                          "width": 56
                         },
                         {
                           "field": "avgRor",
                           "header": {
                             "title": "Avg RoR"
-                          }
+                          },
+                          "width": 68
                         },
                         {
                           "field": "auc",
                           "header": {
-                            "title": "AUC"
-                          }
+                            "title": "AUC (F min)"
+                          },
+                          "width": 56
                         }
                       ],
                       "pager": {
@@ -2693,28 +2975,28 @@
                               "header": {
                                 "title": "Phase"
                               },
-                              "width": 78
+                              "width": 110
                             },
                             {
                               "field": "time",
                               "header": {
                                 "title": "Time"
                               },
-                              "width": 58
+                              "width": 54
                             },
                             {
                               "field": "share",
                               "header": {
                                 "title": "Share"
                               },
-                              "width": 50
+                              "width": 46
                             },
                             {
                               "field": "avgRor",
                               "header": {
                                 "title": "Avg RoR"
                               },
-                              "width": 62
+                              "width": 56
                             }
                           ],
                           "pager": {
@@ -2795,7 +3077,7 @@
                             {
                               "field": "auc",
                               "header": {
-                                "title": "AUC"
+                                "title": "AUC (F min)"
                               }
                             }
                           ],
@@ -2846,7 +3128,7 @@
                   {
                     "type": "ia.container.flex",
                     "meta": {
-                      "name": "Tp"
+                      "name": "TurnPt"
                     },
                     "props": {
                       "direction": "row",
@@ -3609,6 +3891,348 @@
           {
             "type": "ia.container.flex",
             "meta": {
+              "name": "SegmentCard"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-card roast-gap-8"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "340px"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SegmentHead"
+                },
+                "props": {
+                  "text": "Segment Analysis",
+                  "style": {
+                    "classes": "roast-section-title"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "20px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "SegmentButtons"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "36px"
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegLnButton"
+                    },
+                    "props": {
+                      "text": "ln",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, 'ln')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegX2Button"
+                    },
+                    "props": {
+                      "text": "x2",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, 'x2')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegX3Button"
+                    },
+                    "props": {
+                      "text": "x3",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, 'x3')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegGhostButton"
+                    },
+                    "props": {
+                      "text": "Ghost",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, 'ghost')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SegmentSummary"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-note"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "32px"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.segSummary"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.table",
+                "meta": {
+                  "name": "SegmentTable"
+                },
+                "props": {
+                  "data": [],
+                  "columns": [
+                    {
+                      "field": "start",
+                      "header": {
+                        "title": "Start"
+                      },
+                      "width": 52
+                    },
+                    {
+                      "field": "dur",
+                      "header": {
+                        "title": "Dur"
+                      },
+                      "width": 48
+                    },
+                    {
+                      "field": "max",
+                      "header": {
+                        "title": "Max"
+                      },
+                      "width": 52
+                    },
+                    {
+                      "field": "swing",
+                      "header": {
+                        "title": "Swing"
+                      },
+                      "width": 56
+                    },
+                    {
+                      "field": "abc",
+                      "header": {
+                        "title": "ABC/s"
+                      },
+                      "width": 56
+                    }
+                  ],
+                  "pager": {
+                    "enabled": false
+                  },
+                  "rows": {
+                    "height": 32
+                  },
+                  "header": {
+                    "height": 32
+                  },
+                  "style": {
+                    "classes": "roast-table-sm"
+                  }
+                },
+                "propConfig": {
+                  "props.data": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.segDs"
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "160px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "ClosestRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "36px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ClosestLine"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.closestText"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "GhostClosestButton"
+                    },
+                    "props": {
+                      "text": "Ghost closest",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.ghost_closest(self)\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "118px"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
               "name": "MetaCard"
             },
             "props": {
@@ -3717,7 +4341,7 @@
                   "name": "CalcNote"
                 },
                 "props": {
-                  "text": "Seeded from this batch weights. Edit any input and the readouts update live (expression tags in the Calculator folder).",
+                  "text": "Seeded from this batch's weights. Edit any input and the readouts update live.",
                   "style": {
                     "classes": "roast-note-sm"
                   }
@@ -4622,6 +5246,1006 @@
                     }
                   }
                 ]
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendHead"
+                },
+                "props": {
+                  "text": "Blend Calculator",
+                  "style": {
+                    "classes": "roast-section-title"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendNote"
+                },
+                "props": {
+                  "text": "Split a total green weight across up to three components by percent. Grams update live; the percent total should read 100.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "CalcRow5"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "roast-gap-12 roast-calc-row"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "BlendTotalField"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8 roast-calc-field"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendTotalFieldCap"
+                        },
+                        "props": {
+                          "text": "Blend total (g)",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.numeric-entry-field",
+                        "meta": {
+                          "name": "BlendTotalIn"
+                        },
+                        "props": {
+                          "value": 0,
+                          "format": "0.0",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.value": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/Calculator/BlendTotalG",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "150px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "BlendSumField"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8 roast-calc-field"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendSumFieldCap"
+                        },
+                        "props": {
+                          "text": "Percent total",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendSumVal"
+                        },
+                        "props": {
+                          "text": "--",
+                          "style": {
+                            "classes": "roast-value"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/Calculator/BlendPctSum",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "format",
+                                  "formatType": "numeric",
+                                  "formatValue": "0.0"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "150px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "CalcRow6"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "roast-gap-12 roast-calc-row"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "BlendName1Field"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8 roast-calc-field"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendName1FieldCap"
+                        },
+                        "props": {
+                          "text": "Component 1",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.text-field",
+                        "meta": {
+                          "name": "BlendName1In"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/Calculator/BlendName1",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "150px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "BlendPct1Field"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8 roast-calc-field"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendPct1FieldCap"
+                        },
+                        "props": {
+                          "text": "Percent 1 (%)",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.numeric-entry-field",
+                        "meta": {
+                          "name": "BlendPct1In"
+                        },
+                        "props": {
+                          "value": 0,
+                          "format": "0.0",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.value": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/Calculator/BlendPct1",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "150px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "BlendG1Field"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8 roast-calc-field"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendG1FieldCap"
+                        },
+                        "props": {
+                          "text": "Grams 1 (g)",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendG1Val"
+                        },
+                        "props": {
+                          "text": "--",
+                          "style": {
+                            "classes": "roast-value"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/Calculator/BlendG1",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "format",
+                                  "formatType": "numeric",
+                                  "formatValue": "0.0"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "150px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "CalcRow7"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "roast-gap-12 roast-calc-row"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "BlendName2Field"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8 roast-calc-field"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendName2FieldCap"
+                        },
+                        "props": {
+                          "text": "Component 2",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.text-field",
+                        "meta": {
+                          "name": "BlendName2In"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/Calculator/BlendName2",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "150px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "BlendPct2Field"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8 roast-calc-field"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendPct2FieldCap"
+                        },
+                        "props": {
+                          "text": "Percent 2 (%)",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.numeric-entry-field",
+                        "meta": {
+                          "name": "BlendPct2In"
+                        },
+                        "props": {
+                          "value": 0,
+                          "format": "0.0",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.value": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/Calculator/BlendPct2",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "150px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "BlendG2Field"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8 roast-calc-field"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendG2FieldCap"
+                        },
+                        "props": {
+                          "text": "Grams 2 (g)",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendG2Val"
+                        },
+                        "props": {
+                          "text": "--",
+                          "style": {
+                            "classes": "roast-value"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/Calculator/BlendG2",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "format",
+                                  "formatType": "numeric",
+                                  "formatValue": "0.0"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "150px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "CalcRow8"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "roast-gap-12 roast-calc-row"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "BlendName3Field"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8 roast-calc-field"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendName3FieldCap"
+                        },
+                        "props": {
+                          "text": "Component 3",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.text-field",
+                        "meta": {
+                          "name": "BlendName3In"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/Calculator/BlendName3",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "150px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "BlendPct3Field"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8 roast-calc-field"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendPct3FieldCap"
+                        },
+                        "props": {
+                          "text": "Percent 3 (%)",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.numeric-entry-field",
+                        "meta": {
+                          "name": "BlendPct3In"
+                        },
+                        "props": {
+                          "value": 0,
+                          "format": "0.0",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.value": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/Calculator/BlendPct3",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "150px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "BlendG3Field"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8 roast-calc-field"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendG3FieldCap"
+                        },
+                        "props": {
+                          "text": "Grams 3 (g)",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendG3Val"
+                        },
+                        "props": {
+                          "text": "--",
+                          "style": {
+                            "classes": "roast-value"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/Calculator/BlendG3",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "format",
+                                  "formatType": "numeric",
+                                  "formatValue": "0.0"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "150px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendRecipesHead"
+                },
+                "props": {
+                  "text": "Saved Blends",
+                  "style": {
+                    "classes": "roast-section-title"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendRecipesNote"
+                },
+                "props": {
+                  "text": "Save the blend above under a name and recall it here any time. Names match ignoring case and padding.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.table",
+                "meta": {
+                  "name": "BlendRecipesTable"
+                },
+                "props": {
+                  "data": [],
+                  "columns": [
+                    {
+                      "field": "recipe",
+                      "header": {
+                        "title": "Blend"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "field": "total",
+                      "header": {
+                        "title": "Total"
+                      },
+                      "width": 56
+                    },
+                    {
+                      "field": "mix",
+                      "header": {
+                        "title": "Mix (%)"
+                      },
+                      "width": 118
+                    }
+                  ],
+                  "pager": {
+                    "enabled": false
+                  },
+                  "rows": {
+                    "height": 32
+                  },
+                  "header": {
+                    "height": 32
+                  },
+                  "style": {
+                    "classes": "roast-table-sm"
+                  }
+                },
+                "propConfig": {
+                  "props.data": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.blendsDs"
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "128px"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendsEmptyLabel"
+                },
+                "props": {
+                  "text": "No saved blends yet.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({view.custom.blendsCount} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "BlendEditRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "flex-end",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "roast-gap-12"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "BlendNameField"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8 roast-compare-field"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BlendNameFieldCap"
+                        },
+                        "props": {
+                          "text": "Blend name",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.text-field",
+                        "meta": {
+                          "name": "BlendNameIn"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/BlendEditor/Name",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "150px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "BlendSaveButton"
+                    },
+                    "props": {
+                      "text": "Save Blend",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-primary"
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.blend_editor_save(self)\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "BlendRecallButton"
+                    },
+                    "props": {
+                      "text": "Recall",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm"
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.blend_editor_recall(self)\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "BlendDeleteButton"
+                    },
+                    "props": {
+                      "text": "Delete",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm"
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.blend_editor_delete(self)\n"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendNote"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-note"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.blendNote"
+                      }
+                    }
+                  }
+                }
               }
             ],
             "position": {
@@ -4660,7 +6284,7 @@
                   "name": "PressNote"
                 },
                 "props": {
-                  "text": "One row per control press, captured when it happened (batch_events). This is the audit trail behind the events above.",
+                  "text": "One row per control press, captured when it happened. This is the audit trail behind the events above.",
                   "style": {
                     "classes": "roast-note-sm"
                   }
@@ -4678,31 +6302,36 @@
                       "field": "action",
                       "header": {
                         "title": "Action"
-                      }
+                      },
+                      "width": 88
                     },
                     {
                       "field": "time",
                       "header": {
                         "title": "Time"
-                      }
+                      },
+                      "width": 48
                     },
                     {
                       "field": "tempF",
                       "header": {
                         "title": "Temp (F)"
-                      }
+                      },
+                      "width": 64
                     },
                     {
                       "field": "fan",
                       "header": {
                         "title": "Fan"
-                      }
+                      },
+                      "width": 42
                     },
                     {
                       "field": "heat",
                       "header": {
                         "title": "Heat"
-                      }
+                      },
+                      "width": 42
                     }
                   ],
                   "pager": {
@@ -4738,7 +6367,7 @@
             "position": {
               "grow": 0,
               "shrink": 0,
-              "basis": "316px"
+              "basis": "auto"
             },
             "propConfig": {
               "props.style.classes": {

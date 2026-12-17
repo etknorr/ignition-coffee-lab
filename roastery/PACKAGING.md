@@ -31,6 +31,7 @@ roastery/
   scripts/
     docker-bootstrap.sh  volume bootstrap (project-template pattern)
   services/
+    themes/roastsystem/   the Perspective theme ThemeMode System names
     ignition/
       config/
         INVENTORY.md   every gateway scoped item, and where it lives
@@ -126,7 +127,13 @@ No file in this folder can do these, by design or by platform:
    be deployed to prod; nothing in the gateway config dials the
    real roaster yet, because that connection lives on the Pico
    and app side.
-6. **Install the Embr Periscope module** (polish round 1 phase
+6. **Sync the roastsystem theme in prod**: local compose
+   bind mounts `services/themes/roastsystem/` into the
+   gateway config resources; in prod it travels with the
+   project and config sync (stoker-operator), because
+   ThemeMode System points at the `roastsystem` theme and
+   a gateway without it falls back silently.
+7. **Install the Embr Periscope module** (polish round 1 phase
    3): one shot feedback toasts need the Periscope module on the
    gateway. It is a gateway install, not a project file, so no
    file in this folder carries it. Download the Periscope

@@ -295,7 +295,10 @@ def main():
               'Batch 1042 - Ethiopia Guji' in html
               and 'Phase Analysis' in html
               and 'Samples' in html and '>21<' in html
-              and ('%.1f F' % max_bt) in html
+              # Round 53 (HUNT-376): Max bean temp prints
+              # whole degrees like every other surface;
+              # this expectation carried the old '%.1f F'.
+              and ('%.0f F' % max_bt) in html
               and '14.0%' in html, html[:200])
         with open('/tmp/tier3-summary.html', 'w') as f:
             f.write(html)
@@ -325,7 +328,10 @@ def main():
         n_inputs = desk.locator(
             '[data-component="ia.input.numeric-entry-field"] '
             'input').count()
-        check('calculator has seven numeric inputs', n_inputs == 7,
+        # Round 41: the blend calculator added four
+        # numeric inputs (total plus three percents)
+        # after the original seven in DOM order.
+        check('calculator has eleven numeric inputs', n_inputs == 11,
               n_inputs)
         # DOM order: Charge, Loss, Out, TempF, TempCIn, ConvG, ConvOzIn
         fill_input(desk, 0, 250)

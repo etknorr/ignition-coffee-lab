@@ -44,9 +44,11 @@ the homelab already works:
    hand is the fallback: apply `services/ignition/config/exports/` through
    the gateway REST API, then run the repo's tag setup scripts.
 3. **Tags and the UDT come from the setup scripts.**
-   `roastery/scripts/setup_roastery_artisan_tags.py` run against
+   `roastery/scripts/setup_roastery_v4_tags.py` run against
    the gateway API creates the `RoastBatch` UDT and instance,
-   exactly as in the lab and in local mode.
+   exactly as in the lab and in local mode (run
+   `setup_maker_stack.py` first; it creates the RoasterSim
+   device, the `db` connection and the `db` historian).
 
 ## Secrets
 
