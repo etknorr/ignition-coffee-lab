@@ -210,13 +210,51 @@ def plan_json():
 
 
 def plan_at(pts, s):
-    for i in range(len(pts) - 1):
+    # HUNT-625: independent PCHIP recompute (Fritsch and
+    # Carlson), matching roastery.core._plan_at.
+    n = len(pts)
+    if s <= pts[0][0]:
+        return pts[0][1]
+    if s >= pts[-1][0]:
+        return pts[-1][1]
+    h = [pts[i + 1][0] - pts[i][0] for i in range(n - 1)]
+    d = [(pts[i + 1][1] - pts[i][1]) / h[i]
+         if h[i] > 0 else 0.0 for i in range(n - 1)]
+    if n == 2:
+        m = [d[0], d[0]]
+    else:
+        m = [0.0] * n
+        for i in range(1, n - 1):
+            if d[i - 1] * d[i] <= 0:
+                m[i] = 0.0
+            else:
+                w1 = 2.0 * h[i] + h[i - 1]
+                w2 = h[i] + 2.0 * h[i - 1]
+                m[i] = (w1 + w2) / (w1 / d[i - 1]
+                                    + w2 / d[i])
+
+        def _end(h0, h1, d0, d1):
+            mm = ((2.0 * h0 + h1) * d0
+                  - h0 * d1) / (h0 + h1)
+            if mm * d0 <= 0:
+                return 0.0
+            if d0 * d1 < 0 and abs(mm) > abs(3.0 * d0):
+                return 3.0 * d0
+            return mm
+
+        m[0] = _end(h[0], h[1], d[0], d[1])
+        m[n - 1] = _end(h[n - 2], h[n - 3],
+                        d[n - 2], d[n - 3])
+    for i in range(n - 1):
         t0, v0 = pts[i]
         t1, v1 = pts[i + 1]
         if s <= t1:
-            if t1 <= t0:
-                return v1
-            return v0 + (v1 - v0) * (s - t0) / (t1 - t0)
+            hh = t1 - t0
+            u = (s - t0) / hh
+            return ((2 * u ** 3 - 3 * u ** 2 + 1) * v0
+                    + (u ** 3 - 2 * u ** 2 + u) * hh * m[i]
+                    + (-2 * u ** 3 + 3 * u ** 2) * v1
+                    + (u ** 3 - u ** 2) * hh * m[i + 1])
     return pts[-1][1]
 
 

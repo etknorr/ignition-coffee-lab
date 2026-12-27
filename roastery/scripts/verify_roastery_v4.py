@@ -765,6 +765,9 @@ def main():
               'Saved batch' not in note and len(note) > 0
               and doc_now['events']['fcStart']['t'] == fc_t,
               note[-140:])
+        # HUNT-612: the stored turning point sits after
+        # 00:15, so move it too or the TP bound refuses.
+        set_event_time('Turning Point time (mm:ss)', '00:05')
         set_event_time('Dry End time', '00:15')
         set_event_time('FC Start time', '00:25')
         set_event_time('Drop time', '00:45')

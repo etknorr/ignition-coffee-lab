@@ -87,10 +87,12 @@ def run(pw, width, height, label):
     steps = m['els']['steppers']
     check(f"{label}: steppers present", len(steps) >= 4, f"count={len(steps)}")
     if steps:
-        check(f"{label}: steppers 58px wide", all(s['w'] == 58 for s in steps),
+        # HUNT-707 (round 90): 58 to 54 funds the restored
+        # 4px stepper internal gaps, row still 160.
+        check(f"{label}: steppers 54px wide", all(s['w'] == 54 for s in steps),
               f"widths={[s['w'] for s in steps]}")
-        check(f"{label}: steppers inline flex 0 0 58px",
-              all('flex: 0 0 58px' in s['inline'] for s in steps),
+        check(f"{label}: steppers inline flex 0 0 54px",
+              all('flex: 0 0 54px' in s['inline'] for s in steps),
               f"inline={[s['inline'] for s in steps][:2]}")
         check(f"{label}: steppers 54px tall", all(s['h'] == 54 for s in steps),
               f"heights={[s['h'] for s in steps]}")

@@ -176,8 +176,10 @@ def log_geometry(pw, width, height, scheme, tag, wrapped=False):
     lab = g.get('label') or {}
     dds = g.get('dropdowns') or []
     tops = [d['top'] for d in dds]
+    # HUNT-704 (round 90): rule tokenized, value same.
     check('%s: compare field rule serves gap 8px' % tag,
-          any('gap: 8px' in r for r in g.get('compareFieldRules',
+          any('gap: var(--roast-space-2)' in r
+              for r in g.get('compareFieldRules',
                                             [])),
           g.get('compareFieldRules'))
     check('%s: compare field computed gap is 8px' % tag,

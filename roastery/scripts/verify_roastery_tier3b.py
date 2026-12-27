@@ -324,7 +324,11 @@ def main():
     check('band series lead the series list (bands behind curves)',
           labels[:4] == ['bandDry', 'bandMai', 'bandDev', 'bandCool']
           and labels[4:] == ['bg', 'bgRor', 'plan', 'bean', 'ror',
-                             'proj'], labels)
+                             'proj', 'planRor', 'planHi',
+                             'planLo', 'phaseRor', 'rorProj',
+                             'plot1', 'plot2', 'plot3', 'plot4',
+                             'plot5', 'plot6', 'plot7', 'plot8',
+                             'plot9'], labels)
     check('band series carry phase name legend labels (an empty '
           'label makes the wrapper invent Series N names)',
           [s['label'] for s in series[:4]] == [
