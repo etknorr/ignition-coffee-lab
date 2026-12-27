@@ -1,8 +1,0 @@
-{
-  "base": {
-    "style": {
-      "borderRadius": "var(--roast-radius-interactive)",
-      "padding": "8px 4px"
-    }
-  }
-}

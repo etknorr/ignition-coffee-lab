@@ -1,0 +1,7 @@
+[
+  {
+    "name": "CurrentBatch",
+    "tagType": "UdtInstance",
+    "typeId": "RoastBatch"
+  }
+]

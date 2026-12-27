@@ -1,0 +1,24 @@
+{
+  "base": {
+    "style": {
+      "fontSize": "12px",
+      "fontWeight": "700",
+      "color": "var(--label)",
+      "fontFamily": "monospace",
+      "whiteSpace": "nowrap",
+      "overflow": "hidden",
+      "textOverflow": "ellipsis"
+    }
+  },
+  "variants": [
+    {
+      "media": {
+        "feature": "maxWidth",
+        "value": "359px"
+      },
+      "style": {
+        "fontSize": "11px"
+      }
+    }
+  ]
+}

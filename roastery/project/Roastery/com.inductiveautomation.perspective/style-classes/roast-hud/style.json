@@ -1,9 +1,0 @@
-{
-  "base": {
-    "style": {
-      "backgroundColor": "var(--container)",
-      "padding": "5px 6px",
-      "gap": "4px"
-    }
-  }
-}

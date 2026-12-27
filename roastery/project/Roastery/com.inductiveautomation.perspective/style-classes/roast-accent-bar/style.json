@@ -1,7 +1,0 @@
-{
-  "base": {
-    "style": {
-      "borderRadius": "var(--roast-radius-micro)"
-    }
-  }
-}

@@ -1,0 +1,16 @@
+[
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "name": "Grams",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "name": "Name",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  }
+]

@@ -1,0 +1,80 @@
+/* Roastery advanced stylesheet.
+   Style classes carry colors, type, padding, borders and breakpoints. This
+   file holds only what a style class cannot express: gap, minimum sizes,
+   positioning, visibility and rules for elements inside a component. */
+
+/* Gaps */
+.psc-roast-cell { gap: 2px; }
+.psc-roast-gap-4 { gap: 4px; }
+.psc-roast-gap-8, .psc-roast-section-div, .psc-roast-tabbar, .psc-roast-controldock { gap: 8px; }
+.psc-roast-gap-10, .psc-roast-header { gap: 10px; }
+.psc-roast-gap-12, .psc-roast-dock-editor, .psc-roast-banner { gap: 12px; }
+.psc-roast-gap-16, .psc-roast-content { gap: 16px; }
+.ia_form .ia_form__row { gap: 12px; margin-bottom: 12px; }
+.ia_form__actions { gap: 8px; }
+
+/* Control sizes */
+.psc-roast-btn, .psc-roast-btn-compact { align-items: center; justify-content: center; }
+.psc-roast-btn { min-height: 44px; }
+.psc-roast-gear-btn { min-height: 40px; }
+.psc-roast-btn-compact { min-height: 28px; }
+.psc-roast-btn-dock, .psc-roast-btn-dock-lead { height: 44px; min-width: 0; }
+.psc-roast-dock-repeater { min-height: 96px; }
+.psc-roast-banner .psc-roast-btn { white-space: nowrap; flex-shrink: 0; }
+.psc-roast-note-success, .psc-roast-note-error, .psc-roast-note-editor { min-height: 18px; }
+.psc-roast-mode-pill { min-width: 55px; }
+.psc-roast-seg { box-sizing: border-box; min-width: 0; }
+.psc-roast-flexmin > *, .psc-roast-tabbar > *, .psc-roast-ellipsis, .psc-roast-banner-text { min-width: 0; }
+
+/* Ellipsis on the text element inside labels, buttons and table cells */
+.psc-roast-banner-text > span, .psc-roast-ellipsis > span, .psc-roast-stats-line > span,
+.psc-roast-chip > span, .psc-roast-btn-dock .text, .psc-roast-btn-dock-lead .text,
+.psc-roast-table .ia_table__cell .content, .psc-roast-table-sm .ia_table__cell .content,
+.ia_dropdown__option { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.psc-roast-table .ia_table__cell .content, .psc-roast-table-sm .ia_table__cell .content { display: block; }
+
+/* Visibility */
+.psc-roast-hidden, .psc-roast-cell-hidden { display: none !important; }
+.psc-roast-reserve { visibility: hidden !important; }
+.psc-roast-brightness-probe { opacity: 0.01; overflow: hidden; pointer-events: none; }
+
+/* Alarm and prompt banners float over the page so they never move it */
+.psc-roast-app { position: relative; }
+.psc-roast-overlay-alarm-sm, .psc-roast-overlay-prompt-sm,
+.psc-roast-overlay-alarm-lg, .psc-roast-overlay-prompt-lg {
+  position: absolute; left: 0; right: 0; z-index: 40; pointer-events: none; }
+.psc-roast-overlay-alarm-sm { top: 54px; height: 38px; }
+.psc-roast-overlay-prompt-sm { top: 92px; height: 56px; }
+.psc-roast-overlay-alarm-lg { top: 66px; height: 38px; }
+.psc-roast-overlay-prompt-lg { top: 104px; height: 56px; }
+.psc-roast-overlay-prompt-sm button, .psc-roast-overlay-prompt-lg button { pointer-events: auto; }
+
+/* HUD: fixed widths so readings never shift the row */
+.psc-roast-hud { gap: 2px; }
+.psc-roast-hud-phase { min-width: 92px; max-width: 92px; }
+.psc-roast-hud-clock { min-width: 66px; max-width: 66px; }
+
+/* Breakpoints */
+@media (min-width: 900px) {
+  .docked-view-top, .psc-roast-cols-phone { display: none !important; }
+}
+@media (max-width: 899.98px) {
+  .psc-roast-cols-full { display: none !important; }
+}
+@media (max-width: 599.98px) {
+  .psc-roast-hud { gap: 0; }
+}
+@media (max-width: 560px) {
+  .psc-roast-log-headcol { flex: 1 1 100% !important; }
+  .psc-roast-back-btn { white-space: nowrap; }
+  .psc-roast-detail-head { flex-basis: auto !important; flex-wrap: wrap !important; }
+  .psc-roast-detail-titlecol { flex: 1 1 100% !important; order: 3; }
+  .psc-roast-detail-actions > * { flex: 1 1 28% !important; white-space: nowrap; }
+}
+@media (max-width: 359.98px) {
+  .psc-roast-hud { gap: 1px; }
+  .psc-roast-hud-field { flex-basis: auto !important; }
+  .psc-roast-hud-phase, .psc-roast-hud-clock { min-width: 0; }
+  .psc-roast-pill { flex-basis: 72px !important; }
+  .psc-roast-btn-step-lg { flex-basis: 46px !important; }
+}

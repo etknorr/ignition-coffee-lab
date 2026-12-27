@@ -1,0 +1,24 @@
+{
+  "base": {
+    "style": {
+      "borderRadius": "4px",
+      "padding": "8px 10px",
+      "fontSize": "14px",
+      "color": "var(--label)",
+      "backgroundColor": "var(--input)",
+      "borderStyle": "solid",
+      "borderWidth": "1px",
+      "borderColor": "var(--border)"
+    }
+  },
+  "variants": [
+    {
+      "pseudo": "focus",
+      "style": {
+        "outlineStyle": "solid",
+        "outlineWidth": "2px",
+        "outlineColor": "var(--callToAction)"
+      }
+    }
+  ]
+}

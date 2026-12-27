@@ -1,0 +1,7 @@
+{
+  "title": "Development",
+  "description": "Local development with Docker Compose",
+  "enabled": true,
+  "inheritable": true,
+  "parent": "core"
+}

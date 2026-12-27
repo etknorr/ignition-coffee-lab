@@ -1,0 +1,33 @@
+{
+  "base": {
+    "style": {
+      "fontSize": "16px",
+      "fontWeight": "700",
+      "color": "var(--label)",
+      "fontFamily": "monospace",
+      "whiteSpace": "nowrap",
+      "overflow": "hidden",
+      "textOverflow": "ellipsis"
+    }
+  },
+  "variants": [
+    {
+      "media": {
+        "feature": "maxWidth",
+        "value": "899px"
+      },
+      "style": {
+        "fontSize": "15px"
+      }
+    },
+    {
+      "media": {
+        "feature": "maxWidth",
+        "value": "359px"
+      },
+      "style": {
+        "fontSize": "14px"
+      }
+    }
+  ]
+}

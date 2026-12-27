@@ -1,8 +1,0 @@
-{
-  "base": {
-    "style": {
-      "fontSize": "11px",
-      "color": "var(--neutral-60)"
-    }
-  }
-}

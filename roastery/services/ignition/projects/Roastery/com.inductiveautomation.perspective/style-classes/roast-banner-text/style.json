@@ -1,0 +1,12 @@
+{
+  "base": {
+    "style": {
+      "fontSize": "14px",
+      "fontWeight": "700",
+      "color": "#ffffff",
+      "whiteSpace": "nowrap",
+      "overflow": "hidden",
+      "textOverflow": "ellipsis"
+    }
+  }
+}

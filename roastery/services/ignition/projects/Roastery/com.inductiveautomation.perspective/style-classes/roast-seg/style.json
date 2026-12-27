@@ -1,0 +1,9 @@
+{
+  "base": {
+    "style": {
+      "borderRadius": "4px",
+      "padding": "8px 4px",
+      "overflow": "hidden"
+    }
+  }
+}

@@ -1,1 +1,7 @@
-{"description":"Overrides for the Kubernetes deployment (gateway/prod). Inherits core.","enabled":true,"inheritable":true,"parent":"core","title":"Production"}
+{
+  "title": "Production",
+  "description": "Kubernetes deployment",
+  "enabled": true,
+  "inheritable": true,
+  "parent": "core"
+}

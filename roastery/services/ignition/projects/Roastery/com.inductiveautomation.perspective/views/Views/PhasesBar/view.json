@@ -1,0 +1,305 @@
+{
+  "custom": {},
+  "params": {},
+  "propConfig": {},
+  "props": {
+    "defaultSize": {
+      "width": 1200,
+      "height": 108
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "PhasesBarRoot"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "roast-card roast-gap-10"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "HeadRow"
+        },
+        "props": {
+          "direction": "row",
+          "justify": "space-between",
+          "alignItems": "center"
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Heading"
+            },
+            "props": {
+              "text": "Phases",
+              "style": {
+                "classes": "roast-section-title"
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "DtrLabel"
+            },
+            "props": {
+              "text": "DTR",
+              "style": {
+                "classes": "roast-accent-text"
+              }
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({[default]Roastery/CurrentBatch/DropElapsedSec} > 0 && {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, 'DTR ' + numberFormat(({[default]Roastery/CurrentBatch/DropElapsedSec} - {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec}) * 100.0 / {[default]Roastery/CurrentBatch/DropElapsedSec}, '0.0') + '%', if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 'DTR --', 'DTR target ' + numberFormat(if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}) * 100.0 / {[default]Roastery/CurrentBatch/BgPhaseDropSec}, {[default]Roastery/CurrentBatch/DTRTargetPct}), '0.0') + '%'))"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Bar"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "classes": ""
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "DrySeg"
+            },
+            "props": {
+              "direction": "row",
+              "justify": "center",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-seg roast-seg-drying"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "DrySegStack"
+                },
+                "props": {
+                  "direction": "column",
+                  "justify": "center",
+                  "alignItems": "center"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DrySegText"
+                    },
+                    "props": {
+                      "text": "DRYING",
+                      "style": {
+                        "classes": "roast-seg-text"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DrySegDetail"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "roast-seg-detail"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0, numberFormat(floor({[default]Roastery/CurrentBatch/DryEndElapsedSec} / 60), '00') + ':' + numberFormat({[default]Roastery/CurrentBatch/DryEndElapsedSec} % 60, '00') + ' \u00b7 ' + numberFormat(if({[default]Roastery/CurrentBatch/PhaseDrySharePct} >= 0, {[default]Roastery/CurrentBatch/PhaseDrySharePct}, if({[default]Roastery/CurrentBatch/DropElapsedSec} > 0 && {[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0, {[default]Roastery/CurrentBatch/DryEndElapsedSec} * 100.0 / {[default]Roastery/CurrentBatch/DropElapsedSec}, if({[default]Roastery/CurrentBatch/DropElapsedSec} > 0 && {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} < 0, 100, if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) * 100.0 / if((if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})) > 0, (if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})), 1))))), '0') + '%', if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} < 0, numberFormat(floor({[default]Roastery/CurrentBatch/DropElapsedSec} / 60), '00') + ':' + numberFormat({[default]Roastery/CurrentBatch/DropElapsedSec} % 60, '00') + ' \u00b7 ' + numberFormat(if({[default]Roastery/CurrentBatch/PhaseDrySharePct} >= 0, {[default]Roastery/CurrentBatch/PhaseDrySharePct}, if({[default]Roastery/CurrentBatch/DropElapsedSec} > 0 && {[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0, {[default]Roastery/CurrentBatch/DryEndElapsedSec} * 100.0 / {[default]Roastery/CurrentBatch/DropElapsedSec}, if({[default]Roastery/CurrentBatch/DropElapsedSec} > 0 && {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} < 0, 100, if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) * 100.0 / if((if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})) > 0, (if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})), 1))))), '0') + '%', 'target ' + numberFormat(floor(if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) / 60), '00') + ':' + numberFormat(if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) % 60, '00')))"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "propConfig": {
+              "props.style.width": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "numberFormat(if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) * 100.0 / if((if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})) > 0, (if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})), 1), '0.0') + '%'"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "MaiSeg"
+            },
+            "props": {
+              "direction": "row",
+              "justify": "center",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-seg roast-seg-maillard"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "MaiSegStack"
+                },
+                "props": {
+                  "direction": "column",
+                  "justify": "center",
+                  "alignItems": "center"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "MaiSegText"
+                    },
+                    "props": {
+                      "text": "MAILLARD",
+                      "style": {
+                        "classes": "roast-seg-text"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "MaiSegDetail"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "roast-seg-detail"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0, numberFormat(floor(({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) / 60), '00') + ':' + numberFormat(({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) % 60, '00') + ' \u00b7 ' + numberFormat(if({[default]Roastery/CurrentBatch/PhaseMaiSharePct} >= 0, {[default]Roastery/CurrentBatch/PhaseMaiSharePct}, if({[default]Roastery/CurrentBatch/DropElapsedSec} > 0 && {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0, ({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) * 100.0 / {[default]Roastery/CurrentBatch/DropElapsedSec}, if({[default]Roastery/CurrentBatch/DropElapsedSec} > 0 && {[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} < 0, ({[default]Roastery/CurrentBatch/DropElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) * 100.0 / {[default]Roastery/CurrentBatch/DropElapsedSec}, if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) * 100.0 / if((if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})) > 0, (if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})), 1))))), '0') + '%', if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} < 0, numberFormat(floor(({[default]Roastery/CurrentBatch/DropElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) / 60), '00') + ':' + numberFormat(({[default]Roastery/CurrentBatch/DropElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) % 60, '00') + ' \u00b7 ' + numberFormat(if({[default]Roastery/CurrentBatch/PhaseMaiSharePct} >= 0, {[default]Roastery/CurrentBatch/PhaseMaiSharePct}, if({[default]Roastery/CurrentBatch/DropElapsedSec} > 0 && {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0, ({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) * 100.0 / {[default]Roastery/CurrentBatch/DropElapsedSec}, if({[default]Roastery/CurrentBatch/DropElapsedSec} > 0 && {[default]Roastery/CurrentBatch/DryEndElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} < 0, ({[default]Roastery/CurrentBatch/DropElapsedSec} - {[default]Roastery/CurrentBatch/DryEndElapsedSec}) * 100.0 / {[default]Roastery/CurrentBatch/DropElapsedSec}, if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) * 100.0 / if((if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})) > 0, (if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})), 1))))), '0') + '%', 'target ' + numberFormat(floor(if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) / 60), '00') + ':' + numberFormat(if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) % 60, '00')))"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "propConfig": {
+              "props.style.width": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "numberFormat(if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) * 100.0 / if((if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})) > 0, (if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})), 1), '0.0') + '%'"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "DevSeg"
+            },
+            "props": {
+              "direction": "row",
+              "justify": "center",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-seg roast-seg-development"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "DevSegStack"
+                },
+                "props": {
+                  "direction": "column",
+                  "justify": "center",
+                  "alignItems": "center"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DevSegText"
+                    },
+                    "props": {
+                      "text": "DEV",
+                      "style": {
+                        "classes": "roast-seg-text"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DevSegDetail"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "roast-seg-detail"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0 && {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, numberFormat(floor(({[default]Roastery/CurrentBatch/DropElapsedSec} - {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec}) / 60), '00') + ':' + numberFormat(({[default]Roastery/CurrentBatch/DropElapsedSec} - {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec}) % 60, '00') + ' \u00b7 ' + numberFormat(if({[default]Roastery/CurrentBatch/PhaseDevSharePct} >= 0, {[default]Roastery/CurrentBatch/PhaseDevSharePct}, if({[default]Roastery/CurrentBatch/DropElapsedSec} > 0 && {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, ({[default]Roastery/CurrentBatch/DropElapsedSec} - {[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec}) * 100.0 / {[default]Roastery/CurrentBatch/DropElapsedSec}, if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec}) * 100.0 / if((if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})) > 0, (if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})), 1)))), '0') + '%', 'target ' + numberFormat(floor(if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec}) / 60), '00') + ':' + numberFormat(if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec}) % 60, '00'))"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "propConfig": {
+              "props.style.width": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "numberFormat(if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec}) * 100.0 / if((if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})) > 0, (if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/BgPhaseDrySec}, {[default]Roastery/CurrentBatch/PhaseDryTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseFcSec} - {[default]Roastery/CurrentBatch/BgPhaseDrySec}), {[default]Roastery/CurrentBatch/PhaseMaillardTargetSec}) + if(({[default]Roastery/CurrentBatch/PhaseFromBg} && {[default]Roastery/CurrentBatch/BgPhaseDrySec} > 0 && {[default]Roastery/CurrentBatch/BgPhaseFcSec} > {[default]Roastery/CurrentBatch/BgPhaseDrySec} && {[default]Roastery/CurrentBatch/BgPhaseDropSec} > {[default]Roastery/CurrentBatch/BgPhaseFcSec}), ({[default]Roastery/CurrentBatch/BgPhaseDropSec} - {[default]Roastery/CurrentBatch/BgPhaseFcSec}), {[default]Roastery/CurrentBatch/PhaseDevTargetSec})), 1), '0.0') + '%'"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

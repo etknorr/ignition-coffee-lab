@@ -1,0 +1,573 @@
+[
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "True after Abort Roast was pressed while Roasting; enables the distinct Confirm Abort button in the control dock. Any roast-continuing control disarms it.",
+    "name": "AbortArmed",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "[]",
+    "documentation": "Named alarm sets, a JSON list of name plus definitions, written by roastery.core.alarm_set_save.",
+    "name": "AlarmSetsJson",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "Relative If Alarm baselines, a JSON object of guard reference to elapsed, bean temp and RoR captured at trigger, written by roastery.core.evaluate_alarms and cleared on charge and reset.",
+    "name": "AlarmTriggerBaseJson",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "Alarm identities that have triggered this roast, a JSON list of alarm keys, written by roastery.core.evaluate_alarms and cleared on charge and reset.",
+    "name": "AlarmTriggeredJson",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "--",
+    "documentation": "Signed live minus ghost AUC text, written by roastery.core.update_live_auc; per-roast state.",
+    "name": "AucDeltaText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "AUC tile reads live minus ghost AUC at the same elapsed second when on; junk reads off.",
+    "name": "AucLcdDelta",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "AUC guide target from the staged ghost AUC when on; off reads the typed AucTargetFMin. Read by roastery.core.auc_target_fmin.",
+    "name": "AucTargetFromBg",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "name": "BackgroundCurveJson",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": -1.0,
+    "documentation": "Drop elapsed seconds of the staged background profile, for the BT similarity alignment (roastery.batches.bt_similarity). -1 when none.",
+    "name": "BackgroundDropSec",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "DataSet",
+    "name": "BackgroundDS",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "Playback events of the staged background (JSON list of {t, kind, level, bt}), written by both ghost staging routes and read by roastery.core.evaluate_playback. bt is the ghost bean temp at the event, absent when no readable ghost temp staged.",
+    "name": "BackgroundEventsJson",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "name": "BackgroundLabel",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "DataSet",
+    "name": "BackgroundRorDS",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "DataSet",
+    "name": "BbpSamplesDS",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "JSON wrapper {source, defs, note} holding the staged ghost batch stored alarm table for Settings Load Ghost Alarms, written by both ghost routes through roastery.core.stage_bg_alarms and cleared with the ghost.",
+    "name": "BgAlarmsJson",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "documentation": "Staged ghost Dry End event temp for the phase temp targets; 0 is none. Written by roastery.core.stage_bg_phases, cleared with the ghost.",
+    "name": "BgPhaseDryTempF",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "documentation": "Staged ghost FC Start event temp for the phase temp targets; 0 is none. Written by roastery.core.stage_bg_phases, cleared with the ghost.",
+    "name": "BgPhaseFcTempF",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "--",
+    "documentation": "Live RoR minus staged ghost RoR at the same elapsed second, written by roastery.core.update_bg_deviation.",
+    "name": "BgRorDeviationText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Int4",
+    "defaultValue": 0,
+    "documentation": "Curve identity counter for the analyzer marks; charge and reset bump it so a mark pair from a discarded roast reads stale even under a reused batch number.",
+    "name": "CurveEpoch",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "DataSet",
+    "name": "CurveSamples",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "default",
+    "documentation": "Custom annotation color choice.",
+    "name": "CustomAnnoColor",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.9,
+    "documentation": "Custom annotation line opacity.",
+    "name": "CustomAnnoOpacity",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Show custom annotation markers.",
+    "name": "CustomAnnoShow",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "Custom annotation template; empty reads the shipped label.",
+    "name": "CustomAnnoTemplate",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 1.5,
+    "documentation": "Custom annotation line width.",
+    "name": "CustomAnnoWidth",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "Staged batch document (JSON) for the detail view.",
+    "name": "DetailDocJson",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "DataSet",
+    "name": "DetailDS",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "DataSet",
+    "name": "DetailMarksDS",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "True after a destructive starter was refused because the workspace holds a finished but unsaved roast; enables the Summary card Discard Unsaved button.",
+    "name": "DiscardUnsavedArmed",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Slide over editor mode: True creates a manual batch.",
+    "name": "EditorCreateMode",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "DataSet",
+    "name": "EventMarksDS",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "DataSet",
+    "name": "EventsLog",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "default",
+    "documentation": "Fan annotation color choice.",
+    "name": "FanAnnoColor",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.9,
+    "documentation": "Fan annotation line opacity.",
+    "name": "FanAnnoOpacity",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Show fan annotation markers.",
+    "name": "FanAnnoShow",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "Fan annotation template; empty reads the shipped label.",
+    "name": "FanAnnoTemplate",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 1.5,
+    "documentation": "Fan annotation line width.",
+    "name": "FanAnnoWidth",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "Dropped or Cooling, the state Finish came from (roastery.core.finish); Undo Finish restores it. Empty when there is no Finish to take back. Per roast staging, cleared on charge, reset and abort.",
+    "name": "FinishFromState",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "default",
+    "documentation": "Heat annotation color choice.",
+    "name": "HeatAnnoColor",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.9,
+    "documentation": "Heat annotation line opacity.",
+    "name": "HeatAnnoOpacity",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Show heat annotation markers.",
+    "name": "HeatAnnoShow",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "Heat annotation template; empty reads the shipped label.",
+    "name": "HeatAnnoTemplate",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 1.5,
+    "documentation": "Heat annotation line width.",
+    "name": "HeatAnnoWidth",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Int4",
+    "defaultValue": 0,
+    "documentation": "History identity counter for the MetaCard charge guidance and stock lines; batch and stock writes bump it so open pages re-read.",
+    "name": "HistoryEpoch",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "documentation": "Bean temp at the last captured press, stamped by roastery.core.record_press. The PressEvents group reads this instead of the live BeanTempF, so a press during the simulator cooling seek records the last real reading, not the seek artifact.",
+    "name": "LastActionTempF",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "DateTime",
+    "documentation": "When the last whole-log backup download succeeded (roastery.batches.backup_download); null until the first backup. The BatchesPanel backup row freshness line reads it.",
+    "name": "LastBackupAt",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Int4",
+    "defaultValue": 0,
+    "documentation": "How many batches the last successful whole-log backup carried; the freshness line counts batches since from it.",
+    "name": "LastBackupBatchCount",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "DataSet",
+    "name": "LiveCurveDS",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "Dry -- \u00b7 Mai -- \u00b7 Dev --",
+    "documentation": "Live phase gain and average RoR line text (roastery.core.update_phase_gain_line), shown under the projection line on the Roast page.",
+    "name": "PhaseGainLineText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 5.0,
+    "documentation": "Target plan corridor half width in F, 1 to 15, read clamped by roastery.core.plan_corridor_f.",
+    "name": "PlanCorridorF",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Aid countdown for the ghost Drop event; due prompt always fires.",
+    "name": "PlaybackAidDrop",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Aid countdown for ghost Fan events; due prompt always fires.",
+    "name": "PlaybackAidFan",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Aid countdown for ghost Heat events; due prompt always fires.",
+    "name": "PlaybackAidHeat",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Ramp guidance for ghost Fan events: the warning shows the interpolated target. Due prompt unchanged; Fan is never written.",
+    "name": "PlaybackRampFan",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Ramp guidance for ghost Heat events: the warning shows the interpolated target. Due prompt unchanged; Heat is never written.",
+    "name": "PlaybackRampHeat",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Int4",
+    "defaultValue": 0,
+    "documentation": "Ramp lookahead seconds, 0 to 60, By time mode only; read clamped by roastery.core.playback_ramp_lookahead.",
+    "name": "PlaybackRampLookaheadSec",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "Time",
+    "documentation": "Background playback trigger: Time prompts at ghost elapsed times, BT prompts when live BT reaches the ghost BT recorded at each event (Artisan replayType). Read by roastery.core.playback_trigger_mode; junk reads Time.",
+    "name": "PlaybackTriggerMode",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "{}",
+    "documentation": "Detail chart plotter evaluation state, written by roastery.core.plotter_write_state.",
+    "name": "PlotterDetailStateJson",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "[]",
+    "documentation": "Math plotter P1 to P9 equations, a JSON list of nine strings, written by roastery.batches.plotter_submit.",
+    "name": "PlotterEquationsJson",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "{}",
+    "documentation": "Live chart plotter evaluation state, written by roastery.core.plotter_write_state.",
+    "name": "PlotterLiveStateJson",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "Proj: --",
+    "documentation": "Numeric projection line text (roastery.core.update_projection_line), shown under the stats line on the Roast page.",
+    "name": "ProjectionLineText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "The Roast Again source batch outcome line (roastery.batches.roast_again_outcome_text), shown on the MetaCard while the staging is live.",
+    "name": "RoastAgainOutcome",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Int4",
+    "defaultValue": 0,
+    "documentation": "Batch number the live workspace was templated from by Roast Again (roastery.batches.roast_again); 0 when no Roast Again staging is live.",
+    "name": "RoastAgainSource",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "DataSet",
+    "name": "RoastLog",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Int4",
+    "defaultValue": 0,
+    "documentation": "Batch selected in the Log UI: detail view, slide over editor and ghost actions all read this.",
+    "name": "SelectedBatchNumber",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Draw the ghost RoR line on the live chart; display only, deviation math unchanged. Read by roastery.core.build_live_curve.",
+    "name": "ShowGhostRor",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Shade phase bands on the live chart; display only. Read by roastery.core.build_live_curve.",
+    "name": "ShowPhaseBands",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Draw the vertical time guide line at the live elapsed time on the roast chart; display only, junk reads on. Read by roastery.core.time_guide_items.",
+    "name": "ShowTimeGuide",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Int4",
+    "documentation": "RoasterSim meta node: milliseconds per program interval. 1000 is real time for the stepped BeanTemp program; lower plays the curve faster, higher slower.",
+    "name": "SimBaseRate",
+    "opcItemPath": "[RoasterSim][Controls]/baseRateNode",
+    "opcServer": "Ignition OPC UA Server",
+    "tagType": "AtomicTag",
+    "valueSource": "opc"
+  },
+  {
+    "dataType": "Boolean",
+    "documentation": "RoasterSim meta node: True freezes the simulator program at its current interval.",
+    "name": "SimPause",
+    "opcItemPath": "[RoasterSim][Controls]/pause",
+    "opcServer": "Ignition OPC UA Server",
+    "tagType": "AtomicTag",
+    "valueSource": "opc"
+  },
+  {
+    "dataType": "Int4",
+    "documentation": "RoasterSim meta node: the program interval currently executing (seconds into the stepped curve at the 1000 ms base rate).",
+    "name": "SimProgramCounter",
+    "opcItemPath": "[RoasterSim][Controls]/programCounter",
+    "opcServer": "Ignition OPC UA Server",
+    "tagType": "AtomicTag",
+    "valueSource": "opc"
+  },
+  {
+    "dataType": "Boolean",
+    "documentation": "RoasterSim meta node: writing True restarts the simulator program at interval 0 (the node clears itself back to False).",
+    "name": "SimReset",
+    "opcItemPath": "[RoasterSim][Controls]/reset",
+    "opcServer": "Ignition OPC UA Server",
+    "tagType": "AtomicTag",
+    "valueSource": "opc"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "DryEnd or FCStart when that suggestion was showing at Drop; Undo Drop re-arms only that latch, never a dismissed suggestion.",
+    "name": "SuggestionAtDropKind",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "DataSet",
+    "name": "TargetProfileDS",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  }
+]

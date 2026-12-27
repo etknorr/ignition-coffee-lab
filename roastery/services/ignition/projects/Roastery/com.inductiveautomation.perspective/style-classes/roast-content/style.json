@@ -1,0 +1,19 @@
+{
+  "base": {
+    "style": {
+      "padding": "16px 20px"
+    }
+  },
+  "variants": [
+    {
+      "media": {
+        "feature": "maxWidth",
+        "value": "359px"
+      },
+      "style": {
+        "paddingLeft": "8px",
+        "paddingRight": "8px"
+      }
+    }
+  ]
+}

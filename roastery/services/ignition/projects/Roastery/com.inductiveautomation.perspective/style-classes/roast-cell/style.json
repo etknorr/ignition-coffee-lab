@@ -1,0 +1,12 @@
+{
+  "base": {
+    "style": {
+      "backgroundColor": "var(--containerNested)",
+      "borderRadius": "6px",
+      "padding": "8px 6px",
+      "borderStyle": "solid",
+      "borderWidth": "1px",
+      "borderColor": "var(--border)"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "name": "BottomSec",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "name": "BottomTempF",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "documentation": "Epoch milliseconds of the DROP that opened the window (float, so no Int4 overflow).",
+    "name": "DropMs",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Metrics were finalized at a CHARGE and are staged for the next batch document.",
+    "name": "HasMetrics",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "name": "RorInFMin",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "name": "RorOutFMin",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Int4",
+    "defaultValue": 0,
+    "name": "SampleCount",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "name": "TimeSec",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "A between batch window is open (DROP staged, next CHARGE not yet seen).",
+    "name": "WindowActive",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  }
+]

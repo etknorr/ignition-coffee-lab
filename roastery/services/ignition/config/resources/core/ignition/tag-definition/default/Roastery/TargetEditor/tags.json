@@ -1,0 +1,23 @@
+[
+  {
+    "dataType": "Int4",
+    "defaultValue": 0,
+    "name": "Idx",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "name": "TempF",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Int4",
+    "defaultValue": 0,
+    "name": "TimeSec",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  }
+]

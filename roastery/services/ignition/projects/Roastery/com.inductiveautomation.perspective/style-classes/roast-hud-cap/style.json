@@ -1,0 +1,22 @@
+{
+  "base": {
+    "style": {
+      "fontSize": "10px",
+      "fontWeight": "700",
+      "color": "var(--neutral-60)",
+      "textTransform": "uppercase",
+      "letterSpacing": "0.08em"
+    }
+  },
+  "variants": [
+    {
+      "media": {
+        "feature": "maxWidth",
+        "value": "359px"
+      },
+      "style": {
+        "fontSize": "9px"
+      }
+    }
+  ]
+}
