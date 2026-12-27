@@ -807,11 +807,21 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
         doc='Drop elapsed seconds of the staged background '
             'profile, for the BT similarity alignment '
             '(roastery.batches.bt_similarity). -1 when none.'),
+    # HUNT-800 (round 100): staged ghost stored alarms.
+    mem('BgAlarmsJson', 'String', '',
+        doc='JSON wrapper {source, defs, note} holding '
+            'the staged ghost batch stored alarm table '
+            'for Settings Load Ghost Alarms, written by '
+            'both ghost routes through '
+            'roastery.core.stage_bg_alarms and cleared '
+            'with the ghost.'),
     mem('BackgroundEventsJson', 'String', '',
         doc='Tier 2 item 11: playback events of the staged '
-            'background (JSON list of {t, kind, level}), '
+            'background (JSON list of {t, kind, level, bt}), '
             'written by both ghost staging routes and read by '
-            'roastery.core.evaluate_playback.'),
+            'roastery.core.evaluate_playback. bt is the ghost '
+            'bean temp at the event (HUNT-745), absent when '
+            'no readable ghost temp staged.'),
     # ---- Tier 2 item 13: BatchDetail analyzer staging ----
     {'name': 'DetailAnalyzer', 'tagType': 'Folder', 'tags': [
         mem('Sec', 'Int4', -1),
@@ -895,6 +905,147 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
             '(roastery.core.update_projection_line), '
             'shown under the stats line on the Roast '
             'page.'),
+    # HUNT-630 (polish round 85): phase gain line.
+    mem('PhaseGainLineText', 'String',
+        'Dry -- \u00b7 Mai -- \u00b7 Dev --',
+        doc='Live phase gain and average RoR line '
+            'text (roastery.core.update_phase_gain_line), '
+            'shown under the projection line on the '
+            'Roast page.'),
+    # HUNT-627 (polish round 84): curve identity.
+    mem('CurveEpoch', 'Int4', 0,
+        doc='Curve identity counter for the analyzer '
+            'marks; charge and reset bump it so a mark '
+            'pair from a discarded roast reads stale '
+            'even under a reused batch number.'),
+    # HUNT-656 (round 87): history identity.
+    mem('HistoryEpoch', 'Int4', 0,
+        doc='History identity counter for the '
+            'MetaCard charge guidance and stock '
+            'lines; batch and stock writes bump it '
+            'so open pages re-read.'),
+    # HUNT-682 (round 88): ghost phase temp
+    # targets, root tags so the UDT does not grow.
+    mem('BgPhaseDryTempF', 'Float8', 0.0,
+        doc='Staged ghost Dry End event temp for '
+            'the phase temp targets; 0 is none. '
+            'Written by roastery.core.stage_bg_phases, '
+            'cleared with the ghost.'),
+    mem('BgPhaseFcTempF', 'Float8', 0.0,
+        doc='Staged ghost FC Start event temp for '
+            'the phase temp targets; 0 is none. '
+            'Written by roastery.core.stage_bg_phases, '
+            'cleared with the ghost.'),
+    # HUNT-723 (round 93): live RoR deviation text.
+    mem('BgRorDeviationText', 'String', '--',
+        doc='Live RoR minus staged ghost RoR at the '
+            'same elapsed second, written by '
+            'roastery.core.update_bg_deviation.'),
+    # HUNT-731 (round 94): named alarm sets JSON.
+    mem('AlarmSetsJson', 'String', '[]',
+        doc='Named alarm sets, a JSON list of '
+            'name plus definitions, written by '
+            'roastery.core.alarm_set_save.'),
+    # HUNT-865 (round 104): math plotter equations.
+    mem('PlotterEquationsJson', 'String', '[]',
+        doc='Math plotter P1 to P9 equations, a JSON '
+            'list of nine strings, written by '
+            'roastery.batches.plotter_submit.'),
+    # HUNT-881 (round 105): per-chart plotter
+    # evaluation state for the editor note and
+    # series visibility. Derived, never backed up.
+    mem('PlotterLiveStateJson', 'String', '{}',
+        doc='Live chart plotter evaluation state, '
+            'written by roastery.core.'
+            'plotter_write_state.'),
+    mem('PlotterDetailStateJson', 'String', '{}',
+        doc='Detail chart plotter evaluation state, '
+            'written by roastery.core.'
+            'plotter_write_state.'),
+    # HUNT-787 (round 99): If Alarm trigger latch.
+    mem('AlarmTriggeredJson', 'String', '',
+        doc='Alarm identities that have triggered '
+            'this roast, a JSON list of alarm keys, '
+            'written by roastery.core.evaluate_alarms '
+            'and cleared on charge and reset.'),
+    # HUNT-827 (round 102): relative baselines.
+    mem('AlarmTriggerBaseJson', 'String', '',
+        doc='Relative If Alarm baselines, a JSON '
+            'object of guard reference to elapsed, '
+            'bean temp and RoR captured at trigger, '
+            'written by roastery.core.evaluate_alarms '
+            'and cleared on charge and reset.'),
+    # HUNT-684 (round 88): corridor half width.
+    mem('PlanCorridorF', 'Float8', 5.0,
+        doc='Target plan corridor half width in F, '
+            '1 to 15, read clamped by '
+            'roastery.core.plan_corridor_f.'),
+    # HUNT-701 (round 89): AUC guide target from
+    # the staged ghost.
+    mem('AucTargetFromBg', 'Boolean', False,
+        doc='AUC guide target from the staged '
+            'ghost AUC when on; off reads the '
+            'typed AucTargetFMin. Read by '
+            'roastery.core.auc_target_fmin.'),
+    # HUNT-745 (round 95): playback trigger mode.
+    mem('PlaybackTriggerMode', 'String', 'Time',
+        doc='Background playback trigger: Time prompts '
+            'at ghost elapsed times, BT prompts when '
+            'live BT reaches the ghost BT recorded at '
+            'each event (Artisan replayType). Read by '
+            'roastery.core.playback_trigger_mode; junk '
+            'reads Time.'),
+    # HUNT-779/780 (round 98): display/aid toggles.
+    mem('ShowGhostRor', 'Boolean', True,
+        doc='Draw the ghost RoR line on the live '
+            'chart; display only, deviation math '
+            'unchanged. Read by '
+            'roastery.core.build_live_curve.'),
+    mem('ShowPhaseBands', 'Boolean', True,
+        doc='Shade phase bands on the live chart; '
+            'display only. Read by '
+            'roastery.core.build_live_curve.'),
+    # HUNT-815 (round 101): live time guide line.
+    mem('ShowTimeGuide', 'Boolean', True,
+        doc='Draw the vertical time guide line at '
+            'the live elapsed time on the roast '
+            'chart; display only, junk reads on. '
+            'Read by roastery.core.time_guide_items.'),
+    mem('PlaybackAidFan', 'Boolean', True,
+        doc='Aid countdown for ghost Fan events; '
+            'due prompt always fires.'),
+    mem('PlaybackAidHeat', 'Boolean', True,
+        doc='Aid countdown for ghost Heat events; '
+            'due prompt always fires.'),
+    mem('PlaybackAidDrop', 'Boolean', True,
+        doc='Aid countdown for the ghost Drop '
+            'event; due prompt always fires.'),
+    # HUNT-878 (round 105): playback ramp toggles
+    # and lookahead. Default off and 0, the
+    # shipped step warnings; junk reads off and 0.
+    mem('PlaybackRampFan', 'Boolean', False,
+        doc='Ramp guidance for ghost Fan events: '
+            'the warning shows the interpolated '
+            'target. Due prompt unchanged; Fan is '
+            'never written.'),
+    mem('PlaybackRampHeat', 'Boolean', False,
+        doc='Ramp guidance for ghost Heat events: '
+            'the warning shows the interpolated '
+            'target. Due prompt unchanged; Heat is '
+            'never written.'),
+    mem('PlaybackRampLookaheadSec', 'Int4', 0,
+        doc='Ramp lookahead seconds, 0 to 60, By '
+            'time mode only; read clamped by '
+            'roastery.core.playback_ramp_lookahead.'),
+    # HUNT-879 (round 105): AUC LCD delta mode.
+    mem('AucLcdDelta', 'Boolean', False,
+        doc='AUC tile reads live minus ghost AUC '
+            'at the same elapsed second when on; '
+            'junk reads off.'),
+    mem('AucDeltaText', 'String', '--',
+        doc='Signed live minus ghost AUC text, '
+            'written by roastery.core.'
+            'update_live_auc; per-roast state.'),
     mem('EditorCreateMode', 'Boolean', False,
         doc='Slide over editor mode: True creates a manual batch.'),
     mem('DetailDocJson', 'String', '',
@@ -999,6 +1150,17 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
         mem('Cond', 'String', '>='),
         mem('Value', 'Float8', 0.0),
         mem('Action', 'String', 'Banner'),
+        # HUNT-731: alarm set name staging.
+        mem('SetName', 'String', ''),
+        # HUNT-787: If Alarm guard staging (-1 none,
+        # -2 keep the staged pair, else picked row).
+        mem('GuardAlarmIdx', 'Int4', -1),
+        mem('GuardAlarmKey', 'String', ''),
+        mem('GuardAlarmName', 'String', ''),
+        # HUNT-816 (round 101): guard polarity.
+        mem('GuardAlarmNeg', 'Boolean', False),
+        # HUNT-827 (round 102): relative mode.
+        mem('GuardAlarmRel', 'Boolean', False),
     ]},
     # ---- Polish round 41: green bean stock editor staging
     # (the AlarmEditor precedent: tag bound fields, because
@@ -1041,7 +1203,10 @@ ROASTLOG_COLS = [('batch', 'java.lang.Integer'), ('roastDate', 'java.util.Date')
                  ('dtrPct', 'java.lang.Double'), ('weightLossPct', 'java.lang.Double'),
                  ('auc', 'java.lang.Double'),
                  ('level', 'java.lang.String'), ('curveJson', 'java.lang.String')]
-TARGETDS_COLS = [('t_stamp', 'java.util.Date'), ('plan', 'java.lang.Double')]
+TARGETDS_COLS = [('t_stamp', 'java.util.Date'), ('plan', 'java.lang.Double'),
+                 ('planHi', 'java.lang.Double'),
+                 ('planLo', 'java.lang.Double'),
+                 ('planRor', 'java.lang.Double')]
 BGDS_COLS = [('t_stamp', 'java.util.Date'), ('bg', 'java.lang.Double')]
 CURVE_COLS = [('t_offset_sec', 'java.lang.Double'), ('t_stamp', 'java.util.Date'),
               ('bean_temp_f', 'java.lang.Double'), ('rate_of_rise_f', 'java.lang.Double'),
@@ -1061,9 +1226,12 @@ BBP_COLS = [('t_offset_sec', 'java.lang.Double'),
             ('bean_temp_f', 'java.lang.Double')]
 # HUNT-354 (polish round 51): the LiveCurveDS and DetailDS
 # initializations carry the library's full column shapes
-# (roastery.core LIVE_COLS, 15 names; the detail dataset's
-# five), so a fresh rebuild's tags match what the library
-# publishes from the first write on.
+# (roastery.core LIVE_COLS, 21 names since HUNT-712
+# added rorProj, HUNT-721 round 92 caught this copy at
+# 20; the
+# detail dataset's seven with fit and phaseRor), so a
+# fresh rebuild's tags match what the library publishes
+# from the first write on.
 LIVE_COLS = [('t_stamp', 'java.util.Date'), ('t_label', 'java.lang.String'),
              ('t_sec', 'java.lang.Integer'), ('bean', 'java.lang.Double'),
              ('ror', 'java.lang.Double'), ('fan', 'java.lang.Double'),
@@ -1074,10 +1242,19 @@ LIVE_COLS = [('t_stamp', 'java.util.Date'), ('t_label', 'java.lang.String'),
              ('bandDry', 'java.lang.Double'),
              ('bandMai', 'java.lang.Double'),
              ('bandDev', 'java.lang.Double'),
-             ('bandCool', 'java.lang.Double')]
+             ('bandCool', 'java.lang.Double'),
+             ('planHi', 'java.lang.Double'),
+             ('planLo', 'java.lang.Double'),
+             ('planRor', 'java.lang.Double'),
+             ('bgDelta', 'java.lang.Double'),
+             ('phaseRor', 'java.lang.Double'),
+             ('rorProj', 'java.lang.Double')]
 DETAIL_COLS = [('t_stamp', 'java.util.Date'), ('t_label', 'java.lang.String'),
                ('t_sec', 'java.lang.Integer'), ('bt', 'java.lang.Double'),
-               ('ror', 'java.lang.Double')]
+               ('ror', 'java.lang.Double'),
+               ('fit', 'java.lang.Double'),
+               ('phaseRor', 'java.lang.Double'),
+               ('fitRor', 'java.lang.Double')]
 
 def main():
     # ---- 0. stash the current RoastLog rows (seed migration source)

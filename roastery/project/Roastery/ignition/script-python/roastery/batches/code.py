@@ -69,6 +69,11 @@ SCHEDULE_COLS = ['id', 'bean', 'target', 'note', 'state']
 # in grams; a plan entry above this is a typo or a
 # corrupt row, never a real SR800 batch.
 SCHEDULE_TARGET_MAX_G = 100000.0
+# HUNT-842 (round 102): one house amount cap for
+# stock and blend grams, the schedule target cap.
+# Editors and the backup plan accepted 1e308 g,
+# which then flooded notes through _g_label.
+STOCK_BLEND_MAX_G = 100000.0
 # One SR800 batch of green coffee, the unit the stock
 # card counts remaining stock in (about 200 g batches).
 STOCK_BATCH_G = 200.0
@@ -76,6 +81,17 @@ STOCK_BATCH_G = 200.0
 SELECTED_TAG = '[default]Roastery/SelectedBatchNumber'
 EDITOR_CREATE_TAG = '[default]Roastery/EditorCreateMode'
 DETAIL_DS = '[default]Roastery/DetailDS'
+# HUNT-864 (round 104): plot1 to plot9 appended to
+# DetailDS (8 to 17 columns), the LiveCurveDS rule.
+# Every producer carries the full list: stage_detail,
+# _unstage_detail, confirm_delete (HUNT-867) and
+# _write_detail_fit (which preserves staged columns
+# and adds any missing fit or plot column).
+DETAIL_COLS = ['t_stamp', 't_label', 't_sec', 'bt',
+               'ror', 'fit', 'phaseRor', 'fitRor',
+               'plot1', 'plot2', 'plot3', 'plot4',
+               'plot5', 'plot6', 'plot7', 'plot8',
+               'plot9']
 DETAIL_MARKS = '[default]Roastery/DetailMarksDS'
 DETAIL_JSON = '[default]Roastery/DetailDocJson'
 DETAIL_REFRESH_MESSAGE = 'roastery-detail-refresh'
@@ -195,19 +211,44 @@ def _send_all_sessions(message_type):
             pass
 
 
+def bump_history_epoch():
+    """HUNT-656 (round 87): move the history
+    identity counter the MetaCard guidance and
+    stock bindings trigger on, so an open Roast
+    page re-reads after a save, edit, delete,
+    restore or stock write in any session. Best
+    effort, bare except: a fault costs the
+    refresh, never the write that called it."""
+    try:
+        cur = system.tag.readBlocking(
+            [core.HISTORY_EPOCH_TAG])[0].value
+        system.tag.writeBlocking(
+            [core.HISTORY_EPOCH_TAG],
+            [int(cur or 0) + 1])
+    except:
+        pass
+
+
 def _broadcast_refresh(detail=False):
     """The HUNT-387 refresh broadcast: the batches changed
     message to every session, plus the detail changed
     message when the caller also restaged the detail
     staging (editor saves and deletes do; creates and
     roast saves do not)."""
+    bump_history_epoch()
     _send_all_sessions(REFRESH_MESSAGE)
     if detail:
         _send_all_sessions(DETAIL_REFRESH_MESSAGE)
 
 
 def _run(path, params=None):
-    return system.db.runNamedQuery(path, params or {})
+    result = system.db.runNamedQuery(path, params or {})
+    # HUNT-656: a stock write moves the history
+    # epoch so open MetaCard stock lines re-read.
+    if path in (NQ_STOCK_SET, NQ_STOCK_ADJUST,
+                NQ_STOCK_DELETE):
+        bump_history_epoch()
+    return result
 
 
 def _iso(dt):
@@ -311,6 +352,89 @@ def _dry_end_present(doc):
     return core._finite(t) and float(t) >= 0
 
 
+def _stored_tp(doc, fc_t=None, drop_t=None):
+    """The stored turning point as (t, tempF), or
+    None when it does not read as one (HUNT-789,
+    round 99): one validity read for phase
+    analysis, AUC and Compare, which each trusted
+    a different half of it. A stored TP at or
+    after FC Start or Drop is not the turning
+    point (the HUNT-653 display rule): phase
+    analysis dashed its text and still published
+    a total RoR of 1890 F/min derived from it,
+    AUC began at it and collapsed to zero, and
+    Compare aligned on it. A junk or missing
+    temp likewise reads absent here, so every
+    reader falls back to the same curve scan
+    instead of splitting (phase rescanned while
+    Compare aligned on the bare time). HUNT-791:
+    the 0.5 s floor joins the HUNT-786 stamped
+    event door; a sub-second TP fabricated a
+    second 0 alignment. Dry End is deliberately
+    not a bound: a legacy TP past Dry End still
+    displays (HUNT-653) and the editor lets it
+    stand untouched on unrelated saves
+    (HUNT-612); Drying gain already dashes when
+    the TP is not before the dry bound. The
+    editor write path is unchanged."""
+    tp = _dict_or(_dict_or(doc).get('turningPoint'))
+    t = tp.get('t')
+    temp = tp.get('tempF')
+    if not _metric_num(t) or not _metric_num(temp):
+        return None
+    t = float(t)
+    temp = float(temp)
+    if not 0.5 <= t <= 7200 or not 0.0 < temp <= 700.0:
+        return None
+    if fc_t is not None and t >= float(fc_t):
+        return None
+    if drop_t is not None and t >= float(drop_t):
+        return None
+    return (t, temp)
+
+
+def _scan_tp(points, lo=0.0, cap=None):
+    """The curve turning point, Artisan findTPint
+    shape: the latest tied minimum from lo to cap
+    inclusive (HUNT-89/118). Samples outside the
+    readable temp band are missing samples
+    (HUNT-310), never the minimum."""
+    best = None
+    rows = []
+    for row in points or []:
+        if not isinstance(row, (list, tuple)) \
+                or len(row) < 2:
+            continue
+        t, v = row[0], row[1]
+        if _metric_num(t) and _metric_num(v) \
+                and float(t) >= float(lo) \
+                and (cap is None
+                     or float(t) <= float(cap)) \
+                and 0.0 < float(v) <= 700.0:
+            rows.append((float(t), float(v)))
+    rows.sort(key=lambda p: p[0])
+    for t, v in rows:
+        if best is None or v <= best[1]:
+            best = (t, v)
+    return best
+
+
+def _doc_tp(doc, points, fc_t=None, drop_t=None,
+            lo=0.0):
+    """A document's turning point for every reader:
+    the stored TP when it reads valid
+    (_stored_tp), else the curve scan capped at
+    the earlier of FC Start and Drop, the
+    findTPint window (HUNT-788/789/790)."""
+    stored = _stored_tp(doc, fc_t, drop_t)
+    if stored is not None:
+        return stored
+    cap = drop_t
+    if fc_t is not None:
+        cap = fc_t if cap is None else min(cap, fc_t)
+    return _scan_tp(points, lo=lo, cap=cap)
+
+
 # ---------------------------------------------------------------- document
 
 def roast_degree(drop_temp_f):
@@ -329,7 +453,9 @@ def roast_degree(drop_temp_f):
     # non-finite temp is no temp, the HUNT-136 rule.
     if t != t or t in (float('inf'), float('-inf')):
         return ''
-    if t <= 0:
+    # HUNT-837: outside the house band is no
+    # drop temp; 5000 F read Italian.
+    if t <= 0 or t > 700:
         return ''
     if t < 390:
         return 'Cinnamon'
@@ -350,6 +476,43 @@ def roast_degree(drop_temp_f):
     if t < 436:
         return 'French'
     return 'Italian'
+
+
+def _auc_base_resolved(detail, from_event_temp,
+                       charge_temp, first_temp):
+    """The one AUC base resolution (HUNT-855)
+    the headline (_doc_auc), the phase table
+    (_phase_analysis) and the legacy curve_auc
+    share: a from-event temp inside the bean
+    band, else the fixed baseF clamped 100 to
+    500, else the charge temp inside the band,
+    else the first sample inside the band, else
+    None. The phase table read baseF unclamped
+    and the headline read a from-event temp
+    unbanded, so one junk document summed its
+    phase AUCs to 13050 over a headline of
+    2050, and a 5000 F charge temp zeroed the
+    headline over a phase sum of 1050."""
+    def _band(v):
+        if isinstance(v, bool) \
+                or not core._finite(v):
+            return None
+        f = float(v)
+        return f if 0.0 < f <= 700.0 else None
+    if isinstance(detail, dict) \
+            and detail.get('fromEvent'):
+        base = _band(from_event_temp)
+        if base is not None:
+            return base
+    if isinstance(detail, dict):
+        raw = detail.get('baseF')
+        if not isinstance(raw, bool) \
+                and core._finite(raw):
+            return min(500.0, max(100.0, float(raw)))
+    base = _band(charge_temp)
+    if base is not None:
+        return base
+    return _band(first_temp)
 
 
 def curve_auc(points, charge_temp_f, end_sec=None):
@@ -392,9 +555,25 @@ def curve_auc(points, charge_temp_f, end_sec=None):
             return None
         return f
 
-    _base = _fin(charge_temp_f)
-    base = _base if _base else (
-        points[0]['bt'] if points else 0.0)
+    # HUNT-855: the legacy base mirrors the
+    # shared _auc_base_resolved resolution
+    # (local, like _fin, because the suites
+    # extract curve_auc on its own): a junk
+    # charge temp (5000 F, a bool) falls to
+    # the first in-band sample like every
+    # other reader, and no in-band base is
+    # no AUC instead of an integral over 0.
+    def _band(v):
+        if isinstance(v, bool):
+            return None
+        f = _fin(v)
+        return f if f is not None \
+            and 0.0 < f <= 700.0 else None
+    base = _band(charge_temp_f)
+    if base is None and points:
+        base = _band(points[0]['bt'])
+    if base is None:
+        return 0.0
     for i in range(len(points) - 1):
         a, b = points[i], points[i + 1]
         t1, t2, bt2 = a['t'], b['t'], b['bt']
@@ -450,6 +629,14 @@ def _doc_auc(points, doc, end_sec):
             return None
         return f
 
+    # HUNT-863: a stored 0 or out of band
+    # sample is missing at the integral too,
+    # whatever door handed the points in.
+    points = [(float(t), float(v))
+              for t, v in points
+              if _metric_num(t)
+              and 0 <= float(t) <= 7200
+              and _bt_reading(v)]
     detail = doc.get('aucDetail')
     if not isinstance(detail, dict):
         charge_ev = _dict_or(doc.get('events')).get(
@@ -460,15 +647,13 @@ def _doc_auc(points, doc, end_sec):
         # negative stamp gate.
         if isinstance(charge_ev, dict):
             _ct = _fin(charge_ev.get('t'))
-            if _ct is not None and _ct < 0:
+            if _ct is not None and (_ct < 0
+                                    or _ct > 7200):
                 charge_temp = None
         return curve_auc(
             [{'t': t, 'bt': v} for t, v in points],
             charge_temp, end_sec)
     name = detail.get('begin') or 'TP'
-    base = _fin(detail.get('baseF'))
-    if base is not None:
-        base = min(500.0, max(100.0, base))
     events = _dict_or(doc.get('events'))
 
     def _ev(key):
@@ -494,21 +679,38 @@ def _doc_auc(points, doc, end_sec):
     elif name == 'FC Start':
         begin, ev_temp = _ev('fcStart')
     else:
-        tp = _dict_or(doc.get('turningPoint'))
-        begin, ev_temp = (_fin(tp.get('t')),
-                          _fin(tp.get('tempF')))
-        # HUNT-529: a negative turning point stamp is
-        # no turning point, the same gate.
-        if begin is not None and begin < 0:
-            begin, ev_temp = None, None
+        # HUNT-612 (round 83): no stored turning
+        # point (never recorded, or cleared in
+        # BatchEdit, which promises the curve
+        # minimum) scans the curve the Artisan
+        # findTPint way _phase_analysis already
+        # does: charge to FC Start capped at Drop,
+        # latest tied minimum. The old code
+        # returned 0 AUC for a batch whose detail
+        # page showed a scanned TP. HUNT-789: the
+        # stored TP reads through the shared
+        # validity door now; a stored TP at or
+        # after FC Start or Drop (the cooling
+        # sample an uncapped import scan stored)
+        # began the AUC there and collapsed it to
+        # zero instead of rescanning.
+        _fc_t, _fc_temp = _ev('fcStart')
+        _drop_t, _drop_temp = _ev('drop')
+        _tp = _doc_tp(
+            doc, points, _fc_t, _drop_t,
+            lo=charge_t if charge_t is not None
+            else 0.0)
+        begin, ev_temp = _tp if _tp is not None \
+            else (None, None)
     if begin is None:
         return 0.0
-    if detail.get('fromEvent') and ev_temp is not None:
-        base = ev_temp
-    if base is None:
-        base = charge_temp
-    if base is None and points:
-        base = _fin(points[0][1])
+    # HUNT-855: one shared base resolution with
+    # the phase table; a junk from-event or
+    # charge temp falls through instead of
+    # zeroing or inflating the headline alone.
+    base = _auc_base_resolved(
+        detail, ev_temp, charge_temp,
+        points[0][1] if points else None)
     if base is None:
         return 0.0
     end = _fin(end_sec)
@@ -527,8 +729,12 @@ def _event_doc(vals, stem):
     elapsed = vals[stem + 'ElapsedSec']
     if elapsed is None or elapsed < 0:
         return None
+    # HUNT-837: the document event temp takes the
+    # house band, 0 sentinel for junk, even when
+    # the tag was hand edited past the stamp door.
     return {'t': elapsed, 'ts': _iso(vals[stem + 'Time']),
-            'tempF': vals[stem + 'TempF']}
+            'tempF': core._event_temp(
+                vals[stem + 'TempF'])}
 
 
 def _trace_summary():
@@ -617,8 +823,12 @@ def build_document():
         'beanName': vals['BeanName'],
         'roastStart': _iso(vals['ChargeTime']),
         'roastEnd': _iso(vals['DropTime']),
-        'dropTempF': vals['DropTempF'],
-        'roastDegree': roast_degree(vals['DropTempF']),
+        # HUNT-837: document drop temp through
+        # the house band, 0 sentinel for junk.
+        'dropTempF': core._event_temp(
+            vals['DropTempF']),
+        'roastDegree': roast_degree(
+            core._event_temp(vals['DropTempF'])),
         'totalSec': total,
         'phases': {'dryingSec': dry, 'maillardSec': fc - dry,
                    'developmentSec': total - fc,
@@ -646,7 +856,8 @@ def build_document():
         'metadata': dict((m, vals[m]) for m in core.FORM_MEMBERS),
         'events': {
             'charge': {'t': 0, 'ts': _iso(vals['ChargeTime']),
-                       'tempF': vals['ChargeTempF']},
+                       'tempF': core._event_temp(
+                           vals['ChargeTempF'])},
             'dryEnd': _event_doc(vals, 'DryEnd'),
             'fcStart': _event_doc(vals, 'FirstCrackStart'),
             'fcEnd': _event_doc(vals, 'FirstCrackEnd'),
@@ -677,7 +888,8 @@ def build_document():
                  'kind': vals['CustomEvent%dKind' % i],
                  'slot': i,
                  't': vals['CustomEvent%dElapsedSec' % i],
-                 'tempF': vals['CustomEvent%dTempF' % i]}
+                 'tempF': core._event_temp(
+                     vals['CustomEvent%dTempF' % i])}
                 for i in (1, 2, 3, 4)
                 if vals['CustomEvent%dElapsedSec' % i] is not None
                 and vals['CustomEvent%dElapsedSec' % i] >= 0]},
@@ -712,6 +924,19 @@ def build_document():
     # point.
     doc['auc'] = _doc_auc(pts, doc, vals['DropElapsedSec'])
     doc['phaseAnalysis'] = phase_analysis(doc, pts)
+    # HUNT-800 (round 100): the standing alarm table
+    # snapshots into the document, the table this
+    # roast ran under, Artisan's profile alarm arrays
+    # in Roastery shape. A table a backup would
+    # refuse stores no defs and an alarmStoreNote
+    # naming the refusal instead, so the omission is
+    # never silent and the document stays backup
+    # representable whole.
+    _defs, _note = core.batch_alarm_snapshot()
+    if _defs is not None:
+        doc['alarms'] = _defs
+    if _note:
+        doc['alarmStoreNote'] = _note
     return doc
 
 
@@ -1484,6 +1709,18 @@ def _update_saved_batch(self, vals, existing, partial=None):
                     float(_old_drop)
     if 'source' in stored:
         doc['source'] = stored['source']
+    # HUNT-800: the stored alarm snapshot is roast
+    # time record like the target and source above.
+    # The rebuild snapshots the standing table at
+    # re-save time; editing alarms after the early
+    # save must not rewrite the table the roast ran
+    # under, and a refused-snapshot note stands too.
+    if 'alarms' in stored or 'alarmStoreNote' in stored:
+        doc.pop('alarms', None)
+        doc.pop('alarmStoreNote', None)
+        for _k in ('alarms', 'alarmStoreNote'):
+            if _k in stored:
+                doc[_k] = stored[_k]
     _stored_custom = {}
     _sc = _dict_or(stored.get('events')).get('custom')
     if isinstance(_sc, list):
@@ -1962,6 +2199,15 @@ def save_current_batch(self):
             # way.
             note = ('Saved batch %d to the database.'
                     % vals['BatchNumber'])
+            # HUNT-822: a refused alarm snapshot
+            # names itself in the save note; the
+            # document carried the alarmStoreNote
+            # while the save toast and note said
+            # nothing, so the omission surfaced
+            # only at a later load door.
+            if _text(doc.get('alarmStoreNote')):
+                note += ' ' + _text(
+                    doc.get('alarmStoreNote'))
             if _deducted:
                 w = _dict_or(doc.get('metadata')).get(
                     'ChargeWeightG')
@@ -2128,7 +2374,12 @@ def _g_label(v):
     f = _stock_grams(v)
     if f is None:
         return '0'
-    if f == int(f) or abs(f) >= 1e15:
+    # HUNT-842: a huge stored amount abbreviates
+    # instead of printing a 309 digit string into
+    # a note or toast.
+    if abs(f) >= 1e15:
+        return '%.3g' % f
+    if f == int(f):
         return '%.0f' % f
     if abs(f) >= 1e6:
         # HUNT-368 (polish round 52): %.10f spends
@@ -2228,10 +2479,15 @@ def stock_line_text():
     roasted was short. An untracked bean says so plainly;
     no row is not an error, it just means this bean's
     stock is not being counted."""
-    bean, charge = _staged_bean_charge()
-    if not bean:
-        return 'Set a bean to see stock.'
     try:
+        # HUNT-657 (round 87): the staged read sits
+        # inside the bare except. It ran before the
+        # try, so a tag read fault escaped and
+        # faulted the MetaCard binding instead of
+        # printing the designed unavailable text.
+        bean, charge = _staged_bean_charge()
+        if not bean:
+            return 'Set a bean to see stock.'
         row = _stock_resolve(bean)
     except:
         # HUNT-426 (polish round 60): a faulted stock query
@@ -2252,6 +2508,363 @@ def stock_line_text():
                '' if full == 1 else 's', _g_label(charge)))
 
 
+def charge_guide_text():
+    """Charge guidance from a prior roast of the
+    staged bean (HUNT-631, polish round 85): the
+    MetaCard line beside Stock, so setup reads
+    what a prior roast of this bean actually did
+    (charge temp, turning point, first crack and
+    drop) before Charge, not only after saving a
+    repeat. HUNT-681 (round 88): among coherent
+    same bean batches the guide is the one
+    closest to the current target plan (charge,
+    Dry End, FC and drop anchors, temps weighted
+    20 F and times 60 s), recency breaking ties;
+    the line says closest to plan when the pick
+    is not simply the most recent coherent roast.
+    Round 89: missing anchors penalize instead of
+    normalizing away (HUNT-686), every coherent
+    same bean batch scores (HUNT-687), and the
+    Dry End and FC anchors derive from the plan
+    itself, so junk scalars and a non four point
+    plan cannot steer the pick away from the
+    drawn plan (HUNT-688, HUNT-689).
+    Bean identity folds like the carry forward;
+    the workspace batch itself never guides
+    itself. A faulted lookup says so plainly
+    (bare except, the HUNT-426 rule)."""
+    try:
+        # HUNT-657: staged read inside the bare
+        # except, the stock_line_text rule.
+        bean, _charge = _staged_bean_charge()
+        if not bean:
+            return 'Set a bean for charge guidance.'
+        key = core.bean_identity_key(bean)
+        if not key:
+            return 'Set a bean for charge guidance.'
+        current = core.read_members(
+            ['BatchNumber'])['BatchNumber']
+        try:
+            current = int(current)
+        except Exception:
+            current = None
+        ds = _run(NQ_SELECT_ALL)
+        suffix = ' (short record)'
+        # HUNT-643 (polish round 86): the newest
+        # matching batch no longer ends the search
+        # by itself. A newest batch with no usable
+        # marks (an empty or corrupt document)
+        # printed 'has no recorded charge marks'
+        # while an older roast of the same bean
+        # carried the guidance, and one faulting
+        # document read killed the whole line as
+        # unavailable. The search walks to the
+        # first batch with usable marks; the
+        # no-marks line names the newest match only
+        # when no match carried marks, and a fault
+        # on every match still reads unavailable.
+        newest_match = None
+        faulted = 0
+        # HUNT-681: coherent candidates collect for
+        # the closest to plan pick instead of the
+        # first coherent batch ending the walk.
+        # The plan anchors read once.
+        # HUNT-688 (round 89): Dry End and FC
+        # anchors no longer read the raw scalars.
+        # A junk scalar (TargetDryEndTempF 9999
+        # written straight to the tag) dominated
+        # the squared distance and flipped the pick
+        # while target_plan_points had already
+        # fallen back to the default plan, so the
+        # guide scored against a threshold the
+        # drawn plan never showed. HUNT-689: with
+        # a stored plan that is not four points the
+        # scalars are suggestion thresholds only,
+        # yet they decided a line labeled closest
+        # to plan, and a plan edit did not re-pick
+        # toward the plan. The anchors now derive
+        # from the plan itself: a four point plan
+        # carries its Dry End and FC middles (the
+        # legacy scalar plan and the junk fallback
+        # default are both four points, already
+        # range checked by target_plan_points); a
+        # longer plan contributes the interior pair
+        # nearest the range checked scalar times
+        # (240 and 510 defaults when junk); a two
+        # or three point plan reads the plan temp
+        # at those times. Scalar temps never enter
+        # the score.
+        candidates = []
+        _plan = core.target_plan_points()
+        _scalars = core.read_members(
+            ['TargetDryEndSec', 'TargetFCSec'])
+
+        def _scalar_sec(v, dflt):
+            if isinstance(v, bool) \
+                    or isinstance(v, basestring) \
+                    or not core._finite(v) \
+                    or not 0.0 <= float(v) <= 7200.0:
+                return float(dflt)
+            return float(v)
+
+        _dry_sec = _scalar_sec(
+            _scalars['TargetDryEndSec'], 240)
+        _fc_sec = _scalar_sec(
+            _scalars['TargetFCSec'], 510)
+        if len(_plan) == 4:
+            _dry_anchor = _plan[1]
+            _fc_anchor = _plan[2]
+        elif len(_plan) > 4:
+            _interior = _plan[1:-1]
+            _best_pair = None
+            for _i in range(len(_interior)):
+                for _j in range(_i + 1,
+                                len(_interior)):
+                    _cost = (
+                        abs(_interior[_i][0] - _dry_sec)
+                        + abs(_interior[_j][0]
+                              - _fc_sec))
+                    if _best_pair is None \
+                            or _cost < _best_pair[0]:
+                        _best_pair = (
+                            _cost, _interior[_i],
+                            _interior[_j])
+            _dry_anchor = _best_pair[1]
+            _fc_anchor = _best_pair[2]
+        else:
+            # HUNT-713 (round 91): a three point plan's
+            # middle is not always Dry End. Plan from
+            # Curve makes charge/FC/drop when only FC
+            # anchors and shape point middles when
+            # neither phase anchors (HUNT-674 keeps
+            # those out of the phase scalars), yet the
+            # middle scored as Dry End and flipped the
+            # pick away from a candidate matching every
+            # real anchor. Two and three point plans
+            # both read the plan temp at the scalar
+            # times; a true Dry End middle still
+            # anchors exactly, since the plan passes
+            # through it at its own second.
+            if _dry_sec >= _fc_sec:
+                _dry_sec, _fc_sec = 240.0, 510.0
+            _dry_anchor = (
+                _dry_sec,
+                core._plan_at(_plan, _dry_sec))
+            _fc_anchor = (
+                _fc_sec,
+                core._plan_at(_plan, _fc_sec))
+        _anchors = {
+            'charge': (None, _plan[0][1]),
+            'dryEnd': _dry_anchor,
+            'fcStart': _fc_anchor,
+            'drop': (_plan[-1][0], _plan[-1][1])}
+        for r in range(ds.rowCount):
+            try:
+                number = int(ds.getValueAt(
+                    r, 'batch_number'))
+            except Exception:
+                continue
+            if current is not None and number == current:
+                continue
+            name = ds.getValueAt(r, 'bean_name')
+            if not isinstance(name, basestring):
+                continue
+            stripped = name[:-len(suffix)] \
+                if name.endswith(suffix) else name
+            stripped2 = stripped[:-len(suffix)] \
+                if stripped.endswith(suffix) else stripped
+            if key not in (
+                    core.bean_identity_key(name),
+                    core.bean_identity_key(stripped),
+                    core.bean_identity_key(stripped2)):
+                continue
+            try:
+                batch = get_batch(number)
+            except:
+                # HUNT-643: one corrupt document
+                # skips, it does not darken the line.
+                faulted += 1
+                continue
+            if batch is None:
+                continue
+            doc = _dict_or(batch.get('document'))
+            effective = stripped if (
+                name.endswith(suffix)
+                and _text(doc.get('seedNote'))) else name
+            if core.bean_identity_key(effective) != key:
+                continue
+            if newest_match is None:
+                newest_match = number
+            events = _dict_or(doc.get('events'))
+            # HUNT-660 (round 87): marks collect with
+            # their kind and time first. Any single
+            # usable mark used to stop the walk (a
+            # lone drop at 01:40 hid a fuller older
+            # roast), and out of order marks printed
+            # as setup guidance (TP after drop, drop
+            # before FC). A batch guides only with a
+            # coherent set: charge or drop plus at
+            # least one more mark, timed marks in
+            # roast order. Otherwise the walk
+            # continues to older batches, the
+            # HUNT-643 shape.
+            marks = []
+
+            def _mark_temp(v):
+                # HUNT-643: a stored mark temp is a
+                # bean temp or it is junk. The raw
+                # finite read printed charge 0F, TP
+                # 1F from a bool, FC 9999F and drop
+                # -5F from a corrupt document as
+                # guidance for the next charge.
+                # HUNT-660: a numeric string temp is
+                # junk here too, the strict read.
+                if isinstance(v, bool) \
+                        or isinstance(v, basestring) \
+                        or not core._finite(v):
+                    return None
+                v = float(v)
+                return v if 0.0 < v <= 700.0 else None
+
+            def _mark_t(v):
+                if isinstance(v, bool) \
+                        or isinstance(v, basestring) \
+                        or not core._finite(v):
+                    return None
+                v = float(v)
+                # HUNT-660: whole seconds, the stamp
+                # domain; a fractional mark time is
+                # a foreign shape.
+                if v != int(v):
+                    return None
+                return v if 0.0 <= v <= 7200.0 else None
+
+            def _ev(label, ev_key, with_time):
+                e = events.get(ev_key)
+                if not isinstance(e, dict):
+                    return
+                t = _mark_t(e.get('t'))
+                temp = _mark_temp(e.get('tempF'))
+                if temp is None:
+                    return
+                if with_time and t is not None:
+                    bit = '%s %s %.0fF' % (
+                        label, _mmss(t), temp)
+                else:
+                    bit = '%s %.0fF' % (label, temp)
+                marks.append((label, t, bit))
+
+            _ev('charge', 'charge', False)
+            tp = doc.get('turningPoint')
+            if isinstance(tp, dict):
+                tp_t = _mark_t(tp.get('t'))
+                tp_temp = _mark_temp(tp.get('tempF'))
+                if tp_t is not None \
+                        and tp_temp is not None:
+                    marks.append(('TP', tp_t,
+                                  'TP %s %.0fF' % (
+                                      _mmss(tp_t),
+                                      tp_temp)))
+            _ev('FC', 'fcStart', True)
+            _ev('drop', 'drop', True)
+            kinds = [m[0] for m in marks]
+            timed = [m[1] for m in marks
+                     if m[0] != 'charge'
+                     and m[1] is not None]
+            ordered = all(
+                timed[i] < timed[i + 1]
+                for i in range(len(timed) - 1))
+            if len(marks) >= 2 and ordered and (
+                    'charge' in kinds
+                    or 'drop' in kinds):
+                # HUNT-681: score against the plan
+                # anchors. Normalized distance: 20 F
+                # of temp or 60 s of time is one
+                # unit. Seven terms in all: charge
+                # temp, Dry End time and temp, FC
+                # time and temp, drop time and temp.
+                # HUNT-686 (round 89): a missing term
+                # penalizes instead of normalizing
+                # away. The RMS over present anchors
+                # only let a charge plus TP record
+                # score 0 on its one compared term,
+                # tie a full exact match, and win on
+                # recency, losing FC and drop
+                # guidance entirely. HUNT-703: the
+                # penalty is nine squared units (a
+                # three unit miss, 60 F or 180 s),
+                # not one. At one, a charge anchor
+                # far from every recorded charge
+                # temp (the 200 F greens default
+                # against 390 to 402 F charges)
+                # swamped the score and a thin
+                # charge plus drop record beat a
+                # fuller FC and drop exact match on
+                # charge closeness alone. A thin
+                # record still guides when nothing
+                # fuller exists.
+                # HUNT-687 (round 89): no candidate
+                # cap. The walk broke after 25
+                # coherent batches, so a bean roasted
+                # more than 25 times picked closest
+                # among the newest 25 while the line
+                # claimed closest to plan; the exact
+                # match at position 26 never scored.
+                # Every coherent same bean batch
+                # scores now; the documents are
+                # already walked for the coherence
+                # gate.
+                _sq = 0.0
+                _n = 0
+                for _key in ('charge', 'dryEnd',
+                             'fcStart', 'drop'):
+                    _e = events.get(_key)
+                    if not isinstance(_e, dict):
+                        _e = {}
+                    _pt, _ptemp = _anchors[_key]
+                    _ct = _mark_t(_e.get('t'))
+                    _ctemp = _mark_temp(_e.get('tempF'))
+                    if _key != 'charge' \
+                            and _ct is not None \
+                            and core._finite(_pt):
+                        _sq += ((_ct - float(_pt))
+                                / 60.0) ** 2
+                        _n += 1
+                    if _ctemp is not None \
+                            and core._finite(_ptemp):
+                        _sq += ((_ctemp - float(_ptemp))
+                                / 20.0) ** 2
+                        _n += 1
+                _score = ((_sq + (7 - _n) * 9.0)
+                          / 7.0) ** 0.5
+                candidates.append(
+                    (number, _score,
+                     ', '.join(m[2] for m in marks)))
+        if candidates:
+            # HUNT-681: strictly better score wins,
+            # so ties keep the most recent coherent
+            # roast. Every candidate scores since
+            # HUNT-686, thin ones penalized.
+            best = candidates[0]
+            for cand in candidates[1:]:
+                if cand[1] is not None and (
+                        best[1] is None
+                        or cand[1] < best[1]):
+                    best = cand
+            if best is not candidates[0]:
+                return ('Batch %d, closest to plan: '
+                        '%s.' % (best[0], best[2]))
+            return 'Batch %d: %s.' % (best[0], best[2])
+        if newest_match is not None:
+            return ('Batch %d has no recorded '
+                    'charge marks.' % newest_match)
+        if faulted:
+            return 'Charge guidance unavailable.'
+        return 'No prior roast of this bean.'
+    except:
+        return 'Charge guidance unavailable.'
+
+
 def stock_charge_warning():
     """The Charge time stock warning (HUNT-423): the
     toast text when the staged bean has a stock row and
@@ -2262,10 +2875,12 @@ def stock_charge_warning():
     being counted, the MetaCard line says that instead).
     Read fresh by core.dock_press at the charge that
     actually starts the roast."""
-    bean, charge = _staged_bean_charge()
-    if not bean:
-        return ''
     try:
+        # HUNT-657: staged read inside the bare
+        # except; a fault warns nothing.
+        bean, charge = _staged_bean_charge()
+        if not bean:
+            return ''
         row = _stock_resolve(bean)
     except:
         # HUNT-426 (polish round 60): bare except, for the
@@ -2361,9 +2976,11 @@ def _stock_editor_set_locked(self):
         self.view.custom.stockNote = (
             'Type a bean name first, then Set Stock.')
         return
-    if grams is None or grams < 0:
+    if grams is None or grams < 0 \
+            or grams > STOCK_BLEND_MAX_G:
         self.view.custom.stockNote = (
-            'Stock grams must be 0 or more.')
+            'Stock grams must be between 0 and '
+            '%s.' % _g_label(STOCK_BLEND_MAX_G))
         return
     # HUNT-431 (polish round 61): the resolve and the
     # write are guarded bare, the stock_editor_add
@@ -2413,11 +3030,25 @@ def _stock_editor_add_locked(self):
         self.view.custom.stockNote = (
             'Type a bean name first, then Add.')
         return
-    if grams is None or grams <= 0:
+    if grams is None or grams <= 0 \
+            or grams > STOCK_BLEND_MAX_G:
         self.view.custom.stockNote = (
-            'Add grams must be above 0.')
+            'Add grams must be above 0 and at '
+            'most %s.' % _g_label(
+                STOCK_BLEND_MAX_G))
         return
     row = _stock_resolve(name)
+    # HUNT-842: the resulting balance takes the
+    # cap too, not only the added amount.
+    if row is not None and _stock_grams(
+            row.get('grams')) is not None \
+            and _stock_grams(row.get('grams')) \
+            + grams > STOCK_BLEND_MAX_G:
+        self.view.custom.stockNote = (
+            'That would put %s over the %s g '
+            'stock limit. Nothing was added.'
+            % (name, _g_label(STOCK_BLEND_MAX_G)))
+        return
     if row is not None:
         # HUNT-283: adjust the stored row under its
         # stored name, never a case twin.
@@ -2542,7 +3173,10 @@ def _stock_key(name):
         key = key.replace(u'\u00df', u'ss')
     except Exception:
         pass
-    return _nfc(key)
+    # HUNT-647 (polish round 86): internal
+    # whitespace runs fold to one space, the
+    # bean_identity_key rule mirrored.
+    return _nfc(u' '.join(key.split()))
 
 
 def stock_deduct(bean_name, weight_g):
@@ -2638,6 +3272,17 @@ def stock_refund(bean_name, weight_g):
                     match = s
                     break
         if match is not None:
+            # HUNT-875 (round 104): a refund that
+            # would push the row past the 100000 g
+            # house cap refuses whole and returns
+            # False, so the settle pending record
+            # keeps the owed refund for a later retry
+            # instead of a partial landing behind a
+            # True the legs read as the full grams.
+            have = _stock_grams(match.get('grams')) \
+                or 0.0
+            if have + g > 100000.0:
+                return False
             _run(NQ_STOCK_ADJUST,
                  {'bean_name': match['bean'],
                   'delta_g': g})
@@ -2768,9 +3413,11 @@ def blend_editor_save(self):
     vals = [q.value for q in
             system.tag.readBlocking(paths)]
     total = _blend_num(vals[0])
-    if total is None or total < 0:
+    if total is None or total < 0 \
+            or total > STOCK_BLEND_MAX_G:
         self.view.custom.blendNote = (
-            'Blend total must be 0 or more.')
+            'Blend total must be between 0 and '
+            '%s g.' % _g_label(STOCK_BLEND_MAX_G))
         return
     params = {'recipe_name': name, 'total_g': total}
     for i in (1, 2, 3):
@@ -3466,6 +4113,30 @@ def _apply_form(doc, payload):
                 cv != cv or cv in (float('inf'),
                                    float('-inf'))):
             continue
+        # HUNT-873 (round 104): the form caps at the
+        # editor door. A changed value clamps into
+        # core.FORM_CAPS; an unchanged wider stored
+        # value (an imported charge under the wider
+        # import cap) keeps standing through an
+        # unrelated edit. A changed TargetDropTempF
+        # outside the form 200 to 500 range drops by
+        # name, the HUNT-580 refusal shape, instead
+        # of clamping to a temp nobody typed.
+        _stored_v = _dict_or(
+            doc.get('metadata')).get(k)
+        _unchanged = core._finite(cv) and \
+            core._finite(_stored_v) and \
+            float(cv) == float(_stored_v)
+        if k == 'TargetDropTempF' and not _unchanged \
+                and core._finite(cv) and not (
+                    200.0 <= float(cv) <= 500.0):
+            _dropped = doc.get('_formDropped') or []
+            if k not in _dropped:
+                _dropped.append(k)
+            doc['_formDropped'] = _dropped
+            continue
+        if not _unchanged:
+            cv = core.clamp_form_value(k, cv)
         meta[k] = cv
         if k in NONNEG_FORM_FIELDS:
             try:
@@ -3527,13 +4198,25 @@ EVENT_FORM_KEYS = ('charge', 'dryEnd', 'fcStart', 'fcEnd',
 
 
 def _mmss(t):
-    if t is None:
+    if t is None or isinstance(t, bool):
+        return ''
+    # HUNT-856: a junk duration (non-finite, or
+    # past the house 7200 s cap) caps at the cap
+    # instead of flooding the print with a
+    # 310 character minute count. The float
+    # clamp runs before int() so a 1e308 never
+    # becomes a giant int.
+    try:
+        f = float(t)
+    except Exception:
+        return ''
+    if f != f or f in (float('inf'), float('-inf')):
         return ''
     # HUNT-121 (polish round 17): a negative duration used
     # to render as nonsense ('-1:10' for -50 s, from floor
     # division). Durations are never negative by meaning;
     # clamp at zero so a bad input reads 00:00 instead.
-    t = max(0, int(t))
+    t = int(min(7200.0, max(0.0, f)))
     return '%02d:%02d' % (t // 60, t % 60)
 
 
@@ -3559,7 +4242,10 @@ def edit_form_data_for(self):
         data.update({'HarvestYear': 2025, 'ChargeWeightG': 200.0,
                      'TargetDropTempF': 415.0,
                      'RoasterType': 'FreshRoast SR800',
-                     'RoasterSizeKg': 0.25, 'BatchNumber': 0})
+                     'RoasterSizeKg': 0.25, 'BatchNumber': 0,
+                     # HUNT-612: the TP row starts blank
+                     # on create; no stored TP exists.
+                     'Ev_tp_t': '', 'Ev_tp_tempF': ''})
         return data
     number = int(system.tag.readBlocking([SELECTED_TAG])[0].value or 0)
     batch = get_batch(number)
@@ -3634,6 +4320,41 @@ def edit_form_data_for(self):
         if core._finite(tv):
             tv = round(float(tv), 1)
         data['Ev_%s_tempF' % key] = tv if tv is not None else ''
+    # HUNT-612 (round 83): the Turning Point row
+    # prefills from the stored turningPoint only,
+    # never from a curve scan. A scanned value shown
+    # as stored would silently become the correction
+    # on the next save; blank means the curve
+    # minimum applies, which the form header states.
+    _tp = _dict_or(doc.get('turningPoint'))
+    # HUNT-661 (round 87): only a TP the editor can
+    # hold prefills. Junk shapes (a string temp, a
+    # bool reading 1 F, a list, 5000 F, a time past
+    # two hours, a fractional time an untouched
+    # save silently rewrote) prefilled into the
+    # form and blocked or refused an unrelated
+    # save. A whole second time within two hours
+    # and a finite non-bool temp inside the form
+    # range prefill; anything else prefills blank
+    # so the editor stays usable. A numeric string
+    # temp still reads as its number.
+    _tp_t = _tp.get('t')
+    _tp_t_ok = (
+        not isinstance(_tp_t, bool)
+        and not isinstance(_tp_t, basestring)
+        and core._finite(_tp_t)
+        and float(_tp_t) == int(float(_tp_t))
+        and 0 <= float(_tp_t) <= 7200)
+    data['Ev_tp_t'] = _mmss(_tp_t) if _tp_t_ok else ''
+    _tp_v = _tp.get('tempF')
+    if isinstance(_tp_v, bool) \
+            or not core._finite(_tp_v) \
+            or not (0.0 <= float(_tp_v) <= 700.0):
+        _tp_v = None
+    else:
+        _tp_v = round(float(_tp_v), 1)
+    data['Ev_tp_tempF'] = _tp_v if (
+        data['Ev_tp_t'] and _tp_v is not None) else ''
     return data
 
 
@@ -4274,15 +4995,19 @@ def _derive_event_temps(doc, payload, batch_number):
     null time row or bool temp costs only its row,
     and a NaN or bool submitted temp reads as blank.
     Returns (payload, notes)."""
-    labels = {'dryEnd': 'Dry End', 'fcStart': 'FC Start',
+    labels = {'tp': 'Turning Point',
+              'dryEnd': 'Dry End', 'fcStart': 'FC Start',
               'fcEnd': 'FC End', 'scStart': 'SC Start',
               'scEnd': 'SC End', 'drop': 'Drop'}
     events = _dict_or(doc.get('events'))
     out = dict(payload)
     notes = []
     pending = []
-    for key in ('dryEnd', 'fcStart', 'fcEnd', 'scStart',
-                'scEnd', 'drop'):
+    # HUNT-612: the Turning Point row derives under
+    # the same HUNT-597 edges; its stored side is
+    # doc.turningPoint, not an events entry.
+    for key in ('tp', 'dryEnd', 'fcStart', 'fcEnd',
+                'scStart', 'scEnd', 'drop'):
         tkey = 'Ev_%s_t' % key
         fkey = 'Ev_%s_tempF' % key
         if tkey not in payload or fkey not in payload:
@@ -4306,7 +5031,8 @@ def _derive_event_temps(doc, payload, batch_number):
                     or submitted in (float('inf'),
                                      float('-inf'))):
                 submitted = None
-        stored = events.get(key)
+        stored = _dict_or(doc.get('turningPoint')) \
+            if key == 'tp' else events.get(key)
         stored_t = stored.get('t') if isinstance(
             stored, dict) else None
         stored_temp = stored.get('tempF') if isinstance(
@@ -4393,6 +5119,116 @@ def _derive_event_temps(doc, payload, batch_number):
 
 
 
+def _tp_bound(events):
+    for key, lbl in (('dryEnd', 'Dry End'),
+                     ('fcStart', 'FC Start'),
+                     ('drop', 'Drop')):
+        e = events.get(key)
+        if isinstance(e, dict) and core._finite(
+                e.get('t')) and float(e['t']) >= 0:
+            return (float(e['t']), lbl)
+    return None
+
+
+def _apply_tp(doc, payload, orig_events=None):
+    """Turning Point correction (HUNT-612, round
+    83), applied after _apply_events in both editor
+    submits. Blank time clears the stored TP to
+    None, which returns every reader to the curve
+    minimum scan. The bound is the first stamped
+    bound in roast order among Dry End, FC Start
+    and Drop (pinned choice: roast order, not the
+    earliest time, so the refusal names the phase
+    boundary the correction crossed first). Phase
+    shares and DTR are _apply_events territory and
+    never move here. Returns an error string or
+    None; on error the caller saves nothing."""
+    if 'Ev_tp_t' not in payload \
+            and 'Ev_tp_tempF' not in payload:
+        return None
+    try:
+        t = parse_mmss(payload.get('Ev_tp_t'))
+    except Exception:
+        return ('Turning Point time must be mm:ss '
+                '(for example 01:30). Nothing was '
+                'saved.')
+    if t is None:
+        doc['turningPoint'] = None
+        return None
+    if t > 7200:
+        return ('Turning Point time must be within '
+                'a two hour roast. Nothing was saved.')
+    raw_temp = payload.get('Ev_tp_tempF')
+    if raw_temp in (None, ''):
+        # HUNT-635 (polish round 85): a legacy stored
+        # TP with a time and no temp (the exact shape
+        # HUNT-628 stopped creating) prefilled the
+        # time and a blank temp, so every unrelated
+        # editor save refused until the user invented
+        # a temp or cleared the time. An untouched
+        # legacy TP stands as stored, the HUNT-612
+        # rule; a moved time still refuses below.
+        _stored = doc.get('turningPoint')
+        if isinstance(_stored, dict) and core._finite(
+                _stored.get('t')) and int(
+                float(_stored['t'])) == int(t) \
+                and not core._finite(
+                    _stored.get('tempF')):
+            return None
+        # HUNT-628 (polish round 84): a TP time with no
+        # temp stored a correction every reader resolved
+        # differently (phase analysis rescanned, AUC
+        # used the corrected begin with a fallback base).
+        # Derivation already had its chance in the update
+        # path; what remains is a refusal, not a split.
+        return ('Turning Point temp is required with a '
+                'time. Nothing was saved.')
+    elif isinstance(raw_temp, bool):
+        return ('Turning Point temp must be a '
+                'number. Nothing was saved.')
+    else:
+        try:
+            temp = float(raw_temp)
+        except Exception:
+            return ('Turning Point temp must be a '
+                    'number. Nothing was saved.')
+        if temp != temp or temp in (
+                float('inf'), float('-inf')) \
+                or temp < 0 or temp > 700:
+            return ('Turning Point temp must be '
+                    'between 0 and 700 F. Nothing '
+                    'was saved.')
+    stored_tp = doc.get('turningPoint')
+    events = _dict_or(doc.get('events'))
+    bound = _tp_bound(events)
+    if isinstance(stored_tp, dict) and core._finite(
+            stored_tp.get('t')) and int(
+            float(stored_tp['t'])) == int(t):
+        # HUNT-612: an untouched stored TP never blocks
+        # an unrelated editor save, even on legacy
+        # documents whose TP sits past Dry End. The
+        # bound applies when the correction moves.
+        # HUNT-628: moving the bound itself earlier in
+        # the same save is the related case; the bypass
+        # stands only when the original bound already
+        # sat at or before the stored TP (legacy).
+        orig_bound = _tp_bound(orig_events) \
+            if isinstance(orig_events, dict) else None
+        legacy = orig_bound is not None \
+            and float(stored_tp['t']) >= orig_bound[0]
+        if bound is None or t < bound[0] or legacy:
+            doc['turningPoint'] = {'t': int(t),
+                                   'tempF': temp}
+            return None
+    if bound is not None and t >= bound[0]:
+        return ('Turning Point must come '
+                'before %s. Nothing was '
+                'saved.' % bound[1])
+    doc['turningPoint'] = {'t': int(t),
+                           'tempF': temp}
+    return None
+
+
 def _update_submit(self, event, carried_number=None,
                    opened_fingerprint=None):
     # HUNT-386 (polish round 54): the target is the batch
@@ -4469,9 +5305,20 @@ def _update_submit(self, event, carried_number=None,
     doc = _apply_form(batch['document'], event)
     _target_drop_dropped = bool(
         doc.pop('_targetDropDropped', False))
+    _form_dropped = doc.pop('_formDropped', []) or []
     err = _apply_events(doc, event)
     if err:
         # Reject nonsense with a visible message; nothing is saved.
+        _set_edit_note(self, err, 'error')
+        return
+    # HUNT-612: TP correction after the events, so
+    # its bound reads the edited stamps. HUNT-628:
+    # the original events ride along so the untouched
+    # bypass can tell legacy from a bound moved in
+    # this same save.
+    err = _apply_tp(doc, event,
+                    _dict_or(_old_doc.get('events')))
+    if err:
         _set_edit_note(self, err, 'error')
         return
     _recompute_loss(doc)
@@ -4725,6 +5572,13 @@ def _update_submit(self, event, carried_number=None,
             'Target drop temp kept its previous value: '
             'it does not fit the stored target plan '
             '(50 to 500 F).')
+    if _form_dropped:
+        # HUNT-873: name the cap dropped fields.
+        _extra_notes.append(
+            '%s kept its previous value: outside '
+            'the range the form allows.'
+            % ', '.join(core.form_label(_k)
+                        for _k in _form_dropped))
     _set_edit_note(
         self,
         'Saved batch %d.' % batch_number + _stock_note
@@ -4816,6 +5670,8 @@ def _create_submit(self, event):
     doc = _apply_form(doc, event)
     _create_drop_dropped = bool(
         doc.pop('_targetDropDropped', False))
+    _create_form_dropped = doc.pop(
+        '_formDropped', []) or []
     # HUNT-116 (polish round 16): a created batch carried no
     # roastStart at all, so _apply_events could not derive the
     # event timestamps or roastEnd from the typed times, and
@@ -4834,6 +5690,11 @@ def _create_submit(self, event):
     # no events typed nothing changes: _apply_events leaves
     # the phases empty and the total at 0.
     err = _apply_events(doc, event)
+    if err:
+        _set_edit_note(self, err, 'error')
+        return
+    # HUNT-612: TP correction, the update path rule.
+    err = _apply_tp(doc, event)
     if err:
         _set_edit_note(self, err, 'error')
         return
@@ -4871,7 +5732,13 @@ def _create_submit(self, event):
         + (' Target drop temp kept its previous '
            'value: it does not fit the stored target '
            'plan (50 to 500 F).'
-           if _create_drop_dropped else ''), 'ok')
+           if _create_drop_dropped else '')
+        + ((' %s kept its previous value: outside '
+            'the range the form allows.'
+            % ', '.join(core.form_label(_k)
+                        for _k in
+                        _create_form_dropped))
+           if _create_form_dropped else ''), 'ok')
     core.show_toast(self, 'Batch %d created' % number, 'success')
     # HUNT-387: every session refreshes, see _update_submit.
     _broadcast_refresh()
@@ -4955,7 +5822,10 @@ def _filter_fold(v):
         key = key.replace(u'\u00df', u'ss')
     except Exception:
         pass
-    return _nfc(key)
+    # HUNT-647 (polish round 86): internal
+    # whitespace runs fold to one space, the
+    # bean_identity_key rule mirrored.
+    return _nfc(u' '.join(key.split()))
 
 
 def filter_batches_dataset(self, ds):
@@ -5346,11 +6216,16 @@ def confirm_delete(self):
             # defensively (HUNT-203).
             staged_for_deleted = False
     if staged_for_deleted:
+        # HUNT-867 (round 104): the full DETAIL_COLS
+        # dataset, the _unstage_detail shape. This
+        # path wrote five columns, dropping fit,
+        # phaseRor, fitRor (and now plot1 to plot9),
+        # so the detail chart bound columns the
+        # staged dataset no longer carried.
         system.tag.writeBlocking(
             [DETAIL_JSON, DETAIL_DS, DETAIL_MARKS],
             ['', system.dataset.toDataSet(
-                ['t_stamp', 't_label', 't_sec', 'bt', 'ror'],
-                []),
+                DETAIL_COLS, []),
              core.marks_dataset([])])
         try:
             system.tag.writeBlocking(
@@ -5418,19 +6293,39 @@ def set_background(self):
             'error')
         return
     ds = _run(NQ_SERIES_SELECT, {'batch_number': batch_number})
+    # HUNT-874 (round 104): a batch with no curve
+    # refuses by name and leaves the staged ghost
+    # untouched, the upload route rule. It staged an
+    # empty ghost over the previous one and navigated
+    # as if a background had loaded, and the empty
+    # drop could still arm a Drop prompt.
+    _has_curve = False
+    for r in range(ds.rowCount):
+        if _bt_reading(ds.getValueAt(r, 'bean_temp_f')):
+            _has_curve = True
+            break
+    if not _has_curve:
+        core.show_toast(
+            self, 'Batch %d has no curve to use as '
+            'a ghost.' % batch_number, 'error')
+        return
     pairs = []
     levels = []
     for r in range(ds.rowCount):
         pairs.append([ds.getValueAt(r, 't_offset_sec'),
                       ds.getValueAt(r, 'bean_temp_f')])
+        # HUNT-745: the ghost BT rides each level
+        # row so playback events stage their bt.
         levels.append((ds.getValueAt(r, 't_offset_sec'),
                        ds.getValueAt(r, 'fan_level'),
-                       ds.getValueAt(r, 'heat_level')))
+                       ds.getValueAt(r, 'heat_level'),
+                       ds.getValueAt(r, 'bean_temp_f')))
     batch = get_batch(batch_number)
     label = 'Batch %d' % batch_number
     if batch is not None and batch['beanName']:
         label += ' - ' + batch['beanName']
     drop_sec = -1.0
+    drop_temp_f = None
     if batch is not None:
         _events = _dict_or(batch['document'].get('events'))
         ev = _events.get('drop')
@@ -5450,27 +6345,92 @@ def set_background(self):
         # similarity alignment then trusted. No stamped
         # drop means no ghost drop (-1), the same answer
         # stage_bg_phases gives for the same document.
-        if isinstance(ev, dict) and core._finite(ev.get('t')):
-            drop_sec = float(ev['t'])
+        if isinstance(ev, dict):
+            # HUNT-759 (round 96): the recorded
+            # drop temp rides along as the Drop
+            # bt source when the series does not
+            # bracket the drop second.
+            drop_temp_f = ev.get('tempF')
+            # HUNT-840: the house 7200 s cap and
+            # bool rule at staging; a phantom drop
+            # past it staged into
+            # BackgroundDropSec while the playback
+            # builder capped it.
+            if core._finite(ev.get('t')) \
+                    and not isinstance(
+                        ev.get('t'), bool) \
+                    and 0 <= float(ev['t']) <= 7200:
+                drop_sec = float(ev['t'])
     # Playback events for Tier 2 item 11 ride along with the
     # ghost: the Fan and Heat changes in its own series plus
     # its drop time, derived by roastery.core.
-    events = core.build_background_events(levels, drop_sec)
+    try:
+        events = core.build_background_events(
+            levels, drop_sec, drop_temp_f)
+    except ValueError:
+        # HUNT-763 (round 96): the playback cap
+        # refusal names itself and stages
+        # nothing, the alarm cap door shape;
+        # the ghost already staged stays staged.
+        import sys as _sys
+        core.show_toast(
+            self, str(_sys.exc_info()[1]), 'error')
+        return
     # Phase boundaries for Tier 3 item 16 stage with the ghost
     # too, from its stamped document events (session level
     # staging tags; the saved Settings targets stay untouched).
     if batch is not None:
+        # HUNT-682: event temps stage beside the
+        # seconds for the phase temp targets.
         core.stage_bg_phases(
             _event_t(_events, 'dryEnd'),
             _event_t(_events, 'fcStart'),
-            _event_t(_events, 'drop'))
+            _event_t(_events, 'drop'),
+            _dict_or(_events.get('dryEnd')).get('tempF'),
+            _dict_or(_events.get('fcStart')).get('tempF'))
     system.tag.writeBlocking(
         [core.BACKGROUND_JSON, BACKGROUND_LABEL,
          core.BACKGROUND_DROP_TAG, core.BACKGROUND_EVENTS_TAG],
         [system.util.jsonEncode(pairs), label, drop_sec,
          system.util.jsonEncode(events)])
+    # HUNT-800: the ghost batch's stored alarms stage
+    # beside its curve for Settings Load Ghost
+    # Alarms. Staging never loads them into the
+    # standing table by itself.
+    core.stage_bg_alarms(
+        _dict_or(batch.get('document'))
+        if batch is not None else {},
+        'batch %d' % batch_number)
+    core.dash_bg_deviation()
     core.build_overlays()
     system.perspective.navigate(page='/')
+
+
+def load_batch_alarms(self):
+    """BatchDetail Load Alarms (HUNT-800): the viewed
+    batch's stored alarm table replaces the standing
+    one, the Artisan load alarms from profile door.
+    Explicit only: viewing, ghosting, Roast Again and
+    importing never touch the standing table. A batch
+    with no stored alarms, or a malformed stored
+    table, refuses by toast and writes nothing."""
+    number = _selected_batch_number(self)
+    if number <= 0:
+        core.show_toast(self, 'Select a batch first.',
+                        'warning')
+        return
+    batch = get_batch(number)
+    if batch is None:
+        core.show_toast(
+            self, 'Batch %d no longer exists.' % number,
+            'error')
+        return
+    defs, note = core.stored_alarms_of(
+        _dict_or(batch.get('document')))
+    ok, msg = core.apply_stored_alarms(
+        defs, note, 'batch %d' % number)
+    core.show_toast(self, msg,
+                    'success' if ok else 'warning')
 
 
 
@@ -5500,13 +6460,16 @@ COMPARE_SLOTS = ('A', 'B', 'C')
 # read off its own timex; a profile missing the event is
 # NOT aligned (it falls back to its CHARGE / first
 # reading), and a vertical align line draws at refTime.
-# This build offers the seven stamped events (no TP: the
-# turning point is derived, not a stamped event in the
-# batch document; no ALL: the comparator needs one
-# explicit event). The tag value is the stored key below;
-# the dropdowns show the Artisan short label.
+# This build offers the seven stamped events plus TP
+# (HUNT-776, round 98: the turning point is derived,
+# but the batch document stores it, and aligning on
+# TP is how Artisan users compare charge behavior;
+# no ALL: the comparator needs one explicit event).
+# The tag value is the stored key below; the
+# dropdowns show the Artisan short label.
 COMPARE_ALIGN_EVENTS = [
-    ('charge', 'CHARGE'), ('dryEnd', 'DRY'),
+    ('charge', 'CHARGE'), ('tp', 'TP'),
+    ('dryEnd', 'DRY'),
     ('fcStart', 'FCs'), ('fcEnd', 'FCe'),
     ('scStart', 'SCs'), ('scEnd', 'SCe'),
     ('drop', 'DROP')]
@@ -5558,8 +6521,33 @@ def _compare_events(doc):
         # reads unstamped, the HUNT-518 rule; Compare
         # aligned a curve on a Dry End at -50 s while
         # every other surface read the event absent.
-        out[key] = float(t) if core._finite(t) \
-            and float(t) >= 0 else None
+        # HUNT-742 (round 94): bool and over-cap
+        # stamps read absent, the _metric_event
+        # rule; alignment read True as 1.0 s and
+        # 999999 as real, shifting the curve away
+        # under an aligned caption with no fallback.
+        # HUNT-786 (round 98): a sub-second
+        # non-charge stamp (dryEnd 0.4) reads
+        # absent, the metrics door rule; it
+        # aligned and marked at second 0 while
+        # every metric dashed it. Charge at 0
+        # stays real.
+        out[key] = float(t) if _metric_num(t) \
+            and 0 <= float(t) <= 7200 \
+            and (key == 'charge'
+                 or float(t) >= 0.5) else None
+    # HUNT-776: TP reads the stored turningPoint,
+    # same metric door and cap as stamped events.
+    # HUNT-789/791 (round 99): through the shared
+    # validity read, so a TP at or after FC Start
+    # (not only Drop), a sub-second TP, and a TP
+    # with a junk temp read absent here exactly
+    # as in phase analysis and AUC; compare_
+    # dataset then fills the scanned TP
+    # (HUNT-790).
+    _tp = _stored_tp(doc, out.get('fcStart'),
+                     out.get('drop'))
+    out['tp'] = _tp[0] if _tp is not None else None
     return out
 
 
@@ -5634,6 +6622,21 @@ def align_compare_slots(slot_data, align_key):
             if b > max_bucket:
                 max_bucket = b
         buckets[sd['slot']] = rows
+    # HUNT-784 (round 98): stamped events extend
+    # the grid extent, so a Drop stamped after
+    # the series ends (or a charge before it)
+    # still draws its marker instead of
+    # vanishing under an Events marked caption.
+    for sd in slot_data:
+        for _k, _t in (sd.get('events') or {}).items():
+            if _t is None:
+                continue
+            b = core.grid_bucket(
+                float(_t) - shifts[sd['slot']])
+            if min_bucket is None or b < min_bucket:
+                min_bucket = b
+            if b > max_bucket:
+                max_bucket = b
     offset = (-min_bucket if min_bucket is not None
               and min_bucket < 0 else 0)
     placed = {}
@@ -5654,7 +6657,366 @@ def align_compare_slots(slot_data, align_key):
             'offset_sec': offset, 'align_key': align_key}
 
 
-def compare_dataset(chosen, align_key=None, self=None):
+def compare_pairwise_rmse(slot_data, shifts):
+    """Pairwise RMSE between compare slots after
+    alignment (HUNT-613, round 83). Pure over the
+    staged slot_data align_compare_slots consumed:
+    each slot's points and RoR dict shift by its
+    alignment shift, then BT and true RoR sample
+    the overlap every 10 seconds by interpolation.
+    BT and RoR RMSE stay separate (different units,
+    different stories). A pair needs at least 20
+    paired BT samples or it is omitted rather than
+    reporting a number off a sliver; the same batch
+    in both slots is exactly 0.0. Returns
+    {'A-B': {'bt': x, 'ror': y_or_None, 'n': n,
+    'nRor': m}} in pair order."""
+    import math
+    by_slot = {}
+    for sd in slot_data:
+        shift = float(shifts.get(sd['slot'], 0) or 0)
+        pts = sorted(
+            (float(t) - shift, float(v))
+            for t, v in sd['points']
+            if core._finite(t) and core._finite(v))
+        ror_pairs = sorted(
+            (float(t) - shift, float(r))
+            for t, r in (sd.get('rors') or {}).items()
+            if r is not None and core._finite(t)
+            and core._finite(r))
+        by_slot[sd['slot']] = {
+            'number': sd.get('number'),
+            'points': pts, 'rors': ror_pairs}
+    out = {}
+    for first, second in (('A', 'B'), ('A', 'C'),
+                          ('B', 'C')):
+        if first not in by_slot or second not in by_slot:
+            continue
+        one = by_slot[first]
+        two = by_slot[second]
+        if not one['points'] or not two['points']:
+            continue
+        lo = max(one['points'][0][0],
+                 two['points'][0][0])
+        hi = min(one['points'][-1][0],
+                 two['points'][-1][0])
+        if hi < lo:
+            continue
+        start = int(math.ceil(lo / 10.0)) * 10
+        se_bt = 0.0
+        n_bt = 0
+        se_ror = 0.0
+        n_ror = 0
+
+        def _covered(pairs, t):
+            # HUNT-629 (polish round 84): a grid second
+            # counts only when real samples bracket it
+            # within 120 seconds (the HUNT-615 coverage
+            # shape). Interpolated points across a hole
+            # used to count as paired samples, so a
+            # two sample curve reported a full RMSE.
+            prev = None
+            for pt, _v in pairs:
+                if pt >= t:
+                    return prev is not None \
+                        and pt - prev <= 120.0 \
+                        or pt == t
+                prev = pt
+            return False
+
+        t = start
+        while t <= hi:
+            v1 = core.interp_at(one['points'], t)
+            v2 = core.interp_at(two['points'], t)
+            if v1 is not None and v2 is not None \
+                    and _covered(one['points'], t) \
+                    and _covered(two['points'], t):
+                se_bt += (v1 - v2) ** 2
+                n_bt += 1
+                r1 = core.interp_at(one['rors'], t) \
+                    if one['rors'] and _covered(
+                        one['rors'], t) else None
+                r2 = core.interp_at(two['rors'], t) \
+                    if two['rors'] and _covered(
+                        two['rors'], t) else None
+                if r1 is not None and r2 is not None:
+                    se_ror += (r1 - r2) ** 2
+                    n_ror += 1
+            t += 10
+        if n_bt < 20:
+            continue
+        # HUNT-629: RoR carries its own minimum; one
+        # paired second used to print with the same
+        # authority as the BT figure.
+        if n_ror < 20:
+            n_ror = 0
+            se_ror = 0.0
+        if one['number'] is not None \
+                and one['number'] == two['number']:
+            bt_rmse = 0.0
+            ror_rmse = 0.0 if n_ror else None
+        else:
+            bt_rmse = math.sqrt(se_bt / n_bt)
+            ror_rmse = math.sqrt(se_ror / n_ror) \
+                if n_ror else None
+        out[first + '-' + second] = {
+            'bt': 0.0 if bt_rmse == 0 else bt_rmse,
+            'ror': (0.0 if ror_rmse == 0 else ror_rmse)
+            if ror_rmse is not None else None,
+            'n': n_bt, 'nRor': n_ror}
+    return out
+
+
+
+COMPARE_METRIC_COLS = ['metric', 'a', 'b', 'c']
+
+
+def _metric_num(v):
+    """A metrics measurement read (HUNT-724, round 93
+    hunter): finite and not a bool, the _carry_value
+    rule. Bool junk fabricated a full row of 1s
+    (float(True) is 1.0) through every metrics field.
+    Numeric strings still coerce (HUNT-243)."""
+    return not isinstance(v, bool) and core._finite(v)
+
+
+def _metric_event(doc, key):
+    """One stamped event as 'm:ss temp', '--' when the
+    event or its time does not read (HUNT-716). Junk
+    document shapes read as unstamped, the
+    _compare_events rule; a readable time with a junk
+    or zero temp shows the time alone (0 F is the
+    dead probe sentinel, HUNT-651). HUNT-724: bool
+    stamps read unstamped, times cap at the house
+    7200 s, a temp that rounds to 0 reads time alone,
+    and the trailing F drops so a two digit minute
+    cell fits the slot column at 320 px."""
+    events = _dict_or((doc or {}).get('events'))
+    e = events.get(key)
+    if not isinstance(e, dict):
+        return '--'
+    t = e.get('t')
+    # HUNT-744 (round 94): sub-precision event
+    # times dash, the HUNT-724 rule; 0.4 s printed
+    # a fabricated 0:00. Charge at exactly 0 is
+    # the one honest zero.
+    if not _metric_num(t) or not 0 <= float(t) <= 7200 \
+            or (0 < float(t) < 0.5):
+        return '--'
+    t = int(float(t))
+    stamp = '%d:%02d' % (t // 60, t % 60)
+    temp = e.get('tempF')
+    if _metric_num(temp) and 0.5 <= float(temp) <= 700:
+        return '%s %.0f' % (stamp, float(temp))
+    return stamp
+
+
+def _auc_basis(doc):
+    """The AUC definition a document's auc reads under,
+    normalized the _doc_auc way (HUNT-725): no
+    aucDetail dict is the legacy curve_auc basis, a
+    present detail resolves begin (junk reads TP),
+    baseF clamped 100 to 500, fromEvent truthiness.
+    The metrics star compares this, not the raw
+    members, which starred equivalent bases and
+    missed legacy against present-but-empty."""
+    detail = (doc or {}).get('aucDetail')
+    if not isinstance(detail, dict):
+        return ('legacy',)
+    begin = detail.get('begin')
+    if begin not in ('Charge', 'Dry End', 'FC Start'):
+        begin = 'TP'
+    base = detail.get('baseF')
+    if _metric_num(base):
+        base = min(500.0, max(100.0, float(base)))
+    else:
+        base = None
+    return ('live', begin, base,
+            bool(detail.get('fromEvent')))
+
+
+def _compare_offset_value(v):
+    """One staged per-profile BT offset (HUNT-722):
+    whole degrees, clamped to plus or minus 30 F; a
+    bool or non-finite junk reads 0 (numeric strings
+    coerce, the HUNT-243 house rule) so a corrupted
+    session prop never shifts a drawn curve silently."""
+    if isinstance(v, bool) or not core._finite(v):
+        return 0
+    return max(-30, min(30, int(round(float(v)))))
+
+
+def compare_metrics_rows(slot_data, rmse, shifts=None,
+                         fallbacks=None, ref_slot=None,
+                         offsets=None):
+    """Per-slot metrics table rows (HUNT-716, round
+    92): metric rows against A/B/C slot columns, so
+    the table fits a 320 px phone where per-slot rows
+    with metric columns would not. Pure over staged
+    slot entries (each carries its batch document;
+    a chosen batch with no curve stages a document
+    only entry so its metrics still read) plus the
+    pairwise RMSE, alignment shifts and fallbacks.
+    Missing or junk values read '--', never a
+    fabricated zero. DTR and Dev gate on
+    _fc_start_present and Loss on both weights
+    recorded, the BatchDetail honesty rules. RMSE
+    is against the reference slot (the first staged
+    curve), not always A. AUC carries a star when
+    its aucDetail settings differ from the
+    reference slot's, since the values then rest on
+    different definitions."""
+    by_slot = dict((sd['slot'], sd) for sd in slot_data)
+    # HUNT-726: an explicit no-reference state stays
+    # none; the all document-only compare crowned a
+    # curve-less slot RMSE ref and starred AUC
+    # against it. Callers with a real curve pass the
+    # reference slot.
+    if ref_slot not in by_slot:
+        ref_slot = None
+    fallback_slots = set(s for s, _n in (fallbacks or []))
+
+    def cell(slot, fn):
+        sd = by_slot.get(slot)
+        return fn(sd) if sd else '--'
+
+    def doc_of(sd):
+        return sd.get('doc') or {}
+
+    def phases(sd):
+        return _dict_or(doc_of(sd).get('phases'))
+
+    def meta(sd):
+        return _dict_or(doc_of(sd).get('metadata'))
+
+    def positive(v, cap=None):
+        # HUNT-724: bool gate and range caps; a
+        # percentage of a whole cannot pass 100 and a
+        # duration cannot pass the house 7200 s, so
+        # impossible stored values read dash instead
+        # of ellipsizing into a plausible prefix.
+        if not _metric_num(v) or float(v) <= 0:
+            return False
+        return cap is None or float(v) <= cap
+
+    def dur(v):
+        # HUNT-744: sub-precision durations dash,
+        # never a fabricated 0:00.
+        if not positive(v, 7200) or float(v) < 0.5:
+            return '--'
+        t = int(float(v))
+        return '%d:%02d' % (t // 60, t % 60)
+
+    def pct(v):
+        # HUNT-724: a value that rounds to 0.0 at
+        # print precision reads dash, never a
+        # fabricated zero beside the exact-zero dash.
+        if not positive(v, 100) or float(v) < 0.05:
+            return '--'
+        return '%.1f%%' % float(v)
+
+    def bean(sd):
+        # HUNT-724: collapse whitespace and truncate
+        # to the slot column width; the old 9 chars
+        # plus dot left 'Ethiopia .' and wide glyphs
+        # ellipsized anyway.
+        name = ' '.join((sd.get('bean') or '').split())
+        if not name:
+            return '--'
+        if len(name) <= 8:
+            return name
+        return name[:7].rstrip() + '.'
+
+    def auc(sd):
+        v = doc_of(sd).get('auc')
+        if not positive(v, 100000) or float(v) < 0.05:
+            return '--'
+        text = '%.1f' % float(v)
+        ref = by_slot.get(ref_slot) if ref_slot else None
+        if ref is not None and sd['slot'] != ref_slot:
+            # HUNT-725: normalized basis, the _doc_auc
+            # read, not raw aucDetail members.
+            if _auc_basis(doc_of(sd)) != _auc_basis(
+                    doc_of(ref)):
+                text += '*'
+        return text
+
+    def shift(sd):
+        if sd.get('doc_only'):
+            return 'no curve'
+        if sd['slot'] == ref_slot:
+            return 'ref'
+        v = (shifts or {}).get(sd['slot'])
+        if not _metric_num(v):
+            return '--'
+        text = '%+ds' % int(float(v))
+        if sd['slot'] in fallback_slots:
+            text += '*'
+        return text
+
+    def rmse_cell(slot, kind):
+        if slot == ref_slot:
+            return 'ref' if slot in by_slot else '--'
+        pair = '-'.join(sorted((ref_slot, slot))) \
+            if ref_slot else None
+        vals = (rmse or {}).get(pair) if pair else None
+        if not vals or vals.get(kind) is None:
+            return '--'
+        return '%.1fF' % vals[kind] if kind == 'bt' \
+            else '%.1f' % vals[kind]
+
+    rows_spec = [
+        ('Batch', lambda sd: str(sd['number'])),
+        ('Bean', bean),
+        ('Dry End', lambda sd: _metric_event(
+            doc_of(sd), 'dryEnd')),
+        ('FC Start', lambda sd: _metric_event(
+            doc_of(sd), 'fcStart')),
+        ('Drop', lambda sd: _metric_event(
+            doc_of(sd), 'drop')),
+        ('Total', lambda sd: dur(
+            doc_of(sd).get('totalSec'))),
+        ('Dev', lambda sd: dur(
+            phases(sd).get('developmentSec'))
+         if _fc_start_present(doc_of(sd)) else '--'),
+        ('DTR', lambda sd: pct(phases(sd).get('dtrPct'))
+         if _fc_start_present(doc_of(sd)) else '--'),
+        ('AUC', auc),
+        ('Charge', lambda sd: '%.0fg' % float(
+            meta(sd)['ChargeWeightG'])
+         if positive(meta(sd).get('ChargeWeightG'),
+                     10000)
+         and float(meta(sd)['ChargeWeightG']) >= 0.5
+         else '--'),
+        # HUNT-724: loss beside out over charge is
+        # impossible under _weight_loss and reads dash.
+        ('Loss', lambda sd: pct(
+            doc_of(sd).get('weightLossPct'))
+         if positive(meta(sd).get('ChargeWeightG'))
+         and positive(meta(sd).get('WeightOutG'))
+         and float(meta(sd)['WeightOutG'])
+         <= float(meta(sd)['ChargeWeightG'])
+         else '--'),
+        ('Shift', shift),
+        # HUNT-722: the drawn BT offset per slot, so the
+        # table names what the chart drew; document-only
+        # slots draw nothing and read dash.
+        ('Offset', lambda sd: '--' if sd.get('doc_only')
+         else '%+dF' % _compare_offset_value(
+             (offsets or {}).get(sd['slot']))),
+    ]
+    rows = [[label] + [cell(slot, fn)
+                        for slot in COMPARE_SLOTS]
+            for label, fn in rows_spec]
+    rows.append(['RMSE BT'] + [rmse_cell(slot, 'bt')
+                               for slot in COMPARE_SLOTS])
+    rows.append(['RMSE RoR'] + [rmse_cell(slot, 'ror')
+                                for slot in COMPARE_SLOTS])
+    return rows
+
+
+def compare_dataset(chosen, align_key=None, self=None,
+                    offsets=None, hidden_slots=None):
     """Build a compare overlay for chosen [(slot, number)]
     in A/B/C order. Returns (rows, caption, ref_items,
     info): rows for second_grid's dataset shape, the
@@ -5675,6 +7037,7 @@ def compare_dataset(chosen, align_key=None, self=None):
     elif align_key not in COMPARE_ALIGN_LABELS:
         align_key = 'charge'
     slot_data = []
+    metrics_slots = []
     captions = []
     no_curve = []
     for slot, number in chosen:
@@ -5683,28 +7046,119 @@ def compare_dataset(chosen, align_key=None, self=None):
         points = _compare_points(number)
         if not points:
             no_curve.append(number)
+            # HUNT-716: a curve-less chosen batch still
+            # gets its document metrics in the table.
+            batch = get_batch(number)
+            if batch:
+                metrics_slots.append({
+                    'slot': slot, 'number': number,
+                    'bean': batch.get('beanName') or '',
+                    'doc': batch.get('document') or {},
+                    'doc_only': True})
             continue
         rors = core.compute_ror_series(points, core.ror_params(),
                                        offline=True)
         batch = get_batch(number)
         bean = (batch['beanName'] if batch else '') or ''
         doc = (batch or {}).get('document') or {}
+        events = _compare_events(doc)
+        if events.get('tp') is None:
+            # HUNT-790 (round 99): Compare was the
+            # one TP reader that never scanned. A
+            # cleared or absent stored TP aligned
+            # on charge under a caption claiming
+            # the batch has no TP, while its detail
+            # page printed the scanned turning
+            # point and AUC began there. The scan
+            # is the shared findTPint shape, capped
+            # at the earlier of FC Start and Drop;
+            # the fallback caption now means no TP
+            # reads at all.
+            _caps = [events[k] for k in
+                     ('fcStart', 'drop')
+                     if events.get(k) is not None]
+            _scanned = _scan_tp(
+                points,
+                cap=min(_caps) if _caps else None)
+            if _scanned is not None:
+                events['tp'] = _scanned[0]
         slot_data.append({'slot': slot, 'number': number,
                           'bean': bean, 'points': points,
                           'rors': dict((t, r) for t, r in rors),
-                          'events': _compare_events(doc)})
+                          'events': events,
+                          'doc': doc})
+        metrics_slots.append(slot_data[-1])
         captions.append('%s = Batch %d %s' % (slot, number, bean))
     if not slot_data:
-        caption = 'Pick at least one batch to compare.'
-        for n in no_curve:
-            caption += ' | Batch %d has no curve data.' % n
+        # HUNT-726: chosen curve-less batches caption
+        # as metrics only, not pick-a-batch over a
+        # populated table, and the no-curve note
+        # dedupes when one batch fills two slots.
+        if metrics_slots:
+            caption = ('Metrics only: no curve data '
+                       'for ' + ', '.join(
+                           'Batch %d' % n for n in
+                           sorted(set(no_curve))) + '.')
+        else:
+            caption = 'Pick at least one batch to compare.'
+            for n in sorted(set(no_curve)):
+                caption += (' | Batch %d has no curve '
+                            'data.' % n)
         return [], caption, [], {
             'placed': {}, 'max_sec': 0, 'ref_sec': 0,
+            'slot_events': {}, 'staged': [],
             'ref_label': COMPARE_ALIGN_LABELS.get(align_key,
                                                   'CHARGE'),
             'fallbacks': [], 'shifts': {}, 'offset_sec': 0,
-            'align_key': align_key}
+            'axis_min': 120, 'axis_max': 490,
+            'align_key': align_key, 'rmse': {},
+            'metrics': compare_metrics_rows(
+                metrics_slots, {}, offsets=offsets)}
     info = align_compare_slots(slot_data, align_key)
+    # HUNT-774 (round 97): per-slot stamped event
+    # seconds ride info so build_compare can place
+    # each slot's event markers through the same
+    # shift and offset its curve took.
+    info['slot_events'] = dict(
+        (sd['slot'], sd['events']) for sd in slot_data)
+    info['staged'] = [sd['slot'] for sd in slot_data]
+    # HUNT-722 (round 93): per-profile BT offset, the
+    # Artisan comparator offset. Drawn BT only: RoR is
+    # a derivative and does not move, and the RMSE
+    # below stays on the un-offset curves (the honesty
+    # rule the queue demanded); the caption and the
+    # metrics Offset row name every nonzero offset so
+    # a shifted curve never reads as measured data.
+    offs = dict((slot, _compare_offset_value(
+        (offsets or {}).get(slot)))
+        for slot in COMPARE_SLOTS)
+    info['offsets'] = offs
+    # HUNT-753 (round 95): the BT axis is widened
+    # by the largest offset the stepper allows
+    # (30 F): 120 to 490 instead of 150 to 460.
+    # The fixed axis silently gapped an offset
+    # curve at exactly the extremes the offset
+    # exists to inspect (a 440 F drop at +30
+    # draws at 470). A staged-offset widening
+    # was tried first and proven impossible live:
+    # the canvas chart reads yAxis min/max only
+    # at mount, so bound custom props and direct
+    # component prop writes at offset +30 left
+    # the ticks unmoved. The static widening
+    # covers every staged offset; metrics and
+    # RMSE stay un-offset as before, and the
+    # caption names the axis when an offset
+    # draws.
+    info['axis_min'] = 120
+    info['axis_max'] = 490
+    for slot in COMPARE_SLOTS:
+        if offs[slot]:
+            placed_bt = info['placed'].get('bt' + slot)
+            if placed_bt:
+                for sec in list(placed_bt):
+                    if placed_bt[sec] is not None:
+                        placed_bt[sec] = (placed_bt[sec]
+                                          + offs[slot])
     rows = core.second_grid(
         info['placed'], ['btA', 'rorA', 'btB', 'rorB', 'btC',
                          'rorC'], info['max_sec'])
@@ -5714,8 +7168,62 @@ def compare_dataset(chosen, align_key=None, self=None):
         caption += (' (' + ', '.join(
             '%s has no %s, charge aligned' % (s, info['ref_label'])
             for s, _n in info['fallbacks']) + ')')
-    for n in no_curve:
+    for n in sorted(set(no_curve)):
         caption += ' | Batch %d has no curve data.' % n
+    # HUNT-613: pairwise RMSE after alignment, in
+    # the caption and on info for the suite.
+    info['rmse'] = compare_pairwise_rmse(
+        slot_data, info['shifts'])
+    # HUNT-716: per-slot metrics table rows for the
+    # transposed table under the compare chart.
+    metrics_slots.sort(
+        key=lambda sd: COMPARE_SLOTS.index(sd['slot']))
+    info['metrics'] = compare_metrics_rows(
+        metrics_slots, info['rmse'],
+        shifts=info['shifts'],
+        fallbacks=info['fallbacks'],
+        ref_slot=slot_data[0]['slot'],
+        offsets=offs)
+    # HUNT-741 (round 94): the caption names only
+    # offsets on slots that staged a curve, the
+    # HUNT-726 Hidden rule; an unchosen or
+    # document-only slot drew nothing. The RMSE
+    # parenthetical rides only when an RMSE
+    # actually prints.
+    staged = set(sd['slot'] for sd in slot_data)
+    # HUNT-888 (round 105): a hidden slot draws no
+    # offset curve, so the caption must not claim
+    # its BT offset or the widened axis for it,
+    # the HUNT-741 rule extended to hidden slots.
+    _hidden = set(hidden_slots or [])
+    drawn_offs = ['%s %+dF' % (slot, offs[slot])
+                  for slot in COMPARE_SLOTS
+                  if offs[slot] and slot in staged
+                  and slot not in _hidden]
+    if drawn_offs:
+        caption += (' | BT axis 120-490F | BT offset '
+                    + ', '.join(drawn_offs)
+                    + (' (RMSE un-offset)'
+                       if info['rmse'] else ''))
+    # HUNT-726: the metrics stars explain themselves
+    # in the caption when present; nothing in the
+    # panel tied '*' to its meaning.
+    metric_rows = dict((r[0], r[1:])
+                       for r in info['metrics'])
+    if any(c.endswith('*')
+           for c in metric_rows.get('AUC', [])):
+        caption += ' | * AUC basis differs from ref'
+    if any(c.endswith('*')
+           for c in metric_rows.get('Shift', [])):
+        caption += ' | * charge-aligned fallback'
+    if info['rmse']:
+        caption += ' | ' + '; '.join(
+            'RMSE %s: BT %.1f F, RoR %s' % (
+                pair, vals['bt'],
+                ('%.1f F/min' % vals['ror'])
+                if vals['ror'] is not None else '--')
+            for pair, vals in sorted(
+                info['rmse'].items()))
     ref_items = core._ref_items(
         [(info['ref_sec'], 'ALIGN ' + info['ref_label'])],
         top_gap=55.0, color=core.mark_color(self))
@@ -5756,6 +7264,19 @@ def compare_startup(self):
             'Cmp' + slot).props.options = opts
     nums = [o['value'] for o in opts if o['value']]
     c = self.view.custom
+    # HUNT-726: visibility and offset are per-visit
+    # compare state; a slot hidden or shifted last
+    # visit stayed ghost-buttoned over a blank
+    # caption. Reset both on panel startup.
+    for slot in COMPARE_SLOTS:
+        setattr(c, 'cmpShow' + slot, True)
+        setattr(c, 'cmpOff' + slot, 0)
+    # HUNT-773/774 (round 97): emphasis and event
+    # markers are per-visit compare state too.
+    c.cmpFocus = ''
+    c.cmpShowMarks = False
+    for slot in COMPARE_SLOTS:
+        setattr(c, 'cmpMarks' + slot, [])
     if len(nums) >= 2:
         c.cmpA, c.cmpB = nums[0], nums[1]
     elif nums:
@@ -5831,10 +7352,18 @@ def _bt_reading(v):
     dataset and the compare overlay, and fed the .alog
     export's turning point scan. A sample outside the
     band is a missing sample at every series consumer."""
-    if not core._finite(v):
+    # HUNT-863: 0 F is the dead probe sentinel,
+    # not a stored reading, and a bool is not a
+    # temp. A stored 0 sample distorted AUC,
+    # RoR, detail, compare and the prints as a
+    # real plunge to freezing. It still round
+    # trips in a backup (the plan band check
+    # stays off, HUNT-455); every consumer
+    # reads it as missing.
+    if isinstance(v, bool) or not core._finite(v):
         return False
     f = float(v)
-    return 0.0 <= f <= 700.0
+    return 0.0 < f <= 700.0
 
 
 def _compare_points(batch_number):
@@ -5863,6 +7392,256 @@ def _compare_points(batch_number):
     # the one order every consumer now shares.
     points.sort(key=lambda p: p[0])
     return points
+
+
+
+def compare_slot_classes(shown):
+    """Selected state classes for a compare slot
+    visibility toggle (HUNT-717): filled while the slot
+    draws, ghost while hidden, the segMode pattern."""
+    return ('roast-btn roast-btn-sm roast-btn-primary'
+            if shown else
+            'roast-btn roast-btn-sm roast-btn-ghost')
+
+
+def toggle_compare_slot(self, slot):
+    """Show or hide one compare slot's curves
+    (HUNT-717, Artisan comparator ON column). Session
+    scoped view props; the metrics table and RMSE keep
+    every chosen slot, only the chart drawing hides.
+    Rebuilds the overlay so caption and chart agree."""
+    if slot not in COMPARE_SLOTS:
+        return
+    c = self.view.custom
+    name = 'cmpShow' + slot
+    setattr(c, name, not bool(getattr(c, name, True)))
+    build_compare(self)
+
+
+def step_compare_offset(self, slot, delta):
+    """Step one slot's drawn BT offset by delta whole
+    degrees (HUNT-722), clamped plus or minus 30 F in
+    the session prop, then rebuild so chart, caption
+    and metrics agree. RMSE never moves: it is computed
+    on the un-offset curves."""
+    if slot not in COMPARE_SLOTS:
+        return
+    c = self.view.custom
+    name = 'cmpOff' + slot
+    cur = _compare_offset_value(getattr(c, name, 0))
+    step = 1 if delta and float(delta) > 0 else -1
+    setattr(c, name, _compare_offset_value(cur + step))
+    build_compare(self)
+
+
+# HUNT-773 (round 97): comparator per-slot
+# emphasis, the Artisan comparator hover raise
+# as a tap toggle for the phone: one slot draws
+# bold in its full color, the others thin and
+# faded toward gray. Session scoped view prop
+# cmpFocus ('' is no emphasis, the default
+# drawing byte identical); tapping the focused
+# slot again clears it. The chart series line
+# width and color bind cmpFocus through the two
+# transforms below, the DispBtWidth binding
+# pattern the live chart already proves.
+COMPARE_SLOT_COLORS = {'A': '#f97316', 'B': '#14b8a6',
+                       'C': '#8b5cf6'}
+COMPARE_SLOT_FADED = {'A': '#c2906a', 'B': '#6fa8a0',
+                      'C': '#9a8fc0'}
+
+
+def _compare_focus_value(v):
+    return v if v in COMPARE_SLOTS else ''
+
+
+def compare_focus_classes(slot, value=None):
+    """Selected state for a Focus button: filled
+    while its slot is the emphasized one."""
+    return ('roast-btn roast-btn-sm roast-btn-primary'
+            if _compare_focus_value(value) == slot
+            else 'roast-btn roast-btn-sm roast-btn-ghost')
+
+
+def compare_series_width(slot, kind, value=None):
+    """Line width transform for one compare
+    series under emphasis: focused BT 4 and RoR
+    2, unfocused 1 and 1, no focus the standing
+    BT 2 and RoR 1."""
+    focus = _compare_focus_value(value)
+    if not focus:
+        return 2 if kind == 'bt' else 1
+    if focus == slot:
+        return 4 if kind == 'bt' else 2
+    return 1
+
+
+def compare_series_color(slot, value=None):
+    """Line color transform for one compare
+    series under emphasis: full slot color for
+    the focused slot and with no focus, faded
+    toward gray for the rest."""
+    focus = _compare_focus_value(value)
+    if not focus or focus == slot:
+        return COMPARE_SLOT_COLORS[slot]
+    return COMPARE_SLOT_FADED[slot]
+
+
+def focus_compare_slot(self, slot):
+    """Emphasize one compare slot, or clear the
+    emphasis by tapping the focused slot again
+    (HUNT-773). Rebuilds so the caption names
+    the focus beside the curves it describes."""
+    if slot not in COMPARE_SLOTS:
+        return
+    c = self.view.custom
+    cur = _compare_focus_value(
+        getattr(c, 'cmpFocus', ''))
+    c.cmpFocus = '' if cur == slot else slot
+    build_compare(self)
+
+
+def toggle_compare_marks(self):
+    """Show or hide the per-slot event markers
+    (HUNT-774). Session scoped, default off so
+    the standing compare drawing is unchanged
+    until asked; rebuilds so markers, caption
+    and curves agree."""
+    c = self.view.custom
+    c.cmpShowMarks = not bool(
+        getattr(c, 'cmpShowMarks', False))
+    build_compare(self)
+
+
+# HUNT-792 (round 99): TP marks like every other
+# event (Artisan drawMainEvents marks TP). The
+# grid extent already followed the TP second
+# (HUNT-784), so aligning on TP extended the
+# chart for the one event that never drew, under
+# an Events marked caption. Label clearance
+# drops a crowded TP label and keeps its line,
+# the standing mark rule.
+COMPARE_MARK_LABELS = [('charge', 'CHARGE'),
+                       ('tp', 'TP'),
+                       ('dryEnd', 'DRY'),
+                       ('fcStart', 'FCs'),
+                       ('fcEnd', 'FCe'),
+                       ('scStart', 'SCs'),
+                       ('scEnd', 'SCe'),
+                       ('drop', 'DROP')]
+
+
+def compare_event_marks(info, shown, focus=''):
+    """Per-slot event marker reference line items
+    for the compare chart (HUNT-774, Artisan
+    drawMainEvents): each staged, shown slot's
+    stamped events as dashed vertical lines in
+    the slot color, placed through the slot's
+    alignment shift and the grid offset exactly
+    where its curve samples landed, labels short
+    (slot plus Artisan event name). Label
+    clearance is global across slots and against
+    the ALIGN label, at the phone plot
+    calibration (about 200 px for the span): a
+    label that would touch its neighbor drops
+    and its line stays, the _ref_items rule, so
+    three similar roasts never print one
+    overlapping word at 320 px. Returns
+    {slot: items} for every slot."""
+    out = dict((slot, []) for slot in COMPARE_SLOTS)
+    slot_events = (info or {}).get('slot_events') or {}
+    shifts = (info or {}).get('shifts') or {}
+    offset = (info or {}).get('offset_sec') or 0
+    max_sec = (info or {}).get('max_sec') or 0
+    span = float(max_sec) if max_sec else 720.0
+    # HUNT-782/783 (round 98): marks follow the
+    # emphasis (unfocused slots faded at lower
+    # opacity, focused labels first claim in
+    # clearance) and coincident marks dedupe:
+    # the same event snapping to one grid step
+    # for several slots draws one line with a
+    # combined label, so line color and label
+    # always name the same slots.
+    focus = _compare_focus_value(focus)
+    if focus not in shown:
+        focus = ''
+    grouped = {}
+    for slot in COMPARE_SLOTS:
+        if slot not in shown:
+            continue
+        events = slot_events.get(slot) or {}
+        for key, lbl in COMPARE_MARK_LABELS:
+            t = events.get(key)
+            if t is None:
+                continue
+            sec = core.grid_bucket(
+                float(t) - shifts.get(slot, 0)) + offset
+            if sec < 0 or sec > max_sec:
+                continue
+            grouped.setdefault((float(sec), lbl),
+                               []).append(slot)
+    marks = []
+    for (sec, lbl), slots in grouped.items():
+        owner = focus if focus in slots else slots[0]
+        marks.append((sec, owner, slots,
+                      '%s %s' % ('/'.join(slots), lbl)))
+    marks.sort(key=lambda m: (m[0], m[1]))
+    # Focused labels claim clearance first.
+    ordered = [m for m in marks
+               if focus and focus in m[2]] + \
+        [m for m in marks
+         if not (focus and focus in m[2])]
+    visible = {}
+
+    # The ALIGN label already owns its top band
+    # spot; reserve it in the clearance scan.
+    placed_labels = []
+    if info and info.get('ref_sec') is not None:
+        placed_labels.append(
+            (float(info['ref_sec']),
+             'ALIGN ' + str(info.get('ref_label')
+                            or '')))
+    px_per_sec = 200.0 / span if span > 0 else 1.0
+    for sec, slot, slots, lbl in ordered:
+        vis = True
+        for other_sec, other_lbl in placed_labels:
+            need_px = (len(lbl) + len(other_lbl)) \
+                * core.REF_LABEL_PX_PER_CHAR / 2.0 \
+                + core.REF_LABEL_PAD_PX
+            if abs(sec - other_sec) \
+                    < need_px / px_per_sec:
+                vis = False
+                break
+        # A label centered near either plot edge
+        # prints cut mid-word; the line stays.
+        half_px = len(lbl) \
+            * core.REF_LABEL_PX_PER_CHAR / 2.0
+        if sec * px_per_sec < half_px \
+                or (span - sec) * px_per_sec < half_px:
+            vis = False
+        if vis:
+            placed_labels.append((sec, lbl))
+        visible[(sec, lbl)] = vis
+    for sec, slot, slots, lbl in marks:
+        if focus and focus not in slots:
+            color = COMPARE_SLOT_FADED[slot]
+            opacity = 0.3
+        else:
+            color = COMPARE_SLOT_COLORS[slot]
+            opacity = 0.55
+        out[slot].append({
+            'value': core.axis_label(sec),
+            'orientation': 'vertical',
+            'label': {'visible':
+                      visible.get((sec, lbl), False),
+                      'position': 'end',
+                      'text': lbl, 'color': color,
+                      'fontSize': 11,
+                      'elementStyle': {}},
+            'line': {'color': color, 'width': 1,
+                     'type': 'dashed',
+                     'opacity': opacity}})
+    return out
 
 
 def build_compare(self):
@@ -5915,11 +7694,71 @@ def build_compare(self):
             else:
                 fixed.append((slot, num))
         chosen = fixed
-    rows, caption, ref_items, _info = compare_dataset(
-        chosen, self=self)
+    rows, caption, ref_items, info = compare_dataset(
+        chosen, self=self,
+        offsets=dict((slot, getattr(c, 'cmpOff' + slot, 0))
+                     for slot in COMPARE_SLOTS),
+        hidden_slots=[slot for slot in COMPARE_SLOTS
+                      if not bool(getattr(
+                          c, 'cmpShow' + slot, True))])
+    # HUNT-717: hidden slots keep their metrics and
+    # RMSE but draw nothing; their chart columns null
+    # out and the caption says which slots are hidden,
+    # so a missing curve never reads as missing data.
+    # HUNT-726: only slots that staged a curve can be
+    # hidden in the caption; a pre-hidden unchosen
+    # slot haunted every later caption, and a hidden
+    # chosen slot vanished when rows were empty.
+    placed = info.get('placed') or {}
+    hidden = [slot for slot in COMPARE_SLOTS
+              if ('bt' + slot) in placed
+              and not bool(getattr(c, 'cmpShow' + slot,
+                                   True))]
+    if hidden and rows:
+        rows = [list(r) for r in rows]
+        for slot in hidden:
+            for col in ('bt' + slot, 'ror' + slot):
+                idx = COMPARE_COLS.index(col)
+                for r in rows:
+                    r[idx] = None
+        caption += ' | Hidden: ' + ', '.join(hidden)
+    # HUNT-773/774: emphasis and event markers
+    # name themselves in the caption when they
+    # actually draw (a focused or marked slot
+    # that is hidden or unstaged claims nothing),
+    # and the marker items publish per slot for
+    # the RoR series referenceLines bindings
+    # (the ALIGN line owns the btA series).
+    staged = info.get('staged') or []
+    shown = [slot for slot in staged
+             if slot not in hidden]
+    focus = _compare_focus_value(
+        getattr(c, 'cmpFocus', ''))
+    # HUNT-781 (round 98): a focus naming a
+    # hidden or unchosen slot cleared here, not
+    # only suppressed in the caption: the series
+    # width and color transforms bind cmpFocus
+    # raw, so every visible curve drew thin and
+    # faded with no bold curve and no caption
+    # claim, and the Focus button stayed filled.
+    if focus and (focus not in shown or not rows):
+        focus = ''
+        c.cmpFocus = ''
+    if focus and focus in shown and rows:
+        caption += ' | Focus: ' + focus
+    marks_on = bool(getattr(c, 'cmpShowMarks', False))
+    marks = compare_event_marks(info, shown, focus) \
+        if marks_on and rows else dict(
+            (slot, []) for slot in COMPARE_SLOTS)
+    if marks_on and rows and any(marks.values()):
+        caption += ' | Events marked'
+    for slot in COMPARE_SLOTS:
+        setattr(c, 'cmpMarks' + slot, marks[slot])
     c.compareDs = system.dataset.toDataSet(COMPARE_COLS, rows)
     c.compareCaption = caption
     c.compareRefLines = ref_items
+    c.compareMetricsDs = system.dataset.toDataSet(
+        COMPARE_METRIC_COLS, info.get('metrics') or [])
 
 
 # ---------------------------------------------------------------- event editing
@@ -5932,23 +7771,33 @@ def parse_mmss(text):
     s = str(text).strip()
     if not s:
         return None
+    # HUNT-844: whole digits only. A decimal or
+    # exponent typo silently truncated ('10.5'
+    # read 10, '4:30.9' read 270, '1e3' read
+    # 1000), a quietly wrong event time; it
+    # refuses now, the garbage rule.
+    def _digits(text):
+        return bool(text) and all(
+            ch in '0123456789' for ch in text)
     if ':' in s:
         parts = s.split(':')
-        if len(parts) != 2:
+        if len(parts) != 2 \
+                or not _digits(parts[0]) \
+                or not _digits(parts[1]) \
+                or len(parts[1]) > 2:
             raise ValueError('bad time')
         minutes = int(parts[0])
-        seconds = float(parts[1])
+        seconds = int(parts[1])
         # HUNT-117 (polish round 16): range check the parts.
         # '04:90' used to parse as 330 (silently read as 5:30)
         # and '-1:30' as -30, and the create path has no charge
         # anchor, so a negative event time could be saved.
-        if minutes < 0 or seconds < 0 or seconds >= 60:
+        if seconds >= 60:
             raise ValueError('bad time')
-        return minutes * 60 + int(seconds)
-    total = int(float(s))
-    if total < 0:
+        return minutes * 60 + seconds
+    if not _digits(s):
         raise ValueError('bad time')
-    return total
+    return int(s)
 
 
 def _apply_events(doc, payload):
@@ -6346,9 +8195,7 @@ def _unstage_detail():
     system.tag.writeBlocking(
         [DETAIL_JSON, DETAIL_DS, DETAIL_MARKS],
         ['', system.dataset.toDataSet(
-            ['t_stamp', 't_label', 't_sec', 'bt', 'ror',
-             'fit'],
-            []),
+            DETAIL_COLS, []),
          core.marks_dataset([])])
     system.tag.writeBlocking([SELECTED_TAG], [0])
     try:
@@ -6455,12 +8302,21 @@ def stage_detail(batch_number):
     except:
         ds = None
     points = []
+    # HUNT-882: stored fan/heat levels ride beside
+    # the points for plotter E1/E2; the series query
+    # already selects them.
+    _fan_levels = []
+    _heat_levels = []
     if ds is not None:
         for r in range(ds.rowCount):
             bt = ds.getValueAt(r, 'bean_temp_f')
             if bt is not None and _bt_reading(bt):
                 points.append((float(ds.getValueAt(r, 't_offset_sec')),
                                float(bt)))
+                _fan_levels.append(
+                    ds.getValueAt(r, 'fan_level'))
+                _heat_levels.append(
+                    ds.getValueAt(r, 'heat_level'))
     rors = core.compute_ror_series(points, core.ror_params(),
                                    offline=True)
     # X values are elapsed seconds on the category axis
@@ -6477,7 +8333,32 @@ def stage_detail(batch_number):
     # lands on its nearest grid step (HUNT-51: the grid
     # rows are 30 s apart, so a stored point buckets to its
     # nearest row; the stored series keeps true seconds).
-    placed = {'bt': {}, 'ror': {}, 'fit': {}}
+    placed = {'bt': {}, 'ror': {}, 'fit': {},
+              'phaseRor': {}, 'fitRor': {}}
+    for _slot in range(1, 10):
+        placed['plot%d' % _slot] = {}
+    # HUNT-698 (round 89): the phase average RoR
+    # step column, from _phase_analysis phase
+    # segments (the phase table rorFMin values with
+    # their measurement bounds), so the drawn step
+    # and the table agree. Absent phases stay null;
+    # the series runs connectNulls off. Clamped
+    # into the RoR axis like the drawn RoR.
+    try:
+        _extra = _phase_analysis(doc, points)[2]
+        for _st, _et, _avg in _extra.get(
+                'phaseRorSegments') or []:
+            if _avg is None or _st is None \
+                    or _et is None:
+                continue
+            _b = core.grid_bucket(_st)
+            _last_b = core.grid_bucket(_et)
+            while _b <= _last_b:
+                placed['phaseRor'][_b] = core.chart_ror(
+                    _avg, core.ROR_CHART_MAX_F)
+                _b += core.AXIS_GRID_STEP_SEC
+    except:
+        placed['phaseRor'] = {}
     # HUNT-607: the default x2 segment fit rides the
     # DetailDS fit column; the mode buttons rewrite
     # it through segment_fit_select.
@@ -6487,6 +8368,131 @@ def stage_detail(batch_number):
             placed['fit'][core.grid_bucket(_t)] = _v
     except:
         pass
+    # HUNT-864: math plotter slots over the stored
+    # curve, the same engine and standing equations
+    # as the live chart. Ghost pairs feed B2/RB2;
+    # the document events and metadata feed the
+    # event and scalar variables. A fault costs the
+    # plot columns, never the staging.
+    try:
+        _eqs = core.plotter_equations()
+        if not (any(_e.strip() for _e in _eqs)
+                and points):
+            core.plotter_write_state(
+                'detail', _eqs, None, [])
+        if any(_e.strip() for _e in _eqs) and points:
+            _ev_doc = _dict_or(doc.get('events'))
+            def _ev_t(_key):
+                _e = _ev_doc.get(_key)
+                if isinstance(_e, dict) and \
+                        core._finite(_e.get('t')) and \
+                        float(_e['t']) >= 0:
+                    return float(_e['t'])
+                return None
+            _meta = _dict_or(doc.get('metadata'))
+            _ghost = core.background_points()
+            _ghost_ror = []
+            try:
+                _bg_ds = system.tag.readBlocking(
+                    [core.BGROR_DS])[0].value
+                if _bg_ds is not None:
+                    for _i in range(_bg_ds.rowCount):
+                        _t = _bg_ds.getValueAt(
+                            _i, 't_stamp')
+                        _v = _bg_ds.getValueAt(
+                            _i, 'bgRor')
+                        if _t is not None \
+                                and _v is not None:
+                            _ghost_ror.append((
+                                (long(_t.getTime())
+                                 - core.AXIS_BASE_MS)
+                                / 1000.0, float(_v)))
+            except:
+                _ghost_ror = []
+            # HUNT-882: AUCvalue from the document
+            # auc, AUCbase/AUCtarget from its
+            # aucDetail (the settings this roast ran
+            # under), falling back to the standing
+            # AUC settings for a document without
+            # aucDetail, the live read.
+            _auc_detail = _dict_or(
+                doc.get('aucDetail'))
+            _auc_standing = {}
+            if not core._finite(
+                    _auc_detail.get('baseF')) or \
+                    not core._finite(
+                        _auc_detail.get('targetFMin')):
+                try:
+                    _auc_standing = \
+                        core.read_members([
+                            'AucBaseTempF',
+                            'AucTargetFMin'])
+                except:
+                    _auc_standing = {}
+            _drawn, _notes = core.plotter_series(
+                _eqs,
+                [float(p[0]) for p in points],
+                [p[1] for p in points],
+                [r for _t, r in rors],
+                ghost_bt=_ghost,
+                ghost_ror=_ghost_ror,
+                fan=_fan_levels,
+                heat=_heat_levels,
+                events={
+                    'CHARGE': _ev_t('charge') or 0.0,
+                    'DRY': _ev_t('dryEnd'),
+                    'FCs': _ev_t('fcStart'),
+                    'FCe': _ev_t('fcEnd'),
+                    'SCs': _ev_t('scStart'),
+                    'SCe': _ev_t('scEnd'),
+                    'DROP': _ev_t('drop'),
+                    'COOL': _ev_t('cool')},
+                scalars={
+                    'WEIGHTin': _meta.get(
+                        'ChargeWeightG'),
+                    'MOISTUREin': _meta.get(
+                        'MoisturePct'),
+                    'aTMP': _meta.get('AmbientTempF'),
+                    'aHUM': _meta.get(
+                        'AmbientHumidityPct'),
+                    'aPRE': _meta.get(
+                        'AmbientPressureHPa'),
+                    'AUCvalue': doc.get('auc')
+                    if core._finite(doc.get('auc'))
+                    else _auc_detail.get(
+                        'valueFMin'),
+                    'AUCbase': _auc_detail.get(
+                        'baseF')
+                    if core._finite(
+                        _auc_detail.get('baseF'))
+                    else _auc_standing.get(
+                        'AucBaseTempF'),
+                    'AUCtarget': _auc_detail.get(
+                        'targetFMin')
+                    if core._finite(
+                        _auc_detail.get(
+                            'targetFMin'))
+                    else _auc_standing.get(
+                        'AucTargetFMin'),
+                    'dryTempF': 300.0,
+                    'fcTempF': 385.0})
+            for _slot in range(9):
+                for _p, _v in zip(points,
+                                  _drawn[_slot]):
+                    if _v is not None:
+                        placed['plot%d' % (
+                            _slot + 1)][
+                            core.grid_bucket(
+                                _p[0])] = _v
+            core.plotter_write_state(
+                'detail', _eqs, _drawn, _notes)
+    except:
+        try:
+            core.plotter_write_state(
+                'detail', core.plotter_equations(),
+                None, [])
+        except:
+            pass
     for (t, bt), (_t2, ror) in zip(points, rors):
         s = core.grid_bucket(t)
         placed['bt'][s] = bt
@@ -6509,7 +8515,10 @@ def stage_detail(batch_number):
     if points:
         end_sec = max(end_sec, int(round(points[-1][0])))
     rows = core.second_grid(
-        placed, ['bt', 'ror', 'fit'],
+        placed, ['bt', 'ror', 'fit', 'phaseRor',
+                 'fitRor', 'plot1', 'plot2', 'plot3',
+                 'plot4', 'plot5', 'plot6', 'plot7',
+                 'plot8', 'plot9'],
         _detail_span(end_sec))
     evs = []
     # HUNT-197 (polish round 27): a stored event entry
@@ -6550,8 +8559,7 @@ def stage_detail(batch_number):
     system.tag.writeBlocking(
         [DETAIL_DS, DETAIL_MARKS],
         [system.dataset.toDataSet(
-            ['t_stamp', 't_label', 't_sec', 'bt', 'ror',
-             'fit'], rows),
+            DETAIL_COLS, rows),
          core.marks_dataset(evs)])
     # The detail analyzer (Tier 2 item 13) restages with the
     # batch: selection back to Latest, readout recomputed.
@@ -6604,8 +8612,16 @@ def _detail_points():
     # _bt_reading, the finite rule plus the HUNT-182
     # physical band, shared with stage_detail and
     # _compare_points.
+    # HUNT-618 (round 83): the time filters too. A
+    # NaN or infinite t_offset_sec passed the None
+    # check, poisoned the sort and every interp_at
+    # bracket downstream, and could crash the
+    # analyzer write; a non-finite time is a missing
+    # sample, the temp rule beside it.
     points = [(float(r['t']), float(r['bt'])) for r in rows
-              if r['t'] is not None and _bt_reading(r['bt'])]
+              if core._finite(r['t'])
+              and _bt_reading(r['bt'])]
+    points.sort(key=lambda p: p[0])
     rors = core.compute_ror_series(points, core.ror_params(),
                                    offline=True)
     return points, rors
@@ -6663,6 +8679,24 @@ def detail_analyzer_latest():
     system.tag.writeBlocking(
         [core.DETAIL_ANALYZER + '/Sec'], [-1])
     detail_analyzer_refresh()
+
+
+def detail_analyzer_mark(self, which):
+    """BatchDetail analyzer mark buttons
+    (HUNT-611): capture at the DetailAnalyzer/Sec
+    cursor over _detail_points with the offline RoR
+    series, the same source detail_analyzer_refresh
+    reads, through the shared core capture."""
+    points, rors = _detail_points()
+    sec = system.tag.readBlocking(
+        [core.DETAIL_ANALYZER + '/Sec'])[0].value
+    try:
+        number = int(system.tag.readBlocking(
+            [SELECTED_TAG])[0].value or 0)
+    except Exception:
+        number = 0
+    core.analyzer_mark_capture(self, which, points,
+                               rors, sec, number)
 
 
 def _detail_reference_lines(gap_fn, self=None, plot_px=None):
@@ -6758,8 +8792,9 @@ def _detail_reference_lines(gap_fn, self=None, plot_px=None):
         + core._phase_temp_items(
             [_target.get('dryEndTempF'),
              _target.get('fcTempF'),
-             _target.get('dropTempF')],
-            core.mark_color(self))
+             _target.get('dropTempF')]) \
+        + core.analyzer_mark_items(
+            self, evs, gap_fn(span))
 
 
 def detail_reference_lines(self=None):
@@ -6873,6 +8908,13 @@ def loss_yield_density(meta):
 
     def _f(key):
         v = meta.get(key)
+        # HUNT-799 (round 99): a bool weight is not
+        # 1 g; True charge weight fabricated a
+        # 15 percent loss off a gram never
+        # recorded, the backup plan strictness
+        # family.
+        if isinstance(v, bool):
+            return 0.0
         try:
             f = float(v) if v is not None else 0.0
         except Exception:
@@ -6979,14 +9021,25 @@ def _auc_range(points, start, end, base):
 
 
 def _interp_pairs(pairs, t):
+    # HUNT-675 (round 88): covered read, the
+    # HUNT-658 bracket rule. Both callers
+    # (bt_similarity and the phase bound fill)
+    # interpolated across holes over 120 s while
+    # the delta strip, segment, closest and
+    # compare surfaces read null there. An exact
+    # recorded sample always reads.
     if not pairs or t < pairs[0][0] or t > pairs[-1][0]:
         return None
     for i in range(len(pairs) - 1):
         t0, v0 = pairs[i]
         t1, v1 = pairs[i + 1]
         if t0 <= t <= t1:
-            if t1 <= t0:
+            if t == t0:
+                return v0
+            if t == t1:
                 return v1
+            if t1 <= t0 or t1 - t0 > 120.0:
+                return None
             return v0 + (v1 - v0) * (t - t0) / (t1 - t0)
     return pairs[-1][1]
 
@@ -7004,22 +9057,60 @@ def bt_similarity(fg_points, fg_drop_t, bg_points, bg_drop_t,
     phases dry boundary temperature; Roastery uses its
     recorded Dry End event as the same phase boundary.
     Returns None when either curve lacks a DROP or there is
-    no overlap to compare."""
-    if (not fg_points or not bg_points or fg_drop_t is None
-            or bg_drop_t is None):
+    no overlap to compare. HUNT-695 (round 89): fewer
+    than 20 paired samples is no similarity either;
+    one foreground sample at Drop printed a score
+    with the same authority as a full curve, the
+    HUNT-615 coverage rule the segment and compare
+    readers already carry. HUNT-825: the paired
+    samples must also cover the interval, spanning
+    at least half of dry to drop with no paired
+    gap over the 120 s bracket rule; 21 burst
+    samples in twenty seconds printed a plain
+    score, and a background with a holed middle
+    printed 0.0 over the samples that remained,
+    both with full-interval authority."""
+    # HUNT-876 (round 104): event times take the
+    # house door. A negative, bool or NaN dry or drop
+    # scored a similarity over a shifted or empty
+    # interval; drop times must read finite non-bool
+    # inside 0 to 7200 s, and a negative or junk dry
+    # reads absent (the charge start), a dry at or
+    # past drop reads no similarity.
+    def _ev_ok(v):
+        return not isinstance(v, bool) \
+            and _metric_num(v) \
+            and 0.0 <= float(v) <= 7200.0
+    if not fg_points or not bg_points \
+            or not _ev_ok(fg_drop_t) \
+            or not _ev_ok(bg_drop_t):
         return None
-    start = float(fg_dry_t) if fg_dry_t is not None else 0.0
+    start = float(fg_dry_t) if _ev_ok(fg_dry_t) \
+        and float(fg_dry_t) > 0 else 0.0
+    if start >= float(fg_drop_t):
+        return None
     shift = float(fg_drop_t) - float(bg_drop_t)
     sq = []
+    paired_t = []
     for t, bt in fg_points:
-        if t < start or t > float(fg_drop_t):
+        if not _metric_num(t) or not _metric_num(bt):
+            continue
+        if float(t) < start or float(t) > float(fg_drop_t):
             continue
         b = _interp_pairs(bg_points, t - shift)
         if b is None:
             continue
         sq.append((float(bt) - b) ** 2)
-    if not sq:
+        paired_t.append(float(t))
+    if len(sq) < 20:
         return None
+    paired_t.sort()
+    if paired_t[-1] - paired_t[0] \
+            < 0.5 * (float(fg_drop_t) - start):
+        return None
+    for i in range(len(paired_t) - 1):
+        if paired_t[i + 1] - paired_t[i] > 120.0:
+            return None
     return math.sqrt(sum(sq) / len(sq))
 
 
@@ -7078,6 +9169,11 @@ def _phase_analysis(doc, points):
         # on their own by the verification suites, so
         # they cannot lean on the module's helpers or on
         # core._finite; the coercion travels with them.
+        # HUNT-772 (round 97): a bool is not a stamp
+        # or a temp here either (the live HUNT-642
+        # rule); True read as 1 second and 1 F.
+        if isinstance(v, bool):
+            return None
         try:
             f = float(v)
         except Exception:
@@ -7086,10 +9182,33 @@ def _phase_analysis(doc, points):
             return None
         return f
 
+    def _temp(v):
+        # HUNT-772: the live temp band, mirrored.
+        # core.phase_avg_ror_segments reads any temp
+        # outside 0 to 700 F (and any bool) as
+        # absent, so junk greens falls back to the
+        # turning point live; the saved table read
+        # the same junk raw and printed Drying
+        # -4700 F for a GreensTempF of 5000, a value
+        # the Config form and .alog import both
+        # admitted. Saved and live agree now.
+        f = _fin(v)
+        if f is None or f <= 0.0 or f > 700.0:
+            return None
+        return f
+
     def _d(v):
         return v if isinstance(v, dict) else {}
 
     doc = _d(doc)
+    # HUNT-863: the phase table reads the same
+    # missing sample rule; a stored 0 sample
+    # distorted its AUC and RoR at FC Start.
+    points = [(float(t), float(v))
+              for t, v in (points or [])
+              if _metric_num(t)
+              and 0 <= float(t) <= 7200
+              and _bt_reading(v)]
     events = _d(doc.get('events'))
     meta = _d(doc.get('metadata'))
 
@@ -7135,6 +9254,19 @@ def _phase_analysis(doc, points):
         fc_t = None
     if drop_t is not None and drop_t < 0:
         drop_t = None
+    # HUNT-839: stamps past the house 7200 s cap
+    # read unstamped, the _metric_event rule. A
+    # restored drop at 999999 printed Development
+    # 16658:09 at 100 percent, and 1e308 crashed
+    # the share arithmetic.
+    if dry_t is not None and dry_t > 7200:
+        dry_t = None
+    if fc_t is not None and fc_t > 7200:
+        fc_t = None
+    if drop_t is not None and drop_t > 7200:
+        drop_t = None
+    if total is not None and total > 7200:
+        total = 7200.0
     # HUNT-548 (polish round 77): a foreign document
     # whose totalSec disagrees with its Drop stamp (a
     # hand restored or imported total shorter than the
@@ -7159,40 +9291,30 @@ def _phase_analysis(doc, points):
     # and in the AUC base below.
     def ev_temp(key):
         t = ev(key, 't')
-        if t is not None and t < 0:
+        if t is not None and (t < 0 or t > 7200):
             return None
-        return ev(key, 'tempF')
+        # HUNT-772: event temps take the live band;
+        # a 5000 F Dry End or the 0 F dead probe
+        # sentinel at Drop fabricated phase gains
+        # the live line dashed.
+        e = events.get(key)
+        if not isinstance(e, dict):
+            return None
+        return _temp(e.get('tempF'))
 
-    saved_tp = _d(doc.get('turningPoint'))
-    tp = None
-    if (_fin(saved_tp.get('t')) is not None
-            and _fin(saved_tp.get('t')) >= 0
-            and _fin(saved_tp.get('tempF')) is not None):
-        # The live detected turning point, saved with the batch
-        # (roastery.core._track_turning_point); it wins over the
-        # offline curve scan below.
-        tp = (float(saved_tp['t']), float(saved_tp['tempF']))
-    else:
-        # HUNT-118 (polish round 16): the scan used to stop
-        # at Dry End (or at half the roast with no Dry End) and
-        # skip the charge sample, so a monotonic imported curve
-        # (minimum at charge) found no turning point at all on
-        # the detail page while the same batch's .alog export
-        # reported the charge point. Artisan findTPint scans
-        # charge to FC Start, capped at Drop, charge sample
-        # included; mirror that, as _computed_for already does.
-        cap = drop_t
-        if fc_t is not None:
-            cap = fc_t if cap is None else min(cap, fc_t)
-        for (t, bt) in points:
-            if cap is not None and t > cap:
-                break
-            # HUNT-89: less-than-or-equal keeps the LATEST
-            # sample holding the minimum, matching Artisan
-            # findTPint (the old strict less-than kept the
-            # earliest tied sample).
-            if tp is None or bt <= tp[1]:
-                tp = (t, bt)
+    # The live detected turning point, saved with
+    # the batch (roastery.core._track_turning_
+    # point), wins over the offline curve scan
+    # when it reads valid. HUNT-789 (round 99):
+    # the shared validity read (_doc_tp) decides;
+    # a stored TP at or after FC Start or Drop
+    # used to stand here, dash its own text
+    # (HUNT-653) and still derive the total RoR
+    # and Drying figures below from a cooling
+    # sample. It rescans now, charge to FC Start
+    # capped at Drop, latest tied minimum, the
+    # findTPint shape HUNT-89/118 pinned.
+    tp = _doc_tp(doc, points, fc_t, drop_t)
     # AUC base: the saved AUC detail base when present, else
     # the charge temp (the base curve_auc uses for the batch).
     # HUNT-99: this used to read baseF unconditionally, so
@@ -7206,42 +9328,38 @@ def _phase_analysis(doc, points):
     # turning point temp, falling back to the fixed base and
     # then the charge temp when the event temp is missing.
     auc_detail = _d(doc.get('aucDetail'))
-    base = None
+    # HUNT-855: the shared base resolution, so
+    # the phase AUCs sum over the headline base
+    # on junk documents too. The from-event
+    # temp resolves by begin event exactly as
+    # before (TP from the resolved turning
+    # point); the helper bands it, clamps the
+    # fixed baseF, and falls to the charge temp
+    # then the first sample. No base at all
+    # leaves the phase AUC absent below instead
+    # of integrating over 0.
+    _from_temp = None
     if auc_detail.get('fromEvent'):
         _begin = auc_detail.get('begin') or 'TP'
         if _begin == 'Charge':
-            base = ev_temp('charge')
+            _from_temp = ev_temp('charge')
         elif _begin == 'Dry End':
-            base = ev_temp('dryEnd')
+            _from_temp = ev_temp('dryEnd')
         elif _begin == 'FC Start':
-            base = ev_temp('fcStart')
+            _from_temp = ev_temp('fcStart')
         else:
-            # HUNT-197: the saved TP temp reads through
-            # the same finite coercion as ev(); a junk
-            # stored value used to reach the AUC call's
-            # float() and raise.
-            base = _fin(saved_tp.get('tempF'))
-            if base is None:
-                base = tp[1] if tp is not None else None
-    if base is None:
-        base = _fin(auc_detail.get('baseF'))
-    if base is None:
-        base = ev_temp('charge')
-    if base is None and points:
-        # HUNT-214 (polish round 31): an imported batch
-        # carries no aucDetail member at all, and a
-        # missing charge sample (Artisan's -1 marker at
-        # charge) leaves the charge temp None, so the
-        # phase AUCs integrated above a 0 F base and
-        # summed to roughly six times the batch's own
-        # AUC (542.5 against 92.5 on the probe curve).
-        # curve_auc got the honest base in HUNT-143: the
-        # first real sample, the value the curve actually
-        # started from. Mirror it here.
-        base = _fin(points[0][1])
-    if base is None:
-        base = 0.0
-    greens = _fin(meta.get('GreensTempF'))
+            _from_temp = tp[1] if tp is not None \
+                else None
+    base = _auc_base_resolved(
+        auc_detail if doc.get('aucDetail') else None,
+        _from_temp, ev_temp('charge'),
+        points[0][1] if points else None)
+    # HUNT-772: greens takes the live band too.
+    # At or below 0 it already fell back to the
+    # turning point (the live read); over 700 or
+    # bool now falls back the same way instead of
+    # printing a -4700 F Drying gain.
+    greens = _temp(meta.get('GreensTempF'))
     if greens is None:
         # HUNT-285 (polish round 43): the greens read
         # was a bare float() in a try, but float()
@@ -7300,15 +9418,44 @@ def _phase_analysis(doc, points):
     if drop_t is not None and dry_b is not None:
         dry_b = min(dry_b, drop_t)
     # Drying delta and RoR, Artisan RoR() first two branches.
+    # HUNT-654 (round 87): an early drop before Dry
+    # End closes Drying at Drop, and the bound temp
+    # is the Drop temp. dry_temp was None there, so
+    # the generic fill below measured charge to
+    # drop while the live gain line measured TP to
+    # drop. HUNT-653: a TP at or after the dry
+    # bound with no greens temp fabricated the same
+    # charge to dry gain while live read absent.
+    # The bound temp resolves once (Dry End temp,
+    # else Drop temp when Drop closes the phase),
+    # greens then TP measure to it, and a TP that
+    # is not before the bound leaves the gain
+    # absent with no generic fill, the live rule.
+    dry_bound_temp = dry_temp
+    if dry_bound_temp is None and dry_t is None \
+            and drop_t is not None \
+            and dry_b is not None \
+            and dry_b == drop_t:
+        dry_bound_temp = ev_temp('drop')
     dry_gain = None
     dry_ror = None
-    if dry_temp is not None and greens > 0:
-        dry_gain = dry_temp - greens
+    dry_no_fill = False
+    # HUNT-698: where the Drying average measures
+    # from, for the chart step segment.
+    dry_ror_start = None
+    if dry_bound_temp is not None and greens > 0:
+        dry_gain = dry_bound_temp - greens
+        dry_ror_start = 0.0
         if dry_b:
             dry_ror = dry_gain / (dry_b / 60.0)
-    elif dry_temp is not None and tp is not None and dry_b is not None and dry_b > tp[0]:
-        dry_gain = dry_temp - tp[1]
-        dry_ror = dry_gain / ((dry_b - tp[0]) / 60.0)
+    elif dry_bound_temp is not None \
+            and tp is not None and dry_b is not None:
+        if dry_b > tp[0]:
+            dry_gain = dry_bound_temp - tp[1]
+            dry_ror = dry_gain / ((dry_b - tp[0]) / 60.0)
+            dry_ror_start = tp[0]
+        else:
+            dry_no_fill = True
     bounds = (('Drying', 0, dry_b, dry_gain, dry_ror),
               ('Maillard', dry_b, fc_b, None, None),
               ('Development', fc_b, drop_t, None, None))
@@ -7345,7 +9492,7 @@ def _phase_analysis(doc, points):
             if seeded:
                 s = stored_sec.get(name)
                 if _fin(s) is not None \
-                        and float(s) > 0:
+                        and 0 < float(s) <= 7200:
                     dur = float(s)
                     entries.append((name, dur, None, None, None))
                     phases[name] = {'sec': dur,
@@ -7355,7 +9502,11 @@ def _phase_analysis(doc, points):
                                     'aucFMin': None}
             continue
         dur = tb - ta
-        if gain is None:
+        if gain is None and name == 'Drying' \
+                and dry_no_fill:
+            # HUNT-653: absent, no charge based fill.
+            pass
+        elif gain is None:
             fa = _interp_pairs(points, float(ta))
             fb = _interp_pairs(points, float(tb))
             # Event temps are the recorded truth when present;
@@ -7373,7 +9524,9 @@ def _phase_analysis(doc, points):
             gain = (fb - fa) if (fa is not None
                                  and fb is not None) else None
             ror = (gain / (dur / 60.0)) if gain is not None else None
-        auc = _auc_range(points, float(ta), float(tb), float(base))
+        auc = _auc_range(points, float(ta), float(tb),
+                         float(base)) \
+            if base is not None else None
         phases[name] = {'sec': dur,
                         'sharePct': (dur * 100.0 / total)
                         if total else None,
@@ -7387,12 +9540,21 @@ def _phase_analysis(doc, points):
     shares = core.shares_100([e[1] for e in entries], total)
     for (name, dur, gain, ror, auc), share in zip(entries,
                                                   shares):
+        # HUNT-665: a gain or RoR that rounds to
+        # zero prints without the minus sign.
+        # Local nz: this function is extracted
+        # standalone by the suites.
+        def _nz(v, digits):
+            if v is None:
+                return None
+            return 0.0 if float(
+                '%.*f' % (digits, v)) == 0.0 else v
         rows.append([name, _mmss(dur),
                      ('%d%%' % share) if share is not None else '--',
-                     ('%+.0f F' % gain) if gain is not None
-                     else '--',
-                     ('%.1f F/min' % ror) if ror is not None
-                     else '--',
+                     ('%+.0f F' % _nz(gain, 0))
+                     if gain is not None else '--',
+                     ('%.1f F/min' % _nz(ror, 1))
+                     if ror is not None else '--',
                      ('%.0f' % auc) if auc is not None else '--'])
     # Cool phase: drop to cool end. HUNT-72: the Cool row used
     # to carry a share on a different basis (cool seconds over
@@ -7409,6 +9571,11 @@ def _phase_analysis(doc, points):
         cool_end = float(sub['coolEndSec'])
     elif points and drop_t is not None and points[-1][0] > drop_t:
         cool_end = float(points[-1][0])
+    # HUNT-856: a cool end past the house cap
+    # reads absent, the HUNT-839 stamp rule; it
+    # printed a 310 character Cool duration.
+    if cool_end is not None and cool_end > 7200:
+        cool_end = None
     if cool_end is not None and drop_t is not None and cool_end > drop_t:
         cool_sec = cool_end - drop_t
         rows.append(['Cool', _mmss(cool_sec),
@@ -7424,16 +9591,57 @@ def _phase_analysis(doc, points):
                 continue
             if best is None or abs(t - fc_t) < abs(best[0] - fc_t):
                 best = (t, r)
-        if best is not None:
+        # HUNT-857: the coverage rule its sibling
+        # reads carry. The nearest sample at any
+        # distance published a RoR at FC Start
+        # from a sample 360 s away; past 120 s
+        # the value is absent, not borrowed.
+        if best is not None \
+                and abs(best[0] - fc_t) <= 120.0:
             fcs_ror = best[1]
     total_ror = None
     drop_temp = ev_temp('drop')
     if (tp is not None and drop_t is not None and drop_temp is not None
             and drop_t > tp[0]):
         total_ror = (drop_temp - tp[1]) / ((drop_t - tp[0]) / 60.0)
+    # HUNT-698: phase average RoR step segments
+    # (start, end, rorFMin) for the DetailDS
+    # phaseRor column. Drying starts where its
+    # average measures from (greens at 0 or the
+    # turning point), Maillard and Development at
+    # their phase bounds; an absent phase or a
+    # missing average contributes no segment. The
+    # generic fill Drying average (no greens, no
+    # TP bound temp) measures charge to bound, so
+    # its segment starts at 0.
+    _segments = []
+    _dry_phase = phases.get('Drying') or {}
+    if _dry_phase.get('rorFMin') is not None \
+            and dry_b is not None:
+        _segments.append((
+            dry_ror_start if dry_ror_start is not None
+            else 0.0,
+            float(dry_b), _dry_phase['rorFMin']))
+    for _name, _ta, _tb in (
+            ('Maillard', dry_b, fc_b),
+            ('Development', fc_b, drop_t)):
+        _phase = phases.get(_name) or {}
+        if _phase.get('rorFMin') is not None \
+                and _ta is not None \
+                and _tb is not None and _tb > _ta:
+            _segments.append((float(_ta), float(_tb),
+                              _phase['rorFMin']))
     extra = {'phases': phases, 'fcsRor': fcs_ror,
-             'totalRor': total_ror, 'coolSec': cool_sec}
-    tp_text = ('%.0f F at %s' % (tp[1], _mmss(tp[0]))) if tp         else '--'
+             'totalRor': total_ror, 'coolSec': cool_sec,
+             'phaseRorSegments': _segments}
+    # HUNT-653: a saved TP at or after FC Start or
+    # Drop is not the turning point; it printed as
+    # fact past the end of the roast.
+    _tp_ok = tp is not None and (
+        drop_t is None or tp[0] < drop_t) and (
+        fc_t is None or tp[0] < fc_t)
+    tp_text = ('%.0f F at %s' % (tp[1], _mmss(tp[0]))) \
+        if _tp_ok else '--'
     return rows, tp_text, extra
 
 
@@ -7796,8 +10004,216 @@ def _press_log_attempt(rows, start_ms, end_ms, total_sec):
     return [row for row in rows if id(row) in keep]
 
 
+def roast_of_day_pos(number, rows):
+    """HUNT-778 (round 98): Artisan roast of the
+    day position (canvas.incBatchCounter): a
+    session sequence, not a calendar day. The
+    position resets to 1 when a roast starts
+    more than 5400 s after the previous roast,
+    else increments. Derived on read over
+    SelectAll-shaped rows (batch_number,
+    roast_start), so delete, edit and backdated
+    import stay consistent; nothing is stored.
+    Unknown start or a batch not in the rows
+    reads None, never a guess."""
+    def _epoch(v):
+        # HUNT-797 (round 99): the numeric door
+        # took NaN and infinity raw, unlike every
+        # other door; a NaN row poisoned the sort
+        # and the session never reset after it.
+        # The string door truncated a trailing UTC
+        # offset, so two starts a true hour apart
+        # read as one session. Offsets parse now;
+        # junk after the seconds reads absent.
+        if v is None or isinstance(v, bool):
+            return None
+        if isinstance(v, (int, long, float)):
+            f = float(v)
+            return f if f == f and f not in (
+                float('inf'), float('-inf')) else None
+        try:
+            f = float(v.getTime()) / 1000.0
+            return f if f == f and f not in (
+                float('inf'), float('-inf')) else None
+        except Exception:
+            pass
+        if isinstance(v, basestring) and len(v) >= 19:
+            try:
+                import datetime
+                text = v.strip()
+                dt = datetime.datetime.strptime(
+                    text[:19].replace('T', ' '),
+                    '%Y-%m-%d %H:%M:%S')
+                rest = text[19:]
+                frac = 0.0
+                if rest.startswith('.'):
+                    digits = ''
+                    for ch in rest[1:]:
+                        if not ch.isdigit():
+                            break
+                        digits += ch
+                    if not digits:
+                        return None
+                    frac = float('0.' + digits)
+                    rest = rest[1 + len(digits):]
+                offset = 0.0
+                if rest in ('Z', 'z'):
+                    rest = ''
+                elif rest:
+                    sign = rest[0]
+                    if sign not in ('+', '-'):
+                        return None
+                    body = rest[1:].replace(':', '')
+                    if not body.isdigit() \
+                            or len(body) not in (2, 4):
+                        return None
+                    oh = int(body[:2])
+                    om = int(body[2:]) \
+                        if len(body) == 4 else 0
+                    if oh > 23 or om > 59:
+                        return None
+                    offset = oh * 3600.0 + om * 60.0
+                    if sign == '-':
+                        offset = -offset
+                    rest = ''
+                if rest:
+                    return None
+                return float(
+                    (dt - datetime.datetime(
+                        1970, 1, 1)).total_seconds()) \
+                    + frac - offset
+            except Exception:
+                return None
+        return None
+    num = _batch_number_or_none(number)
+    if num is None:
+        return None
+    timed = []
+    for row in rows or []:
+        try:
+            rn, rs = row[0], row[1]
+        except Exception:
+            continue
+        rn = _batch_number_or_none(rn)
+        ep = _epoch(rs)
+        if rn is not None and ep is not None:
+            timed.append((ep, rn))
+    timed.sort()
+    pos = 0
+    prev = None
+    for ep, rn in timed:
+        if prev is None or ep - prev > 5400.0:
+            pos = 1
+        else:
+            pos += 1
+        prev = ep
+        if rn == num:
+            return pos
+    return None
+
+
+def roast_of_day_text(number, rows):
+    pos = roast_of_day_pos(number, rows)
+    if pos is None:
+        return ''
+    suffix = {1: 'st', 2: 'nd', 3: 'rd'}.get(
+        0 if pos % 100 in (11, 12, 13)
+        else pos % 10, 'th')
+    return '%d%s Roast of the Day' % (pos, suffix)
+
+
+def _plotter_props(self):
+    # HUNT-865: the BatchDetail Math Plotter card
+    # props from the standing equations, loaded on
+    # every detail open like the segment choices.
+    try:
+        eqs = core.plotter_equations()
+        c = self.view.custom
+        for i in range(9):
+            setattr(c, 'plotEq%d' % (i + 1), eqs[i])
+        # HUNT-881: the note reads the detail
+        # evaluation state stage_detail published.
+        c.plotNote = core.plotter_status_text(
+            eqs, core.plotter_read_state('detail'))
+    except Exception:
+        pass
+
+
+def plotter_submit(self, clear=False):
+    """Math Plotter Plot and Clear buttons
+    (HUNT-865): the nine editor fields write the
+    standing PlotterEquationsJson tag, the live
+    curve rebuilds and the staged detail restages
+    so both charts redraw at once. Refused
+    equations save as typed and name themselves in
+    the note, the alarm guard shape: the user fixes
+    the text where they wrote it. Clear empties
+    every slot."""
+    c = self.view.custom
+    if clear:
+        eqs = [''] * 9
+    else:
+        raw_fields = [
+            getattr(c, 'plotEq%d' % i, '')
+            for i in range(1, 10)]
+        # HUNT-886 (round 105): an equation past the
+        # 300 character cap, or carrying a NUL,
+        # refuses by slot name and nothing saves.
+        # plotter_clean_equations used to truncate
+        # and drop NULs silently, so a 402 character
+        # equation saved as a different equation
+        # behind a saved toast. The typed text stays
+        # in the fields for the fix.
+        bad = []
+        for i, field in enumerate(raw_fields):
+            text = field if isinstance(
+                field, basestring) else ''
+            if len(text) > core.PLOTTER_MAX_LEN:
+                bad.append(
+                    'P%d is %d characters, over the '
+                    '300 character cap'
+                    % (i + 1, len(text)))
+            elif u'\x00' in text:
+                bad.append(
+                    'P%d carries a NUL character'
+                    % (i + 1))
+        if bad:
+            c.plotNote = (
+                'Not saved: ' + '; '.join(bad) + '.')
+            core.show_toast(
+                self, 'Plotter equations not saved: '
+                + '; '.join(bad) + '.', 'warning')
+            return
+        eqs = core.plotter_clean_equations(raw_fields)
+    system.tag.writeBlocking(
+        [core.PLOTTER_TAG],
+        [system.util.jsonEncode(eqs)])
+    for i in range(9):
+        setattr(c, 'plotEq%d' % (i + 1), eqs[i])
+    try:
+        core.build_live_curve()
+    except:
+        pass
+    try:
+        number = int(system.tag.readBlocking(
+            [SELECTED_TAG])[0].value or 0)
+        if number > 0:
+            stage_detail(number)
+    except:
+        pass
+    # HUNT-881: note after both producers ran, so
+    # it reads the fresh detail evaluation state.
+    c.plotNote = core.plotter_status_text(
+        eqs, core.plotter_read_state('detail'))
+    core.show_toast(
+        self, 'Plotter equations cleared.'
+        if clear else 'Plotter equations saved.',
+        'success')
+
+
 def detail_startup(self):
     core.apply_theme(self)
+    _plotter_props(self)
     """BatchDetail view onStartup: fill the view custom props from
     the staged document (DetailDocJson) and the captured presses
     (Events/SelectByBatch, named query)."""
@@ -7850,10 +10266,21 @@ def detail_startup(self):
             c.analysisDs = None
             c.hasPresses = False
             c.segMode = 'x2'
+            c.segStart = 'dry'
+            c.segFitStart = 'dry'
+            c.segMerge = 'std'
+            c.segRorDeg = 2
+            c.segSplinePts = 0
             c.segSummary = ''
             c.segDs = None
             c.closestText = ''
             c.closestNumber = 0
+            # HUNT-611: unstaged clears the A/B marks
+            # with the rest of the session copy.
+            c.analyzerMarkA = -1
+            c.analyzerMarkB = -1
+            c.analyzerMarkText = ''
+            c.analyzerMarkBatch = 0
         except Exception:
             pass
         # HUNT-360 (polish round 51): an unstaged detail
@@ -7881,6 +10308,13 @@ def detail_startup(self):
         doc = {}
     meta = _dict_or(doc.get('metadata'))
     phases = _dict_or(doc.get('phases'))
+    # HUNT-611: a mark pair from another batch does
+    # not stand over this one; the same batch keeps
+    # its marks across a refresh.
+    try:
+        core.analyzer_mark_batch_guard(self, number)
+    except Exception:
+        pass
     calculator_seed(doc)
     # HUNT-203 (polish round 28): a staged document that
     # reads as empty (foreign or corrupt) has no
@@ -7915,9 +10349,26 @@ def detail_startup(self):
     # HUNT-234 (polish round 34): the subtitle's roastDegree
     # reads through _text too; a container stored there
     # printed its Python repr inside the subtitle.
-    self.view.custom.subText = '%s - %s' % (
+    _sub = '%s - %s' % (
         _rs[:16].replace('T', ' '),
         _text(doc.get('roastDegree')))
+    # HUNT-778: roast of the day rides the
+    # subtitle; a faulted SelectAll (Java
+    # throwable, HUNT-36) leaves it off.
+    try:
+        _ds = system.db.runNamedQuery(
+            NQ_SELECT_ALL, {})
+        _rows = [(_ds.getValueAt(r, 'batch_number'),
+                  _ds.getValueAt(r, 'roast_start'))
+                 for r in range(_ds.rowCount)]
+        _rod = roast_of_day_text(
+            _scalar_or(doc.get('batchNumber'))
+            or number, _rows)
+    except:
+        _rod = ''
+    if _rod:
+        _sub += ' - ' + _rod
+    self.view.custom.subText = _sub
     # HUNT-24 (polish round 2 hunt): a seeded stub batch carries
     # a seedNote in its document (HUNT-16); surface it on the
     # detail page so the stub analytics are not read as a real
@@ -7931,22 +10382,28 @@ def detail_startup(self):
         float(_tv) if core._finite(_tv) else None)
     _fc_present = _fc_start_present(doc)
     _dry_present = _dry_end_present(doc)
-    self.view.custom.dDtr = ('%.1f%%' % float(phases['dtrPct'])
+    # HUNT-679 (round 88): negative zero printers
+    # route through core.nz at print precision,
+    # the HUNT-665 pattern, on the detail and HTML
+    # DTR, loss, yield, AUC and similarity cells.
+    self.view.custom.dDtr = ('%.1f%%' % core.nz(phases['dtrPct'], 1)
                              if _fc_present
                              and core._finite(phases.get('dtrPct'))
                              else '--')
     dt = doc.get('dropTempF')
+    # HUNT-837: a stored out of band drop temp
+    # dashes instead of printing 5000 F.
     self.view.custom.dDropTemp = ('%.0f F' % float(dt)) \
-        if core._finite(dt) else '--'
+        if core._live_bt(dt) is not None else '--'
     loss = doc.get('weightLossPct')
-    self.view.custom.dLoss = ('%.1f%%' % float(loss)) \
+    self.view.custom.dLoss = ('%.1f%%' % core.nz(loss, 1)) \
         if core._finite(loss) else '--'
     auc = doc.get('auc')
     # HUNT-376 (polish round 53): one decimal, matching
     # the CSV header and the live Summary readout; the
     # whole number here read 1 for a batch whose export
     # says 1.2.
-    self.view.custom.dAuc = ('%.1f' % float(auc)) \
+    self.view.custom.dAuc = ('%.1f' % core.nz(auc, 1)) \
         if core._finite(auc) else '--'
     # HUNT-234 (polish round 34): through _text, as above; a
     # non-string source reads as the '--' missing marker.
@@ -8013,7 +10470,7 @@ def detail_startup(self):
                        _share(1, _disp[1])),
         'Dev %s %s' % (_ms(_disp[2]),
                        _share(2, _disp[2])),
-        'DTR %s' % (('%.0f%%' % float(phases['dtrPct']))
+        'DTR %s' % (('%.0f%%' % core.nz(phases['dtrPct'], 0))
                     if _fc_present
                     and core._finite(phases.get('dtrPct'))
                     else '--')])
@@ -8022,10 +10479,18 @@ def detail_startup(self):
         sds = _run(NQ_SERIES_SELECT, {'batch_number': number})
         for r in range(sds.rowCount):
             bt = sds.getValueAt(r, 'bean_temp_f')
-            if bt is not None:
-                pts.append((float(sds.getValueAt(r,
-                                                 't_offset_sec')),
-                            float(bt)))
+            t = sds.getValueAt(r, 't_offset_sec')
+            # HUNT-618 (round 83): one filtered point
+            # source for phase analysis, similarity,
+            # event RoR, segment and closest. This
+            # read filtered only None, so an out of
+            # band glitch temp or a NaN time fed the
+            # event RoR and closest math while the
+            # analyzer beside them read the filtered
+            # _detail_points; the two surfaces could
+            # disagree on the same curve.
+            if _bt_reading(bt) and core._finite(t):
+                pts.append((float(t), float(bt)))
     except:
         # HUNT-431 (polish round 61): bare except; a
         # faulted series query throws a Java throwable
@@ -8034,7 +10499,7 @@ def detail_startup(self):
         # block live and everything after it unset. The
         # designed fallback is the empty point list.
         pts = []
-    pts.sort()
+    pts.sort(key=lambda p: p[0])
     # Detail chart span (polish round 2 item 6, moved in
     # round 3): the span floor at DETAIL_MIN_SPAN_SEC used
     # to bind the axis max through a detailMaxMs custom
@@ -8047,15 +10512,15 @@ def detail_startup(self):
         seg_rows)
     self.view.custom.dTp = tp_text
     fcs = extra.get('fcsRor')
-    self.view.custom.dFcsRor = ('%.1f F/min' % fcs)         if fcs is not None else '--'
+    self.view.custom.dFcsRor = ('%.1f F/min' % core.nz(fcs, 1))         if fcs is not None else '--'
     tror = extra.get('totalRor')
-    self.view.custom.dTotalRor = ('%.1f F/min' % tror)         if tror is not None else '--'
+    self.view.custom.dTotalRor = ('%.1f F/min' % core.nz(tror, 1))         if tror is not None else '--'
     cool = extra.get('coolSec')
     self.view.custom.dCool = _mmss(cool)         if cool is not None else '--'
     lossd = _dict_or(doc.get('loss')) or loss_yield_density(meta)
     def _pct(key):
         v = lossd.get(key)
-        return ('%.1f%%' % float(v)) if core._finite(v) else '--'
+        return ('%.1f%%' % core.nz(v, 1)) if core._finite(v) else '--'
     def _dens(key):
         v = lossd.get(key)
         return ('%.0f g/L' % float(v)) if core._finite(v) else '--'
@@ -8067,7 +10532,7 @@ def detail_startup(self):
     self.view.custom.dGreenDensity = _dens('greenDensityGL')
     self.view.custom.dRoastedDensity = _dens('roastedDensityGL')
     yld = lossd.get('totalYieldPct')
-    self.view.custom.dYield = ('%.1f%%' % float(yld))         if core._finite(yld) else '--'
+    self.view.custom.dYield = ('%.1f%%' % core.nz(yld, 1))         if core._finite(yld) else '--'
     # BT similarity against the currently staged ghost
     # (Tier 2 item 10b), when the ghost carries a drop time.
     sim = None
@@ -8083,7 +10548,7 @@ def detail_startup(self):
                                 float(bg_drop), dry_ev.get('t'))
     except Exception:
         sim = None
-    self.view.custom.dSimilarity = ('%.1f F RMSE' % sim)         if sim is not None else '--'
+    self.view.custom.dSimilarity = ('%.1f F RMSE' % core.nz(sim, 1))         if sim is not None else '--'
     # Between batch line (Tier 3 item 20): one line carrying
     # the four BBP values when the document has them, and an
     # empty string when it does not, so batches with no
@@ -8122,21 +10587,49 @@ def detail_startup(self):
                 float(_bt) if core._finite(_bt) else 0.0,
                 _mmss(_bs if core._finite(_bs) else None)
                 or '--',
-                float(_ri) if core._finite(_ri) else 0.0,
-                float(_ro) if core._finite(_ro) else 0.0))
+                core.nz(float(_ri), 1) if core._finite(_ri) else 0.0,
+                core.nz(float(_ro), 1) if core._finite(_ro) else 0.0))
     else:
         self.view.custom.dBbp = ''
     # HUNT-609 (polish round 82): event RoR from the
     # offline RoR series at each event time.
+    # HUNT-619 (round 83): the cooling tail truncates
+    # at Drop before the RoR series computes. Capture
+    # keeps appending through Cooling, and the tail's
+    # steep negative slope smoothed backward into the
+    # Drop event RoR and the closest comparison.
+    _drop_ev = _dict_or(doc.get('events')).get('drop')
+    _drop_t = _drop_ev.get('t') if isinstance(
+        _drop_ev, dict) else None
+    _roast_pts = pts
+    if core._finite(_drop_t) and float(_drop_t) >= 0:
+        _roast_pts = [p for p in pts
+                      if p[0] <= float(_drop_t)]
     _ev_rors = core.compute_ror_series(
-        pts, core.ror_params(), offline=True)
+        _roast_pts, core.ror_params(), offline=True)
     _ev_ror_pairs = [(t, r) for t, r in _ev_rors
-                     if r is not None]
+                     if r is not None
+                     and core._finite(r)]
     def _ev_ror(t):
         if not core._finite(t):
             return '--'
-        v = core.interp_at(_ev_ror_pairs, float(t))
-        return ('%.1f' % v) if v is not None else '--'
+        t = float(t)
+        # HUNT-623 (round 83): no interpolation
+        # across a sample gap over 120 seconds, the
+        # derivation gap rule (HUNT-597). An event
+        # inside a long probe gap read a RoR blended
+        # from samples minutes apart as if measured.
+        for i in range(len(_ev_ror_pairs) - 1):
+            t0 = _ev_ror_pairs[i][0]
+            t1 = _ev_ror_pairs[i + 1][0]
+            if t0 < t < t1 and t1 - t0 > 120:
+                return '--'
+            if t1 >= t:
+                break
+        v = core.interp_at(_ev_ror_pairs, t)
+        if v is None or not core._finite(v):
+            return '--'
+        return '%.1f' % core.nz(v, 1)
     ev_rows = []
     # HUNT-197: the events table reads each entry the
     # same defensive way as stage_detail; an unreadable
@@ -8202,14 +10695,17 @@ def detail_startup(self):
     except:
         pass
     try:
-        _cn, _crmse = closest_prior_batch(doc, pts,
-                                          _ev_rors)
+        _cn, _crmse, _cn_n = closest_prior_batch(
+            doc, _roast_pts, _ev_rors)
     except:
-        _cn, _crmse = (None, None)
+        _cn, _crmse, _cn_n = (None, None, 0)
     self.view.custom.closestNumber = _cn or 0
+    # HUNT-615: the paired sample count rides the
+    # text, so a closest built on a thin overlap
+    # reads as one.
     self.view.custom.closestText = (
-        'Closest prior: batch %d (RMSE %.1f)'
-        % (_cn, _crmse)) if _cn else \
+        'Closest prior: batch %d (RMSE %.1f, n=%d)'
+        % (_cn, _crmse, _cn_n)) if _cn else \
         'Closest prior: none found'
     meta_rows = []
     for m in core.FORM_MEMBERS:
@@ -8230,6 +10726,15 @@ def detail_startup(self):
         if m in core.FORM_BOOLS:
             if _mv:
                 meta_rows.append([core.form_label(m), 'Yes'])
+        elif isinstance(_mv, bool) or (
+                isinstance(_mv, (int, long, float))
+                and not _metric_num(_mv)) or (
+                isinstance(_mv, (int, long, float))
+                and abs(float(_mv)) > 10000000.0):
+            # HUNT-860: a bool or absurd magnitude
+            # in a numeric member reads unrecorded,
+            # not True or a 309 digit print.
+            continue
         else:
             meta_rows.append([core.form_label(m),
                               unicode(_mv)])
@@ -8320,6 +10825,30 @@ def _solve_linear(matrix, rhs):
                 a[r] = [x - factor * y
                         for x, y in zip(a[r], a[col])]
     return [a[i][n] for i in range(n)]
+
+
+def _choice_int(value, lo, hi, default):
+    """HUNT-845/846: an integer choice door. A
+    whole number inside lo to hi reads as itself
+    (a numeric string or integral float coerces,
+    the _metric_num door rule); a bool, junk, a
+    fraction or an out of range value reads the
+    default, so a corrupted staged choice can
+    never reach the fit arithmetic."""
+    if isinstance(value, bool):
+        return default
+    if isinstance(value, basestring):
+        value = value.strip()
+        if not value:
+            return default
+    try:
+        num = float(value)
+    except:
+        return default
+    if not core._finite(num) or num != int(num) \
+            or not lo <= num <= hi:
+        return default
+    return int(num)
 
 
 def _poly_fit(points, degree):
@@ -8441,7 +10970,12 @@ def _ln_fit_start(pts, b0):
             nsse = sse_of(na, nb, nc, nd)
             if nsse is not None and nsse < cur:
                 a, b, c, d = na, nb, nc, nd
-                done = cur - nsse < 1e-9
+                # HUNT-616: relative convergence. The
+                # absolute 1e-9 on an SSE over hundreds
+                # of samples never fired, so every ln
+                # fit burned all 60 iterations.
+                done = (cur - nsse) <= 1e-8 * max(
+                    1.0, cur)
                 cur = nsse
                 lam = max(1e-9, lam * 0.3)
                 improved = True
@@ -8475,12 +11009,205 @@ def _ln_ror(fit, t):
     return 60.0 * a * b / arg
 
 
-def _segment_interval(doc, points):
+def _bspline_basis(t, knots, degree):
+    """All B-spline basis values at t (Cox-de Boor).
+    The right end reads in the last non-degenerate
+    interval, so the basis sums to 1 at both ends of
+    a clamped knot vector."""
+    b = [0.0] * (len(knots) - 1)
+    if t >= knots[-1]:
+        for i in range(len(knots) - 2, -1, -1):
+            if knots[i] < knots[i + 1]:
+                b[i] = 1.0
+                break
+    else:
+        for i in range(len(knots) - 1):
+            if knots[i] <= t < knots[i + 1]:
+                b[i] = 1.0
+                break
+    for d in range(1, degree + 1):
+        nxt = [0.0] * (len(knots) - 1 - d)
+        for i in range(len(nxt)):
+            den1 = knots[i + d] - knots[i]
+            den2 = knots[i + d + 1] - knots[i + 1]
+            if den1 > 0:
+                nxt[i] += (t - knots[i]) / den1 * b[i]
+            if den2 > 0:
+                nxt[i] += (knots[i + d + 1] - t) \
+                    / den2 * b[i + 1]
+        b = nxt
+    return b
+
+
+def _spline_fit(points, count=None):
+    """HUNT-754 (round 96): penalized cubic B-spline
+    regression (P-spline), the Artisan designer
+    spline fit (fit_spline_to_profile: splrep cubic
+    smoothing spline, 10 nodes by default) in pure
+    Jython. Ten control points over the fit window
+    (fewer on a short window), uniform clamped
+    knots, least squares with a light second
+    difference roughness penalty on the control
+    points (lambda 0.001 per sample: tames noise
+    and the ends without the end bias a heavier
+    penalty prints on a straight curve). Returns
+    (knots, coeffs) or None.
+    HUNT-846 (round 103): an explicit control
+    point count (4 to 20) replaces the span rule;
+    junk or out of range reads the span rule, and
+    the count never exceeds the sample count
+    (floor 4, the cubic minimum), so the summary
+    count is the fitted count.
+    HUNT-770 (round 97): the door guards itself.
+    Empty, None, a string or bool rows raised or
+    fabricated a 1 F curve; junk rows drop by the
+    _metric_num rule and under two clean points
+    reads None, the segment door shape."""
+    if not isinstance(points, (list, tuple)):
+        return None
+    pts = []
+    for row in points:
+        if not isinstance(row, (list, tuple)) \
+                or len(row) < 2:
+            continue
+        t, v = row[0], row[1]
+        if _metric_num(t) and _metric_num(v):
+            pts.append((float(t), float(v)))
+    pts.sort(key=lambda p: p[0])
+    if len(pts) < 2:
+        return None
+    t0, t1 = pts[0][0], pts[-1][0]
+    span = t1 - t0
+    if span <= 0:
+        return None
+    if span >= 240.0:
+        nb = 10
+    elif span >= 120.0:
+        nb = 8
+    else:
+        nb = 6
+    _nb = _choice_int(count, 4, 20, None)
+    if _nb is not None:
+        nb = min(_nb, max(4, len(pts)))
+    knots = [t0] * 4 + [t0 + span * i / (nb - 3.0)
+                        for i in range(1, nb - 3)] \
+        + [t1] * 4
+    matrix = [[0.0] * nb for _i in range(nb)]
+    rhs = [0.0] * nb
+    for t, v in pts:
+        basis = _bspline_basis(t, knots, 3)
+        for i in range(nb):
+            if not basis[i]:
+                continue
+            rhs[i] += basis[i] * v
+            for j in range(nb):
+                matrix[i][j] += basis[i] * basis[j]
+    lam = 0.001 * len(pts)
+    for i in range(nb - 2):
+        d = [0.0] * nb
+        d[i] = 1.0
+        d[i + 1] = -2.0
+        d[i + 2] = 1.0
+        for a in range(nb):
+            if not d[a]:
+                continue
+            for bcol in range(nb):
+                matrix[a][bcol] += lam * d[a] * d[bcol]
+    coeffs = _solve_linear(matrix, rhs)
+    if coeffs is None or not all(
+            core._finite(c) for c in coeffs):
+        return None
+    return (knots, coeffs)
+
+
+def _spline_value(fit, t):
+    """Spline temp at t, None outside the fit
+    window: the bracket honesty rule, no flat
+    extrapolation scoring samples the fit never
+    saw (the ghost rule)."""
+    knots, coeffs = fit
+    if t < knots[0] or t > knots[-1]:
+        return None
+    basis = _bspline_basis(t, knots, 3)
+    return sum(c * b for c, b in zip(coeffs, basis))
+
+
+def _spline_ror(fit, t):
+    """Spline RoR in F per minute, the analytic
+    B-spline derivative (degree 2 basis), None
+    outside the fit window."""
+    knots, coeffs = fit
+    if t < knots[0] or t > knots[-1]:
+        return None
+    lower = _bspline_basis(t, knots, 2)
+    total = 0.0
+    for i, c in enumerate(coeffs):
+        den1 = knots[i + 3] - knots[i]
+        den2 = knots[i + 4] - knots[i + 1]
+        deriv = 0.0
+        if den1 > 0:
+            deriv += lower[i] / den1
+        if den2 > 0:
+            deriv -= lower[i + 1] / den2
+        total += c * 3.0 * deriv
+    return total * 60.0
+
+
+def _plan_fit_points(plan_points):
+    """HUNT-755 (round 96): the target plan as a
+    clean [(sec, tempF)] list for fit-to-plan, or
+    None. HUNT-769 (round 97): the strict door,
+    core.strict_plan_points shape rules (exactly
+    two plain numbers per point: no bool, no
+    numeric string, no extra element ignored)
+    plus the designer range checks (2 to 12
+    points, 0 to 7200 s, 50 to 500 F). The old
+    cleaning accepted string numbers, negative
+    times and 10000 F temps and graded against
+    them, a second weaker door for the same data
+    (the HUNT-662 shape). Sorting and duplicate
+    second collapse stay, and a partial plan
+    whose first point is after charge still
+    scores its overlap (HUNT-755 bracket): only
+    the first-at-charge rule is waived here."""
+    pts = core.strict_plan_points(plan_points)
+    if pts is None:
+        return None
+    pts = sorted(pts, key=lambda p: p[0])
+    clean = []
+    for t, v in pts:
+        if clean and clean[-1][0] == t:
+            clean[-1] = (t, v)
+        else:
+            clean.append((t, v))
+    if len(clean) < 2 \
+            or len(clean) > core.TARGET_PLAN_MAX \
+            or clean[-1][0] <= clean[0][0]:
+        return None
+    for t, v in clean:
+        if t < 0 or t > 7200 or v < 50.0 or v > 500.0:
+            return None
+    return clean
+
+
+def _segment_interval(doc, points,
+                      start_choice='dry'):
     events = _dict_or(doc.get('events'))
     def _t(key):
         e = events.get(key)
-        if isinstance(e, dict) and core._finite(
-                e.get('t')) and float(e['t']) >= 0:
+        # HUNT-728: a bool stamp is not a second;
+        # dryEnd t=True anchored the interval at 1.
+        # HUNT-839: past the house 7200 s cap a
+        # stamp reads unstamped here too.
+        # HUNT-862: the HUNT-786 sub-second floor
+        # joins; every stamp read here is a
+        # non-charge stamp, so dryEnd 0.4 anchors
+        # nothing and the fc120 choice falls
+        # through with its unavailable note,
+        # like every sibling reader.
+        if isinstance(e, dict) and _metric_num(
+                e.get('t')) \
+                and 0.5 <= float(e['t']) <= 7200:
             return float(e['t'])
         return None
     drop = _t('drop')
@@ -8488,24 +11215,66 @@ def _segment_interval(doc, points):
         return None
     dry = _t('dryEnd')
     fc = _t('fcStart')
-    if dry is not None and dry < drop:
+    # HUNT-612 (round 83): out of order stamps read
+    # absent here. An FC Start after Drop anchored
+    # the interval start past the roast, and a
+    # stored TP at or after Drop (or negative) did
+    # the same through the fallback.
+    if dry is not None and dry >= drop:
+        dry = None
+    if fc is not None and fc > drop:
+        fc = None
+    # HUNT-710 (round 91): Artisan analysis start
+    # choices. 'fc120' starts 120 s before FC Start,
+    # 'custom' at the Artisan default custom offset
+    # of 180 s past Charge. A choice whose anchor
+    # is missing or past Drop falls through to the
+    # default chain; the summary prints the actual
+    # interval, so the fallback never mislabels.
+    if start_choice == 'fc120' and fc is not None:
+        return (max(0.0, fc - 120.0), drop)
+    if start_choice == 'custom' and drop > 180.0:
+        return (180.0, drop)
+    if dry is not None:
         start = dry
     elif fc is not None:
         start = max(0.0, fc - 120.0)
     else:
-        tp = _dict_or(doc.get('turningPoint'))
-        start = float(tp['t']) if core._finite(
-            tp.get('t')) else 0.0
+        # HUNT-811 (round 100): the fallback reads
+        # the shared TP door (HUNT-789/791), not
+        # the raw stored stamp. A stored TP with a
+        # junk temp or under the 0.5 s floor
+        # anchored the interval at 600 or 0.2 while
+        # phase, AUC and Compare rescanned the
+        # curve; one document told two TP stories.
+        tp = _doc_tp(doc, points, fc, drop)
+        start = tp[0] if tp is not None \
+            and tp[0] < drop else 0.0
     return (start, drop)
 
 
-def _ror_segments(rors):
+def _ror_segments(rors, samples=3, delta=1.08):
     """Artisan sign run segmentation of the RoR
     series with merge thresholds: a segment whose
-    RoR swing is under 1.08 F/min or whose duration
-    is under 3x the median sample interval merges
-    into its neighbor."""
-    pts = [(t, r) for t, r in rors if r is not None]
+    RoR swing is under delta F/min or whose
+    duration is under samples x the median sample
+    interval merges into its neighbor. Defaults
+    are Artisan's (3 samples, 0.6 C/min as 1.08
+    F/min); HUNT-711 exposes them as choices.
+    Junk thresholds read as the defaults."""
+    if not core._finite(samples) \
+            or not 0 <= float(samples) <= 50:
+        samples = 3
+    if not core._finite(delta) \
+            or not 0 <= float(delta) <= 50:
+        delta = 1.08
+    # HUNT-728: finite filter and sort at its own
+    # door; NaN/inf rows printed nan/inf and a
+    # reversed series vanished silently.
+    pts = sorted(
+        (float(t), float(r)) for t, r in rors
+        if r is not None and _metric_num(t)
+        and _metric_num(r))
     if len(pts) < 3:
         return []
     intervals = sorted(
@@ -8516,8 +11285,25 @@ def _ror_segments(rors):
     start = 0
     sign = 0
     for i in range(1, len(pts)):
-        delta = pts[i][1] - pts[i - 1][1]
-        s = 1 if delta > 0 else (-1 if delta < 0 else 0)
+        # HUNT-623 (round 83): a sample gap over 3x
+        # the median interval splits the segmentation.
+        # The old runs bridged a long probe gap as if
+        # the RoR held its trend across minutes with
+        # no samples, and the merge below could weld
+        # the two sides into one segment.
+        if pts[i][0] - pts[i - 1][0] > 3 * median:
+            runs.append([start, i - 1])
+            start = i
+            sign = 0
+            continue
+        # HUNT-718 (round 92): the step variable must
+        # not shadow the delta merge threshold
+        # parameter; it did, so the effective swing
+        # threshold was the last sample step and the
+        # Fine/Std/Coarse/Off presets merged on the
+        # wrong number (Off still merged).
+        step = pts[i][1] - pts[i - 1][1]
+        s = 1 if step > 0 else (-1 if step < 0 else 0)
         if s and sign and s != sign:
             runs.append([start, i - 1])
             start = i - 1
@@ -8531,14 +11317,24 @@ def _ror_segments(rors):
         return max(vals) - min(vals)
     def _dur(run):
         return pts[run[1]][0] - pts[run[0]][0]
+    def _gap_after(run, nxt):
+        return pts[nxt[0]][0] - pts[run[1]][0] \
+            > 3 * median
     changed = True
     while changed and len(runs) > 1:
         changed = False
         for i, run in enumerate(runs):
-            if _swing(run) < 1.08 or _dur(run) < 3 * median:
+            if _swing(run) < float(delta) \
+                    or _dur(run) < float(samples) * median:
+                # HUNT-623: never merge across a gap;
+                # a small run walled in by gaps stands.
                 if i == 0:
+                    if _gap_after(run, runs[1]):
+                        continue
                     runs[1][0] = run[0]
                 else:
+                    if _gap_after(runs[i - 1], run):
+                        continue
                     runs[i - 1][1] = run[1]
                 runs.pop(i)
                 changed = True
@@ -8563,116 +11359,828 @@ def _ror_segments(rors):
                      + abs(r1 - chord1)) / 2.0 * (t1 - t0)
         rows.append([
             _mmss(seg[0][0]), _mmss(dur),
-            '%.1f' % max(r for _t, r in seg),
-            '%.1f' % _swing(run),
-            '%.2f' % (area / dur)])
+            '%.1f' % core.nz(
+                max(r for _t, r in seg), 1),
+            '%.1f' % core.nz(_swing(run), 1),
+            '%.2f' % core.nz(area / dur, 2)])
     return rows
+
+
+SEG_MERGE_PRESETS = {
+    'fine': (1, 0.54),
+    'std': (3, 1.08),
+    'coarse': (6, 2.16),
+    'off': (0, 0.0),
+}
 
 
 def segment_analysis(doc, points, rors, mode='x2',
                      ghost_points=None,
-                     ghost_rors=None):
+                     ghost_rors=None, ghost_label=None,
+                     start_choice='dry', merge='std',
+                     fit_start_choice='dry',
+                     plan_points=None,
+                     plan_source=None,
+                     ror_degree=2,
+                     spline_points=0):
     """Segment fit summary for BatchDetail.
     Returns dict with summary text, segment rows,
     fit pairs and the interval, truthful notes for
     short curves, no Drop, no ghost and fit
     failure."""
     import math
-    interval = _segment_interval(doc, points)
+    # HUNT-767 (round 97): the mode normalizes at
+    # the head like every other choice. A junk
+    # staged segMode read "junk fit did not
+    # converge", persisted across button presses
+    # and highlighted nothing; it reads x2 now
+    # and the written-back segMode self-heals.
+    # HUNT-775 (round 98): Artisan polyfit degree
+    # runs 1 to 4 (curves.py polyfitdeg spinbox);
+    # x1 and x4 join x2/x3 as segment modes.
+    if mode not in ('ln', 'x1', 'x2', 'x3', 'x4',
+                    'spline', 'ghost', 'plan', 'ror'):
+        mode = 'x2'
+    if not isinstance(doc, dict):
+        doc = {}
+    if not isinstance(points, (list, tuple)):
+        points = []
+    if not isinstance(rors, (list, tuple)):
+        rors = []
+    if start_choice not in ('dry', 'fc120', 'custom'):
+        start_choice = 'dry'
+    if fit_start_choice not in ('dry', 'fc120',
+                                'custom'):
+        fit_start_choice = 'dry'
+    if merge not in SEG_MERGE_PRESETS:
+        merge = 'std'
+    # HUNT-845 (round 103): the RoR fit degree,
+    # Artisan polyfitdeg 1 to 4 on the delta axis
+    # (HUNT-777 shipped quadratic only). Junk
+    # reads 2, the shipped default, so an old or
+    # corrupted staged degree keeps the exact
+    # HUNT-777 numbers. HUNT-846: the spline
+    # control point count, 0 or junk reads the
+    # span rule (Auto), 4 to 20 fits that many.
+    ror_degree = _choice_int(ror_degree, 1, 4, 2)
+    # HUNT-868 (round 104): the segment door offers
+    # Auto and the even counts only. An off-button
+    # count (5, 7, 9, 11, 13, 15, 20) staged through
+    # the library survived, highlighted no button
+    # and summarized a count no control could
+    # reproduce; it reads Auto now. _spline_fit
+    # stays pure 4 to 20 for direct callers.
+    spline_points = _choice_int(
+        spline_points, 4, 20, 0)
+    if spline_points not in (0, 6, 8, 10, 12, 14):
+        spline_points = 0
+    _ms, _md = SEG_MERGE_PRESETS[merge]
+    # HUNT-719 (round 92): every return carries the
+    # normalized choice keys; segment_fit_select
+    # reads them unconditionally, and the failure
+    # returns without them raised KeyError, so the
+    # truthful failure summaries never rendered.
+    def _ret(d):
+        d['startChoice'] = start_choice
+        d['fitStartChoice'] = fit_start_choice
+        d['merge'] = merge
+        d['mode'] = mode
+        d['rorDegree'] = ror_degree
+        d['splinePoints'] = spline_points
+        d['planSource'] = plan_source \
+            if mode == 'plan' else None
+        d.setdefault('fitRor', [])
+        # HUNT-801: ghost RoR delta spread keys ride
+        # every return, None outside ghost mode.
+        d.setdefault('rorDeltaMeanAbs', None)
+        d.setdefault('rorDeltaMin', None)
+        d.setdefault('rorDeltaMax', None)
+        return d
+    interval = _segment_interval(
+        doc, points, start_choice)
     if interval is None:
-        return {'summary': 'Segment fit needs a Drop '
+        return _ret({'summary': 'Segment fit needs a Drop '
                 'stamp.', 'rows': [], 'fit': [],
-                'interval': None}
+                'interval': None})
     start, end = interval
-    pts = [(t, v) for t, v in points
-           if start <= t <= end]
-    rr = [(t, r) for t, r in rors
-          if start <= t <= end and r is not None]
+    # HUNT-768 (round 97): sample rows read by the
+    # _metric_num rule, not _finite. A bool temp
+    # fabricated a 1 F sample (RMSE 48.8 on a clean
+    # line), a numeric string raised in the fit
+    # arithmetic, and a malformed row raised at
+    # unpack. Bool and junk rows drop, numeric
+    # strings coerce, the HUNT-724 door rule.
+    def _rows(rows, lo=None, hi=None, band=False):
+        # HUNT-793 (round 99): the bounds are
+        # parameters, not always the analysis
+        # interval. The RoR fit filtered its fit
+        # window out of the already interval-cut
+        # rr, so a fit start earlier than the
+        # analysis start refused or silently
+        # shrank in RoR mode while every BT mode
+        # read the full fit window from the raw
+        # points.
+        lo = start if lo is None else lo
+        hi = end if hi is None else hi
+        out = []
+        for row in rows:
+            if not isinstance(row, (list, tuple)) \
+                    or len(row) < 2:
+                continue
+            t, v = row[0], row[1]
+            # HUNT-863: BT rows take the house
+            # band; a stored 0 or spike sample
+            # bent the fit and its RMSE.
+            if _metric_num(t) and _metric_num(v) \
+                    and lo <= float(t) <= hi \
+                    and (not band or _bt_reading(v)):
+                out.append((float(t), float(v)))
+        # HUNT-869 (round 104): duplicate-time
+        # samples collapse, last wins. Duplicates
+        # inflated n and let a degree 4 or spline
+        # fit claim RMSE 0 over five distinct times
+        # repeated to twenty rows; the distinct
+        # times are the samples the fit saw.
+        _by_t = {}
+        for _p in out:
+            _by_t[_p[0]] = _p
+        out = [_by_t[_t] for _t in sorted(_by_t)]
+        return out
+    def _suffix(scored_lo, scored_hi):
+        # HUNT-794 (round 99): one summary suffix
+        # for every mode. The RoR branch duplicated
+        # the choice suffix and missed the
+        # HUNT-785 scored-span qualifier and the
+        # HUNT-728 unavailable-anchor notes, so a
+        # RoR summary claimed the full interval
+        # for numbers scored on a subset and
+        # claimed a missing fc120 anchor ran.
+        out = ''
+        if scored_lo > start + 1 \
+                or scored_hi < end - 1:
+            out += (', scored %s-%s'
+                    % (_mmss(scored_lo),
+                       _mmss(scored_hi)))
+        if start_choice != 'dry' or merge != 'std' \
+                or fit_start_choice != 'dry':
+            out += (', fit start %s, start %s, '
+                    'merge %s' % (fit_start_choice,
+                                  start_choice, merge))
+            if mode == 'ln':
+                out += ' (ln fit rule)'
+            elif mode == 'ghost':
+                out += ' (ghost fit = interval)'
+            elif mode == 'plan':
+                out += ' (plan fit = interval)'
+            _evs = _dict_or(doc.get('events'))
+            _fc_e = _evs.get('fcStart')
+            _fc_t = _fc_e.get('t') if isinstance(
+                _fc_e, dict) else None
+            _fc_ok = _metric_num(_fc_t) \
+                and 0.5 <= float(_fc_t) <= end
+            for _choice in (fit_start_choice,
+                            start_choice):
+                if _choice == 'fc120' \
+                        and not _fc_ok:
+                    out += ' (fc120 unavailable)'
+                    break
+                if _choice == 'custom' \
+                        and end <= 180.0:
+                    out += ' (custom unavailable)'
+                    break
+        elif mode == 'ln':
+            out += ' (ln fit rule)'
+        return out
+    def _gap_note(times, label):
+        # HUNT-824: an interior hole in the paired
+        # samples names itself. The HUNT-785 suffix
+        # reads only the paired ends, so a ghost
+        # hole from 300 to 540 inside a 240 to 630
+        # interval claimed the full interval at
+        # RMSE 0 with no hole named. A paired gap
+        # over the 120 s bracket rule prints its
+        # span; full-coverage summaries stay byte
+        # identical.
+        worst = None
+        for i in range(len(times) - 1):
+            gap = times[i + 1] - times[i]
+            if worst is None or gap > worst[0]:
+                worst = (gap, times[i], times[i + 1])
+        if worst is not None and worst[0] > 120.0:
+            return (', %s paired gap %s-%s'
+                    % (label, _mmss(worst[1]),
+                       _mmss(worst[2])))
+        return ''
+    pts = _rows(points, band=True)
+    rr = _rows(rors)
     if len(pts) < 20:
-        return {'summary': 'Segment fit needs at '
+        return _ret({'summary': 'Segment fit needs at '
                 'least 20 samples between %s and %s.'
                 % (_mmss(start), _mmss(end)),
                 'rows': [], 'fit': [],
-                'interval': interval}
+                'interval': interval})
+    # HUNT-615 (round 83): coverage, not just count.
+    # Twenty burst samples in the first minute used
+    # to report a full interval RMSE and R2; the
+    # samples must span at least half the interval
+    # before any fit number claims the interval.
+    if pts[-1][0] - pts[0][0] < 0.5 * (end - start):
+        return _ret({'summary': 'Segment fit needs '
+                'samples covering at least half of '
+                '%s-%s (got %s-%s, n=%d).'
+                % (_mmss(start), _mmss(end),
+                   _mmss(pts[0][0]), _mmss(pts[-1][0]),
+                   len(pts)),
+                'rows': _ror_segments(rr, _ms, _md), 'fit': [],
+                'interval': interval})
+    # HUNT-710: Artisan separates the curve fit
+    # window from the analysis interval. The fit
+    # reads its own start choice; scoring and the
+    # segment rows stay on the analysis interval.
+    # Ghost forces the fit window onto the analysis
+    # interval, the Artisan background rule. Ln
+    # starts earlier by the Artisan rule: a quarter
+    # of the way from TP to Dry End, or a third
+    # from Charge when no TP is stored.
+    _fit_interval = _segment_interval(
+        doc, points, fit_start_choice)
+    # HUNT-755: plan, like ghost, is an external
+    # reference curve; its fit window is the
+    # analysis interval.
+    if mode in ('ghost', 'plan') \
+            or _fit_interval is None:
+        _fit_interval = interval
+    if mode == 'ln':
+        _ev = _dict_or(doc.get('events'))
+        _dry_e = _ev.get('dryEnd')
+        _dry_t = float(_dry_e['t']) if isinstance(
+            _dry_e, dict) and _metric_num(
+                _dry_e.get('t')) else None
+        if _dry_t is not None and 0.5 <= _dry_t < end:
+            # HUNT-811: the ln start reads the same
+            # shared TP door as the interval; a junk
+            # stored TP derived the fit start while
+            # every other reader rescanned.
+            _fc_e = _ev.get('fcStart')
+            _fc_t = float(_fc_e['t']) if isinstance(
+                _fc_e, dict) and _metric_num(
+                _fc_e.get('t')) \
+                and float(_fc_e['t']) >= 0.5 else None
+            _tp = _doc_tp(doc, points, _fc_t, end)
+            if _tp is not None and _tp[0] < _dry_t:
+                _ln_start = _tp[0] + 0.25 * (
+                    _dry_t - _tp[0])
+            else:
+                _ln_start = _dry_t / 3.0
+            _fit_interval = (_ln_start, end)
+    fit_pts = _rows(points, _fit_interval[0], end,
+                    band=True)
+    # HUNT-728: the fit window carries the HUNT-615
+    # coverage rule too; 20 burst samples at the end
+    # of a 95 percent empty fit window extrapolated
+    # the whole interval under a window fit label.
+    if mode in ('x1', 'x2', 'x3', 'x4', 'ln',
+                'spline') and fit_pts \
+            and fit_pts[-1][0] - fit_pts[0][0] \
+            < 0.5 * (end - _fit_interval[0]):
+        return _ret({'summary': '%s fit samples cover '
+                'only %s-%s of its fit window %s-%s; '
+                'need at least half.'
+                % (mode, _mmss(fit_pts[0][0]),
+                   _mmss(fit_pts[-1][0]),
+                   _mmss(_fit_interval[0]),
+                   _mmss(end)),
+                'rows': _ror_segments(rr, _ms, _md),
+                'fit': [], 'interval': interval})
+    if mode in ('x1', 'x2', 'x3', 'x4', 'ln',
+                'spline') and len(fit_pts) < 20:
+        return _ret({'summary': '%s fit needs at least '
+                '20 samples in its fit window %s-%s.'
+                % (mode, _mmss(_fit_interval[0]),
+                   _mmss(end)),
+                'rows': _ror_segments(rr, _ms, _md),
+                'fit': [], 'interval': interval})
     fit_fn = None
     ror_fn = None
     label = mode
-    if mode in ('x2', 'x3'):
-        fit = _poly_fit(pts, 2 if mode == 'x2' else 3)
+    spline_knots = None
+    # HUNT-795 (round 99): a huge foreign curve
+    # overflowed the fit arithmetic and raised
+    # out of the summary instead of reading as a
+    # fit that did not converge.
+    if mode in ('x1', 'x2', 'x3', 'x4'):
+        try:
+            fit = _poly_fit(fit_pts, int(mode[1]))
+        except OverflowError:
+            fit = None
         if fit is not None:
             fit_fn = lambda t: _poly_value(fit, t)
             ror_fn = lambda t: _poly_ror(fit, t)
     elif mode == 'ln':
-        fit = _ln_fit(pts)
+        try:
+            fit = _ln_fit(fit_pts)
+        except OverflowError:
+            fit = None
         if fit is not None:
             fit_fn = lambda t: _ln_value(fit, t)
             ror_fn = lambda t: _ln_ror(fit, t)
+    if mode in ('x1', 'x2', 'x3', 'x4', 'ln') \
+            and fit_fn is not None and fit_pts:
+        # HUNT-866 (round 104): bracket poly and ln
+        # fits to the fit window samples, the spline,
+        # ghost and plan rule. With the fit start
+        # after the analysis start the polynomial
+        # extrapolated over the earlier analysis
+        # samples and the summary scored the
+        # extrapolation (RMSE 45.8, a fitted RoR of
+        # 207.8 F/min at the analysis start) while
+        # the drawn column clamped to the axis top:
+        # drawn and scored disagreed. Outside the
+        # fit window the fit now reads None, scoring
+        # and drawing only the overlap, and the
+        # summary names the scored span.
+        _flo = fit_pts[0][0]
+        _fhi = fit_pts[-1][0]
+        _raw_fit = fit_fn
+        _raw_ror = ror_fn
+        fit_fn = lambda t: (_raw_fit(t)
+                            if _flo <= t <= _fhi
+                            else None)
+        ror_fn = lambda t: (_raw_ror(t)
+                            if _flo <= t <= _fhi
+                            else None)
+    elif mode == 'spline':
+        # HUNT-754: penalized cubic B-spline over
+        # the fit window; value and RoR read None
+        # outside it, so the overlap gate below
+        # scores only what the fit saw.
+        try:
+            fit = _spline_fit(fit_pts,
+                              spline_points or None)
+        except OverflowError:
+            fit = None
+        if fit is not None:
+            spline_knots = len(fit[1])
+            fit_fn = lambda t: _spline_value(fit, t)
+            ror_fn = lambda t: _spline_ror(fit, t)
+    elif mode == 'plan':
+        # HUNT-755: fit to the target plan curve,
+        # bracketed to the plan span: outside it
+        # the plan holds its end temps on screen,
+        # and scoring that flat extension would
+        # grade the roast against a curve nobody
+        # planned. HUNT-764 (round 97): the scored
+        # curve is the DRAWN plan, the 30 s grid
+        # chord core._plan_drawn_at the deviation
+        # tile and the drawn line read (HUNT-633),
+        # not the exact PCHIP. On a kinked designer
+        # plan a roast exactly on the drawn line
+        # read RMSE up to 22.2 F and max 124.6 F
+        # against the exact curve while the tile
+        # read 0. The RoR analogue is the drawn
+        # RoR line, the grid chord of the plan
+        # derivative samples (core._plan_drawn_ror_at).
+        # HUNT-765: the summary names which plan
+        # graded the roast, the batch's own saved
+        # snapshot or the standing plan.
+        _plan_pts = _plan_fit_points(plan_points)
+        if _plan_pts is None:
+            return _ret({'summary': 'No target plan '
+                    'points to fit against. Stage a '
+                    'plan in Settings Targets first.',
+                    'rows': _ror_segments(rr, _ms, _md),
+                    'fit': [], 'interval': interval})
+        label = 'plan (%s)' % plan_source \
+            if plan_source in ('batch', 'standing') \
+            else 'plan'
+        fit_fn = lambda t: (
+            core._plan_drawn_at(_plan_pts, t)
+            if _plan_pts[0][0] <= t <= _plan_pts[-1][0]
+            else None)
+        ror_fn = lambda t: (
+            core._plan_drawn_ror_at(_plan_pts, t)
+            if _plan_pts[0][0] <= t <= _plan_pts[-1][0]
+            else None)
     elif mode == 'ghost':
         if not ghost_points:
-            return {'summary': 'No ghost staged. Use '
+            return _ret({'summary': 'No ghost staged. Use '
                     'Use as Ghost on a batch first.',
-                    'rows': _ror_segments(rr),
-                    'fit': [], 'interval': interval}
-        fit_fn = lambda t: core.interp_at(
-            ghost_points, t)
-        ror_fn = lambda t: core.interp_at(
-            [(t2, r) for t2, r in (ghost_rors or [])
-             if r is not None], t)
+                    'rows': _ror_segments(rr, _ms, _md),
+                    'fit': [], 'interval': interval})
+        # HUNT-616: the filtered ghost RoR list
+        # builds once, not per sample inside the
+        # lambda (the old shape was quadratic).
+        # HUNT-768: ghost rows take the same
+        # _metric_num door as the viewed curve.
+        def _ghost_rows(rows, band=False):
+            out = []
+            for row in rows or []:
+                if not isinstance(row, (list, tuple)) \
+                        or len(row) < 2:
+                    continue
+                if _metric_num(row[0]) \
+                        and _metric_num(row[1]) \
+                        and (not band
+                             or _bt_reading(row[1])):
+                    out.append((float(row[0]),
+                                float(row[1])))
+            # HUNT-883: duplicate ghost times
+            # collapse last-wins, the shared rule,
+            # so segment RMSE reads the ghost the
+            # decode and plotter read.
+            return core.dedupe_pairs(out)
+        _ghost_pts = _ghost_rows(ghost_points,
+                                 band=True)
+        _ghost_ror_pairs = _ghost_rows(ghost_rors)
+        # HUNT-658 (round 87): the bracket honesty
+        # rule. A ghost missing its middle paired
+        # every viewed sample across the hole on
+        # interpolated values and scored RMSE over
+        # the full interval; samples inside a ghost
+        # gap over 120 s do not pair now, the
+        # compare and delta strip rule.
+        fit_fn = lambda t: core.interp_covered(
+            _ghost_pts, t)
+        ror_fn = lambda t: core.interp_covered(
+            _ghost_ror_pairs, t)
+        if ghost_label:
+            label = 'ghost %s' % ghost_label
+    if mode == 'ror':
+        # HUNT-777 (round 98): RoR-target fit,
+        # Artisan polyfit on the delta axis
+        # (onDeltaAxis): a least squares polynomial
+        # fit to the RoR series itself over the fit
+        # window, scored on RoR and drawn on the
+        # RoR axis through the fitRor column. The
+        # BT fit column stays empty in this mode;
+        # grading a RoR curve with BT RMSE would
+        # mix units.
+        _rr_fit = _rows(rors, _fit_interval[0], end)
+        if len(_rr_fit) < 20 or _rr_fit[-1][0] \
+                - _rr_fit[0][0] < 0.5 * (
+                    end - _fit_interval[0]):
+            return _ret({'summary': 'RoR x%d fit '
+                    'needs at least 20 RoR samples '
+                    'covering half of %s-%s.'
+                    % (ror_degree,
+                       _mmss(_fit_interval[0]),
+                       _mmss(end)),
+                    'rows': _ror_segments(rr, _ms, _md),
+                    'fit': [], 'interval': interval})
+        # HUNT-795 (round 99): huge foreign RoR
+        # values printed RMSE nan and drew nan
+        # pairs as flat zero, and alternating
+        # huge values raised OverflowError out of
+        # the summary. Non-finite pairs or stats
+        # are a fit that did not converge, the
+        # same refusal a singular fit gets.
+        # HUNT-810 (round 100): the fit trains on
+        # the fit window (HUNT-793) but scores the
+        # analysis interval, the BT modes' shape.
+        # Scoring the fit window printed RMSE over
+        # pre-interval samples under an interval
+        # headline (41.0 F/min of pure pre-interval
+        # error, n counting them) and drew fitRor
+        # before the interval. The scored subset
+        # carries the BT overlap floor: 20 samples
+        # spanning half the interval.
+        if len(rr) < 20 or rr[-1][0] - rr[0][0] \
+                < 0.5 * (end - start):
+            return _ret({'summary': 'RoR x%d fit '
+                    'overlaps only n=%d RoR samples '
+                    'over %s-%s; need at least 20 '
+                    'covering half of %s-%s.'
+                    % (ror_degree, len(rr),
+                       _mmss(rr[0][0]) if rr else '--',
+                       _mmss(rr[-1][0]) if rr else '--',
+                       _mmss(start), _mmss(end)),
+                    'rows': _ror_segments(rr, _ms, _md),
+                    'fit': [], 'interval': interval})
+        # HUNT-866: the RoR fit brackets to its fit
+        # window the same way; scoring and drawing
+        # read only analysis samples inside it.
+        rr = [(t, v) for t, v in rr
+              if _rr_fit[0][0] <= t <= _rr_fit[-1][0]]
+        if len(rr) < 20 or rr[-1][0] - rr[0][0] \
+                < 0.5 * (end - start):
+            return _ret({'summary': 'RoR x%d fit '
+                    'overlaps only n=%d RoR samples '
+                    'over %s-%s; need at least 20 '
+                    'covering half of %s-%s.'
+                    % (ror_degree, len(rr),
+                       _mmss(rr[0][0]) if rr else '--',
+                       _mmss(rr[-1][0]) if rr else '--',
+                       _mmss(start), _mmss(end)),
+                    'rows': _ror_segments(
+                        _rows(rors), _ms, _md),
+                    'fit': [], 'interval': interval})
+        try:
+            _rfit = _poly_fit(_rr_fit, ror_degree)
+            if _rfit is None:
+                raise ValueError('no fit')
+            _pairs = [(t, _poly_value(_rfit, t))
+                      for t, _v in rr]
+            _se = sum((v - fv) ** 2 for (_t, v),
+                      (_t2, fv) in zip(rr, _pairs))
+            _mean = sum(v for _t, v in rr) \
+                / len(rr)
+            _ss = sum((v - _mean) ** 2
+                      for _t, v in rr)
+            _rmse = math.sqrt(_se / len(rr))
+            _r2 = (1.0 - _se / _ss) if _ss > 0 else (
+                1.0 if _rmse < 1e-9 else None)
+            if not core._finite(_rmse) or (
+                    _r2 is not None
+                    and not core._finite(_r2)) or \
+                    not all(core._finite(fv)
+                            for _t, fv in _pairs):
+                raise ValueError('non-finite fit')
+        except (OverflowError, ValueError):
+            return _ret({'summary': 'RoR x%d fit '
+                    'did not converge on this '
+                    'curve.' % ror_degree,
+                    'rows': _ror_segments(rr, _ms, _md),
+                    'fit': [], 'interval': interval})
+        _summary = ('RoR x%d %s-%s: RMSE RoR %.1f '
+                    'F/min, R2 %s, n=%d' % (
+                        ror_degree,
+                        _mmss(start), _mmss(end),
+                        0.0 if _rmse == 0 else _rmse,
+                        ('%.3f' % (0.0 if _r2 == 0
+                                   else _r2))
+                        if _r2 is not None else '--',
+                        len(rr)))
+        _summary += _suffix(rr[0][0], rr[-1][0])
+        _summary += _gap_note(
+            [t for t, _v in rr], 'RoR')
+        return _ret({'summary': _summary,
+                'rows': _ror_segments(rr, _ms, _md),
+                'fit': [], 'fitRor': _pairs,
+                'interval': interval,
+                'rmseBt': None, 'rmseRor': _rmse,
+                'r2': _r2, 'fcDelta': None,
+                'meanDev': None, 'maxDev': None,
+                'maxDevSigned': None,
+                'knots': None})
     if fit_fn is None:
-        return {'summary': '%s fit did not converge '
+        return _ret({'summary': '%s fit did not converge '
                 'on this curve.' % label,
-                'rows': _ror_segments(rr), 'fit': [],
-                'interval': interval}
+                'rows': _ror_segments(rr, _ms, _md), 'fit': [],
+                'interval': interval})
     pairs = []
+    paired = []
     se_bt = 0.0
     n_bt = 0
-    mean_bt = sum(v for _t, v in pts) / len(pts)
-    ss_tot = sum((v - mean_bt) ** 2 for _t, v in pts)
+    dev_sum = 0.0
+    dev_max = 0.0
+    dev_extreme = 0.0
     for t, v in pts:
         fv = fit_fn(t)
         if fv is None or not core._finite(fv):
             continue
+        if abs(v - fv) > 1e150:
+            # HUNT-795: squaring this residual
+            # overflows; no honest RMSE prints.
+            return _ret({'summary': '%s fit did '
+                    'not converge on this curve.'
+                    % label,
+                    'rows': _ror_segments(rr, _ms, _md),
+                    'fit': [], 'interval': interval})
         pairs.append((t, fv))
+        paired.append((t, v))
         se_bt += (v - fv) ** 2
+        # HUNT-754/755: signed deviation stats for
+        # the spline residual and the plan deviation
+        # (actual minus fit); RMSE alone hides a
+        # curve that runs hot the whole segment.
+        dev_sum += v - fv
+        if abs(v - fv) > dev_max:
+            dev_max = abs(v - fv)
+            dev_extreme = v - fv
         n_bt += 1
     if not n_bt:
-        return {'summary': '%s fit has no overlap '
+        return _ret({'summary': '%s fit has no overlap '
                 'with this curve.' % label,
-                'rows': _ror_segments(rr), 'fit': [],
-                'interval': interval}
+                'rows': _ror_segments(rr, _ms, _md), 'fit': [],
+                'interval': interval})
+    # HUNT-615: the overlapped subset must itself
+    # cover: at least 20 paired samples spanning
+    # half the interval. A ghost overlapping only
+    # the first minute reported full interval
+    # numbers off that sliver.
+    if n_bt < 20 or paired[-1][0] - paired[0][0] \
+            < 0.5 * (end - start):
+        return _ret({'summary': '%s overlaps only n=%d '
+                'samples over %s-%s; need at least '
+                '20 covering half of %s-%s.'
+                % (label, n_bt, _mmss(paired[0][0]),
+                   _mmss(paired[-1][0]),
+                   _mmss(start), _mmss(end)),
+                'rows': _ror_segments(rr, _ms, _md), 'fit': [],
+                'interval': interval})
     rmse_bt = math.sqrt(se_bt / n_bt)
-    r2 = 1.0 - se_bt / ss_tot if ss_tot > 0 else 0.0
+    # HUNT-615: R2 over the overlapped subset only,
+    # the same samples the RMSE read. HUNT-624: a
+    # flat subset (ss_tot 0) with a perfect fit is
+    # R2 1.000; with any error R2 is undefined and
+    # reads as the dash, not a fabricated 0.000.
+    mean_bt = sum(v for _t, v in paired) / len(paired)
+    ss_tot = sum((v - mean_bt) ** 2
+                 for _t, v in paired)
+    if ss_tot > 0:
+        r2 = 1.0 - se_bt / ss_tot
+    elif rmse_bt < 1e-9:
+        # A polynomial fit to a flat curve leaves
+        # floating point dust, not error.
+        r2 = 1.0
+    else:
+        r2 = None
     se_ror = 0.0
     n_ror = 0
+    ror_paired_t = []
+    # HUNT-801 (round 100): ghost RoR deviation
+    # extremes plus mean absolute RoR delta, Artisan
+    # curveSimilarity2 ror_max_delta and
+    # ror_min_delta (actual minus background) with
+    # the mean absolute beside them. Same paired
+    # samples and same 20 sample floor as the RoR
+    # RMSE figure, so the three numbers grade the
+    # same overlap the RMSE does.
+    ror_deltas = []
     for t, r in rr:
         fv = ror_fn(t) if ror_fn else None
         if fv is None or not core._finite(fv):
             continue
+        if abs(r - fv) > 1e150:
+            # HUNT-795: the RoR figure dashes
+            # rather than overflowing; BT stands.
+            n_ror = 0
+            se_ror = 0.0
+            ror_deltas = []
+            ror_paired_t = []
+            break
         se_ror += (r - fv) ** 2
         n_ror += 1
-    rmse_ror = math.sqrt(se_ror / n_ror) if n_ror else None
+        ror_paired_t.append(t)
+        ror_deltas.append(r - fv)
+    # HUNT-695 (round 89): the RoR figure carries
+    # its own 20 paired sample minimum, the
+    # compare_pairwise_rmse rule. One paired ghost
+    # RoR second printed RoR 0.0 beside a BT RMSE
+    # over 40 samples, same authority, n counting
+    # BT only. Below the floor it reads the dash.
+    rmse_ror = math.sqrt(se_ror / n_ror) \
+        if n_ror >= 20 else None
+    if rmse_ror is not None \
+            and not core._finite(rmse_ror):
+        rmse_ror = None
+    # HUNT-795: non-finite headline stats (a mean
+    # that overflowed to inf, an R2 of nan) are a
+    # fit that did not converge, never a printed
+    # nan beside a drawn line.
+    if not core._finite(rmse_bt) or (
+            r2 is not None and not core._finite(r2)):
+        return _ret({'summary': '%s fit did not '
+                'converge on this curve.' % label,
+                'rows': _ror_segments(rr, _ms, _md),
+                'fit': [], 'interval': interval})
     events = _dict_or(doc.get('events'))
     fc = events.get('fcStart')
     fc_delta = None
-    if isinstance(fc, dict) and core._finite(fc.get('t')):
-        actual = core.interp_at(rr, float(fc['t']))
+    if isinstance(fc, dict) and _metric_num(fc.get('t')):
+        # HUNT-675: covered, the bracket rule.
+        actual = core.interp_covered(rr, float(fc['t']))
         fitted = ror_fn(float(fc['t'])) if ror_fn else None
-        if actual is not None and fitted is not None:
+        if actual is not None and fitted is not None \
+                and core._finite(fitted) \
+                and core._finite(actual):
             fc_delta = fitted - actual
+            # HUNT-885 (round 105): magnitude guard,
+            # the HUNT-795 RoR RMSE shape. Junk
+            # stored RoR (1e308) printed a 309 digit
+            # FC delta beside a dashed RoR figure;
+            # past any plausible RoR delta it reads
+            # as no figure.
+            if not core._finite(fc_delta) \
+                    or abs(fc_delta) > 1000000.0:
+                fc_delta = None
+    # HUNT-624: the FC figure is a delta (fitted
+    # minus actual) and now says so; -0.0 and -0.000
+    # normalize away.
+    if fc_delta is not None:
+        # HUNT-665: rounds to zero reads 0.0.
+        fc_delta = core.nz(fc_delta, 1)
     summary = ('%s %s-%s: RMSE BT %.1f F, RoR %s, '
-               'R2 %.3f%s' % (
+               'R2 %s, n=%d%s' % (
                    label, _mmss(start), _mmss(end),
-                   rmse_bt,
-                   ('%.1f' % rmse_ror)
+                   0.0 if rmse_bt == 0 else rmse_bt,
+                   ('%.1f' % (0.0 if rmse_ror == 0
+                              else rmse_ror))
                    if rmse_ror is not None else '--',
-                   r2,
-                   (', RoR at FC %+.1f' % fc_delta)
+                   ('%.3f' % (0.0 if r2 == 0 else r2))
+                   if r2 is not None else '--',
+                   n_bt,
+                   (', RoR at FC delta %+.1f'
+                    % fc_delta)
                    if fc_delta is not None else ''))
-    return {'summary': summary,
-            'rows': _ror_segments(rr), 'fit': pairs,
+    # HUNT-754/755: the new modes name their
+    # deviation stats; the older summaries stay
+    # byte identical.
+    mean_dev = dev_sum / n_bt
+    if mode == 'spline':
+        # HUNT-766 (round 97): no spline mean dev.
+        # The B-spline basis is a partition of
+        # unity and the roughness penalty
+        # annihilates constants, so the residual
+        # mean over the fit samples is identically
+        # zero; the printed +0.0 was a dead metric
+        # that looked like information. Plan mean
+        # dev stays, it can move. HUNT-771: the
+        # count is control points, not knots (the
+        # knot vector holds more values), and the
+        # extreme prints signed, so a curve running
+        # below the fit never reads as a plus.
+        summary += (', %d control points, '
+                    'max dev %+.1f F'
+                    % (spline_knots,
+                       core.nz(dev_extreme, 1)))
+    elif mode == 'plan':
+        summary += (', mean dev %+.1f F, '
+                    'max dev %+.1f F'
+                    % (core.nz(mean_dev, 1),
+                       core.nz(dev_extreme, 1)))
+    # HUNT-801: the ghost summary names its RoR
+    # deviation spread; below the paired floor the
+    # RoR figure already dashes and no spread
+    # prints beside it.
+    ror_delta_mean_abs = None
+    ror_delta_min = None
+    ror_delta_max = None
+    if mode == 'ghost' and rmse_ror is not None \
+            and ror_deltas \
+            and all(abs(d) <= 1000000.0
+                    for d in ror_deltas):
+        ror_delta_mean_abs = sum(
+            abs(d) for d in ror_deltas) / len(ror_deltas)
+        ror_delta_min = min(ror_deltas)
+        ror_delta_max = max(ror_deltas)
+        if core._finite(ror_delta_mean_abs):
+            summary += (', RoR delta mean abs %.1f, '
+                        'min %+.1f, max %+.1f F/min'
+                        % (core.nz(ror_delta_mean_abs, 1),
+                           core.nz(ror_delta_min, 1),
+                           core.nz(ror_delta_max, 1)))
+        else:
+            ror_delta_mean_abs = None
+            ror_delta_min = None
+            ror_delta_max = None
+    # HUNT-785 (round 98): when the paired
+    # samples span less than the named interval
+    # (a short plan or ghost, a late spline),
+    # the summary names the scored span too;
+    # the interval alone claimed coverage the
+    # numbers never read. HUNT-710/711/720/728:
+    # non-default choices, substitutions and
+    # unavailable anchors name themselves. The
+    # shared _suffix carries all of it for every
+    # mode now (HUNT-794).
+    summary += _suffix(paired[0][0], paired[-1][0])
+    # HUNT-824: paired coverage names itself when
+    # it is not the full interval the headline
+    # claims: a BT paired hole over the bracket
+    # rule, and a RoR figure whose paired samples
+    # span less than the BT paired span or carry
+    # their own hole (a 20 sample RoR burst plus
+    # one late sample printed a full-interval RoR
+    # RMSE and spread with n counting BT pairs).
+    # Full-coverage summaries stay byte identical.
+    summary += _gap_note(
+        [t for t, _v in paired], 'BT')
+    if rmse_ror is not None and ror_paired_t:
+        _ror_gap = _gap_note(ror_paired_t, 'RoR')
+        if _ror_gap or ror_paired_t[0] \
+                > paired[0][0] + 1 \
+                or ror_paired_t[-1] \
+                < paired[-1][0] - 1:
+            summary += (', RoR n=%d over %s-%s'
+                        % (n_ror,
+                           _mmss(ror_paired_t[0]),
+                           _mmss(ror_paired_t[-1])))
+            summary += _ror_gap
+    return _ret({'summary': summary,
+            'rows': _ror_segments(rr, _ms, _md), 'fit': pairs,
             'interval': interval,
             'rmseBt': rmse_bt, 'rmseRor': rmse_ror,
-            'r2': r2, 'fcDelta': fc_delta}
+            'r2': r2, 'fcDelta': fc_delta,
+            'meanDev': mean_dev, 'maxDev': dev_max,
+            'maxDevSigned': dev_extreme,
+            'rorDeltaMeanAbs': ror_delta_mean_abs,
+            'rorDeltaMin': ror_delta_min,
+            'rorDeltaMax': ror_delta_max,
+            'knots': spline_knots,
+            'startChoice': start_choice,
+            'fitStartChoice': fit_start_choice,
+            'merge': merge})
 
 
 def _detail_doc_points():
@@ -8689,49 +12197,187 @@ def _detail_doc_points():
     return doc, points, rors
 
 
-def segment_fit_select(self, mode):
+def seg_button_classes(mode, value=None):
+    """HUNT-683 (round 88): binding transform for
+    the segment mode buttons, filled while the
+    button's mode is the staged segMode so the
+    selected analysis reads at a glance, the
+    DevZoomButton pattern. Existing classes
+    only; geometry never moves."""
+    if value == mode:
+        return 'roast-btn roast-btn-sm roast-btn-blue'
+    return 'roast-btn roast-btn-sm roast-btn-ghost'
+
+
+def segment_fit_select(self, mode=None,
+                       start_choice=None, merge=None,
+                       fit_start_choice=None,
+                       ror_degree=None,
+                       spline_points=None):
     """BatchDetail segment fit buttons (HUNT-607):
     recompute in the chosen mode, publish the
     summary and segment rows to view props, and
     rewrite the DetailDS fit column."""
+    # HUNT-710/711: each button row changes one
+    # choice and keeps the other two, read from the
+    # session props. Junk staged values normalize
+    # inside segment_analysis.
+    _c0 = self.view.custom
+    if mode is None:
+        mode = getattr(_c0, 'segMode', 'x2') or 'x2'
+    if start_choice is None:
+        start_choice = getattr(
+            _c0, 'segStart', 'dry') or 'dry'
+    if merge is None:
+        merge = getattr(_c0, 'segMerge', 'std') or 'std'
+    if fit_start_choice is None:
+        fit_start_choice = getattr(
+            _c0, 'segFitStart', 'dry') or 'dry'
+    # HUNT-845/846: the degree and spline count
+    # stage the same way; 0 spline points is the
+    # Auto choice, so no or-default may eat it.
+    # Junk staged values normalize inside
+    # segment_analysis and write back healed.
+    if ror_degree is None:
+        ror_degree = getattr(_c0, 'segRorDeg', 2)
+    if spline_points is None:
+        spline_points = getattr(
+            _c0, 'segSplinePts', 0)
     doc, points, rors = _detail_doc_points()
+    # HUNT-619: truncate at Drop before the RoR
+    # series the segment reads (the cooling tail
+    # smoothed backward into the interval end).
+    _interval = _segment_interval(
+        doc, points, start_choice)
+    if _interval is not None:
+        points = [p for p in points
+                  if p[0] <= _interval[1]]
+        rors = core.compute_ror_series(
+            points, core.ror_params(), offline=True)
     ghost = core.background_points()
-    ghost_rors = core.compute_ror_series(
-        ghost, core.ror_params(), offline=True) \
-        if ghost else []
+    # HUNT-616: the ghost RoR series computes only
+    # in ghost mode; every other button press paid
+    # for it and threw it away.
+    ghost_rors = []
+    ghost_label = None
+    if mode == 'ghost' and ghost:
+        _bg_drop = system.tag.readBlocking(
+            [core.BACKGROUND_DROP_TAG])[0].value
+        if core._finite(_bg_drop) \
+                and float(_bg_drop) >= 0:
+            # HUNT-619: ghost cooling tail too.
+            ghost = [p for p in ghost
+                     if p[0] <= float(_bg_drop)]
+        ghost_rors = core.compute_ror_series(
+            ghost, core.ror_params(), offline=True)
+        _label = system.tag.readBlocking(
+            [BACKGROUND_LABEL])[0].value or ''
+        if isinstance(_label, basestring) and _label:
+            ghost_label = _label
+            _current = _batch_number_or_none(
+                doc.get('batchNumber'))
+            # HUNT-826: delimiter match, the delete
+            # path rule; a bare prefix read ghost
+            # batch 10420 as the same batch as the
+            # viewed 1042.
+            if _current is not None and (
+                    _label == 'Batch %d' % _current
+                    or _label.startswith(
+                        'Batch %d - ' % _current)):
+                ghost_label += ' (same batch)'
+    # HUNT-755: the target plan stages only in
+    # plan mode, the ghost RoR rule; a faulted
+    # plan read is no plan, not a crash.
+    # HUNT-765 (round 97): the batch's own saved
+    # target.points snapshot grades first when it
+    # is present and designer-valid, because that
+    # is the plan the roast was run against; the
+    # standing plan is the fallback, and the
+    # summary names the source either way. An old
+    # or imported batch was silently graded
+    # against today's plan, unreproducible after
+    # any plan edit.
+    plan_points = None
+    plan_source = None
+    if mode == 'plan':
+        _snap = core.strict_plan_points(
+            _dict_or(doc.get('target')).get('points'))
+        if _snap and core.validate_target_plan(
+                _snap) is None:
+            plan_points = _snap
+            plan_source = 'batch'
+        else:
+            try:
+                plan_points = core.target_plan_points()
+                plan_source = 'standing'
+            except:
+                plan_points = None
     result = segment_analysis(
-        doc, points, rors, mode, ghost, ghost_rors)
+        doc, points, rors, mode, ghost, ghost_rors,
+        ghost_label, start_choice, merge,
+        fit_start_choice, plan_points, plan_source,
+        ror_degree, spline_points)
     c = self.view.custom
-    c.segMode = mode
+    # HUNT-767: the normalized mode writes back,
+    # so a junk staged segMode self-heals and a
+    # mode button highlights again.
+    c.segMode = result['mode']
+    c.segStart = result['startChoice']
+    c.segFitStart = result['fitStartChoice']
+    c.segMerge = result['merge']
+    c.segRorDeg = result['rorDegree']
+    c.segSplinePts = result['splinePoints']
     c.segSummary = result['summary']
     c.segDs = system.dataset.toDataSet(
         ['start', 'dur', 'max', 'swing', 'abc'],
         result['rows'])
-    _write_detail_fit(result['fit'])
+    _write_detail_fit(result['fit'],
+                      result.get('fitRor'))
     return result
 
 
-def _write_detail_fit(pairs):
+def _write_detail_fit(pairs, ror_pairs=None):
+    # HUNT-777: both fit columns rewrite together,
+    # so switching from a BT fit to the RoR fit
+    # (or back) never leaves the other mode's line
+    # standing under the new summary.
     ds = system.tag.readBlocking([DETAIL_DS])[0].value
     if ds is None:
         return
     cols = list(ds.columnNames)
+    for _col in DETAIL_COLS[3:]:
+        if _col not in cols:
+            cols = cols + [_col]
     placed = {}
     for t, v in pairs or []:
-        placed[core.grid_bucket(t)] = v
+        # HUNT-795: a non-finite fit value is a
+        # gap, never a drawn nan.
+        placed[core.grid_bucket(t)] = v \
+            if core._finite(v) else None
+    placed_ror = {}
+    for t, v in ror_pairs or []:
+        # HUNT-795: a negative Fit RoR value draws
+        # null, not the flat 0.0 chart_ror clamps
+        # to; the summary scored the true negative
+        # values, and the plan RoR column already
+        # chose null over flat zero (HUNT-699).
+        placed_ror[core.grid_bucket(t)] = \
+            core.chart_ror(v, core.ROR_CHART_MAX_F) \
+            if core._finite(v) and float(v) >= 0 \
+            else None
     rows = []
     for r in range(ds.rowCount):
-        row = [ds.getValueAt(r, col) for col in cols]
+        row = [ds.getValueAt(r, col)
+               if col in ds.columnNames else None
+               for col in cols]
         sec = ds.getValueAt(r, 't_sec')
-        fit = placed.get(int(sec)) if sec is not None \
-            else None
-        if 'fit' in cols:
-            row[cols.index('fit')] = fit
-        else:
-            row.append(fit)
+        key = int(sec) if sec is not None else None
+        row[cols.index('fit')] = placed.get(key) \
+            if key is not None else None
+        row[cols.index('fitRor')] = \
+            placed_ror.get(key) \
+            if key is not None else None
         rows.append(row)
-    if 'fit' not in cols:
-        cols = cols + ['fit']
     system.tag.writeBlocking(
         [DETAIL_DS],
         [system.dataset.toDataSet(cols, rows)])
@@ -8740,34 +12386,83 @@ def _write_detail_fit(pairs):
 def closest_prior_batch(doc, points, rors):
     """HUNT-610: same bean prior batch nearest by
     BT plus RoR RMSE over the segment interval,
-    at most 8 candidates. Returns (number, rmse)
-    or (None, None)."""
+    at most 8 comparable candidates. Returns
+    (number, rmse, n_paired) or (None, None, 0).
+    HUNT-614 (round 83): candidates are prior
+    batches only, the 8 most recent priors. The
+    SelectAll order is roast_start descending, so
+    prior means after the viewed batch in that
+    order; the old scan took the 8 most recent
+    same bean batches overall, which for an old
+    batch named a future roast as its closest
+    prior and spent the candidate budget on
+    batches that could not be priors at all.
+    tried counts only comparable candidates: a
+    candidate that fails the coverage gate below
+    does not consume the budget."""
     import math
     bean = _text(doc.get('beanName')) or _text(
         _dict_or(doc.get('metadata')).get('BeanName'))
     key = core.bean_identity_key(bean)
     interval = _segment_interval(doc, points)
     if not key or interval is None:
-        return (None, None)
+        return (None, None, 0)
     start, end = interval
     mine = [(t, v) for t, v in points
-            if start <= t <= end]
-    my_ror = [(t, r) for t, r in rors
-              if start <= t <= end and r is not None]
-    if len(mine) < 20:
-        return (None, None)
+            if start <= t <= end
+            and core._finite(t) and core._finite(v)]
+    mine.sort(key=lambda p: p[0])
+    if len(mine) < 20 or mine[-1][0] - mine[0][0] \
+            < 0.5 * (end - start):
+        return (None, None, 0)
+    # HUNT-619: my RoR recomputes from points
+    # truncated at Drop, so a caller handing the
+    # full cooling tail cannot smooth it backward
+    # into the interval.
+    _roast = [p for p in points
+              if core._finite(p[0]) and p[0] <= end]
+    _roast.sort(key=lambda p: p[0])
+    my_rors = core.compute_ror_series(
+        _roast, core.ror_params(), offline=True)
+    my_ror = [(t, r) for t, r in my_rors
+              if start <= t <= end and r is not None
+              and core._finite(r)]
     current = _batch_number_or_none(
         doc.get('batchNumber'))
     ds = _run(NQ_SELECT_ALL)
     suffix = ' (short record)'
-    best = (None, None)
+    # HUNT-614: locate the viewed batch in the
+    # roast_start descending order; only rows after
+    # it are priors. A viewed batch missing from
+    # the list falls back to batch number order.
+    viewed_row = None
+    if current is not None:
+        for r in range(ds.rowCount):
+            try:
+                if int(ds.getValueAt(
+                        r, 'batch_number')) == current:
+                    viewed_row = r
+                    break
+            except Exception:
+                continue
+    best = (None, None, 0)
     tried = 0
     for r in range(ds.rowCount):
         if tried >= 8:
             break
-        number = ds.getValueAt(r, 'batch_number')
-        if current is not None and int(number) == current:
+        if viewed_row is not None and r <= viewed_row:
             continue
+        number = ds.getValueAt(r, 'batch_number')
+        try:
+            number_i = int(number)
+        except Exception:
+            continue
+        if current is not None:
+            if number_i == current:
+                continue
+            if viewed_row is None \
+                    and number_i > current:
+                continue
         name = ds.getValueAt(r, 'bean_name')
         if not isinstance(name, basestring):
             continue
@@ -8792,35 +12487,82 @@ def closest_prior_batch(doc, points, rors):
             and _text(cdoc.get('seedNote'))) else name
         if core.bean_identity_key(effective) != key:
             continue
-        tried += 1
         rows = _series_rows(number)
         cpts = [(float(x['t']), float(x['bt']))
                 for x in rows
-                if x['t'] is not None
+                if core._finite(x['t'])
                 and _bt_reading(x['bt'])]
+        cpts.sort(key=lambda p: p[0])
         if len(cpts) < 20:
             continue
+        # HUNT-619: candidate cooling tail truncates
+        # at its own Drop before its RoR computes.
+        _cev = _dict_or(cdoc.get('events')).get('drop')
+        _cdrop = _cev.get('t') if isinstance(
+            _cev, dict) else None
+        if core._finite(_cdrop) \
+                and float(_cdrop) >= 0:
+            cpts = [p for p in cpts
+                    if p[0] <= float(_cdrop)]
         crors = core.compute_ror_series(
             cpts, core.ror_params(), offline=True)
+        # HUNT-616: filtered candidate RoR list once,
+        # not per sample inside the loop.
+        cror_pairs = [(t2, r2) for t2, r2 in crors
+                      if r2 is not None
+                      and core._finite(r2)]
         se = 0.0
         n = 0
+        paired_t = []
         for t, v in mine:
-            cv = core.interp_at(cpts, t)
-            if cv is not None:
+            # HUNT-658: candidate samples bracket
+            # within 120 s or they do not pair; a
+            # gap candidate beat a dense one on
+            # fabricated middle samples.
+            cv = core.interp_covered(cpts, t)
+            if cv is not None and core._finite(cv):
                 se += (v - cv) ** 2
                 n += 1
+                paired_t.append(t)
+        # HUNT-615: coverage gate. A candidate
+        # overlapping only a burst of the interval
+        # is not comparable and does not consume
+        # the candidate budget.
+        if n < 20 or paired_t[-1] - paired_t[0] \
+                < 0.5 * (end - start):
+            continue
+        n_bt = n
+        se_ror = 0.0
+        n_ror = 0
         for t, rv in my_ror:
-            cv = core.interp_at(
-                [(t2, r2) for t2, r2 in crors
-                 if r2 is not None], t)
-            if cv is not None:
-                se += (rv - cv) ** 2
-                n += 1
+            cv = core.interp_covered(cror_pairs, t)
+            if cv is not None and core._finite(cv):
+                se_ror += (rv - cv) ** 2
+                n_ror += 1
         if not n:
             continue
-        rmse = math.sqrt(se / n)
+        # HUNT-727 (round 93 hunter): BT and RoR
+        # pooled over a shared count scored a
+        # candidate with missing RoR on BT alone, so
+        # unknown RoR read as zero error and scores
+        # were not the same metric across candidates.
+        # Every candidate now scores over the same
+        # denominator (BT pairs plus every expected
+        # RoR pair), with a 10 F/min squared penalty
+        # per unpaired RoR sample, the guidance
+        # missing-anchor penalty shape.
+        expected_ror = len(my_ror)
+        rmse = math.sqrt(
+            (se + se_ror
+             + 100.0 * max(0, expected_ror - n_ror))
+            / float(n_bt + expected_ror))
+        # HUNT-618: a NaN RMSE never wins or stands.
+        if not core._finite(rmse):
+            continue
+        tried += 1
         if best[1] is None or rmse < best[1]:
-            best = (int(number), rmse)
+            best = (number_i,
+                    0.0 if rmse == 0 else rmse, n_bt)
     return best
 
 
@@ -9023,7 +12765,8 @@ def roast_again_outcome_text(doc):
     parts = []
     total = doc.get('totalSec')
     drop_temp = doc.get('dropTempF')
-    if core._finite(total) and core._finite(drop_temp):
+    if core._finite(total) \
+            and core._live_bt(drop_temp) is not None:
         parts.append('dropped %.0f F at %s'
                      % (float(drop_temp), _mmss(total)))
     dry = phases.get('dryingSec')
@@ -9055,7 +12798,7 @@ def roast_again_outcome_text(doc):
             parts.append('Dry/Mai/Dev %s' % '/'.join(_cells))
     dtr = phases.get('dtrPct')
     if _fc_start_present(doc) and core._finite(dtr):
-        parts.append('DTR %.1f%%' % float(dtr))
+        parts.append('DTR %.1f%%' % core.nz(dtr, 1))
     loss = doc.get('weightLossPct')
     wout = meta.get('WeightOutG')
     # A positive stored loss is part of the gate, not
@@ -9071,7 +12814,7 @@ def roast_again_outcome_text(doc):
         parts.append('loss %.1f%%' % float(loss))
     auc = doc.get('auc')
     if core._finite(auc) and float(auc) > 0:
-        parts.append('AUC %.1f' % float(auc))
+        parts.append('AUC %.1f' % core.nz(auc, 1))
     # HUNT-442 (polish round 62): join with a unicode
     # separator. chr(183) in a byte string puts a raw
     # 0xB7 byte in the result, and core._toast_text
@@ -9081,6 +12824,292 @@ def roast_again_outcome_text(doc):
     # parts are ASCII formatted numbers, so the
     # unicode join is exact.
     return u' \u00b7 '.join(parts)
+
+
+def plan_from_actual_detail(points, doc):
+    """HUNT-667 (round 87) with the round 88
+    honesty pass: target plan points from a saved
+    batch's actual curve, plus what the staging
+    must say out loud. Returns a dict: points
+    [(sec, tempF)] ready for
+    core.validate_target_plan (empty when the
+    curve cannot honestly anchor a plan), dropped
+    [labels of recorded anchors that could not
+    land], dry and fc (the genuine phase anchors
+    that landed, or None), shape (True when the
+    middles are curve shape points, not phase
+    anchors). Pure.
+
+    Anchors are the roast's own events (charge,
+    Dry End, FC Start, Drop) at their recorded
+    temps, falling back to the curve at that
+    second when an event temp is missing or junk
+    and real samples bracket it within 120 s (the
+    HUNT-658 rule; no fabricated anchor across a
+    hole).
+
+    HUNT-671: a Dry End or FC anchor outside the
+    roast (after Drop, at Drop, out of order)
+    drops by name; it never kills the whole plan.
+    HUNT-672: a junk numeric temp (0, the app's
+    own absent sentinel, negative, under 50, over
+    500) falls back to the curve exactly like a
+    missing, string or bool temp.
+    HUNT-673: the charge anchor never fabricates
+    from a late or pre-charge first sample. Points
+    filter to t >= 0 strictly, and a missing
+    charge temp reads the curve covered at 0, or
+    the first sample inside the 60 s start window
+    (the Roast Again start rule), else the plan
+    refuses. A charge event time that is not 0
+    is not a charge anchor time (HUNT-671): its
+    temp is not trusted at second 0 and the curve
+    read decides.
+    HUNT-674: shape points land at the quarters
+    (three middles, five points total), never as
+    a four point plan whose middles
+    set_target_plan would sync into the Dry End
+    and FC scalars as if they were phase targets.
+    When exactly two shape points land, the one
+    nearest the middle stands alone (three
+    points), for the same reason."""
+    doc = _dict_or(doc)
+    events = _dict_or(doc.get('events'))
+    pts = sorted(
+        (float(t), float(v)) for t, v in points
+        if not isinstance(t, bool)
+        and not isinstance(v, bool)
+        and not isinstance(t, basestring)
+        and not isinstance(v, basestring)
+        and core._finite(t) and core._finite(v)
+        and float(t) >= 0.0
+        and 0.0 < float(v) <= 700.0)
+    dropped = []
+
+    def _ev(key):
+        e = events.get(key)
+        if not isinstance(e, dict):
+            return (None, None, False)
+        t = e.get('t')
+        temp = e.get('tempF')
+        present = t is not None or temp is not None
+        t = float(t) if (
+            not isinstance(t, bool)
+            and not isinstance(t, basestring)
+            and core._finite(t)) else None
+        temp = float(temp) if (
+            not isinstance(temp, bool)
+            and not isinstance(temp, basestring)
+            and core._finite(temp)) else None
+        return (t, temp, present)
+
+    def _anchor(t, temp):
+        if t is None or t < 0 or t > 7200:
+            return None
+        # HUNT-672: out of band numeric temps are
+        # absent temps; the curve decides.
+        if temp is None or temp < 50.0 or temp > 500.0:
+            temp = core.interp_covered(pts, t)
+        if temp is None or temp < 50.0 \
+                or temp > 500.0:
+            return None
+        return (float(int(round(t))), float(temp))
+
+    charge_t, charge_temp, _cp = _ev('charge')
+    if charge_t is not None and charge_t != 0:
+        # HUNT-671: a charge stamp away from second
+        # 0 names no charge anchor; its temp does
+        # not move to second 0 either.
+        dropped.append('Charge time')
+        charge_temp = None
+    first = _anchor(0, charge_temp)
+    if first is None and pts and pts[0][0] <= 60.0:
+        # HUNT-673: first sample inside the start
+        # window, when the covered read at 0 has no
+        # bracket (the curve starts a few seconds
+        # in). A first sample past 60 s fabricates
+        # nothing: the plan refuses below.
+        first = _anchor(0, pts[0][1])
+    if first is None:
+        return {'points': [], 'dropped': dropped,
+                'dry': None, 'fc': None, 'shape': False}
+    drop_t, drop_temp, _dp = _ev('drop')
+    last = _anchor(drop_t, drop_temp)
+    if last is None or last[0] <= 0:
+        return {'points': [], 'dropped': dropped,
+                'dry': None, 'fc': None, 'shape': False}
+    anchors = [first]
+    landed = {}
+    # HUNT-730 (round 93 hunter): Dry End at or
+    # after FC Start is incoherent; processed first
+    # it landed and FC dropped, staging a post-FC
+    # stamp into the Dry End scalars. Prefer FC,
+    # drop Dry End by name.
+    _dry_t, _dry_temp, _dry_present = _ev('dryEnd')
+    _fc_t, _fc_temp, _fc_present = _ev('fcStart')
+    _skip_dry = (_dry_t is not None
+                 and _fc_t is not None
+                 and _dry_t >= _fc_t)
+    if _skip_dry and _dry_present:
+        dropped.append('Dry End')
+    for key, label in (('dryEnd', 'Dry End'),
+                       ('fcStart', 'FC Start')):
+        if key == 'dryEnd' and _skip_dry:
+            continue
+        t, temp, present = _ev(key)
+        a = _anchor(t, temp)
+        if a is not None and anchors[-1][0] < a[0] \
+                and a[0] < last[0]:
+            anchors.append(a)
+            landed[key] = a
+        elif present:
+            # HUNT-671: recorded but unusable or
+            # out of order; named, never fatal.
+            dropped.append(label)
+    shape = False
+    if len(anchors) == 1:
+        shape_pts = []
+        for frac in (0.25, 0.5, 0.75):
+            a = _anchor(last[0] * frac, None)
+            if a is not None and a[0] > 0 \
+                    and a[0] < last[0] \
+                    and all(a[0] != p[0]
+                            for p in shape_pts):
+                shape_pts.append(a)
+        if len(shape_pts) == 2:
+            # HUNT-674: two shape middles would
+            # make a four point plan and masquerade
+            # as Dry End and FC in the scalars.
+            mid = last[0] / 2.0
+            shape_pts = [min(
+                shape_pts,
+                key=lambda p: abs(p[0] - mid))]
+        if shape_pts:
+            shape = True
+            anchors.extend(shape_pts)
+    anchors.append(last)
+    if len(anchors) < 2:
+        return {'points': [], 'dropped': dropped,
+                'dry': None, 'fc': None, 'shape': False}
+    return {'points': anchors, 'dropped': dropped,
+            'dry': landed.get('dryEnd'),
+            'fc': landed.get('fcStart'),
+            'shape': shape}
+
+
+def plan_from_actual_points(points, doc):
+    """The plan points alone, the HUNT-667 shape;
+    plan_from_actual_detail carries the dropped
+    anchor names and phase anchor identity the
+    staging toast and scalars need."""
+    return plan_from_actual_detail(points, doc)['points']
+
+
+def plan_from_curve(self):
+    """BatchDetail Plan from Curve button
+    (HUNT-667): stage the viewed batch's actual
+    curve as the workspace target plan for the
+    next roast. Refuses while a roast is live,
+    the Roast Again rule: a second session
+    retargeting the corridor mid-roast is never
+    the intent. The plan writes through
+    core.set_target_plan, so scalars, corridor
+    and deviation follow at once; the toast names
+    the source and point count."""
+    number = _selected_batch_number(self)
+    if number <= 0:
+        core.show_toast(
+            self,
+            'Select a batch first, then Plan from '
+            'Curve.', 'info')
+        return
+    state = core.read_members(['State'])['State']
+    if state not in ('Idle', 'Complete'):
+        core.show_toast(
+            self,
+            'A roast is in progress. Finish or reset '
+            'it before staging a new plan.',
+            'warning')
+        return
+    try:
+        batch = get_batch(number)
+        rows = _series_rows(number)
+    except:
+        # Bare except (HUNT-431): a faulted read
+        # throws a Java throwable.
+        core.show_toast(
+            self,
+            'The database did not answer. Try again.',
+            'error')
+        return
+    if batch is None:
+        core.show_toast(
+            self, 'Batch %d no longer exists.' % number,
+            'error')
+        return
+    points = [(x['t'], x['bt']) for x in rows
+              if x['t'] is not None
+              and _bt_reading(x['bt'])]
+    detail = plan_from_actual_detail(
+        points, batch.get('document'))
+    pts = detail['points']
+    if not pts:
+        core.show_toast(
+            self,
+            'Batch %d has no curve that can anchor '
+            'a plan.' % number, 'warning')
+        return
+    err = core.set_target_plan(pts)
+    if err:
+        core.show_toast(self, err, 'warning')
+        return
+    # HUNT-674 (round 88): genuine phase anchors
+    # land in their scalars at any point count,
+    # so the suggestion thresholds and the saved
+    # document agree with the plan points. Shape
+    # points never land there (the plan is never
+    # four points then, so set_target_plan did
+    # not sync them either) and the standing
+    # thresholds stay untouched.
+    _scalar_pairs = []
+    if detail['dry'] is not None:
+        _scalar_pairs += [
+            ('TargetDryEndSec', int(detail['dry'][0])),
+            ('TargetDryEndTempF', detail['dry'][1])]
+    if detail['fc'] is not None:
+        _scalar_pairs += [
+            ('TargetFCSec', int(detail['fc'][0])),
+            ('TargetFCTempF', detail['fc'][1])]
+    if _scalar_pairs:
+        core.write_members(_scalar_pairs)
+    # HUNT-678 (round 88): a live Roast Again
+    # staging from a different batch no longer
+    # describes this workspace once the plan is
+    # replaced; its Source outcome and staged
+    # Fan and Heat clear with it. The same batch
+    # staging stays coherent and stands.
+    try:
+        _ra_source = system.tag.readBlocking(
+            [core.ROAST_AGAIN_SOURCE_TAG])[0].value
+    except:
+        _ra_source = None
+    if _ra_source and int(_ra_source) != number:
+        core.clear_roast_again_outcome(
+            reset_levels=True)
+    # HUNT-671: dropped anchors are named, and
+    # shape points say what they are.
+    _msg = ('Target plan set from batch %d curve '
+            '(%d points' % (number, len(pts)))
+    if detail['shape']:
+        _msg += ', shape points, no Dry End or FC anchor'
+    _msg += ').'
+    if detail['dropped']:
+        _msg += (' Dropped %s anchor%s outside the '
+                 'roast.' % (
+                     ' and '.join(detail['dropped']),
+                     's' if len(detail['dropped']) > 1
+                     else ''))
+    core.show_toast(self, _msg, 'success')
 
 
 def roast_again(self):
@@ -9290,17 +13319,62 @@ def roast_again(self):
                     != int(float(v)):
                 continue
             pairs.append((member, float(v)))
+        # HUNT-662 (round 87): strict points parse;
+        # a bool, string or extra element point
+        # costs the points plan, never coerces.
+        pts = core.strict_plan_points(
+            target.get('points')) or []
+        _pts_ok = bool(pts) and \
+            core.validate_target_plan(pts) is None
+        # HUNT-634 (polish round 85): the legacy set
+        # validates jointly against the merged
+        # workspace values, like target_scalar_submit
+        # and backup restore. A partial foreign target
+        # (only dryEndSec 600 over a workspace FC at
+        # 510) wrote a decreasing time legacy plan and
+        # the corridor teleported about 90 F in a
+        # second. An invalid merged set writes no
+        # legacy scalars at all; the points path below
+        # or the workspace plan stands instead.
+        # HUNT-659 (round 87): a partial legacy set
+        # that happened to merge validly wrote a
+        # silent hybrid plan, part source and part
+        # previous workspace, driving the corridor
+        # and projection. Without valid points, only
+        # the complete legacy set writes; a partial
+        # set writes nothing and the workspace plan
+        # stands. With valid points the scalars are
+        # suggestion thresholds beside the plan, so
+        # a jointly valid partial set still lands.
+        if pairs and not _pts_ok \
+                and len(pairs) < len(legacy):
+            pairs = []
         if pairs:
-            core.write_members(pairs)
-        pts = []
-        raw_pts = target.get('points')
-        if isinstance(raw_pts, list):
-            try:
-                pts = [(float(p[0]), float(p[1]))
-                       for p in raw_pts]
-            except Exception:
-                pts = []
-        if pts and core.validate_target_plan(pts) is None:
+            _cur = core.read_members(
+                [m for m, _k in legacy])
+            _merged = dict(
+                (m, _cur[m]) for m, _k in legacy)
+            for _m, _v in pairs:
+                _merged[_m] = _v
+            _secs = [_merged['TargetDryEndSec'],
+                     _merged['TargetFCSec'],
+                     _merged['TargetDropSec']]
+            _temps = [_merged['TargetChargeTempF'],
+                      _merged['TargetDryEndTempF'],
+                      _merged['TargetFCTempF'],
+                      _merged['TargetDropTempF']]
+            _joint_ok = all(
+                core._finite(_v) for _v in _secs + _temps) \
+                and 0 < float(_secs[0]) \
+                < float(_secs[1]) < float(_secs[2]) \
+                <= 7200 \
+                and all(50.0 <= float(_v) <= 500.0
+                        for _v in _temps)
+            if _joint_ok:
+                core.write_members(pairs)
+            else:
+                pairs = []
+        if _pts_ok:
             core.set_target_plan(pts)
             _target_applied = True
         elif pairs:
@@ -9340,10 +13414,57 @@ def roast_again(self):
     # has a stored curve; a curveless source clears any
     # stale ghost instead, then lands on the Roast page
     # the way New Roast does.
+    # HUNT-626 (polish round 84): Roast Again stages
+    # the source roast's starting Fan and Heat, read
+    # from its earliest stored sample, so the repeat
+    # starts where the original started instead of the
+    # 5 and 5 reset defaults. Levels outside 1 to 9 or
+    # absent (seeded and imported curves carry nulls)
+    # leave the defaults standing, and the toast only
+    # claims levels that actually landed.
+    _start_levels = None
     try:
-        has_curve = _run(
+        _series_ds = _run(
             NQ_SERIES_SELECT,
-            {'batch_number': number}).rowCount > 0
+            {'batch_number': number})
+        has_curve = _series_ds.rowCount > 0
+        # HUNT-636 (polish round 85): each level reads
+        # independently from the earliest sample that
+        # carries it inside the first minute. The old
+        # all or nothing earliest row discarded a
+        # valid Heat when Fan was null (and playback
+        # never prompts for the first known Fan, so
+        # nothing told the user), and an unbounded
+        # earliest sample staged mid roast levels as
+        # the start on a sparse imported curve.
+        _found = {}
+        _rows = []
+        for _r in range(_series_ds.rowCount):
+            _t = _series_ds.getValueAt(_r, 't_offset_sec')
+            if _t is None or not core._finite(_t):
+                continue
+            # HUNT-664 (round 87): at or after
+            # charge only. Pre-charge rows (foreign
+            # data today) staged the preheat levels
+            # as the start and beat the charge row.
+            if 0.0 <= float(_t) <= 60.0:
+                _rows.append((float(_t), _r))
+        _rows.sort()
+        for _t, _r in _rows:
+            for _key, _col in (('fan', 'fan_level'),
+                               ('heat', 'heat_level')):
+                if _key in _found:
+                    continue
+                _v = _series_ds.getValueAt(_r, _col)
+                if isinstance(_v, (int, float)) \
+                        and not isinstance(_v, bool) \
+                        and core._finite(_v) \
+                        and 1 <= int(_v) <= 9 \
+                        and float(_v) == int(_v):
+                    _found[_key] = int(_v)
+        if _found:
+            _start_levels = (_found.get('fan'),
+                             _found.get('heat'))
     except:
         # HUNT-431 (polish round 61): bare except; a
         # faulted series read throws a Java throwable
@@ -9353,21 +13474,41 @@ def roast_again(self):
         # fault reads as no curve: the ghost clears and
         # the flow completes.
         has_curve = False
+        _start_levels = None
+    if _start_levels is not None:
+        _lvl_pairs = []
+        if _start_levels[0] is not None:
+            _lvl_pairs.append(
+                ('FanLevel', _start_levels[0]))
+        if _start_levels[1] is not None:
+            _lvl_pairs.append(
+                ('HeatLevel', _start_levels[1]))
+        core.write_members(_lvl_pairs)
+        core.sim_apply_rate()
     if has_curve:
         set_background(self)
     else:
         core.clear_background()
         system.perspective.navigate(page='/')
+    _levels_note = ''
+    if _start_levels is not None:
+        _bits = []
+        if _start_levels[0] is not None:
+            _bits.append('Fan %d' % _start_levels[0])
+        if _start_levels[1] is not None:
+            _bits.append('Heat %d' % _start_levels[1])
+        _levels_note = ' %s to start.' % ', '.join(_bits)
     if outcome:
         core.show_toast(
             self,
             'Batch %d templated on batch %d. Last time: '
-            '%s.' % (nxt, number, outcome), 'success')
+            '%s.%s' % (nxt, number, outcome,
+                       _levels_note), 'success')
     else:
         core.show_toast(
             self,
-            'Batch %d templated on batch %d.' % (nxt, number),
-            'success')
+            'Batch %d templated on batch %d.%s'
+            % (nxt, number, _levels_note), 'success')
 
 
 # ---------------------------------------------------------------- seed
@@ -9533,13 +13674,19 @@ def _fmt_num(v, places=2):
     # marker, the summary's finite rule; string
     # numerics still coerce, so a clean batch's
     # export is byte-identical.
-    if v is None:
+    if v is None or isinstance(v, bool):
         return ''
     try:
         f = float(v)
     except Exception:
         return ''
     if f != f or f in (float('inf'), float('-inf')):
+        return ''
+    # HUNT-860: a magnitude no print field here
+    # can honestly carry (a 1e308 weight, AUC
+    # or RoR) reads missing instead of flooding
+    # the export at full width.
+    if abs(f) > 10000000.0:
         return ''
     return ('%.' + str(places) + 'f') % f
 
@@ -9625,7 +13772,9 @@ def build_csv_text(batch_number):
         # HUNT-243: the Batch entry reads through
         # _scalar_or like Total sec; the raw document
         # member printed a container as its repr.
-        ('Batch', _scalar_or(doc.get('batchNumber'))),
+        # HUNT-860: the row number, not a bool or
+        # container document member.
+        ('Batch', batch['batchNumber']),
         ('Bean', _text(doc.get('beanName'))),
         ('Origin', _text(meta.get('Origin'))),
         ('Roast start', _text(doc.get('roastStart'))),
@@ -9634,12 +13783,35 @@ def build_csv_text(batch_number):
         # HUNT-376 (polish round 53): whole degrees, the
         # format every other surface prints for a drop
         # temp (415 F); the header carried 415.0.
-        ('Drop temp F', _fmt_num(doc.get('dropTempF'), 0)),
-        ('Total sec', _scalar_or(doc.get('totalSec'))),
-        ('Charge weight g', _fmt_num(meta.get('ChargeWeightG'), 1)),
-        ('Weight out g', _fmt_num(meta.get('WeightOutG'), 1)),
-        ('Weight loss pct', _fmt_num(doc.get('weightLossPct'), 1)),
-        ('AUC', _fmt_num(doc.get('auc'), 1)),
+        ('Drop temp F', _fmt_num(
+            doc.get('dropTempF')
+            if core._live_bt(doc.get('dropTempF'))
+            is not None else None, 0)),
+        ('Total sec', _fmt_num(
+            doc.get('totalSec')
+            if _metric_num(doc.get('totalSec'))
+            and 0 <= float(doc['totalSec']) <= 7200
+            else None, 0)),
+        ('Charge weight g', _fmt_num(
+            meta.get('ChargeWeightG')
+            if _metric_num(meta.get('ChargeWeightG'))
+            and 0 <= float(meta['ChargeWeightG'])
+            <= 100000 else None, 1)),
+        ('Weight out g', _fmt_num(
+            meta.get('WeightOutG')
+            if _metric_num(meta.get('WeightOutG'))
+            and 0 <= float(meta['WeightOutG'])
+            <= 100000 else None, 1)),
+        ('Weight loss pct', _fmt_num(
+            doc.get('weightLossPct')
+            if _metric_num(doc.get('weightLossPct'))
+            and 0 <= float(doc['weightLossPct'])
+            <= 100 else None, 1)),
+        ('AUC', _fmt_num(
+            doc.get('auc')
+            if _metric_num(doc.get('auc'))
+            and 0 <= float(doc['auc']) <= 100000
+            else None, 1)),
         ('Source', _text(doc.get('source'))),
     ]
     lines.append('# Roastery batch export')
@@ -9676,15 +13848,31 @@ def build_csv_text(batch_number):
         if row['bt'] is not None and not _bt_reading(row['bt']):
             continue
         t = row['t']
+        # HUNT-860: a series row whose second is
+        # bool, junk, negative or past the house
+        # cap is not a sample row; fan and heat
+        # print only as whole levels 0 to 9, and
+        # an absurd RoR reads missing through
+        # _fmt_num.
+        if not _metric_num(t) \
+                or not 0 <= float(t) <= 7200:
+            continue
         fan = row['fan']
         heat = row['heat']
+        def _level(v):
+            return ('%d' % int(float(v))) \
+                if _metric_num(v) \
+                and float(v) == int(float(v)) \
+                and 0 <= float(v) <= 9 else ''
         lines.append(','.join([
             _fmt_num(t, 1),
-            _mmss(t) if t is not None else '',
+            _mmss(t),
             _fmt_num(row['bt']),
-            _fmt_num(row['ror']),
-            (('%d' % int(fan)) if fan is not None else ''),
-            (('%d' % int(heat)) if heat is not None else '')]))
+            _fmt_num(row['ror']
+                     if _metric_num(row['ror'])
+                     and abs(float(row['ror']))
+                     <= 1000 else None),
+            _level(fan), _level(heat)]))
     return 'roastery-batch-%d.csv' % batch['batchNumber'], chr(10).join(lines) + chr(10)
 
 
@@ -9751,7 +13939,9 @@ def build_summary_html(batch_number):
     # bean temp and a phase analysis point, the sample
     # every other consumer treats as missing (HUNT-310).
     pts = [(float(r['t']), float(r['bt'])) for r in rows
-           if r['t'] is not None and _bt_reading(r['bt'])]
+           if _metric_num(r['t'])
+           and 0 <= float(r['t']) <= 7200
+           and _bt_reading(r['bt'])]
     seg_rows, tp_text, extra = _phase_analysis(doc, pts)
     lossd = _dict_or(doc.get('loss')) or loss_yield_density(meta)
     max_bt = max([bt for _t, bt in pts]) if pts else None
@@ -9824,20 +14014,22 @@ def build_summary_html(batch_number):
         # stage_detail uses, instead of raising in _mmss.
         ('Total time', _mmss(
             float(doc['totalSec'])
-            if core._finite(doc.get('totalSec')) else dur)),
-        ('Drop temp', ('%.0f F' % float(doc['dropTempF'])) if core._finite(doc.get('dropTempF')) else '--'),
-        ('Weight loss', ('%.1f%%' % float(doc['weightLossPct'])) if core._finite(doc.get('weightLossPct')) else '--'),
-        ('Dev ratio (DTR)', ('%.1f%%' % float(phases['dtrPct'])) if _fc_start_present(doc) and core._finite(phases.get('dtrPct')) else '--'),
+            if _metric_num(doc.get('totalSec'))
+            and 0 <= float(doc['totalSec']) <= 7200
+            else dur)),
+        ('Drop temp', ('%.0f F' % float(doc['dropTempF'])) if core._live_bt(doc.get('dropTempF')) is not None else '--'),
+        ('Weight loss', ('%.1f%%' % core.nz(doc['weightLossPct'], 1)) if _metric_num(doc.get('weightLossPct')) and 0 <= float(doc['weightLossPct']) <= 100 else '--'),
+        ('Dev ratio (DTR)', ('%.1f%%' % core.nz(phases['dtrPct'], 1)) if _fc_start_present(doc) and _metric_num(phases.get('dtrPct')) and 0 <= float(phases['dtrPct']) <= 100 else '--'),
         # HUNT-376 (polish round 53): AUC carries its
         # unit and one decimal here, the live Summary's
         # 'AUC (F min)' and the CSV header's one decimal;
         # this row printed a bare whole number, so the
         # same batch read 905 here and 905.4 in its own
         # export (and a small AUC read 1 against 1.2).
-        ('AUC (F min)', ('%.1f' % float(doc['auc'])) if core._finite(doc.get('auc')) else '--'),
+        ('AUC (F min)', ('%.1f' % core.nz(doc['auc'], 1)) if _metric_num(doc.get('auc')) and 0 <= float(doc['auc']) <= 100000 else '--'),
         ('Turning point', tp_text),
-        ('RoR at FC start', ('%.1f F/min' % extra['fcsRor']) if extra.get('fcsRor') is not None else '--'),
-        ('Total RoR (TP to drop)', ('%.1f F/min' % extra['totalRor']) if extra.get('totalRor') is not None else '--'),
+        ('RoR at FC start', ('%.1f F/min' % core.nz(extra['fcsRor'], 1)) if _metric_num(extra.get('fcsRor')) and abs(float(extra['fcsRor'])) <= 1000 else '--'),
+        ('Total RoR (TP to drop)', ('%.1f F/min' % core.nz(extra['totalRor'], 1)) if _metric_num(extra.get('totalRor')) and abs(float(extra['totalRor'])) <= 1000 else '--'),
         ('Source', _text(doc.get('source')) or '--'),
     ]
     for k, v in summary:
@@ -9857,10 +14049,12 @@ def build_summary_html(batch_number):
         for k in ('weightLossPct', 'defectsLossPct', 'totalLossPct',
                   'totalYieldPct', 'volumeGainPct', 'moistureLossPct',
                   'organicLossPct'):
-            if core._finite(lossd.get(k)):
-                out.append('<tr><td>%s</td><td>%.1f%%</td></tr>' % (e(loss_labels.get(k, k)), float(lossd[k])))
+            if _metric_num(lossd.get(k)) \
+                    and abs(float(lossd[k])) <= 1000:
+                out.append('<tr><td>%s</td><td>%.1f%%</td></tr>' % (e(loss_labels.get(k, k)), core.nz(lossd[k], 1)))
         for k in ('greenDensityGL', 'roastedDensityGL'):
-            if core._finite(lossd.get(k)):
+            if _metric_num(lossd.get(k)) \
+                    and 0 <= float(lossd[k]) <= 2000:
                 out.append('<tr><td>%s</td><td>%.0f g/L</td></tr>' % (e(loss_labels.get(k, k)), float(lossd[k])))
         out.append('</table>')
     out.append('<h2>Phase Analysis</h2><table>')
@@ -9879,37 +14073,40 @@ def build_summary_html(batch_number):
                      ('drop', 'Drop')):
         ev = events.get(key)
         # HUNT-519: HTML events table, same rule.
-        if isinstance(ev, dict) and not (
-                core._finite(ev.get('t'))
-                and float(ev['t']) < 0):
-            _tf = ev.get('tempF')
+        # HUNT-860: the stamp takes the metrics
+        # door (bool, sub-second non-charge and
+        # past-cap stamps read unstamped) and the
+        # temp the house band; a 5000 F event
+        # temp printed here while every other
+        # surface dashed it.
+        if isinstance(ev, dict) \
+                and _metric_num(ev.get('t')) \
+                and 0 <= float(ev['t']) <= 7200 \
+                and (key == 'charge'
+                     or float(ev['t']) >= 0.5):
+            _tf = core._live_bt(ev.get('tempF'))
             out.append('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (
                 e(lbl),
-                e(_mmss(ev.get('t')
-                        if core._finite(ev.get('t')) else None)),
-                # HUNT-262 (polish round 39): the same
-                # uncoerced % format as HUNT-261; a numeric
-                # string temp raised TypeError out of the
-                # HTML summary, the one export that died on
-                # the shape. Formats through float().
-                e(('%.0f F' % float(_tf))
-                  if core._finite(_tf) else '--')))
+                e(_mmss(ev.get('t'))),
+                e(('%.0f F' % _tf)
+                  if _tf is not None else '--')))
     _custom = events.get('custom')
     if isinstance(_custom, list):
         for c in _custom:
             if not isinstance(c, dict):
                 continue
             # HUNT-519: negative custom stamp, no row.
-            if core._finite(c.get('t')) \
-                    and float(c['t']) < 0:
+            # HUNT-860: the metrics door and house
+            # band, the standard events rule.
+            if not _metric_num(c.get('t')) \
+                    or not 0.5 <= float(c['t']) <= 7200:
                 continue
-            _tf = c.get('tempF')
+            _tf = core._live_bt(c.get('tempF'))
             out.append('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (
                 e(_text(c.get('name')) or 'Custom'),
-                e(_mmss(c.get('t')
-                        if core._finite(c.get('t')) else None)),
-                e(('%.0f F' % float(_tf))
-                  if core._finite(_tf) else '--')))
+                e(_mmss(c.get('t'))),
+                e(('%.0f F' % _tf)
+                  if _tf is not None else '--')))
     out.append('</table>')
     out.append('<h2>Metadata</h2><table>')
     for m in core.FORM_MEMBERS:
@@ -9928,6 +14125,14 @@ def build_summary_html(batch_number):
             if _mv:
                 out.append('<tr><td>%s</td><td>Yes</td></tr>'
                            % e(core.form_label(m)))
+        elif isinstance(_mv, bool) or (
+                isinstance(_mv, (int, long, float))
+                and (not _metric_num(_mv)
+                     or abs(float(_mv))
+                     > 10000000.0)):
+            # HUNT-860: bool and absurd magnitude
+            # metadata reads unrecorded here too.
+            continue
         else:
             out.append('<tr><td>%s</td><td>%s</td></tr>'
                        % (e(core.form_label(m)), e(_mv)))
@@ -10248,6 +14453,240 @@ def _series_rows_full(batch_number):
     return rows
 
 
+
+def _sanitize_backup_bundle(bundle):
+    """The app-written bundle sanitized to the
+    restore plan's rules (HUNT-861), the
+    HUNT-462 settings rule for the batch and
+    side table halves. Legacy rows the editors
+    now refuse (stock or a blend total past
+    the amount cap, a blend percent past 100,
+    a schedule target at or below 0, a drop
+    temp outside the band, a series fan or
+    heat outside 0 to 9 or a fractional or
+    negative second) rode raw into the file
+    and restore refused the app's own backup
+    whole. Values clamp or drop here, each
+    named in bundle['sanitizedNotes'] when it
+    happens, so a clean backup is byte
+    identical and a sanitized one says what
+    changed. A series BT stays unbanded (the
+    HUNT-455 round trip basis, HUNT-863): a
+    stored glitch or 0 sample restores as
+    stored and every consumer reads it
+    missing."""
+    notes = []
+    # HUNT-861: NULs and unpaired surrogates
+    # anywhere in the legacy document clean
+    # out, the settings text rule, instead of
+    # refusing the whole file at restore.
+    def _clean(v):
+        if isinstance(v, basestring):
+            cleaned = core._clean_backup_text(v)
+            if cleaned != v:
+                notes.append(
+                    'invalid characters removed '
+                    'from stored text')
+            return cleaned
+        if isinstance(v, dict):
+            return dict((k, _clean(val))
+                        for k, val in v.items())
+        if isinstance(v, list):
+            return [_clean(item) for item in v]
+        return v
+    bundle = _clean(bundle)
+    def _num(v):
+        if isinstance(v, bool) \
+                or not core._finite(v):
+            return None
+        return float(v)
+    def _clamp(v, lo, hi):
+        return min(max(v, lo), hi)
+    for entry in bundle.get('batches') or []:
+        if not isinstance(entry, dict):
+            continue
+        number = entry.get('batchNumber')
+        _doc0 = entry.get('document')
+        if not _text(entry.get('beanName')).strip():
+            entry['beanName'] = (
+                _text(_doc0.get('beanName'))
+                if isinstance(_doc0, dict) else '') \
+                or 'Unnamed batch'
+            notes.append(
+                'batch %s bean name restored as '
+                '%s' % (number, entry['beanName']))
+        for _field in ('roastStart', 'roastEnd'):
+            if _iso_shaped(entry.get(_field)) \
+                    and not _valid_backup_ts(
+                        entry.get(_field)):
+                entry[_field] = None
+                notes.append(
+                    'batch %s %s dropped'
+                    % (number, _field))
+        drop = entry.get('dropTempF')
+        if drop is not None and (
+                _num(drop) is None
+                or not _bt_reading(drop)):
+            entry['dropTempF'] = None
+            notes.append(
+                'batch %s drop temp outside the '
+                'readable band dropped' % number)
+        doc = entry.get('document')
+        if isinstance(doc, dict):
+            if 'alarms' in doc and (
+                    not isinstance(doc.get('alarms'),
+                                   list)
+                    or core._alarm_table_backup_refusal(
+                        doc.get('alarms'))):
+                doc.pop('alarms', None)
+                notes.append(
+                    'batch %s malformed stored '
+                    'alarms dropped' % number)
+            for _k in ('alarmStoreNote',
+                       'alarmSetLabel'):
+                if _k in doc and (
+                        not isinstance(doc.get(_k),
+                                       basestring)
+                        or len(doc.get(_k)) > 500):
+                    doc[_k] = _text(doc.get(_k))[:500]
+                    notes.append(
+                        'batch %s %s truncated'
+                        % (number, _k))
+        rows = []
+        dropped = 0
+        for row in entry.get('series') or []:
+            if not isinstance(row, dict):
+                dropped += 1
+                continue
+            t = _num(row.get('t'))
+            bt = _num(row.get('bt'))
+            if t is None or bt is None \
+                    or t != int(t) or t < 0 \
+                    or t > 2147483647:
+                dropped += 1
+                continue
+            clean = {'t': int(t), 'bt': bt}
+            if row.get('ror') is not None:
+                ror = _num(row.get('ror'))
+                if ror is None:
+                    dropped += 1
+                    continue
+                clean['ror'] = ror
+            bad = False
+            for k in ('fan', 'heat'):
+                if row.get(k) is not None:
+                    lv = _num(row.get(k))
+                    if lv is None:
+                        bad = True
+                        break
+                    clamped = int(_clamp(
+                        round(lv), 0, 9))
+                    if clamped != lv:
+                        notes.append(
+                            'batch %s series %s '
+                            'level clamped to 0 to 9'
+                            % (number, k))
+                    clean[k] = clamped
+            if bad:
+                dropped += 1
+                continue
+            if row.get('ts') not in (None, ''):
+                if _valid_backup_ts(row.get('ts')):
+                    clean['ts'] = row['ts']
+                else:
+                    notes.append(
+                        'batch %s series timestamp '
+                        'dropped' % number)
+            rows.append(clean)
+        if dropped:
+            notes.append(
+                'batch %s %d malformed series '
+                'row%s dropped'
+                % (number, dropped,
+                   '' if dropped == 1 else 's'))
+        entry['series'] = rows
+    stock = []
+    for row in bundle.get('beanStock') or []:
+        name = _text(row.get('beanName')) \
+            if isinstance(row, dict) else ''
+        grams = _num(row.get('stockG')) \
+            if isinstance(row, dict) else None
+        if not name.strip() or grams is None:
+            notes.append('a bean stock row with '
+                         'no name or amount dropped')
+            continue
+        clamped = _clamp(grams, 0.0,
+                         STOCK_BLEND_MAX_G)
+        if clamped != grams:
+            notes.append(
+                'stock for %s clamped to the '
+                'amount cap' % name)
+        stock.append({'beanName': name,
+                      'stockG': clamped})
+    bundle['beanStock'] = stock
+    blends = []
+    for row in bundle.get('blendRecipes') or []:
+        name = _text(row.get('recipe')) \
+            if isinstance(row, dict) else ''
+        if not name.strip():
+            notes.append('a blend recipe with no '
+                         'name dropped')
+            continue
+        item = {'recipe': name}
+        total = _num(row.get('total'))
+        clamped = _clamp(total or 0.0, 0.0,
+                         STOCK_BLEND_MAX_G)
+        if clamped != total:
+            notes.append(
+                'blend %s total clamped to the '
+                'amount cap' % name)
+        item['total'] = clamped
+        for i in (1, 2, 3):
+            item['name%d' % i] = _text(
+                row.get('name%d' % i))
+            pct = _num(row.get('pct%d' % i))
+            clamped = _clamp(pct or 0.0, 0.0, 100.0)
+            if clamped != pct:
+                notes.append(
+                    'blend %s percent %d clamped '
+                    'to 0 to 100' % (name, i))
+            item['pct%d' % i] = clamped
+        blends.append(item)
+    bundle['blendRecipes'] = blends
+    schedule = []
+    for row in bundle.get('roastSchedule') or []:
+        bean = _text(row.get('beanName')) \
+            if isinstance(row, dict) else ''
+        target = _num(row.get('targetG')) \
+            if isinstance(row, dict) else None
+        if not bean.strip() or target is None \
+                or target <= 0:
+            notes.append(
+                'a schedule row with no bean or '
+                'no positive target dropped')
+            continue
+        clamped = min(target, SCHEDULE_TARGET_MAX_G)
+        if clamped != target:
+            notes.append(
+                'schedule target for %s clamped '
+                'to the amount cap' % bean)
+        schedule.append({'beanName': bean,
+                         'targetG': clamped,
+                         'note': _text(row.get('note'))})
+    bundle['roastSchedule'] = schedule
+    if notes:
+        # One line per kind of change, first
+        # occurrence order, so a legacy table
+        # with many clamped rows names the
+        # change once.
+        seen = []
+        for note in notes:
+            if note not in seen:
+                seen.append(note)
+        bundle['sanitizedNotes'] = seen
+    return bundle
+
+
 def _backup_bundle():
     """The whole log as one bundle dict (see the HUNT-448
     header). Per-batch entries reuse build_json_text's
@@ -10270,7 +14709,7 @@ def _backup_bundle():
         entry['roastEnd'] = _ts_text(batch['roastEnd'])
         entry['series'] = _series_rows_full(n)
         entries.append(entry)
-    return {
+    bundle = {
         BACKUP_MARKER: BACKUP_VERSION,
         'exportedAt': _ts_text(system.date.now()),
         'batches': entries,
@@ -10287,6 +14726,10 @@ def _backup_bundle():
         # whole app state a fresh gateway needs, not
         # only the log.
         'settings': core.backup_settings()}
+    # HUNT-861: sanitize on write, the settings
+    # rule, so the file this app writes always
+    # restores.
+    return _sanitize_backup_bundle(bundle)
 
 
 def build_backup_text():
@@ -10348,7 +14791,14 @@ def _plan_backup(bundle):
     if BACKUP_MARKER not in bundle:
         raise ValueError('the file is not a Roastery backup '
                          '(no roasteryBackup marker).')
-    if bundle.get(BACKUP_MARKER) not in BACKUP_VERSIONS:
+    # HUNT-814 (round 100): the marker is a whole
+    # number in shape as well as value. True == 1
+    # planned a v2-shaped file as v1 and silently
+    # dropped every setting; 2.0 planned as v2.
+    _marker = bundle.get(BACKUP_MARKER)
+    if isinstance(_marker, bool) or not isinstance(
+            _marker, (int, long)) \
+            or _marker not in BACKUP_VERSIONS:
         raise ValueError('unsupported backup version %s; '
                          'this app reads versions 1 and 2.'
                          % bundle.get(BACKUP_MARKER))
@@ -10377,7 +14827,41 @@ def _plan_backup(bundle):
                          'restored.')
     plan = {'batches': [], 'stock': [], 'blends': [],
             'schedule': [], 'settings': None,
-            'settingsV1Ignored': False}
+            'settingsV1Ignored': False,
+            # HUNT-861: the writer's sanitized
+            # notes ride the plan so the restore
+            # message names what was clamped or
+            # dropped on write.
+            'sanitizedNotes': [
+                _text(n) for n in
+                bundle.get('sanitizedNotes') or []
+                if _text(n)][:20]
+            if isinstance(
+                bundle.get('sanitizedNotes'), list)
+            else []}
+    # HUNT-799 (round 99): the batch, series,
+    # stock, blend and schedule halves take the
+    # settings half's strictness. core._finite
+    # and the _stock_grams/_blend_num readers
+    # accept bools and numeric strings (tag and
+    # query shapes), so a foreign backup planned
+    # cleanly with t: true, bt: "212.5", fan: "5"
+    # and heat: 5.9 truncated to 5, values no app
+    # writer produces. A plan number is a real
+    # JSON number now, whole where the stored
+    # shape is whole (series seconds, Fan and
+    # Heat levels). The app writer emits exactly
+    # these shapes (int seconds and levels, float
+    # temps and grams), so legit backups restore
+    # unchanged; the series BT band stays
+    # unchecked (HUNT-455, a stored glitch sample
+    # must round trip).
+    def _real(v):
+        return isinstance(v, (int, long, float)) \
+            and not isinstance(v, bool) \
+            and core._finite(v)
+    def _real_num(v):
+        return float(v) if _real(v) else None
     # HUNT-461: version 2 settings validate in the plan,
     # through core's allowlist and editor clamps, before
     # any write; hostile settings refuse the whole
@@ -10385,12 +14869,10 @@ def _plan_backup(bundle):
     # restores exactly as it always has; HUNT-465: one
     # that does carry a settings member says so in the
     # result instead of dropping it silently.
-    if bundle.get(BACKUP_MARKER) == 2 \
-            and 'settings' in bundle:
+    if _marker == 2 and 'settings' in bundle:
         plan['settings'] = core.validate_backup_settings(
             bundle.get('settings'))
-    elif bundle.get(BACKUP_MARKER) == 1 \
-            and 'settings' in bundle:
+    elif _marker == 1 and 'settings' in bundle:
         plan['settingsV1Ignored'] = True
     for entry in bundle['batches']:
         if not isinstance(entry, dict):
@@ -10412,8 +14894,10 @@ def _plan_backup(bundle):
         rows = []
         for row in series:
             if not isinstance(row, dict) \
-                    or not core._finite(row.get('t')) \
-                    or not core._finite(row.get('bt')):
+                    or not _real(row.get('t')) \
+                    or not _real(row.get('bt')) \
+                    or float(row['t']) != int(
+                        float(row['t'])):
                 raise ValueError('batch %d in the backup '
                                  'has a malformed series '
                                  'row.' % number)
@@ -10451,12 +14935,23 @@ def _plan_backup(bundle):
                                  'row.' % number)
             clean = {'t': int(float(row['t'])),
                      'bt': float(row['bt'])}
-            if core._finite(row.get('ror')):
+            if row.get('ror') is not None:
+                if not _real(row.get('ror')):
+                    raise ValueError(
+                        'batch %d in the backup has '
+                        'a malformed series row.'
+                        % number)
                 clean['ror'] = float(row['ror'])
             for k in ('fan', 'heat'):
-                if core._finite(row.get(k)):
+                if row.get(k) is not None:
+                    if not _real(row.get(k)):
+                        raise ValueError(
+                            'batch %d in the backup has '
+                            'a malformed series row.'
+                            % number)
                     lv = float(row[k])
-                    if lv < 0 or lv > 9:
+                    if lv < 0 or lv > 9 \
+                            or lv != int(lv):
                         raise ValueError(
                             'batch %d in the backup has '
                             'a malformed series row.'
@@ -10496,9 +14991,13 @@ def _plan_backup(bundle):
         # HUNT-455: the drop temperature is a relational
         # column the Log cards print; a value outside
         # the readable band (HUNT-310) is one no save
-        # path can produce.
-        if core._finite(entry.get('dropTempF')) \
-                and not _bt_reading(entry.get('dropTempF')):
+        # path can produce. HUNT-799: present means
+        # a real number in band; true planned as a
+        # 1.0 F drop temp before.
+        if entry.get('dropTempF') is not None \
+                and (not _real(entry.get('dropTempF'))
+                     or not _bt_reading(
+                         entry.get('dropTempF'))):
             raise ValueError('batch %d in the backup has '
                              'a drop temperature outside '
                              'the readable band.' % number)
@@ -10517,6 +15016,29 @@ def _plan_backup(bundle):
                     'batch %d in the backup has a %s '
                     'that is not a real date and time.'
                     % (number, field))
+        # HUNT-800: a stored alarm table in the
+        # document validates whole at the plan, the
+        # settings alarm rules, so a foreign bundle
+        # cannot plant a table the load door would
+        # refuse or that a later backup could not
+        # carry. The app writer only stores valid
+        # snapshots, so its own backups restore.
+        if 'alarms' in doc:
+            _defs = doc.get('alarms')
+            if not isinstance(_defs, list) or \
+                    core._alarm_table_backup_refusal(
+                        _defs):
+                raise ValueError(
+                    'batch %d in the backup has '
+                    'malformed stored alarms.'
+                    % number)
+        for _k in ('alarmStoreNote', 'alarmSetLabel'):
+            if _k in doc and (
+                    not isinstance(doc.get(_k), basestring)
+                    or len(doc.get(_k)) > 500):
+                raise ValueError(
+                    'batch %d in the backup has a '
+                    'malformed alarm note.' % number)
         uuid = _text(_dict_or(_dict_or(
             doc.get('artisan')).get('identity')).get(
                 'roastUUID')) or None
@@ -10528,7 +15050,7 @@ def _plan_backup(bundle):
             'roastStart': _parse_ts(entry.get('roastStart')),
             'roastEnd': _parse_ts(entry.get('roastEnd')),
             'dropTempF': float(drop)
-            if core._finite(drop) else None,
+            if _real(drop) else None,
             'fingerprint': _backup_fingerprint(
                 bean, entry.get('roastStart'),
                 entry.get('roastEnd'))})
@@ -10537,12 +15059,16 @@ def _plan_backup(bundle):
             raise ValueError('a bean stock entry in the '
                              'backup is malformed.')
         name = _text(row.get('beanName'))
-        grams = _stock_grams(row.get('stockG'))
+        grams = _real_num(row.get('stockG'))
         # HUNT-455 (polish round 64): the stock editor's
         # range rule joins the plan (stock_editor_set
         # refuses grams below 0); a negative stock row
         # used to land verbatim and print on the Log.
-        if not name.strip() or grams is None or grams < 0:
+        # HUNT-842: the house amount cap joins
+        # the plan, the editor rule.
+        if not name.strip() or grams is None \
+                or grams < 0 \
+                or grams > STOCK_BLEND_MAX_G:
             raise ValueError('a bean stock entry in the '
                              'backup is malformed.')
         plan['stock'].append({'beanName': name,
@@ -10565,14 +15091,15 @@ def _plan_backup(bundle):
         # restored as a plausible 0 g / 0% recipe, and a
         # total of -200 with percents of -25 / 175 / 250
         # landed verbatim.
-        total = _blend_num(row.get('total'))
-        if total is None or total < 0:
+        total = _real_num(row.get('total'))
+        if total is None or total < 0 \
+                or total > STOCK_BLEND_MAX_G:
             raise ValueError('a blend recipe entry in '
                              'the backup is malformed.')
         item['total'] = total
         for i in (1, 2, 3):
             item['name%d' % i] = _text(row.get('name%d' % i))
-            p = _blend_num(row.get('pct%d' % i))
+            p = _real_num(row.get('pct%d' % i))
             if p is None or p < 0 or p > 100:
                 raise ValueError('a blend recipe entry '
                                  'in the backup is '
@@ -10584,7 +15111,7 @@ def _plan_backup(bundle):
             raise ValueError('a schedule entry in the '
                              'backup is malformed.')
         bean = _text(row.get('beanName'))
-        target = _stock_grams(row.get('targetG'))
+        target = _real_num(row.get('targetG'))
         # HUNT-455 (polish round 64): the schedule
         # editor's range joins the plan (schedule_editor_
         # add refuses a target at or below 0 and above
@@ -10949,6 +15476,24 @@ def restore_backup_text(text):
             counts['settingsApplied'] = \
                 core.apply_backup_settings(plan['settings'])
             settings_note = ' Settings restored.'
+            # HUNT-889 (round 105): restored plotter
+            # equations restage the detail chart and
+            # refresh open detail views, so plot
+            # columns and editor fields cannot stay
+            # stale behind the restored tag (pressing
+            # Plot in a stale editor overwrote the
+            # restored equations).
+            if any(m == 'PlotterEquationsJson'
+                   for m, _v in plan['settings']):
+                try:
+                    _sel = int(system.tag.readBlocking(
+                        [SELECTED_TAG])[0].value or 0)
+                    if _sel > 0:
+                        stage_detail(_sel)
+                except:
+                    pass
+                _send_all_sessions(
+                    DETAIL_REFRESH_MESSAGE)
     elif plan['settingsV1Ignored']:
         settings_note = (
             ' Settings in a version 1 backup file were '
@@ -10964,6 +15509,10 @@ def restore_backup_text(text):
            counts['stockKept'], counts['blendsAdded'],
            counts['blendsKept'], counts['scheduleAdded'],
            counts['scheduleKept']))
+    if plan.get('sanitizedNotes'):
+        settings_note += (
+            ' Sanitized on write: %s.'
+            % '; '.join(plan['sanitizedNotes']))
     return counts, message + settings_note
 
 
@@ -10993,8 +15542,17 @@ def backup_download(self):
             [system.date.now(), count])
     except:
         pass
+    _san = bundle.get('sanitizedNotes') or []
     core.show_toast(
-        self, 'Log backup downloaded: %d batches' % count,
+        self,
+        'Log backup downloaded: %d batches%s'
+        % (count,
+           ('; %d legacy value%s sanitized so '
+            'the file restores: %s'
+            % (len(_san),
+               '' if len(_san) == 1 else 's',
+               '; '.join(_san[:3])))
+           if _san else ''),
         'success')
 
 

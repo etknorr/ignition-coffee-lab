@@ -177,7 +177,7 @@ def static_checks():
     bd = src(BUILDER)
     for tag, text in (('batches', b), ('builder', bd)):
         check('HUNT-143: auc base falls back (%s)' % tag,
-              "points[0]['bt'] if points else 0.0" in text)
+              "base = _band(points[0]['bt'])" in text)  # HUNT-855
         check('HUNT-145: editor no-drop total rule (%s)'
               % tag, "total_v = doc['totalSec']" in text)
         check('HUNT-146: apply_form percent cap (%s)' % tag,
@@ -524,14 +524,14 @@ def live_checks():
     check('HUNT-146 live: editor percent cap',
           r['form'].get('MoisturePct') == 100.0
           and r['form'].get('AmbientHumidityPct') == 100.0
-          and r['form'].get('ChargeWeightG') == 0.0, r)
+          and r['form'].get('ChargeWeightG') == 1.0, r)
     check('HUNT-146 live: loss reads moisture clamped',
           r['loss'].get('moistureLossPct') == 90.0, r)
     check('HUNT-146 live: config clamp helper',
-          r['clamp_charge'] == 0.0
+          r['clamp_charge'] == 1.0
           and r['clamp_moist'] == 100.0
           and r['clamp_ambient'] == -20.0
-          and r['clamp_year'] == 0
+          and r['clamp_year'] == 1900
           and r['clamp_density'] == 800.0, r)
     r = run_snippet('hash', SNIPPET_HASH)
     exp_ctl = hashlib.sha256(json.dumps(

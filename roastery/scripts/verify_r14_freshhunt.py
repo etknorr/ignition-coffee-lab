@@ -312,10 +312,11 @@ def _phase_doc(begin, from_event, base_f=212.0):
 
 
 def _phase_ns():
-    cns = extract_fns(CORE, ['shares_100'])
+    cns = extract_fns(CORE, ['shares_100', '_finite'])
 
     class CoreStub(object):
         shares_100 = staticmethod(cns['shares_100'])
+        _finite = staticmethod(cns['_finite'])
 
         @staticmethod
         def compute_ror_series(points, params, offline=False):
@@ -327,7 +328,10 @@ def _phase_ns():
 
     return extract_fns(BATCHES, ['_phase_analysis',
                                  '_interp_pairs', '_auc_range',
-                                 '_mmss'],
+                                 '_mmss', '_doc_tp',
+                                 '_stored_tp', '_scan_tp',
+                                 '_dict_or', '_metric_num',
+                                 '_bt_reading', '_auc_base_resolved'],  # HUNT-863
                        extra={'core': CoreStub})
 
 

@@ -188,8 +188,9 @@ def static_checks():
         # exact guarded form.
         check('HUNT-193: compare event times coerce '
               'through core._finite (%s)' % tag,
-              'float(t) if core._finite(t)' in text
-              and 'and float(t) >= 0 else None' in text)
+              'float(t) if _metric_num(t)' in text
+              and 'and 0 <= float(t) <= 7200' in text
+              and 'HUNT-786' in text)
     for tag, text in (('stylesheet', css), ('builder', bd)):
         check('HUNT-194: HUD values are 15px across '
               'the whole HUD band (%s)' % tag,

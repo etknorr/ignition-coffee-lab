@@ -189,11 +189,11 @@ def static_checks():
         # of raising out of the export.
         check('HUNT-175: summary zero is a value (%s)'
               % tag,
-              "core._finite(doc.get('weightLossPct'))"
+              "_metric_num(doc.get('weightLossPct'))"  # HUNT-860
               in text
-              and "core._finite(doc.get('dropTempF'))"
+              and "core._live_bt(doc.get('dropTempF'))"
               in text
-              and "core._finite(doc.get('auc'))" in text)
+              and "_metric_num(doc.get('auc'))" in text)  # HUNT-860
     check('HUNT-178: builder PressCard sizes to content',
           "'316px'" not in bd and '"316px"' not in bd)
     view = json.loads(src(
@@ -600,8 +600,11 @@ def live_checks():
     # Round 53 (HUNT-376): the summary AUC row carries
     # its unit at one decimal now, so a real zero AUC
     # prints '0.0' under 'AUC (F min)'.
-    check('HUNT-175 live: summary prints 0 drop temp '
-          'and 0 AUC', '<td>Drop temp</td><td>0 F</td>'
+    # Round 102 (HUNT-837): a 0 drop temp is the
+    # dead probe sentinel and dashes in the summary.
+    check('HUNT-175 live: summary dashes sentinel '
+          'drop temp and prints 0 AUC',
+          '<td>Drop temp</td><td>--</td>'
           in r['html'] and '<td>AUC (F min)</td>'
           '<td>0.0</td>' in r['html'])
     r = run_snippet('custom', SNIPPET_CUSTOM)

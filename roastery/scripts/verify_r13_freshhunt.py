@@ -509,10 +509,11 @@ def static_phase_analysis_tp_tie():
     keeps the LATEST tied minimum. A flat bottom at 60 s and
     90 s reads the turning point at 01:30, and the Drying
     RoR is measured from that later point."""
-    cns = extract_fns(CORE, ['shares_100'])
+    cns = extract_fns(CORE, ['shares_100', '_finite'])
 
     class CoreStub(object):
         shares_100 = staticmethod(cns['shares_100'])
+        _finite = staticmethod(cns['_finite'])
 
         @staticmethod
         def compute_ror_series(points, params, offline=False):
@@ -524,7 +525,10 @@ def static_phase_analysis_tp_tie():
 
     ns = extract_fns(BATCHES, ['_phase_analysis',
                                '_interp_pairs', '_auc_range',
-                               '_mmss'],
+                               '_mmss', '_doc_tp',
+                               '_stored_tp', '_scan_tp',
+                               '_dict_or', '_metric_num',
+                               '_bt_reading', '_auc_base_resolved'],  # HUNT-863
                      extra={'core': CoreStub})
     fn = ns['_phase_analysis']
     doc = {'batchNumber': 1099, 'totalSec': 180,

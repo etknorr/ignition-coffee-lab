@@ -117,11 +117,11 @@ def axis_failures(base):
 
 def main():
     total, bad = axis_failures(REPO_VIEWS)
-    check('repo chart views carry 14 y axes', total == 14, total)
+    check('repo chart views carry 16 y axes', total == 16, total)
     check('repo y axes all vertical (title -90 gap 6, labels '
           '-90 gap 2)', not bad, bad)
     total, bad = axis_failures(GW_VIEWS)
-    check('gateway chart views carry 14 y axes', total == 14,
+    check('gateway chart views carry 16 y axes', total == 16,
           total)
     check('gateway y axes all vertical', not bad, bad)
 

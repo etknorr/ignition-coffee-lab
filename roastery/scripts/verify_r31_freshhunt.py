@@ -141,8 +141,8 @@ def static_checks():
     for tag, text in (('batches', b), ('builder', bd)):
         check('HUNT-214: phase AUC base falls back to the '
               'first sample (%s)' % tag,
-              "base = _fin(points[0][1])" in text
-              and 'HUNT-214' in text)
+              '_auc_base_resolved(' in text
+              and 'HUNT-855' in text)  # shared base
         check('HUNT-216: editor prefill guards the stored '
               'time with core._finite (%s)' % tag,
               '_mmss(_et)' in text and 'HUNT-216' in text)

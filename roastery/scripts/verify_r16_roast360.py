@@ -113,7 +113,7 @@ def axis_props():
                         and labels.get('rotation') == -90
                         and labels.get('gap') == 2):
                     bad.append(view)
-    check('gateway still carries 14 y axes', total == 14, total)
+    check('gateway still carries 16 y axes', total == 16, total)
     check('gateway y axes all vertical', not bad, bad)
 
 

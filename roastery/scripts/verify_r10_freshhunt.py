@@ -290,10 +290,11 @@ def static_cool_share():
     phase shares must be 26/37/37 and the Cool row share
     must read '--' (it used to read 5%, so the column
     summed to 105)."""
-    core_ns = extract_fns(CORE, ['shares_100'])
+    core_ns = extract_fns(CORE, ['shares_100', '_finite'])
 
     class CoreStub(object):
         shares_100 = staticmethod(core_ns['shares_100'])
+        _finite = staticmethod(core_ns['_finite'])
 
         @staticmethod
         def compute_ror_series(points, params, offline=False):
@@ -304,7 +305,11 @@ def static_cool_share():
             return {}
 
     ns = extract_fns(BATCHES, ['_phase_analysis', '_auc_range',
-                                '_interp_pairs', '_mmss'],
+                                '_interp_pairs', '_mmss',
+                                '_doc_tp', '_stored_tp',
+                                '_scan_tp', '_dict_or',
+                                '_metric_num', '_bt_reading',
+                                '_auc_base_resolved'],  # HUNT-863
                      extra={'core': CoreStub})
     doc = json.loads(P.psql(
         'SELECT data FROM batches WHERE batch_number = 1042'))

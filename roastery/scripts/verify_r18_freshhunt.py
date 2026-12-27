@@ -174,7 +174,7 @@ def static_checks():
               "v != v or v in (float('inf'), float('-inf'))"
               in text)
         check('HUNT-126: import event clamp (%s)' % tag,
-              't = max(0, int(round(float(timex[int(idx)]) - t0)))'
+              't = max(0, int(round(_elapsed)))'  # HUNT-854 cap above
               in text)
         check('HUNT-127: empty profile rejected (%s)' % tag,
               'it has no temperature samples.' in text)
@@ -423,8 +423,9 @@ def live_checks():
           and 'two hour roast' in r['err_time'], r)
     check('HUNT-129 live: a sane temp edit still applies',
           r['err_ok'] is None and r['ok_drop_temp'] == 435.0, r)
-    check('HUNT-129 live: negative form fields clamp to 0',
-          r['form_clamped'] == [0.0, 0.0, 0.0, 0], r)
+    check('HUNT-129 live: negative form fields clamp '
+          'to form floors (r104 HUNT-873)',
+          r['form_clamped'] == [1.0, 0.0, 0.0, 1900], r)
     check('HUNT-129 live: a sub-zero ambient is kept',
           r['form_ambient_kept'] == -12.5, r)
     check('HUNT-130 live: no out weight, no fabricated yield',

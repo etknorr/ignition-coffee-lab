@@ -431,7 +431,10 @@ def extract_checks():
     (caught by the r10 to r13 suites in the battery, not
     by the live gateway, which loads the whole module).
     The two functions now carry local _fin/_d coercions;
-    these checks hold the contract."""
+    these checks hold the contract. Round 99 HUNT-789
+    adds the shared _doc_tp read (with _stored_tp,
+    _scan_tp, _dict_or, _metric_num and core._finite)
+    to the sibling list."""
     import ast
     import math as _math
 
@@ -447,10 +450,11 @@ def extract_checks():
                              path, 'exec'), ns)
         return ns
 
-    core_ns = extract(CORE, ['shares_100'])
+    core_ns = extract(CORE, ['shares_100', '_finite'])
 
     class CoreStub(object):
         shares_100 = staticmethod(core_ns['shares_100'])
+        _finite = staticmethod(core_ns['_finite'])
 
         @staticmethod
         def compute_ror_series(points, params,
@@ -462,7 +466,10 @@ def extract_checks():
             return {}
 
     ns = extract(BATCHES, ['_phase_analysis', '_auc_range',
-                           '_interp_pairs', '_mmss'],
+                           '_interp_pairs', '_mmss',
+                           '_doc_tp', '_stored_tp',
+                           '_scan_tp', '_dict_or',
+                           '_metric_num', '_bt_reading', '_auc_base_resolved'],  # HUNT-863
                  extra={'core': CoreStub})
     doc = {'batchNumber': 9903, 'totalSec': 'abc',
            'events': {'charge': 123, 'custom': ['junk'],

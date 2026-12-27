@@ -292,12 +292,17 @@ def detail_geometry(pw, width, height, scheme, tag):
         check('%s: ThemeMode tag still System' % tag,
               P.tag(TM) == 'System', P.tag(TM))
         g = pg.evaluate(CALC_GEO_JS)
+        # HUNT-704 (round 90): calc rules tokenized,
+        # values unchanged (space-2b/3/2 = 10/12/8).
         check('%s: calc stylesheet rules serve 10/12/8px' % tag,
-              any('roast-calc-card' in r and 'gap: 10px' in r
+              any('roast-calc-card' in r
+                  and 'gap: var(--roast-space-2b)' in r
                   for r in g['rules'])
-              and any('roast-calc-row' in r and 'gap: 12px' in r
+              and any('roast-calc-row' in r
+                      and 'gap: var(--roast-space-3)' in r
                       for r in g['rules'])
-              and any('roast-calc-field' in r and 'gap: 8px' in r
+              and any('roast-calc-field' in r
+                      and 'gap: var(--roast-space-2)' in r
                       for r in g['rules']),
               g['rules'])
         check('%s: calc card computed gap is 10px' % tag,
@@ -414,10 +419,12 @@ def nomove_checks(pw):
     check('compare: align field still computes gap 8px',
           g.get('compareFieldGap') == '8px',
           g.get('compareFieldGap'))
-    check('compare: picker to picker box gaps still 0px '
-          '(deliberately left alone)',
+    # HUNT-704 (round 90): global gap restoration, the
+    # compare pickers now separate by the designed 12.
+    check('compare: picker to picker box gaps now 12px '
+          '(HUNT-704 global restoration)',
           len(dds) >= 4 and all(
-              dds[i + 1]['left'] - (dds[i]['left'] + dds[i]['w']) == 0
+              dds[i + 1]['left'] - (dds[i]['left'] + dds[i]['w']) == 12
               for i in range(3)),
           dds)
     pg.goto(BASE + '/', wait_until='domcontentloaded', timeout=60000)
@@ -426,15 +433,18 @@ def nomove_checks(pw):
     pg.wait_for_timeout(4000)
     g = pg.evaluate(NOMOVE_JS)
     st = g.get('steppers') or []
-    check('steppers: rows still exactly 160px, 58/44/58, 0px gaps',
+    # HUNT-707 (round 90): buttons 58 to 54 fund the
+    # restored 4px internal gaps, row still 160.
+    check('steppers: rows exactly 160px, 54/44/54, 4px gaps',
           len(st) >= 2 and all(
-              s['w'] == 160 and s['kids'] == [58, 44, 58]
-              and s['gaps'] == [0, 0] for s in st),
+              s['w'] == 160 and s['kids'] == [54, 44, 54]
+              and s['gaps'] == [4, 4] for s in st),
           st[:2])
     tiles = g.get('tiles') or []
-    check('tiles: value/unit box gaps still 0px (deliberately '
-          'left alone; glyphs clear)',
-          len(tiles) >= 2 and all(t['boxGap'] == 0 for t in tiles),
+    # HUNT-704 (round 90): tile value/unit gap restored
+    # to the designed 8.
+    check('tiles: value/unit box gaps now 8px (HUNT-704)',
+          len(tiles) >= 2 and all(t['boxGap'] == 8 for t in tiles),
           tiles[:4])
     ov = pg.evaluate(OVERFLOW_JS)
     check('roast: no horizontal overflow', ov['docW'] <= ov['vw'],

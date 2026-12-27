@@ -223,6 +223,102 @@ def main():
         # class selection pattern: the row exists only
         # while a Roast Again staging is live.
         ('MetaCard', 'Row7', 'props.style.classes'),
+        # Round 88 (HUNT-683): segment mode buttons select
+        # filled vs ghost class from the staged segMode,
+        # the same class selection pattern.
+        ('BatchDetail', 'SegLnButton',
+         'props.style.classes'),
+        ('BatchDetail', 'SegX2Button',
+         'props.style.classes'),
+        ('BatchDetail', 'SegX3Button',
+         'props.style.classes'),
+        ('BatchDetail', 'SegGhostButton',
+         'props.style.classes'),
+        # Round 96 (HUNT-754/755): spline and plan
+        # segment mode buttons, the same pattern.
+        ('BatchDetail', 'SegSplineButton',
+         'props.style.classes'),
+        ('BatchDetail', 'SegPlanButton',
+         'props.style.classes'),
+        # Round 98 (HUNT-775/777): x1, x4 and RoR
+        # segment mode buttons, the same pattern.
+        ('BatchDetail', 'SegX1Button',
+         'props.style.classes'),
+        ('BatchDetail', 'SegX4Button',
+         'props.style.classes'),
+        ('BatchDetail', 'SegRorButton',
+         'props.style.classes'),
+        # Round 91 (HUNT-710/711): segment fit start,
+        # analysis start and merge choice buttons,
+        # the same class selection pattern.
+        ('BatchDetail', 'SegFitDryButton',
+         'props.style.classes'),
+        ('BatchDetail', 'SegFitFcButton',
+         'props.style.classes'),
+        ('BatchDetail', 'SegFitCustomButton',
+         'props.style.classes'),
+        ('BatchDetail', 'SegStartDryButton',
+         'props.style.classes'),
+        ('BatchDetail', 'SegStartFcButton',
+         'props.style.classes'),
+        ('BatchDetail', 'SegStartCustomButton',
+         'props.style.classes'),
+        ('BatchDetail', 'SegMergeFineButton',
+         'props.style.classes'),
+        ('BatchDetail', 'SegMergeStdButton',
+         'props.style.classes'),
+        ('BatchDetail', 'SegMergeCoarseButton',
+         'props.style.classes'),
+        ('BatchDetail', 'SegMergeOffButton',
+         'props.style.classes'),
+        # Round 103 (HUNT-845/846): RoR degree and
+        # spline control point choice buttons, the
+        # same class selection pattern.
+        ('BatchDetail', 'SegRorDeg1Button',
+         'props.style.classes'),
+        ('BatchDetail', 'SegRorDeg2Button',
+         'props.style.classes'),
+        ('BatchDetail', 'SegRorDeg3Button',
+         'props.style.classes'),
+        ('BatchDetail', 'SegRorDeg4Button',
+         'props.style.classes'),
+        ('BatchDetail', 'SegSplineAutoButton',
+         'props.style.classes'),
+        ('BatchDetail', 'SegSpline6Button',
+         'props.style.classes'),
+        ('BatchDetail', 'SegSpline8Button',
+         'props.style.classes'),
+        ('BatchDetail', 'SegSpline10Button',
+         'props.style.classes'),
+        ('BatchDetail', 'SegSpline12Button',
+         'props.style.classes'),
+        ('BatchDetail', 'SegSpline14Button',
+         'props.style.classes'),
+        # Round 92 (HUNT-717): compare slot visibility
+        # toggles select filled vs ghost class from the
+        # staged cmpShow props, the segMode pattern.
+        ('BatchesPanel', 'CmpShowAButton',
+         'props.style.classes'),
+        ('BatchesPanel', 'CmpShowBButton',
+         'props.style.classes'),
+        ('BatchesPanel', 'CmpShowCButton',
+         'props.style.classes'),
+        # Round 97 (HUNT-773/774): compare focus
+        # and event marker toggles select filled
+        # vs ghost class from cmpFocus and
+        # cmpShowMarks, the cmpShow pattern.
+        ('BatchesPanel', 'CmpFocusAButton',
+         'props.style.classes'),
+        ('BatchesPanel', 'CmpFocusBButton',
+         'props.style.classes'),
+        ('BatchesPanel', 'CmpFocusCButton',
+         'props.style.classes'),
+        ('BatchesPanel', 'CmpMarksButton',
+         'props.style.classes'),
+        # Round 93 (HUNT-726): metrics table hides
+        # until first Compare data stages.
+        ('BatchesPanel', 'CompareMetricsTable',
+         'props.style.classes'),
         # Polish phase 4: the same class selection pattern on
         # surfaces added after the list above was written. The
         # prompt strip Dismiss buttons hide through a class
@@ -239,6 +335,10 @@ def main():
         ('AppSettings', 'ThemeLightButton', 'props.style.classes'),
         ('AppSettings', 'ThemeDarkButton', 'props.style.classes'),
         ('DockButton', 'DockBtn', 'props.style.classes'),
+        # Polish round 86 (HUNT-640): the dev zoom toggle
+        # marks its on state through class selection, the
+        # ThemeSystemButton pattern above.
+        ('RoastPage', 'DevZoomButton', 'props.style.classes'),
         # Polish round 2 (HUNT-13): the phone column set swap.
         # Each wide table's phone wrapper holds a reduced set
         # and a full set; exactly one carries roast-hidden,

@@ -182,13 +182,15 @@ def static_checks():
               "meta = _dict_or(doc.get('metadata'))" in text)
         check('HUNT-204: summary cells follow the finite '
               'pattern (%s)' % tag,
-              "core._finite(doc.get('dropTempF'))" in text
+              "core._live_bt(doc.get('dropTempF'))" in text
               and "core._finite(phases.get('dtrPct'))" in text
-              and text.count('core._finite(lossd.get(k))') >= 2)
+              and text.count('_metric_num(lossd.get(k))') >= 2)  # HUNT-860
         check('HUNT-205: detail tiles follow the finite '
               'pattern (%s)' % tag,
               text.count("core._finite(phases.get('dtrPct'))")
-              >= 3
+              >= 2
+              and "_metric_num(phases.get('dtrPct'))"
+              in text  # HUNT-860 summary site
               and 'if not core._finite(sec):' in text
               and text.count('core._finite(v)') >= 2)
         check('HUNT-207: editor and loss paths read '

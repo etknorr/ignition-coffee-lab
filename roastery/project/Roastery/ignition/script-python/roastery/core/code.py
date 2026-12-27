@@ -20,6 +20,33 @@ BACKGROUND_DS = '[default]Roastery/BackgroundDS'
 BACKGROUND_JSON = '[default]Roastery/BackgroundCurveJson'
 BACKGROUND_DROP_TAG = '[default]Roastery/BackgroundDropSec'
 BACKGROUND_EVENTS_TAG = '[default]Roastery/BackgroundEventsJson'
+# HUNT-800 (round 100): per-batch alarm store. The
+# staged ghost's stored alarm table rides beside the
+# ghost curve as a JSON wrapper {source, defs, note}:
+# defs is the ghost batch document's alarms list, or
+# null when that batch stored none, and note carries
+# the document's alarmStoreNote (a partial Artisan
+# conversion, or a snapshot refused at save). Both
+# ghost routes write it, clear_background clears it,
+# and Settings Load Ghost Alarms is the explicit door
+# into the standing table. Root tag, UDT untouched;
+# staging state, never in a backup.
+BG_ALARMS_TAG = '[default]Roastery/BgAlarmsJson'
+# HUNT-865 (round 104): math plotter equations P1 to
+# P9, a standing setting like Artisan's application
+# settings plotcurves. Root tag, UDT untouched;
+# backup carried through SETTINGS_BACKUP_SPEC.
+PLOTTER_TAG = '[default]Roastery/PlotterEquationsJson'
+# HUNT-881 (round 105): per-chart plotter evaluation
+# state (equations, notes, which slots drew a point),
+# written by build_live_curve and stage_detail so the
+# editor note names unavailable variables and a slot
+# with no points hides its series and legend like an
+# empty slot. Derived staging state, never backed up.
+PLOTTER_LIVE_STATE_TAG = (
+    '[default]Roastery/PlotterLiveStateJson')
+PLOTTER_DETAIL_STATE_TAG = (
+    '[default]Roastery/PlotterDetailStateJson')
 DETAIL_ANALYZER = '[default]Roastery/DetailAnalyzer'
 MARKS_DS = '[default]Roastery/EventMarksDS'
 BGROR_DS = '[default]Roastery/BackgroundRorDS'
@@ -27,9 +54,27 @@ LIVE_DS = '[default]Roastery/LiveCurveDS'
 # fan and heat are Double in the chart dataset, matching the
 # EventsLog doubles the v4 strip chart read; the stored
 # CurveSamples keep Integer levels.
+# HUNT-641 (polish round 86): bgDelta, bean minus
+# ghost, appended last so every existing column keeps
+# its index; LiveCurveDS goes 18 to 19 columns.
+# HUNT-698 (round 89): phaseRor, the per phase
+# average RoR step column, appended last the same
+# way; LiveCurveDS goes 19 to 20 columns.
+# HUNT-712 (round 91): rorProj, the delta RoR
+# projection column, appended last the same way;
+# LiveCurveDS goes 20 to 21 columns.
+# HUNT-864 (round 104): plot1 to plot9, the math
+# plotter slot columns, appended last the same way;
+# LiveCurveDS goes 21 to 30 columns. Every producer
+# carries them (build_live_curve and
+# empty_live_dataset through LIVE_COLS).
 LIVE_COLS = ['t_stamp', 't_label', 't_sec', 'bean', 'ror',
              'fan', 'heat', 'bg', 'bgRor', 'plan', 'proj',
-             'bandDry', 'bandMai', 'bandDev', 'bandCool']
+             'bandDry', 'bandMai', 'bandDev', 'bandCool',
+             'planHi', 'planLo', 'planRor', 'bgDelta',
+             'phaseRor', 'rorProj', 'plot1', 'plot2',
+             'plot3', 'plot4', 'plot5', 'plot6', 'plot7',
+             'plot8', 'plot9']
 SELECTED_TAG = '[default]Roastery/SelectedBatchNumber'
 # HUNT-434 (polish round 61): the Roast Again staging
 # pair. RoastAgainSource is the source batch number a
@@ -110,6 +155,155 @@ FINISH_FROM_STATE_TAG = (
 # HUNT-608 (polish round 82): numeric projection line
 # text, root memory beside AbortArmed, UDT untouched.
 PROJECTION_LINE_TAG = '[default]Roastery/ProjectionLineText'
+# HUNT-630 (polish round 85): live phase gain and
+# average RoR line text, root memory like the
+# projection line, UDT untouched.
+PHASE_GAIN_LINE_TAG = '[default]Roastery/PhaseGainLineText'
+# HUNT-627 (polish round 84): curve identity for the
+# analyzer marks. Charge and reset bump this root
+# counter (clear_curve_samples), so a mark pair from
+# a discarded roast reads stale even when the batch
+# number is reused (HUNT-86), which the batch guard
+# alone cannot see. Session props cannot be reached
+# from charge or reset; the epoch can.
+CURVE_EPOCH_TAG = '[default]Roastery/CurveEpoch'
+# HUNT-656 (round 87): history identity for the
+# MetaCard charge guidance and stock lines. Their
+# bindings trigger on BeanName plus BatchNumber or
+# ChargeWeightG, so a prior batch saved, edited or
+# deleted (or a stock row changed) in another
+# session left an open page guiding from stale
+# history. batches._broadcast_refresh and the stock
+# writes bump this root counter, and both binding
+# expressions read it, the CurveEpoch pattern.
+HISTORY_EPOCH_TAG = '[default]Roastery/HistoryEpoch'
+# HUNT-682 (round 88): phase temp targets from the
+# staged ghost's Dry End and FC Start event temps
+# (Artisan loadbackground phasesfromBackground sets
+# phases[1] and phases[2] from the background BT at
+# those events). Root memory tags beside the
+# BgPhase seconds members, so the RoastBatch UDT
+# does not grow; 0 means the ghost staged no such
+# temp. Suggestion thresholds and projection
+# milestones read them while PhaseFromBg is on;
+# the saved target scalars are never written.
+BG_PHASE_DRY_TEMP_TAG = '[default]Roastery/BgPhaseDryTempF'
+BG_PHASE_FC_TEMP_TAG = '[default]Roastery/BgPhaseFcTempF'
+# HUNT-723 (round 93): live RoR minus ghost RoR text,
+# a root tag so the UDT does not grow (HUNT-682 rule).
+BG_ROR_DEVIATION_TAG = '[default]Roastery/BgRorDeviationText'
+# HUNT-684 (round 88): plan corridor half width in
+# F, a root memory tag for the same UDT reason.
+# plan_corridor_f reads it clamped to 1..15 with
+# the old constant 5.0 as the absent or junk
+# default; the Settings Targets stepper writes it
+# through corridor_step and it rides the settings
+# backup as a root special (SETTINGS_BACKUP_SPEC).
+PLAN_CORRIDOR_TAG = '[default]Roastery/PlanCorridorF'
+# HUNT-701 (round 89): AUC guide target from the
+# staged ghost (Artisan AUCtargetFlag reads the
+# background AUC as the guide target). Root memory
+# tag beside PlanCorridorF, the same UDT reason;
+# off reads the typed AucTargetFMin as before. It
+# rides the settings backup as a root special.
+AUC_TARGET_FROM_BG_TAG = (
+    '[default]Roastery/AucTargetFromBg')
+# HUNT-879 (round 105): AUC LCD delta mode
+# (Artisan AUCdeltaFlag, canvas.py:664 and
+# main.py:7791): the Roast page AUC tile reads
+# the live AUC minus the staged ghost AUC at the
+# same elapsed second instead of the live AUC
+# alone. The toggle is a root memory tag riding
+# the settings backup; the signed delta text is
+# per-roast state on its own root tag, written
+# by update_live_auc beside AucLiveFMin and
+# dashed on reset and ghost clear, never in a
+# backup. Default off; junk reads off, the
+# shipped tile.
+AUC_LCD_DELTA_TAG = '[default]Roastery/AucLcdDelta'
+AUC_DELTA_TEXT_TAG = '[default]Roastery/AucDeltaText'
+# HUNT-731 (round 94): named alarm sets, a root
+# memory tag holding a JSON list of
+# {'name': str, 'defs': [alarm definitions]} so the
+# RoastBatch UDT does not grow. It rides the
+# settings backup as a root special, validated
+# through the same per definition rules as
+# AlarmDefsJson.
+ALARM_SETS_TAG = '[default]Roastery/AlarmSetsJson'
+# HUNT-787 (round 99): alarm guard-by-alarm (Artisan
+# If Alarm). The trigger latch is a root memory tag
+# holding a JSON list of _alarm_key identities that
+# have triggered this roast, Banner and Message
+# alike; _reset_live_analytics clears it on charge
+# and reset beside _AlarmFiredJson. Root tag so the
+# RoastBatch UDT does not grow. It is per-roast
+# state, never in a backup.
+ALARM_TRIGGERED_TAG = (
+    '[default]Roastery/AlarmTriggeredJson')
+# HUNT-827 (round 102): relative If Alarm baselines,
+# a root memory tag holding a JSON object of guard
+# identity reference to [elapsed, bt, ror] captured
+# when that alarm first triggered this roast. A
+# relative dependent measures its delta and its
+# offset trigger from that capture. Per-roast state
+# like the trigger latch, cleared beside it, never
+# in a backup.
+ALARM_TRIGGER_BASE_TAG = (
+    '[default]Roastery/AlarmTriggerBaseJson')
+# HUNT-745 (round 95): playback trigger mode, Time
+# or BT (Artisan replayType 0 or 1), a root memory
+# tag for the same UDT reason. It rides the
+# settings backup as a root special; junk reads
+# Time, the shipped default.
+PLAYBACK_TRIGGER_TAG = (
+    '[default]Roastery/PlaybackTriggerMode')
+# HUNT-779/780 (round 98): display and aid
+# toggles, root memory tags for the UDT reason.
+# ShowGhostRor / ShowPhaseBands are display only
+# (Artisan DeltaBTBflag / watermarksflag): the
+# deviation tile, phase targets and suggestions
+# keep reading the ghost either way.
+# PlaybackAidFan/Heat/Drop gate only the aid
+# countdown per kind (Artisan
+# specialeventplaybackaid); the due prompt always
+# fires. All default on; junk reads on, the
+# shipped behavior.
+SHOW_GHOST_ROR_TAG = '[default]Roastery/ShowGhostRor'
+SHOW_PHASE_BANDS_TAG = (
+    '[default]Roastery/ShowPhaseBands')
+# HUNT-815 (round 101): live time guide line
+# (Artisan showtimeguide, default on): a vertical
+# reference line at the live elapsed time on the
+# roast chart while a roast is live. Display only;
+# junk reads on, the shipped behavior.
+SHOW_TIME_GUIDE_TAG = '[default]Roastery/ShowTimeGuide'
+PLAYBACK_AID_TAGS = {
+    'Fan': '[default]Roastery/PlaybackAidFan',
+    'Heat': '[default]Roastery/PlaybackAidHeat',
+    'Drop': '[default]Roastery/PlaybackAidDrop'}
+# HUNT-878 (round 105): playback ramp with
+# lookahead (Artisan specialeventplaybackramp
+# per event type plus ramp_lookahead seconds,
+# background.py:491-522 and canvas.py:6209-6400
+# playbackevent ramping). Artisan drives the
+# slider to the value interpolated between the
+# last replayed event and the succeeding event,
+# taken at a positive time offset. Roastery
+# playback never writes Fan or Heat, so the ramp
+# is guidance text only: inside the aid window
+# the countdown line shows the interpolated
+# target and where it heads instead of only the
+# step value. Fan and Heat only; Drop has no
+# level to ramp and keeps its step warning.
+# Root memory tags for the UDT reason, riding
+# the settings backup as root specials. Default
+# off and lookahead 0, the shipped step prompts;
+# junk reads off and 0.
+PLAYBACK_RAMP_TAGS = {
+    'Fan': '[default]Roastery/PlaybackRampFan',
+    'Heat': '[default]Roastery/PlaybackRampHeat'}
+PLAYBACK_RAMP_LOOKAHEAD_TAG = (
+    '[default]Roastery/PlaybackRampLookaheadSec')
 NQ_EVENTS_INSERT = 'Roastery/Events/InsertPress'
 NQ_EVENTS_SELECT_BY_COUNTER = 'Roastery/Events/SelectByCounter'
 NQ_EVENTS_SELECT_BY_BATCH = 'Roastery/Events/SelectByBatch'
@@ -1416,7 +1610,11 @@ def empty_live_dataset():
     # growing the seed made charge() abort here, v4.4).
     return typed_empty_dataset(
         LIVE_COLS, [None, '', 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-                    0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+                    0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                    0.0, 0.0, 0.0, 0.0,
+                    # HUNT-864: plot1 to plot9 seed values.
+                    0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+                    0.0])
 
 
 def empty_log_dataset():
@@ -1555,6 +1753,27 @@ def _finite(v):
     except Exception:
         return False
     return f == f and f not in (float('inf'), float('-inf'))
+
+
+def nz(v, digits=1):
+    """HUNT-665 (round 87): a value normalized for
+    printing at the given precision. A small
+    negative that rounds to zero at that precision
+    printed as -0 or -0.0 (phase gain line, mark
+    delta, deviation tiles, segment summary, saved
+    phase rows), a sign with no magnitude. The
+    printf rounding itself decides: when the
+    formatted value is zero, the value reads 0.0.
+    Non-finite values pass through untouched."""
+    try:
+        f = float(v)
+    except Exception:
+        return v
+    if f != f or f in (float('inf'), float('-inf')):
+        return f
+    if float('%.*f' % (digits, f)) == 0.0:
+        return 0.0
+    return f
 
 
 def _decay_weights(n):
@@ -2168,7 +2387,12 @@ def on_bean_temp(tag_path, current_value, initial_change):
     # (a 0 would also become the turning point minimum);
     # the RoR buffer above still sees it, so the jump
     # reseed arms the recovery when the feed returns.
-    live = temp > 0
+    # HUNT-853: the whole house band gates here,
+    # the HUNT-836 _live_bt read. A 5000 F spike
+    # passed temp > 0 and entered the recorded
+    # curve, the live AUC and the between batch
+    # window as a real sample.
+    live = _live_bt(temp) is not None
     if (live and vals['State'] in ('Roasting', 'Cooling')
             and vals['StartTime'] is not None
             and vals['SeriesCaptureMode'] != 'Group'):
@@ -2318,9 +2542,22 @@ def shares_100(durations, total):
     do not cover the total (a partial roast with phases still
     missing), the shares cannot sum to 100 by construction,
     so plain rounding is used instead."""
-    if total is None or float(total) <= 0:
+    # HUNT-839: a junk, non-finite or overflowing
+    # total or duration reads as no shares instead
+    # of raising out of the phase table (a stored
+    # drop at 1e308 overflowed the exact share
+    # arithmetic and killed BatchDetail).
+    try:
+        total_f = float(total)
+    except Exception:
         return [None] * len(durations)
-    total = float(total)
+    if total is None or isinstance(total, bool) \
+            or total_f != total_f \
+            or total_f in (float('inf'),
+                           float('-inf')) \
+            or total_f <= 0:
+        return [None] * len(durations)
+    total = total_f
     # HUNT-286 (polish round 43): a negative stored
     # duration (a corrupt phases block) kept its
     # negative floor through the handout below, so the
@@ -2330,11 +2567,20 @@ def shares_100(durations, total):
     # (HUNT-121); clamp at entry, so the clamped sum
     # drives both paths. Builtins only, per the
     # extraction contract noted at HUNT-268.
-    durations = [max(0.0, float(d)) for d in durations]
+    try:
+        durations = [max(0.0, float(d))
+                     for d in durations]
+    except Exception:
+        return [None] * len(durations)
+    if any(d != d or d in (float('inf'),
+                           float('-inf'))
+           for d in durations):
+        return [None] * len(durations)
     if abs(sum(durations) - total) > 1.0:
-        return [int(round(float(d) * 100.0 / total))
+        return [int(round(float(d) / total * 100.0))
                 for d in durations]
-    exact = [float(d) * 100.0 / total for d in durations]
+    exact = [float(d) / total * 100.0
+             for d in durations]
     floors = [int(math.floor(e)) for e in exact]
     left = 100 - sum(floors)
     order = sorted(range(len(exact)),
@@ -2591,6 +2837,197 @@ def update_stats_line():
             write_members(want)
     except Exception:
         pass
+    # HUNT-630: the phase gain line rides the same
+    # publication cadence as the stats line.
+    try:
+        update_phase_gain_line()
+    except Exception:
+        pass
+
+
+PHASE_GAIN_IDLE_TEXT = _SEP.join(
+    ['Dry --', 'Mai --', 'Dev --'])
+
+
+def phase_avg_ror_segments(state, elapsed, bt, greens,
+                           tp_t, tp_temp, dry_t, dry_temp,
+                           fc_t, fc_temp, drop_t,
+                           drop_temp):
+    """Numeric sibling of phase_gain_line_text
+    (HUNT-698, round 89): the three phase segments
+    as (label, start_sec, end_sec, gain_f,
+    avg_ror_f_min), gain and average None for an
+    absent phase. The live chart phaseRor step
+    series and the gain line read this one math, so
+    the drawn step and the printed average can never
+    disagree. Drying measures from the greens temp
+    at second 0 when recorded, else from the
+    turning point; the phase in progress measures
+    to the live bean temp at the elapsed second; a
+    dropped roast measures to the Drop stamp. No
+    Dry End with FC Start stamped leaves Dry and
+    Mai absent, the _phase_splits convention.
+    Pure: every input is a plain number or None."""
+    absent = [('Dry', None, None, None, None),
+              ('Mai', None, None, None, None),
+              ('Dev', None, None, None, None)]
+    if state in (None, 'Idle'):
+        return absent
+
+    def _n(v):
+        # HUNT-642 (polish round 86): a bool is not a
+        # stamp or a temp (True read as 1 second and
+        # 1 F), the validator rule everywhere else.
+        if isinstance(v, bool):
+            return None
+        return float(v) if _finite(v) else None
+
+    def _temp(v):
+        # HUNT-642: event temps carry the 0 sentinel
+        # when unstamped, and a stamp taken with the
+        # probe dead records that 0 beside a real
+        # elapsed second; greens and the live bean
+        # temp share the 0 sentinel. Read raw, a 0 F
+        # FC temp printed Mai -300F and Dev +415F,
+        # a dead probe printed Mai -300F live, and a
+        # junk 5000 F greens temp printed Dry -4700F
+        # instead of falling back to the turning
+        # point. Temps outside the 0 to 700 F series
+        # band (HUNT-393) are absent here too, so the
+        # segment reads absent or the TP fallback.
+        t = _n(v)
+        if t is None or t <= 0.0 or t > 700.0:
+            return None
+        return t
+
+    elapsed = _n(elapsed)
+    bt = _temp(bt)
+    greens = _temp(greens)
+    tp_t, tp_temp = _n(tp_t), _temp(tp_temp)
+    dry_t, dry_temp = _n(dry_t), _temp(dry_temp)
+    fc_t, fc_temp = _n(fc_t), _temp(fc_temp)
+    drop_t, drop_temp = _n(drop_t), _temp(drop_temp)
+    if dry_t is not None and dry_t < 0:
+        dry_t, dry_temp = None, None
+    if fc_t is not None and fc_t < 0:
+        fc_t, fc_temp = None, None
+    if drop_t is not None and drop_t < 0:
+        drop_t, drop_temp = None, None
+    # HUNT-121 clamps: a phase ends when the next
+    # starts, the _phase_splits rule.
+    if dry_t is not None and fc_t is not None:
+        dry_t = min(dry_t, fc_t)
+    if dry_t is not None and drop_t is not None:
+        dry_t = min(dry_t, drop_t)
+    if fc_t is not None and drop_t is not None:
+        fc_t = min(fc_t, drop_t)
+    if drop_t is not None:
+        now_t, now_temp = drop_t, drop_temp
+    elif state == 'Roasting':
+        now_t, now_temp = elapsed, bt
+    else:
+        now_t, now_temp = None, None
+
+    def seg(label, start_t, start_temp, end_t,
+            end_temp):
+        if start_t is None or start_temp is None \
+                or end_t is None or end_temp is None \
+                or end_t <= start_t:
+            return (label, start_t, end_t, None, None)
+        gain = end_temp - start_temp
+        avg = gain / ((end_t - start_t) / 60.0)
+        return (label, start_t, end_t, gain, avg)
+
+    if fc_t is not None and dry_t is None:
+        dry_seg = ('Dry', None, None, None, None)
+        mai_seg = ('Mai', None, None, None, None)
+    else:
+        if greens is not None and greens > 0:
+            d_start = (0.0, greens)
+        elif tp_t is not None and tp_temp is not None \
+                and tp_t >= 0:
+            d_start = (tp_t, tp_temp)
+        else:
+            d_start = (None, None)
+        if dry_t is not None:
+            d_end = (dry_t, dry_temp)
+        else:
+            d_end = (now_t, now_temp)
+        dry_seg = seg('Dry', d_start[0], d_start[1],
+                      d_end[0], d_end[1])
+        if dry_t is None:
+            mai_seg = ('Mai', None, None, None, None)
+        elif fc_t is not None:
+            mai_seg = seg('Mai', dry_t, dry_temp,
+                          fc_t, fc_temp)
+        else:
+            mai_seg = seg('Mai', dry_t, dry_temp,
+                          now_t, now_temp)
+    if fc_t is None:
+        dev_seg = ('Dev', None, None, None, None)
+    elif drop_t is not None:
+        dev_seg = seg('Dev', fc_t, fc_temp,
+                      drop_t, drop_temp)
+    else:
+        dev_seg = seg('Dev', fc_t, fc_temp,
+                      now_t, now_temp)
+    return [dry_seg, mai_seg, dev_seg]
+
+
+def phase_gain_line_text(state, elapsed, bt, greens,
+                         tp_t, tp_temp, dry_t, dry_temp,
+                         fc_t, fc_temp, drop_t,
+                         drop_temp):
+    """Live phase gain and average RoR (HUNT-630),
+    the Artisan phase statistics the detail table
+    already shows for a saved batch
+    (batches._phase_analysis), live on the Roast
+    page: per phase temp gain and gain over duration
+    in F per minute. The math lives in
+    phase_avg_ror_segments (HUNT-698), shared with
+    the chart phaseRor step series. Pure: every
+    input is a plain number or None."""
+    if state in (None, 'Idle'):
+        return PHASE_GAIN_IDLE_TEXT
+    parts = []
+    for label, _st, _et, gain, avg in \
+            phase_avg_ror_segments(
+                state, elapsed, bt, greens, tp_t,
+                tp_temp, dry_t, dry_temp, fc_t,
+                fc_temp, drop_t, drop_temp):
+        if gain is None or avg is None:
+            parts.append(label + ' --')
+        else:
+            parts.append('%s %+.0fF %.0f/m' % (
+                label, nz(gain, 0), nz(avg, 0)))
+    return _SEP.join(parts)
+
+def update_phase_gain_line():
+    """Publish PhaseGainLineText (HUNT-630)."""
+    vals = read_members([
+        'State', 'StartTime', 'BeanTempF', 'GreensTempF',
+        'TurningPointElapsedSec', 'TurningPointTempF',
+        'DryEndElapsedSec', 'DryEndTempF',
+        'FirstCrackStartElapsedSec',
+        'FirstCrackStartTempF', 'DropElapsedSec',
+        'DropTempF'])
+    elapsed = None
+    if vals['StartTime'] is not None:
+        elapsed = elapsed_sec(vals['StartTime'])
+    text = phase_gain_line_text(
+        vals['State'], elapsed, vals['BeanTempF'],
+        vals['GreensTempF'],
+        vals['TurningPointElapsedSec'],
+        vals['TurningPointTempF'],
+        vals['DryEndElapsedSec'], vals['DryEndTempF'],
+        vals['FirstCrackStartElapsedSec'],
+        vals['FirstCrackStartTempF'],
+        vals['DropElapsedSec'], vals['DropTempF'])
+    cur = system.tag.readBlocking(
+        [PHASE_GAIN_LINE_TAG])[0].value
+    if cur != text:
+        system.tag.writeBlocking(
+            [PHASE_GAIN_LINE_TAG], [text])
 
 
 # ------------------------------------------------------- live analytics
@@ -2702,6 +3139,102 @@ def _auc_begin(vals):
     return int(sec), base
 
 
+def auc_target_fmin(vals, begin_sec, base):
+    """The AUC guide target in F min (HUNT-701,
+    round 89): with AucTargetFromBg on and a ghost
+    staged with a drop second, the ghost AUC
+    (Artisan AUCtargetFlag: the guide target is
+    AUCbackground, roast to the ghost integral),
+    computed with auc_between over the ghost points
+    clipped at BackgroundDropSec and the same begin
+    second and base the live AUC reads, so the two
+    integrals share one definition. Off, no ghost,
+    no ghost drop, no begin event yet, or a ghost
+    AUC of zero reads the typed AucTargetFMin, the
+    fallback the typed field has always been."""
+    typed = float(vals['AucTargetFMin'] or 0.0)
+    try:
+        on = system.tag.readBlocking(
+            [AUC_TARGET_FROM_BG_TAG])[0].value
+    except:
+        return typed
+    if not on or begin_sec is None:
+        return typed
+    try:
+        drop = system.tag.readBlocking(
+            [BACKGROUND_DROP_TAG])[0].value
+    except:
+        return typed
+    if not _finite(drop) or float(drop) < 0:
+        return typed
+    drop = float(drop)
+    clipped = []
+    for t, v in background_points():
+        if t <= drop:
+            clipped.append((t, v))
+        else:
+            if clipped and clipped[-1][0] < drop:
+                t0, v0 = clipped[-1]
+                frac = (drop - t0) / (t - t0)
+                clipped.append(
+                    (drop, v0 + (v - v0) * frac))
+            break
+    if not clipped:
+        return typed
+    ghost_auc = auc_between(clipped, begin_sec, base)
+    return ghost_auc if ghost_auc > 0 else typed
+
+
+def _write_auc_delta(text):
+    # HUNT-879: the delta text root tag write,
+    # the _write_bg_ror_deviation shape: a fault
+    # costs the readout, never the caller.
+    try:
+        system.tag.writeBlocking(
+            [AUC_DELTA_TEXT_TAG], [text])
+    except:
+        pass
+
+
+def auc_delta_text(auc, begin_sec, base, elapsed):
+    """The signed live minus ghost AUC at the
+    same elapsed second (HUNT-879), or '--' when
+    no honest delta exists: no begin event yet,
+    no staged ghost, or a ghost curve that does
+    not cover the elapsed second (the covered
+    rule: a delta across a hole in the ghost
+    would compare two different roast lengths).
+    Both integrals share the live begin second
+    and base, the auc_target_fmin definition, so
+    the delta is one definition read twice. The
+    ghost integral clips at the elapsed second
+    with an interpolated endpoint, the live
+    Drop clip shape. Pure over background_points
+    and interp_covered."""
+    if begin_sec is None or elapsed is None:
+        return '--'
+    ghost = background_points()
+    if not ghost:
+        return '--'
+    if interp_covered(ghost, float(elapsed)) is None:
+        return '--'
+    clipped = []
+    for t, v in ghost:
+        if t <= elapsed:
+            clipped.append((t, v))
+        else:
+            if clipped and clipped[-1][0] < elapsed:
+                t0, v0 = clipped[-1]
+                frac = (float(elapsed) - t0) / (t - t0)
+                clipped.append(
+                    (float(elapsed),
+                     v0 + (v - v0) * frac))
+            break
+    ghost_auc = auc_between(clipped, begin_sec, base)
+    delta = int(round(auc - ghost_auc))
+    return '%+d' % delta
+
+
 def update_live_auc(ror):
     """Recompute the live AUC readouts from the recorded curve
     samples: temps are the truth, the integral is recomputed
@@ -2752,9 +3285,26 @@ def update_live_auc(ror):
     since_fc = (auc_between(points, int(fc_sec), base)
                 if fc_sec is not None and fc_sec >= 0 else 0.0)
     guide = -1
-    target = float(vals['AucTargetFMin'] or 0.0)
+    target = auc_target_fmin(vals, begin_sec, base)
     bt = float(vals['BeanTempF'] or 0.0)
-    if (vals['AucGuideEnabled'] and ror is not None and ror > 0
+    # HUNT-752 (round 95): the guide is a live
+    # roast projection; past Drop it dashes like
+    # the HUNT-620 projection line instead of
+    # projecting a future guide second for a roast
+    # already dropped, then freezing at Complete.
+    # The AUC integrals themselves keep computing
+    # (clipped at Drop) in every state.
+    # HUNT-697 (round 89): Artisan updateAUCguide
+    # guides only while BT is above the base. Below
+    # the base the quadratic counts negative area
+    # before the crossing that auc_between clips to
+    # zero, so the guide read late (about 11 s in
+    # the hunt shape) against the integral it
+    # predicts. No guide until BT crosses the base.
+    if (vals['State'] == 'Roasting'
+            and vals['AucGuideEnabled']
+            and ror is not None and ror > 0
+            and bt > base
             and 0 < auc < target):
         disc = (bt - base) ** 2 - 2.0 * ror * (auc - target)
         if disc >= 0:
@@ -2765,8 +3315,26 @@ def update_live_auc(ror):
     write_members([('AucLiveFMin', auc),
                    ('AucSinceFcFMin', since_fc),
                    ('AucGuideElapsedSec', guide)])
+    # HUNT-879: the delta text rides the same
+    # recompute, at the newest sample second (or
+    # the Drop second the integral clipped at),
+    # so the tile delta and AucLiveFMin always
+    # describe the same moment.
+    _elapsed = None
+    if points:
+        _elapsed = points[-1][0]
+    _write_auc_delta(auc_delta_text(
+        auc, begin_sec, base, _elapsed))
 
 
+# HUNT-828 (round 102): Artisan equal and not equal
+# alarm conditions join the choice set. Equal reads
+# within half a unit of the value (the whole degree
+# resolution a bean temp reading carries), not equal
+# outside it, so a float reading can actually meet
+# an equal condition; documented deviation from an
+# exact float compare no live probe would hit.
+ALARM_CONDS = ('>=', '<=', '==', '!=')
 ALARM_GUARD_MEMBERS = {'Dry End': 'DryEndElapsedSec',
                        'FC Start': 'FirstCrackStartElapsedSec',
                        'FC End': 'FirstCrackEndElapsedSec',
@@ -2821,10 +3389,21 @@ def _alarm_offset(a):
     the editor map None to 0 for display (the
     HUNT-181 rule: the table is where the user fixes
     the entry); the evaluator skips the alarm."""
+    # HUNT-877 (round 104): the live reader takes the
+    # validator and editor bounds. A bool offset read
+    # as 1 and an offset past a day armed a gate the
+    # backup validator refuses whole; both read
+    # unreadable here, so the evaluator skips the
+    # alarm and Settings names it, the HUNT-181 rule.
+    if isinstance(a.get('offsetSec'), bool):
+        return None
     try:
-        return int(float(a.get('offsetSec') or 0))
+        offset = int(float(a.get('offsetSec') or 0))
     except Exception:
         return None
+    if offset < -86400 or offset > 86400:
+        return None
+    return offset
 
 
 def _alarm_choice(a, key, default, allowed):
@@ -2873,9 +3452,24 @@ def alarm_definitions():
     of Artisan style definitions {name, enabled, guard,
     offsetSec, source, cond, value, message, action}, where
     guard is an event the alarm arms after, source is BT, RoR
-    or Time (elapsed seconds), cond is >= or <=, and action is
+    or Time (elapsed seconds), cond is >=, <=, == or !=
+    (HUNT-828), and action is
     Banner (shows while the condition holds) or Message
-    (latches until the next charge or reset)."""
+    (latches until the next charge or reset). HUNT-787: a
+    definition may also carry guardAlarmKey plus
+    guardAlarmName, the If Alarm guard: the target alarm's
+    _alarm_key identity and a display name snapshot, never a
+    list index, so deleting or reordering other rows cannot
+    re-point the guard. The alarm then arms only after that
+    alarm has triggered this roast. HUNT-827: a
+    definition may also carry guardAlarmRel true
+    beside the pair, the relative If Alarm mode
+    (Artisan alarmtime 10): the value is a delta
+    from the source reading captured when the guard
+    triggered, and a positive offset is itself a
+    trigger that many seconds after the guard
+    triggered, whichever comes first. Absent reads
+    absolute, the HUNT-787 gate rule."""
     raw = read_members(['AlarmDefsJson'])['AlarmDefsJson']
     if not raw:
         return []
@@ -2897,6 +3491,267 @@ def alarm_definitions():
     # the whole roast. Definitions are dicts; anything
     # else is not a definition.
     return [a for a in defs if isinstance(a, dict)]
+
+
+# HUNT-802 (round 100): the guard key cap is the
+# aggregate table text cap, not 200. A round 99
+# dependent stored its guard's full identity key,
+# and a guarded guard's key nests its own guard
+# key escaped, so the fourth chain hop stored a
+# 297 char guard key the read door called junk
+# (never arms, status falsely missing) and the
+# backup validator refused whole, silently
+# omitting AlarmDefsJson from backups for an
+# editor-built table. New guards store a fixed
+# size digest reference instead (below), so
+# dependent identity stays bounded at any chain
+# depth; legacy full keys still match, and the
+# cap only needs to admit any key that fits the
+# aggregate cap the editor doors already enforce,
+# so no editor-reachable table is backup
+# unrepresentable.
+ALARM_GUARD_KEY_MAX = 32768
+ALARM_GUARD_JUNK_KEY = '__junk__'
+ALARM_GUARD_REF_PREFIX = 'g:sha1:'
+
+
+def _alarm_key_ref(key):
+    """A fixed size reference to an alarm identity
+    key (HUNT-802): the stored form of a new If
+    Alarm guard. Digest of the target's _alarm_key,
+    so a dependent of a dependent stores the same
+    47 chars at any chain depth instead of nesting
+    the escaped key one level deeper each hop."""
+    import hashlib
+    return ALARM_GUARD_REF_PREFIX + hashlib.sha1(
+        key.encode('utf-8')).hexdigest()
+
+
+def _alarm_guard_ref(target):
+    """The stored If Alarm reference for a target
+    definition (HUNT-802), the editor and Artisan
+    conversion write door."""
+    return _alarm_key_ref(_alarm_key(target))
+
+
+def _alarm_guard_matches(guard_key, key):
+    """Whether a stored guard reference names the
+    alarm identity key (HUNT-802): the digest form
+    new guards store, or the legacy full key a
+    round 99 or stored-table guard carries. Both
+    resolve, so stored tables and standing latches
+    survive the migration."""
+    return guard_key == key or \
+        guard_key == _alarm_key_ref(key)
+
+
+def _alarm_guard_alarm(a):
+    """A definition's If Alarm guard as (key, name)
+    (HUNT-787), sanitized at the read door like every
+    other alarm field. Absent or both empty reads as
+    no guard ('', ''). A usable key is bounded text;
+    the name snapshot is bounded text or ''. Anything
+    else (a container or number key, a name with
+    no key) reads as the junk sentinel
+    key with whatever name snapshot survived: the
+    dependent never arms and Settings names it,
+    instead of the junk silently reading as unguarded
+    and firing early. The sentinel is backup-valid
+    shape, so an editor save that keeps an unresolved
+    guard cannot make the table backup
+    unrepresentable (the HUNT-747 rule)."""
+    raw_key = a.get('guardAlarmKey')
+    name = _text(a.get('guardAlarmName')).replace(
+        u'\x00', '').strip()[:200]
+    # HUNT-816 (round 101): guard polarity. A
+    # guardAlarmNeg that is not a bool, or True
+    # with no usable guard pair, is junk polarity:
+    # which way the gate runs is unreadable, so
+    # the dependent never arms and Settings names
+    # it, instead of silently reading positive
+    # (fires late) or negative (fires early).
+    # HUNT-827: guardAlarmRel takes the same rule;
+    # junk relative, or relative with no pair, is
+    # unreadable the same way.
+    raw_neg = a.get('guardAlarmNeg')
+    raw_rel = a.get('guardAlarmRel')
+    if (raw_neg is not None
+            and not isinstance(raw_neg, bool)) \
+            or (raw_rel is not None
+                and not isinstance(raw_rel, bool)):
+        return (ALARM_GUARD_JUNK_KEY, name)
+    if isinstance(raw_key, basestring):
+        key = raw_key.replace(u'\x00', '').strip()
+        if key and len(key) <= ALARM_GUARD_KEY_MAX:
+            return (key, name)
+        if not key and not name and not raw_neg \
+                and not raw_rel:
+            return ('', '')
+        return (ALARM_GUARD_JUNK_KEY, name)
+    if raw_key is None and not name and not raw_neg \
+            and not raw_rel:
+        return ('', '')
+    return (ALARM_GUARD_JUNK_KEY, name)
+
+
+def _alarm_guard_neg(a):
+    """True when the definition's If Alarm guard
+    is negative (HUNT-816, Artisan alarmnegguard):
+    the dependent arms only while the guard alarm
+    has NOT triggered this roast. Only an explicit
+    True beside a guard pair counts; junk polarity
+    already read as the junk sentinel above."""
+    # Not `is True`: a definition decoded from
+    # JSON carries a Java Boolean, which is a bool
+    # instance but not the Python True singleton.
+    raw = a.get('guardAlarmNeg')
+    return isinstance(raw, bool) and bool(raw) \
+        and bool(_alarm_guard_alarm(a)[0])
+
+
+def _alarm_guard_rel(a):
+    """True when the definition's If Alarm guard
+    is relative (HUNT-827, Artisan alarmtime 10):
+    the value is a delta from the guard trigger
+    reading and a positive offset triggers that
+    many seconds after the guard triggered. Only
+    an explicit True beside a guard pair counts;
+    junk relative already read as the sentinel."""
+    raw = a.get('guardAlarmRel')
+    return isinstance(raw, bool) and bool(raw) \
+        and bool(_alarm_guard_alarm(a)[0])
+
+
+def _alarm_guard_neg_shown(a):
+    """Whether readers name this guard negative
+    (HUNT-833): a real If Not, or junk polarity
+    that tried to be one. The table, editor load
+    and status line share this read, so junk
+    polarity keeps its If Not identity instead of
+    reading as a plain guard whose snapshot then
+    looks deleted. Evaluation still never arms
+    the sentinel either way."""
+    if _alarm_guard_neg(a):
+        return True
+    raw = a.get('guardAlarmNeg')
+    return raw is not None \
+        and not isinstance(raw, bool) \
+        and bool(_alarm_guard_alarm(a)[0])
+
+
+def _alarm_guard_rel_shown(a):
+    """The relative twin of _alarm_guard_neg_shown
+    (HUNT-833): real relative, or junk relative
+    beside a guard pair."""
+    if _alarm_guard_rel(a):
+        return True
+    raw = a.get('guardAlarmRel')
+    return raw is not None \
+        and not isinstance(raw, bool) \
+        and bool(_alarm_guard_alarm(a)[0])
+
+
+def _alarm_base_key(a):
+    """The identity without the guard pair,
+    polarity or relative mode (HUNT-830): the
+    condition identity a guard reference names
+    when an imported ring through an If Not edge
+    cannot carry the full circular identity."""
+    base = dict(a)
+    base.pop('guardAlarmKey', None)
+    base.pop('guardAlarmName', None)
+    base.pop('guardAlarmNeg', None)
+    base.pop('guardAlarmRel', None)
+    return _alarm_key(base)
+
+
+def _alarm_match_index(defs, keys=None, refs=None):
+    """Guard reference lookup built once per
+    evaluation or status render (HUNT-850): full
+    identities and digests in one map, base
+    identities and digests in another, with the
+    base list beside them. A long relative chain
+    recomputed every base identity (a JSON encode
+    per row) on every match, seconds per temp
+    tick at 100 alarms; the maps make each match
+    a dict lookup."""
+    if keys is None:
+        keys = [_alarm_key(d) for d in defs]
+    if refs is None:
+        refs = [_alarm_key_ref(k) for k in keys]
+    bases = [_alarm_base_key(d) for d in defs]
+    base_refs = [_alarm_key_ref(k) for k in bases]
+    full = {}
+    base = {}
+    for i in range(len(defs)):
+        for k in (keys[i], refs[i]):
+            full.setdefault(k, []).append(i)
+        for k in (bases[i], base_refs[i]):
+            base.setdefault(k, []).append(i)
+    return {'full': full, 'base': base,
+            'bases': bases, 'base_refs': base_refs}
+
+
+def _alarm_guard_match_indices(guard_key, defs,
+                               keys=None, refs=None,
+                               index=None):
+    """Row indices a stored guard reference names
+    (HUNT-830): the full identity or its digest,
+    plus its base identity or digest. The base form is
+    how an imported ring through a negative edge
+    resolves: the negative dependent keys to the
+    target's full identity and the positive side
+    of the ring keys back to the negative alarm's
+    base, since the full circular digest pair has
+    no finite spelling. Condition edits still
+    change the base, so an edited guard still
+    orphans its dependents by name.
+    HUNT-847: exact full identity matches win
+    outright; the base form is a fallback only
+    when no row carries the full identity. The
+    old union widened a guard to every row
+    sharing its condition: a dependent guarding
+    on one BT >= 300 row also armed off a second
+    BT >= 300 row guarded by something else, so
+    disabling the real guard still fired it, the
+    editor staged the wrong row and a save
+    repointed the guard, and export named the
+    wrong row. The negative ring shape carries
+    no full match, so its base fallback stands."""
+    if not guard_key:
+        return []
+    if index is None:
+        index = _alarm_match_index(defs, keys, refs)
+    full = index['full'].get(guard_key)
+    if full:
+        return list(full)
+    return list(index['base'].get(guard_key, []))
+
+
+def _alarm_guard_triggered(guard_key, defs, keys,
+                           refs, triggered,
+                           index=None,
+                           trig_refs=None):
+    """Whether the guard a reference names has
+    triggered this roast (HUNT-830): the reference
+    itself in the latch, or a matched row whose
+    full identity is in the latch (the base form
+    an imported negative ring carries)."""
+    if not guard_key or not triggered:
+        return False
+    if guard_key in triggered:
+        return True
+    if trig_refs is None:
+        trig_refs = [_alarm_key_ref(k)
+                     for k in triggered]
+    if guard_key in trig_refs:
+        return True
+    for i in _alarm_guard_match_indices(
+            guard_key, defs, keys, refs, index):
+        if keys[i] in triggered \
+                or refs[i] in trig_refs:
+            return True
+    return False
 
 
 def _alarm_key(a):
@@ -2935,13 +3790,919 @@ def _alarm_key(a):
     both texts in the banner (the texts are read off
     the current definitions), and the toast carries
     the first one's message."""
+    # HUNT-733 (round 94): the key reads through the
+    # same coercions the evaluator uses. Raw text
+    # keyed a minimal-shape definition differently
+    # from its editor load-and-save-unchanged shape
+    # (guard '' vs 'None', source '' vs 'BT', offset
+    # 420.9 vs the editor's truncated 420), so the
+    # save re-latched it mid-roast or vanished it at
+    # Complete, the HUNT-405 failure one field
+    # family over. Guard '', 'None' and 'Charge' all
+    # arm at elapsed 0 and collapse to 'Charge'; a
+    # junk enum keys as its raw text, distinct from
+    # every readable alarm, since it never fires.
+    guard = _text(a.get('guard'))
+    if guard in ('', 'None', 'Charge'):
+        guard = 'Charge'
+    offset = _alarm_offset(a)
     def num(v):
-        return float(v) if _finite(v) else _text(v)
-    return system.util.jsonEncode([
-        _text(a.get('guard')),
-        num(a.get('offsetSec')), _text(a.get('source')),
-        _text(a.get('cond')), num(a.get('value')),
-        _text(a.get('action'))])
+        # HUNT-877: a bool or out of bound value keys
+        # as its raw text, distinct from every readable
+        # alarm, the junk enum rule below. True keyed
+        # as 1.0, the identity of a real 1 unit alarm.
+        if isinstance(v, bool) or not _finite(v) \
+                or abs(float(v)) > 100000.0:
+            return _text(v)
+        return float(v)
+    parts = [
+        guard,
+        float(offset) if offset is not None
+        else _text(a.get('offsetSec')),
+        _alarm_choice(a, 'source', 'BT',
+                      ('BT', 'RoR', 'Time'))
+        or _text(a.get('source')),
+        _alarm_choice(a, 'cond', '>=', ALARM_CONDS)
+        or _text(a.get('cond')),
+        num(a.get('value')),
+        _alarm_choice(a, 'action', 'Banner',
+                      ('Banner', 'Message'))
+        or _text(a.get('action'))]
+    # HUNT-787: the If Alarm guard is a condition
+    # field, so it joins the identity, but only when
+    # present: an unguarded alarm keeps its exact
+    # pre-round-99 key, so a standing Message latch
+    # and every stored guard target survive the
+    # upgrade. Editing a dependent's guard makes it a
+    # new alarm; editing the TARGET's condition
+    # changes the target key, which is what makes the
+    # dependent read as guard-edited and never arm.
+    guard_key = _alarm_guard_alarm(a)[0]
+    if guard_key:
+        # HUNT-816: polarity is a condition field
+        # too. Positive keeps the exact round 99
+        # part, so standing latches and stored
+        # guard targets survive; negative keys as
+        # its own alarm. HUNT-827: relative mode
+        # joins the same part, so absolute alarms
+        # keep their exact earlier keys and a
+        # relative dependent keys as its own alarm.
+        _kind = 'ifnot' if _alarm_guard_neg(a) \
+            else 'if'
+        if _alarm_guard_rel(a):
+            _kind += 'rel'
+        parts.append([_kind, guard_key])
+    return system.util.jsonEncode(parts)
+
+
+def _alarm_readable(a):
+    """True when evaluate_alarms can fire this
+    definition as written (HUNT-787): the offset,
+    the enumerated fields and the value all read
+    through the evaluator's own coercions. A guard
+    target that is not readable can never trigger,
+    so its dependents never arm either."""
+    if _alarm_offset(a) is None:
+        return False
+    if _alarm_choice(a, 'source', 'BT',
+                     ('BT', 'RoR', 'Time')) is None:
+        return False
+    if _alarm_choice(a, 'cond', '>=',
+                     ALARM_CONDS) is None:
+        return False
+    if _alarm_choice(a, 'action', 'Banner',
+                     ('Banner', 'Message')) is None:
+        return False
+    # HUNT-805 (round 100): the event guard field
+    # joins the read. A target stored with guard
+    # Bogus (or a container) read readable, so its
+    # dependent showed no problem while the
+    # evaluator's _alarm_guard_elapsed returned
+    # None forever and the dependent silently
+    # never armed. The allowed set is exactly
+    # what _alarm_guard_elapsed can arm on.
+    guard = a.get('guard')
+    if guard is not None and guard not in \
+            ('',) + tuple(ALARM_GUARDS):
+        return False
+    # HUNT-877: value takes the editor and validator
+    # bound too; True and 1e308 read readable and
+    # the first fired at 1 unit.
+    value = a.get('value')
+    return not isinstance(value, bool) \
+        and _finite(value) \
+        and abs(float(value)) <= 100000.0
+
+
+def _alarm_trigger_bases():
+    """The relative baseline store (HUNT-827) as
+    {guard reference: [elapsed, bt, ror]}; a
+    missing or junk tag reads as no baselines, so
+    a relative dependent whose guard triggered
+    before its baseline existed never arms and
+    Settings names it, instead of measuring a
+    delta from a reading nobody captured."""
+    try:
+        raw = system.tag.readBlocking(
+            [ALARM_TRIGGER_BASE_TAG])[0].value
+    except:
+        return {}
+    if not raw:
+        return {}
+    try:
+        data = system.util.jsonDecode(raw)
+    except:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    out = {}
+    for ref, base in data.items():
+        # HUNT-848: a bool component is junk, not a
+        # reading. [True, True, True] read as a
+        # baseline of 1 s, 1 F and 1 F/min and a
+        # delta fired from 1 F. An out of band BT
+        # or RoR component reads missing (None)
+        # and the status line names it below,
+        # instead of the silent shape a 5000 F
+        # baseline carried.
+        if not isinstance(ref, basestring) \
+                or not isinstance(base, list) \
+                or not base \
+                or isinstance(base[0], bool) \
+                or not _finite(base[0]) \
+                or not 0 <= float(base[0]) <= 86400:
+            continue
+        bt = base[1] if len(base) > 1 else None
+        ror = base[2] if len(base) > 2 else None
+        out[ref] = [
+            float(base[0]),
+            float(bt) if _finite(bt)
+            and not isinstance(bt, bool)
+            and 0 < float(bt) <= 700 else None,
+            float(ror) if _finite(ror)
+            and not isinstance(ror, bool)
+            and abs(float(ror)) <= 1000.0
+            else None]
+    return out
+
+
+def _alarm_rel_baseline(a, defs, keys, refs, bases,
+                        index=None):
+    """The captured baseline a relative dependent
+    measures from (HUNT-827), or None: the store
+    entry under the guard reference itself, or
+    under a matched guard row identity (the base
+    form an imported negative ring carries)."""
+    if not bases:
+        return None
+    guard_key = _alarm_guard_alarm(a)[0]
+    if guard_key in bases:
+        return bases[guard_key]
+    for i in _alarm_guard_match_indices(
+            guard_key, defs, keys, refs, index):
+        if refs[i] in bases:
+            return bases[refs[i]]
+        if keys[i] in bases:
+            return bases[keys[i]]
+    return None
+
+
+def _alarm_rel_baseline_missed(a, defs, keys, refs,
+                               triggered, bases,
+                               index=None,
+                               trig_refs=None):
+    """True when a positive relative dependent's
+    guard already triggered this roast with no
+    baseline captured (HUNT-827): created or
+    loaded after the guard fired, so its delta
+    has no anchor and it cannot arm this roast."""
+    if not _alarm_guard_rel(a) \
+            or _alarm_guard_neg(a):
+        return False
+    guard_key = _alarm_guard_alarm(a)[0]
+    return _alarm_guard_triggered(
+        guard_key, defs, keys, refs, triggered,
+        index, trig_refs) \
+        and _alarm_rel_baseline(
+            a, defs, keys, refs, bases,
+            index) is None
+
+
+def _alarm_rel_component_missed(a, defs, keys, refs,
+                                triggered, bases,
+                                index=None,
+                                trig_refs=None,
+                                charge_bt='unknown'):
+    """The source component ('BT' or 'RoR') whose
+    relative baseline reading was never captured
+    (HUNT-848), or None. The guard triggered while
+    that reading was dead (BT 0, RoR NaN), so the
+    captured baseline carries None there and the
+    delta can never measure: later readings do
+    not recapture the component, because a delta
+    from a later anchor is not the delta from
+    the guard the user wrote. The dependent
+    never arms on its delta, its offset can
+    still trigger it, and the status line names
+    the missing component instead of the old
+    silent never-fire. A negative relative
+    dependent measures BT from the charge temp,
+    so a dead charge temp is its missing
+    component the same way."""
+    if not _alarm_guard_rel(a):
+        return None
+    src = _alarm_choice(a, 'source', 'BT',
+                        ('BT', 'RoR', 'Time'))
+    if src not in ('BT', 'RoR'):
+        return None
+    if _alarm_guard_neg(a):
+        if src == 'RoR':
+            return None
+        if charge_bt == 'unknown':
+            try:
+                charge_bt = read_members(
+                    ['ChargeTempF'])['ChargeTempF']
+            except:
+                charge_bt = None
+        return 'BT' if _live_bt(charge_bt) is None \
+            else None
+    guard_key = _alarm_guard_alarm(a)[0]
+    if not _alarm_guard_triggered(
+            guard_key, defs, keys, refs, triggered,
+            index, trig_refs):
+        return None
+    base = _alarm_rel_baseline(
+        a, defs, keys, refs, bases, index)
+    if base is None:
+        return None
+    comp = base[1] if src == 'BT' else base[2]
+    return src if comp is None else None
+
+
+def _alarm_target_dead_this_roast(d, idx, defs, keys,
+                                  refs, triggered,
+                                  bases, index=None,
+                                  trig_refs=None,
+                                  charge_bt='unknown'):
+    """True when a guard target can no longer
+    trigger this roast for a latch reason
+    (HUNT-831): it sits behind an If Not gate
+    that already shut, or it is a positive
+    relative dependent whose baseline was
+    missed. Its own dependents inherit the dead
+    end instead of reading as merely waiting."""
+    if triggered is None or keys[idx] in triggered:
+        return False
+    guard_key = _alarm_guard_alarm(d)[0]
+    if not guard_key:
+        return False
+    if _alarm_guard_neg(d):
+        if _alarm_guard_triggered(
+                guard_key, defs, keys, refs,
+                triggered, index, trig_refs):
+            return True
+        # HUNT-848: a negative relative target
+        # whose charge temp baseline is missing
+        # and whose offset cannot trigger it
+        # never triggers either.
+        return _alarm_rel_component_missed(
+            d, defs, keys, refs, triggered, bases,
+            index, trig_refs, charge_bt) is not None \
+            and not (_alarm_offset(d) or 0) > 0
+    if _alarm_rel_baseline_missed(
+            d, defs, keys, refs, triggered, bases,
+            index, trig_refs):
+        return True
+    return _alarm_rel_component_missed(
+        d, defs, keys, refs, triggered, bases,
+        index, trig_refs, charge_bt) is not None \
+        and not (_alarm_offset(d) or 0) > 0
+
+
+def _alarm_guard_problem(a, defs, keys=None,
+                         seen=None, cache=None,
+                         triggered=None, bases=None,
+                         charge_bt='unknown'):
+    """Why this definition's If Alarm guard can never
+    let it arm (HUNT-787), or None when it has no
+    guard or the guard can trigger: 'self' (the key
+    is its own identity), 'missing' (no definition
+    carries the key: the guard was deleted, or edited
+    so its identity changed), 'disabled' (every
+    definition carrying the key is off), 'invalid'
+    (enabled but unreadable as written), 'cycle'
+    (guards chase each other in a ring, so none can
+    trigger first) and 'blocked' (the guard itself
+    never arms for one of the reasons above). The
+    evaluator and the Settings status line share this
+    one read, so what Settings says is what arms."""
+    guard_key = _alarm_guard_alarm(a)[0]
+    if not guard_key:
+        return None
+    neg = _alarm_guard_neg(a)
+    if keys is None:
+        keys = [_alarm_key(d) for d in defs]
+    # HUNT-803 (round 100): one evaluation shares a
+    # memo cache. Identical-condition copies share
+    # an identity, and the recursion explored every
+    # copy branch at every level: 33 copies at 3
+    # levels over a blocked bottom took 0.45 s in
+    # CPython and over 2 s in Jython, per temp tick
+    # and per status render. The cache key carries
+    # the guard reference, the base identity (the
+    # self read differs per dependent) and the seen
+    # path (the cycle read), so identical branches
+    # collapse to one walk per level and no result
+    # leaks across different paths. The digest
+    # references of every key ride the cache too,
+    # hashed once per evaluation.
+    if cache is None:
+        cache = {}
+    if 'refs' not in cache:
+        cache['refs'] = [_alarm_key_ref(k) for k in keys]
+    refs = cache['refs']
+    # HUNT-850: the match index (full and base
+    # identities) builds once and rides the cache
+    # with the refs, so a long guard chain does
+    # not re-encode every base identity at every
+    # level of every dependent.
+    if 'index' not in cache:
+        cache['index'] = _alarm_match_index(
+            defs, keys, refs)
+    index = cache['index']
+    # Self reads against the identity without the
+    # guard pair: a guard pointing at this alarm's
+    # own condition (or an identical duplicate,
+    # which identity cannot tell apart from itself)
+    # names exactly the base key, in digest or
+    # legacy full form (HUNT-802). The editor
+    # refuses creating one; stored data reads self
+    # and never arms.
+    _base_cache = cache.setdefault('base_of', {})
+    if id(a) not in _base_cache:
+        _base_cache[id(a)] = _alarm_base_key(a)
+    base_key = _base_cache[id(a)]
+    if _alarm_guard_matches(guard_key, base_key):
+        return 'self'
+    # HUNT-816: a negative dependent arms while
+    # its guard has not triggered, so a guard
+    # that can never trigger (missing, disabled,
+    # unreadable, itself blocked, or in a ring)
+    # does not stop it: the gate is open until
+    # the guard actually triggers, which the
+    # evaluator reads off the latch. The status
+    # line names a guard that will never block.
+    # Only self (above) and the junk sentinel
+    # (no identity to watch the latch for) never
+    # arm. A negative edge also breaks a guard
+    # ring: the negative dependent can go first,
+    # so the recursion below never runs for it
+    # and a ring through it is not a deadlock.
+    if neg:
+        if guard_key == ALARM_GUARD_JUNK_KEY:
+            return 'missing'
+        return None
+    # HUNT-827: a positive relative dependent
+    # whose guard triggered with no baseline
+    # captured cannot arm this roast; the status
+    # line names that shape in its own words
+    # before this generic blocked read.
+    if triggered is not None \
+            and _alarm_rel_baseline_missed(
+                a, defs, keys, refs, triggered,
+                bases or {}, index):
+        return 'blocked'
+    # HUNT-848: a relative delta whose baseline
+    # component was never captured cannot arm;
+    # with no positive offset to trigger it the
+    # dependent is blocked, and its own
+    # dependents inherit that instead of waiting
+    # on a trigger that cannot happen. The
+    # status line names the component.
+    if triggered is not None \
+            and _alarm_rel_component_missed(
+                a, defs, keys, refs, triggered,
+                bases or {}, index,
+                charge_bt=charge_bt) is not None \
+            and not (_alarm_offset(a) or 0) > 0:
+        return 'blocked'
+    seen = seen or []
+    cache_key = (guard_key, base_key, tuple(seen))
+    if cache_key in cache:
+        return cache[cache_key]
+    target_idx = _alarm_guard_match_indices(
+        guard_key, defs, keys, refs, index)
+    targets = [defs[i] for i in target_idx]
+    if not targets:
+        result = 'missing'
+    else:
+        enabled = [i for i in target_idx
+                   if _alarm_enabled(defs[i])]
+        if not enabled:
+            result = 'disabled'
+        else:
+            readable = [i for i in enabled
+                        if _alarm_readable(defs[i])]
+            if not readable:
+                result = 'invalid'
+            elif guard_key in seen:
+                result = 'cycle'
+            else:
+                reasons = []
+                result = None
+                for i in readable:
+                    # HUNT-831: a target behind a
+                    # shut If Not gate (or with a
+                    # missed relative baseline) is
+                    # dead this roast, so this
+                    # dependent is blocked, not
+                    # merely waiting on a guard
+                    # that can still trigger.
+                    if _alarm_target_dead_this_roast(
+                            defs[i], i, defs, keys,
+                            refs, triggered, bases,
+                            index,
+                            charge_bt=charge_bt):
+                        reasons.append('blocked')
+                        continue
+                    reason = _alarm_guard_problem(
+                        defs[i], defs, keys,
+                        seen + [guard_key], cache,
+                        triggered, bases, charge_bt)
+                    if reason is None:
+                        result = None
+                        break
+                    reasons.append(reason)
+                else:
+                    result = ('cycle' if 'cycle' in reasons
+                              else 'blocked')
+    cache[cache_key] = result
+    return result
+
+
+def _alarm_neg_guard_dead_reason(a, defs, keys=None,
+                                 cache=None,
+                                 triggered=None,
+                                 bases=None,
+                                 charge_bt='unknown'):
+    """Why a negative guard will never block its
+    dependent (HUNT-816), or None when the guard
+    can still trigger: 'missing', 'disabled',
+    'invalid', 'cycle' or 'blocked', the
+    _alarm_guard_problem vocabulary read on the
+    guard target itself. The dependent arms
+    either way; Settings names the dead guard so
+    an If Not gate that cannot shut is never
+    silent. A junk sentinel guard returns None
+    here: that dependent never arms and the
+    problem read already names it."""
+    guard_key = _alarm_guard_alarm(a)[0]
+    if not guard_key \
+            or guard_key == ALARM_GUARD_JUNK_KEY:
+        return None
+    if keys is None:
+        keys = [_alarm_key(d) for d in defs]
+    if cache is None:
+        cache = {}
+    if 'refs' not in cache:
+        cache['refs'] = [_alarm_key_ref(k)
+                         for k in keys]
+    refs = cache['refs']
+    if 'index' not in cache:
+        cache['index'] = _alarm_match_index(
+            defs, keys, refs)
+    index = cache['index']
+    target_idx = _alarm_guard_match_indices(
+        guard_key, defs, keys, refs, index)
+    targets = [defs[i] for i in target_idx]
+    if not targets:
+        return 'missing'
+    enabled = [i for i in target_idx
+               if _alarm_enabled(defs[i])]
+    if not enabled:
+        return 'disabled'
+    readable = [i for i in enabled
+                if _alarm_readable(defs[i])]
+    if not readable:
+        return 'invalid'
+    reasons = []
+    for i in readable:
+        # HUNT-831: the chained dead end. A guard
+        # behind a shut If Not gate never triggers,
+        # so this If Not gate never blocks either,
+        # and Settings must name it like the direct
+        # dead guard shapes.
+        if _alarm_target_dead_this_roast(
+                defs[i], i, defs, keys, refs,
+                triggered, bases, index,
+                charge_bt=charge_bt):
+            reasons.append('blocked')
+            continue
+        reason = _alarm_guard_problem(
+            defs[i], defs, keys, cache=cache,
+            triggered=triggered, bases=bases,
+            charge_bt=charge_bt)
+        if reason is None:
+            return None
+        reasons.append(reason)
+    return ('cycle' if 'cycle' in reasons
+            else 'blocked')
+
+
+def _alarm_display_name(raw, fallback):
+    """An alarm or guard name as the one-line Settings
+    status may print it (HUNT-787): control
+    characters and quotes read as spaces, capped so
+    one long name cannot flood the line."""
+    out = []
+    for ch in _text(raw):
+        out.append(ch if ord(ch) >= 32
+                   and ord(ch) != 127 and ch != '"'
+                   else ' ')
+    text = ' '.join(u''.join(out).split())[:60].strip()
+    return text or fallback
+
+
+def _alarm_guard_resolved_name(a, defs, keys=None,
+                               refs=None, index=None):
+    """The guard name a reader may print for this
+    dependent (HUNT-807, round 100): the resolved
+    target's current name, so renaming a guard
+    stops leaving the old snapshot in the table
+    and status line forever. Identical copies
+    share the identity, so a snapshot naming any
+    surviving copy stands; only when it names none
+    of them does the first copy's name print. An
+    unresolved guard keeps its snapshot, the only
+    name it has."""
+    guard_key, guard_name = _alarm_guard_alarm(a)
+    if not guard_key:
+        return guard_name
+    if keys is None:
+        keys = [_alarm_key(d) for d in defs]
+    if refs is None:
+        refs = [_alarm_key_ref(k) for k in keys]
+    names = []
+    for i in _alarm_guard_match_indices(
+            guard_key, defs, keys, refs, index):
+        names.append(_text(
+            defs[i].get('name')).strip())
+    if not names or guard_name in names:
+        return guard_name
+    return names[0] or guard_name
+
+
+def _alarm_triggered_keys(defs):
+    """The trigger latch identities (HUNT-808,
+    round 100), read like evaluate_alarms reads
+    them; a missing or junk tag reads as nothing
+    triggered."""
+    try:
+        raw = system.tag.readBlocking(
+            [ALARM_TRIGGERED_TAG])[0].value
+    except:
+        return []
+    return _fired_keys(raw, defs, _alarm_key)
+
+
+def _prune_stale_trigger_latch(defs):
+    """Clear trigger latch entries a loaded table
+    cannot stand behind (HUNT-822): a loaded alarm
+    whose guard is missing, cyclic or otherwise
+    never-arming under the loaded table, yet whose
+    identity matches a latch entry from the table
+    it replaced, read in Settings as already
+    triggered this roast, and a dependent guarding
+    on it could arm on a trigger that never
+    happened under this table. Those entries clear
+    before the load writes, so no evaluation sees
+    them; charge still clears the whole latch, and
+    an alarm that can arm under the loaded table
+    keeps its entry, so nothing refires. Returns
+    how many loaded alarms were pruned."""
+    triggered = _alarm_triggered_keys(defs)
+    if not triggered:
+        return 0
+    keys = [_alarm_key(d) for d in defs]
+    cache = {'refs': [_alarm_key_ref(k) for k in keys]}
+    stale = []
+    stale_idx = []
+    for i, d in enumerate(defs):
+        if keys[i] in triggered and \
+                _alarm_guard_problem(
+                    d, defs, keys, cache=cache):
+            stale.append(keys[i])
+            stale_idx.append(i)
+    if not stale:
+        return 0
+    refs = [_alarm_key_ref(k) for k in stale]
+    keep = [k for k in triggered
+            if k not in stale and k not in refs]
+    try:
+        system.tag.writeBlocking(
+            [ALARM_TRIGGERED_TAG],
+            [system.util.jsonEncode(keep)])
+    except:
+        pass
+    # HUNT-851: the pruned identities lose their
+    # relative baselines with the latch. Capture
+    # is once-only, so a guard that re-triggers
+    # under the loaded table measured its delta
+    # from the stale baseline the replaced table
+    # captured. Every spelling of the identity
+    # (full, digest, base, base digest) clears.
+    bases = _alarm_trigger_bases()
+    if bases:
+        index = cache.get('index') or \
+            _alarm_match_index(defs, keys,
+                               cache['refs'])
+        drop = set()
+        for i in stale_idx:
+            drop.add(keys[i])
+            drop.add(cache['refs'][i])
+            drop.add(index['bases'][i])
+            drop.add(index['base_refs'][i])
+        kept = dict((k, v) for k, v in bases.items()
+                    if k not in drop)
+        if len(kept) != len(bases):
+            try:
+                system.tag.writeBlocking(
+                    [ALARM_TRIGGER_BASE_TAG],
+                    [system.util.jsonEncode(kept)
+                     if kept else ''])
+            except:
+                pass
+    return len(stale)
+
+
+def alarm_guard_status_text(defs=None):
+    """The Settings If Alarm line (HUNT-787): every
+    dependent whose guard can never let it arm, named
+    with its guard snapshot and the reason, or the
+    standing explanation of the feature, including
+    that the offset stays a gate counted from the
+    event guard, never a delay after the If Alarm
+    trigger and never an alternative trigger.
+    HUNT-816: a negative (If Not Alarm) dependent
+    is named too when its guard will never block
+    it, when the guard has already triggered and
+    shut the gate, and when it already triggered
+    before its guard shut it."""
+    if defs is None:
+        defs = alarm_definitions()
+    keys = [_alarm_key(d) for d in defs]
+    refs = [_alarm_key_ref(k) for k in keys]
+    # HUNT-850: one match index and one latch
+    # digest set for the whole render.
+    index = _alarm_match_index(defs, keys, refs)
+    cache = {'refs': refs, 'index': index}
+    triggered = _alarm_triggered_keys(defs)
+    trig_refs = set(_alarm_key_ref(k)
+                    for k in triggered)
+    bases = _alarm_trigger_bases()
+    # HUNT-848: the charge temp a negative
+    # relative delta measures from, read once
+    # when any such dependent stands.
+    charge_bt = 'unknown'
+    if any(_alarm_guard_rel(d)
+           and _alarm_guard_neg(d) for d in defs):
+        try:
+            charge_bt = read_members(
+                ['ChargeTempF'])['ChargeTempF']
+        except:
+            charge_bt = None
+    why = {'self': 'is itself',
+           'missing': 'is missing (deleted or edited)',
+           'disabled': 'is disabled',
+           'invalid': 'cannot fire as written',
+           'cycle': 'forms a guard cycle',
+           'blocked': 'itself never arms'}
+    lines = []
+    for i, a in enumerate(defs):
+        guard_key, guard_name = _alarm_guard_alarm(a)
+        if not guard_key:
+            continue
+        # HUNT-806 (round 100): a dependent the user
+        # switched off is not a problem to name.
+        if not _alarm_enabled(a):
+            continue
+        # HUNT-833: junk polarity or relative
+        # reads as the sentinel; name it as the
+        # guard it tried to be.
+        neg = _alarm_guard_neg_shown(a)
+        rel = _alarm_guard_rel_shown(a)
+        kind = 'If Not Alarm' if neg else 'If Alarm'
+        if rel:
+            kind += ' relative'
+        shown_name = _alarm_guard_resolved_name(
+            a, defs, keys, refs, index)
+        dep_name = _alarm_display_name(
+            a.get('name'), 'Alarm')
+        g_name = _alarm_display_name(
+            shown_name, 'unnamed alarm')
+        guard_hit = _alarm_guard_triggered(
+            guard_key, defs, keys, refs, triggered,
+            index, trig_refs)
+        # HUNT-827: a relative dependent created
+        # after its guard triggered has no baseline
+        # to measure from; name that shape in its
+        # own words instead of the generic blocked
+        # read below.
+        if keys[i] not in triggered \
+                and _alarm_rel_baseline_missed(
+                    a, defs, keys, refs, triggered,
+                    bases, index, trig_refs):
+            lines.append(
+                '"%s" will not arm this roast: its '
+                'If Alarm relative guard "%s" '
+                'triggered before its baseline was '
+                'recorded.' % (dep_name, g_name))
+            continue
+        reason = _alarm_guard_problem(
+            a, defs, keys, cache=cache,
+            triggered=triggered, bases=bases,
+            charge_bt=charge_bt)
+        # HUNT-848: a relative delta whose
+        # baseline component was never captured
+        # names the component. With a positive
+        # offset the alarm can still trigger on
+        # the offset alone; without one it will
+        # not arm this roast. A shut negative
+        # gate keeps its own naming below.
+        _comp = _alarm_rel_component_missed(
+            a, defs, keys, refs, triggered, bases,
+            index, trig_refs, charge_bt)
+        if _comp and keys[i] not in triggered \
+                and not (neg and guard_hit) \
+                and reason in (None, 'blocked'):
+            if (_alarm_offset(a) or 0) > 0:
+                lines.append(
+                    '"%s" relative delta will not '
+                    'arm this roast: its %s guard '
+                    '"%s" has no %s baseline '
+                    'recorded, so only its offset '
+                    'can trigger it.'
+                    % (dep_name, kind, g_name,
+                       _comp))
+            else:
+                lines.append(
+                    '"%s" will not arm this roast: '
+                    'its %s guard "%s" has no %s '
+                    'baseline recorded.'
+                    % (dep_name, kind, g_name,
+                       _comp))
+            continue
+        if reason is not None:
+            # HUNT-816: a junk negative guard is
+            # unreadable, not missing; the snapshot
+            # may name a real alarm the polarity
+            # junk cut it off from.
+            text_why = why[reason]
+            if neg and reason == 'missing':
+                text_why = 'is unreadable as written'
+            # HUNT-808 (round 100): an alarm that
+            # already triggered this roast did arm;
+            # Settings must not retroactively say it
+            # never arms when its guard is then
+            # deleted, disabled or edited.
+            if keys[i] in triggered:
+                lines.append(
+                    '"%s" already triggered this '
+                    'roast; its %s guard "%s" %s.'
+                    % (dep_name, kind, g_name,
+                       text_why))
+            else:
+                lines.append(
+                    '"%s" never arms: its %s guard '
+                    '"%s" %s.'
+                    % (dep_name, kind, g_name,
+                       text_why))
+            continue
+        if not neg:
+            continue
+        # HUNT-852: the negative lines carry the
+        # kind, so a negative relative guard
+        # keeps the word relative the table
+        # already showed (not rel); the hardcoded
+        # If Not Alarm wording dropped it.
+        # HUNT-816 negative naming. The gate shuts
+        # when the guard triggers: a dependent
+        # that has not triggered will not newly
+        # arm, and one that has keeps its Message
+        # latch while a Banner stops showing.
+        if guard_hit:
+            if keys[i] in triggered:
+                lines.append(
+                    '"%s" already triggered this '
+                    'roast; its %s guard '
+                    '"%s" has since triggered, so a '
+                    'Banner no longer shows and a '
+                    'Message latch stands.'
+                    % (dep_name, kind, g_name))
+            else:
+                lines.append(
+                    '"%s" will not arm this roast: '
+                    'its %s guard "%s" '
+                    'has already triggered.'
+                    % (dep_name, kind, g_name))
+            continue
+        dead = _alarm_neg_guard_dead_reason(
+            a, defs, keys, cache=cache,
+            triggered=triggered, bases=bases,
+            charge_bt=charge_bt)
+        if dead:
+            # HUNT-835: a dependent that already
+            # triggered did arm; the present tense
+            # arms-without wording after its guard
+            # is deleted reads as if it still will.
+            if keys[i] in triggered:
+                lines.append(
+                    '"%s" already triggered this '
+                    'roast; its %s guard '
+                    '"%s" will never block it now: '
+                    'that guard %s.'
+                    % (dep_name, kind, g_name,
+                       why[dead]))
+            else:
+                lines.append(
+                    '"%s" arms without its %s '
+                    'guard "%s" ever blocking '
+                    'it: that guard %s.'
+                    % (dep_name, kind, g_name,
+                       why[dead]))
+    if lines:
+        shown = lines[:6]
+        if len(lines) > 6:
+            shown.append('And %d more guard notes.'
+                         % (len(lines) - 6))
+        return ' '.join(shown)
+    return ('If Alarm: pick another alarm and this '
+            'alarm arms only after that alarm has '
+            'triggered this roast; tick If Not and '
+            'it arms only while that alarm has not '
+            'triggered. Offset still counts '
+            'from the guard event plus offset, not '
+            'from the If Alarm trigger. Tick '
+            'Relative and the value is a change '
+            'from the guard trigger reading, with '
+            'a positive offset triggering that '
+            'many seconds after the guard, '
+            'whichever comes first.')
+
+
+def _alarm_guard_note_suffix(defs):
+    """A short orphan warning for editor, delete and
+    ghost notes (HUNT-787): deleting or editing a
+    guard, or regenerating ghost alarms over one,
+    can leave dependents that never arm; the note
+    says so at once and the status line names them.
+    HUNT-816: a negative dependent whose guard
+    will never block it counts too, in its own
+    words, so deleting a guard cannot silently
+    turn an If Not gate into no gate."""
+    keys = [_alarm_key(d) for d in defs]
+    refs = [_alarm_key_ref(k) for k in keys]
+    index = _alarm_match_index(defs, keys, refs)
+    cache = {'refs': refs, 'index': index}
+    triggered = _alarm_triggered_keys(defs)
+    trig_refs = set(_alarm_key_ref(k)
+                    for k in triggered)
+    bases = _alarm_trigger_bases()
+    n = 0
+    m = 0
+    for i, a in enumerate(defs):
+        # HUNT-806/808: disabled dependents and
+        # already-triggered dependents are not
+        # never-arming alarms to count.
+        if not _alarm_enabled(a) \
+                or keys[i] in triggered \
+                or not _alarm_guard_alarm(a)[0]:
+            continue
+        if _alarm_guard_problem(
+                a, defs, keys, cache=cache,
+                triggered=triggered, bases=bases):
+            n += 1
+        elif _alarm_guard_neg(a):
+            guard_key = _alarm_guard_alarm(a)[0]
+            if not _alarm_guard_triggered(
+                    guard_key, defs, keys, refs,
+                    triggered, index, trig_refs) \
+                    and _alarm_neg_guard_dead_reason(
+                        a, defs, keys, cache=cache,
+                        triggered=triggered,
+                        bases=bases):
+                m += 1
+    out = ''
+    if n:
+        out += (' %d alarm%s never arm%s, see the If '
+                'Alarm line.'
+                % (n, '' if n == 1 else 's',
+                   's' if n == 1 else ''))
+    if m:
+        out += (' %d If Not Alarm guard%s will '
+                'never block, see the If Alarm line.'
+                % (m, '' if m == 1 else 's'))
+    return out
 
 
 def _playback_key(e):
@@ -3023,6 +4784,34 @@ def _alarm_guard_elapsed(guard, vals):
     return int(v)
 
 
+def _live_bt(v):
+    """A live bean temp reading, or None when it
+    is no reading (HUNT-836): non-finite, the 0 F
+    dead probe sentinel, or outside the 0 to 700 F
+    house band. A spike to 5000 F or infinity is a
+    probe glitch, not a roast temp; alarms,
+    deviation tiles and suggestions read it as
+    missing instead of firing or printing it."""
+    if isinstance(v, bool) or not _finite(v):
+        return None
+    f = float(v)
+    return f if 0.0 < f <= 700.0 else None
+
+
+def _alarm_cond_hit(cond, v, target):
+    """One alarm condition compare (HUNT-828):
+    >= and <= as written; == within half a unit
+    and != outside it, the whole degree resolution
+    a live reading carries."""
+    if cond == '>=':
+        return v >= target
+    if cond == '<=':
+        return v <= target
+    if cond == '==':
+        return abs(v - target) <= 0.5
+    return abs(v - target) > 0.5
+
+
 def evaluate_alarms():
     """Evaluate the alarm table against the live tags and
     publish AlarmText / AlarmActive for the Roast page banner.
@@ -3030,7 +4819,7 @@ def evaluate_alarms():
     its offset seconds."""
     members = ['State', 'StartTime', 'BeanTempF', 'RateOfRiseF',
                '_AlarmFiredJson', 'TurningPointElapsedSec',
-               'AlarmMessageSeq', 'DropTempF']
+               'AlarmMessageSeq', 'DropTempF', 'ChargeTempF']
     members += list(ALARM_GUARD_MEMBERS.values())
     vals = read_members(members)
     if (vals['State'] not in ('Roasting', 'Dropped', 'Cooling')
@@ -3104,81 +4893,304 @@ def evaluate_alarms():
     defs = alarm_definitions()
     fired = _fired_keys(vals['_AlarmFiredJson'], defs,
                         _alarm_key)
+    # HUNT-787 (round 99): the trigger latch, every
+    # alarm identity that has triggered this roast,
+    # Banner and Message alike, so an If Alarm
+    # dependent can arm after a Banner guard whose
+    # condition has since dropped. It reads like the
+    # fired set; a missing or junk tag reads as
+    # nothing triggered, so dependents wait instead
+    # of firing early. Cleared on charge and reset in
+    # _reset_live_analytics.
+    try:
+        raw_triggered = system.tag.readBlocking(
+            [ALARM_TRIGGERED_TAG])[0].value
+    except:
+        raw_triggered = ''
+    triggered = _fired_keys(raw_triggered, defs,
+                            _alarm_key)
+    keys = [_alarm_key(a) for a in defs]
+    # A dependent of a self, missing, disabled,
+    # unreadable, cyclic or itself-blocked guard
+    # never arms, even if the latch still carries the
+    # old key from before the guard was deleted,
+    # edited or switched off: the problem read runs
+    # before the latch read, the same read Settings
+    # prints by name.
+    # HUNT-803: one memo cache for the whole
+    # evaluation; HUNT-802: the latch match reads
+    # digest references beside full keys, so a
+    # dependent stored in either form arms on the
+    # same trigger.
+    refs = [_alarm_key_ref(k) for k in keys]
+    # HUNT-850: one match index, one latch set
+    # and one latch digest set per evaluation;
+    # the fixpoint passes below read them, and
+    # a new trigger joins both sets as it lands.
+    index = _alarm_match_index(defs, keys, refs)
+    _cache = {'refs': refs, 'index': index}
+    bases = _alarm_trigger_bases()
+    base_changed = False
+    start_triggered = list(triggered)
+    trig_set = set(triggered)
+    trig_refs = set(_alarm_key_ref(k)
+                    for k in triggered)
+    problems = [_alarm_guard_problem(
+                    a, defs, keys, cache=_cache,
+                    triggered=start_triggered,
+                    bases=bases,
+                    charge_bt=vals['ChargeTempF'])
+                for a in defs]
+    guard_idx = [_alarm_guard_match_indices(
+                     _alarm_guard_alarm(a)[0],
+                     defs, keys, refs, index)
+                 for a in defs]
+    bt_live = _live_bt(_seek_corrected_temp(
+        vals['BeanTempF'], vals['DropTempF']))
+    ror_live = (float(vals['RateOfRiseF'])
+                if _finite(vals['RateOfRiseF'])
+                and not isinstance(
+                    vals['RateOfRiseF'], bool)
+                else None)
+    hit_now = []
+    trig_changed = False
+    # Fixpoint passes: a chain (C waits on B waits on
+    # A) arms in one evaluation whatever order the
+    # table lists it in, instead of one link per temp
+    # tick. Each pass can only add triggered keys, so
+    # len(defs) + 2 passes always settle, the extra
+    # pass for the HUNT-829 deferral below.
+    prev_grew = True
+    for _pass in range(len(defs) + 3):
+        grew = False
+        deferred = False
+        for i, a in enumerate(defs):
+            if i in hit_now:
+                continue
+            # HUNT-808 (round 100): a dependent that
+            # already triggered this roast stands on
+            # its latch like a Message dependent. A
+            # pending dependent (never triggered)
+            # keeps the round 99 rule and never arms
+            # on a broken guard; the condition itself
+            # must still hold below, so the banner
+            # keeps its continuous semantics, and
+            # disabling the dependent itself still
+            # clears it (HUNT-404).
+            if problems[i] and keys[i] not in triggered:
+                continue
+            if not _alarm_enabled(a):
+                continue
+            guard_key = _alarm_guard_alarm(a)[0]
+            neg = bool(guard_key) \
+                and _alarm_guard_neg(a)
+            guard_hit = _alarm_guard_triggered(
+                guard_key, defs, keys, refs,
+                trig_set, index, trig_refs) \
+                if guard_key else False
+            if neg:
+                # HUNT-816: the negative gate. The
+                # dependent arms only while the
+                # guard has not triggered this
+                # roast; once the guard triggers it
+                # must not newly arm, and a showing
+                # Banner stops showing. A latched
+                # Message stands below on the fired
+                # set. Same tick, list order
+                # decides: a dependent listed before
+                # its guard can fire in the
+                # evaluation its guard fires.
+                if guard_hit:
+                    continue
+                # HUNT-829: a dependent listed
+                # AFTER its guard must not newly
+                # arm in the evaluation its guard
+                # triggers, even when the guard
+                # chain sits after it in the list
+                # and only triggers in a later
+                # fixpoint pass. It defers until a
+                # pass where nothing new triggered,
+                # so the guard chain settles first;
+                # if the guard triggered by then,
+                # the gate above blocks it.
+                if keys[i] not in start_triggered \
+                        and prev_grew \
+                        and any(j < i
+                                for j in guard_idx[i]):
+                    deferred = True
+                    continue
+            elif guard_key and not guard_hit \
+                    and keys[i] not in triggered:
+                continue
+            offset = _alarm_offset(a)
+            if offset is None:
+                continue
+            src = _alarm_choice(a, 'source', 'BT',
+                                ALARM_SOURCES)
+            cond = _alarm_choice(a, 'cond', '>=',
+                                 ALARM_CONDS)
+            action = _alarm_choice(a, 'action', 'Banner',
+                                   ALARM_ACTIONS)
+            if src is None or cond is None \
+                    or action is None:
+                continue
+            # HUNT-877: the evaluator's own value read
+            # takes the same bound as _alarm_readable.
+            if isinstance(a.get('value'), bool):
+                continue
+            try:
+                target = float(a.get('value'))
+            except Exception:
+                continue
+            if not _finite(target) \
+                    or abs(target) > 100000.0:
+                continue
+            if guard_key and _alarm_guard_rel(a):
+                # HUNT-827: relative mode. The
+                # value is a delta from the source
+                # reading captured when the guard
+                # triggered, and a positive offset
+                # is itself a trigger that many
+                # seconds after the guard
+                # triggered, whichever comes first
+                # (Artisan alarmtime 10, whose time
+                # and temperature conditions are a
+                # disjunction). The event guard
+                # does not gate a relative alarm:
+                # Artisan carries one From field,
+                # and here it is the guard alarm.
+                # A negative relative dependent
+                # measures from charge (elapsed 0,
+                # the charge temp, RoR 0), the
+                # anchor its open gate starts at;
+                # it must fire before its guard
+                # triggers, like every If Not.
+                if neg:
+                    base = [0.0,
+                            _live_bt(
+                                vals['ChargeTempF']),
+                            0.0]
+                else:
+                    base = _alarm_rel_baseline(
+                        a, defs, keys, refs, bases,
+                        index)
+                if base is None:
+                    continue
+                if src == 'BT':
+                    delta = (bt_live - base[1]
+                             if bt_live is not None
+                             and base[1] is not None
+                             else None)
+                elif src == 'RoR':
+                    delta = (ror_live - base[2]
+                             if ror_live is not None
+                             and base[2] is not None
+                             else None)
+                else:
+                    delta = float(elapsed) - base[0]
+                hit = (offset > 0
+                       and elapsed >= base[0] + offset) \
+                    or (delta is not None
+                        and _alarm_cond_hit(
+                            cond, delta, target))
+                if not hit:
+                    continue
+            else:
+                g = _alarm_guard_elapsed(
+                    a.get('guard'), vals)
+                # HUNT-181/403: a bad offset skips
+                # the one alarm. The absolute offset
+                # stays a gate counted from the
+                # guard event: an If Alarm
+                # dependent still waits for guard
+                # event plus offset AND its own
+                # condition. Relative mode above is
+                # the opt-in Artisan shape.
+                if g is None or elapsed < g + offset:
+                    continue
+                if src == 'RoR':
+                    v = ror_live
+                elif src == 'Time':
+                    v = float(elapsed)
+                else:
+                    # HUNT-501: BT alarms read the
+                    # seek corrected temp.
+                    # HUNT-836: an out of band or
+                    # non-finite temp is no reading,
+                    # so a spike neither fires nor
+                    # latches the alarm.
+                    v = bt_live
+                if v is None:
+                    continue
+                if not _alarm_cond_hit(cond, v, target):
+                    continue
+            hit_now.append(i)
+            if keys[i] not in triggered:
+                triggered.append(keys[i])
+                trig_set.add(keys[i])
+                trig_refs.add(refs[i])
+                grew = True
+                trig_changed = True
+                # HUNT-827: capture the baseline a
+                # relative dependent will measure
+                # from, at the trigger moment, once.
+                if refs[i] not in bases:
+                    bases[refs[i]] = [float(elapsed),
+                                      bt_live, ror_live]
+                    base_changed = True
+        prev_grew = grew
+        # A pass that only deferred (its guard chain
+        # never triggered, a disabled guard say) still
+        # owes the deferred dependent one settled
+        # pass in this same evaluation.
+        if not grew and not deferred and _pass >= 1:
+            break
+    # HUNT-829: an already triggered negative
+    # Banner dependent stops showing in the
+    # evaluation its guard triggers, even when the
+    # guard chain triggers in a later pass than the
+    # one that re-hit the banner. A latched Message
+    # stands on the fired set below either way.
+    hit_now = [i for i in hit_now
+               if not (_alarm_guard_neg(defs[i])
+                       and keys[i] in start_triggered
+                       and _alarm_guard_triggered(
+                           _alarm_guard_alarm(
+                               defs[i])[0],
+                           defs, keys, refs,
+                           trig_set, index, trig_refs)
+                       and not _alarm_guard_triggered(
+                           _alarm_guard_alarm(
+                               defs[i])[0],
+                           defs, keys, refs,
+                           start_triggered, index))]
     texts = []
     new_msgs = []
     fired_changed = False
-    for a in defs:
-        # HUNT-401 (polish round 56): the enabled flag
-        # reads through _alarm_enabled; raw truthiness
-        # fired an alarm stored as the string 'false'.
+    for i, a in enumerate(defs):
         if not _alarm_enabled(a):
             continue
-        g = _alarm_guard_elapsed(a.get('guard'), vals)
-        # HUNT-181: the value conversion below has always
-        # been guarded (a bad value skips one alarm); the
-        # offset conversion was not, so an offsetSec of
-        # 'abc' raised ValueError out of the whole
-        # evaluation and, through _live_analytics, froze
-        # every live publisher for the rest of the roast.
-        # A bad offset skips the one alarm, like a bad
-        # value. HUNT-403 (polish round 56): the coercion
-        # itself now lives in _alarm_offset and goes
-        # through float, so a fractional offset stored
-        # as a string ('10.5') truncates like the same
-        # value stored as a number instead of silently
-        # disabling the alarm.
-        offset = _alarm_offset(a)
-        if offset is None:
-            continue
-        if g is None or elapsed < g + offset:
-            continue
-        # HUNT-402 (polish round 56): the enumerated
-        # fields read through _alarm_choice; a non-empty
-        # value outside the allowed set skips the alarm
-        # instead of silently becoming the opposite
-        # comparison (cond), the bean temp (source), or
-        # a banner (action).
-        src = _alarm_choice(a, 'source', 'BT',
-                            ALARM_SOURCES)
-        cond = _alarm_choice(a, 'cond', '>=', ('>=', '<='))
         action = _alarm_choice(a, 'action', 'Banner',
                                ALARM_ACTIONS)
-        if src is None or cond is None or action is None:
-            continue
-        if src == 'RoR':
-            v = float(vals['RateOfRiseF'] or 0.0)
-        elif src == 'Time':
-            v = float(elapsed)
-        else:
-            # HUNT-501 (polish round 72): a press during a
-            # simulator seek re-evaluates alarms here, and
-            # raw BeanTempF is the seek artifact: a Dry End
-            # stamped in the Undo Drop rewind latched a
-            # BT <= 300 Message alarm at artifact 245.8 F
-            # against a real 392 F, and it stayed latched
-            # through Complete. BT alarms read the same
-            # seek corrected temp the stamps and press
-            # rows carry (HUNT-495).
-            v = float(_seek_corrected_temp(
-                vals['BeanTempF'], vals['DropTempF']) or 0.0)
-        try:
-            target = float(a.get('value'))
-        except Exception:
-            continue
-        hit = (v >= target if cond == '>=' else v <= target)
-        # HUNT-239: the message reads through _text,
-        # see the Complete branch above.
-        msg = _text(a.get('message')) or _text(a.get('name')) \
-            or 'Alarm'
+        # HUNT-239: the message reads through _text;
+        # a container reads as absent and the name /
+        # 'Alarm' fallbacks apply.
+        msg = _text(a.get('message')) \
+            or _text(a.get('name')) or 'Alarm'
         if action == 'Message':
-            key = _alarm_key(a)
-            if hit and key not in fired:
-                fired.append(key)
+            if i in hit_now and keys[i] not in fired:
+                fired.append(keys[i])
                 fired_changed = True
                 new_msgs.append(msg)
-            if key in fired:
+            # A latched Message stands for the roast
+            # even if its If Alarm guard is deleted,
+            # edited or disabled afterwards: it already
+            # fired, and the latch rule outranks the
+            # guard. A disabled dependent itself still
+            # clears above (HUNT-404).
+            if keys[i] in fired:
                 texts.append(msg)
-        elif hit:
+        elif action == 'Banner' and i in hit_now:
             texts.append(msg)
     pairs = [('AlarmText', _join_texts(texts)),
              ('AlarmActive', bool(texts))]
@@ -3186,22 +5198,35 @@ def evaluate_alarms():
         pairs.append(('_AlarmFiredJson',
                       system.util.jsonEncode(fired)))
     if new_msgs:
-        # Polish phase 3: the latched Message value the Roast
-        # page watches to fire a one shot Periscope toast. Only
-        # NEW latches write it, so the page's property change
-        # script toasts once per latch, not per evaluation.
-        # Polish phase 4 (HUNT-19): AlarmMessageSeq increments
-        # on every new latch batch, and the page's toast
-        # trigger watches the SEQUENCE, not the text: two
-        # latches carrying identical message text write the
-        # same AlarmMessageText twice (no value change, no
-        # property change, a missed toast), while the
-        # sequence always changes.
+        # Polish phase 3/4 (HUNT-19): the toast
+        # watches AlarmMessageSeq, which increments on
+        # every new latch batch, so identical message
+        # text still toasts once per latch.
         pairs.append(('AlarmMessageText',
                       _join_texts(new_msgs)))
         pairs.append(('AlarmMessageSeq',
                       int(vals['AlarmMessageSeq'] or 0) + 1))
     write_members(pairs)
+    # The trigger latch writes only when it grew;
+    # writing the same list every temp tick would tax
+    # the tag for nothing. Bare except: a missing tag
+    # on an older gateway must not freeze evaluation.
+    if trig_changed:
+        try:
+            system.tag.writeBlocking(
+                [ALARM_TRIGGERED_TAG],
+                [system.util.jsonEncode(triggered)])
+        except:
+            pass
+    # HUNT-827: baselines write only when a new
+    # trigger captured one, the latch rule.
+    if base_changed:
+        try:
+            system.tag.writeBlocking(
+                [ALARM_TRIGGER_BASE_TAG],
+                [system.util.jsonEncode(bases)])
+        except:
+            pass
 
 
 def _live_analytics(temp, now_ms, ror):
@@ -3222,14 +5247,27 @@ def _live_analytics(temp, now_ms, ror):
             update_projection_line(temp, 0, ror)
         except:
             pass
+        # HUNT-752: Complete (and Idle) show the
+        # deviation and AUC guide dashed, never a
+        # value frozen at the Finish press.
+        try:
+            _dash_post_drop_readouts()
+        except:
+            pass
         return
     elapsed = int((now_ms - vals['StartTime'].getTime()) / 1000)
+    # HUNT-694 (round 89): a stamp at second 0 is
+    # stamped, the HUNT-621 read. The old or -1
+    # form read an FC stamp in the charge second
+    # as unstamped and turning point tracking ran
+    # on past it.
     if (state == 'Roasting'
-            and (vals['FirstCrackStartElapsedSec'] or -1) < 0):
+            and (vals['FirstCrackStartElapsedSec'] is None
+                 or vals['FirstCrackStartElapsedSec'] < 0)):
         _track_turning_point(temp, elapsed)
     update_live_auc(ror)
     evaluate_alarms()
-    update_bg_deviation(temp, elapsed)
+    update_bg_deviation(temp, elapsed, ror)
     # Tier 2 items 11, 13 and 14 ride the same temp change path.
     # Each is isolated: a failure in one must never break the
     # others or the RoR and sampling work above.
@@ -3256,6 +5294,8 @@ def _live_analytics(temp, now_ms, ror):
 
 
 def _reset_live_analytics():
+    _write_bg_ror_deviation('--')
+    _write_auc_delta('--')
     write_members([('TurningPointElapsedSec', -1),
                    ('TurningPointTempF', 0.0),
                    ('_TpMinTempF', 0.0), ('_TpMinElapsedSec', -1),
@@ -3289,14 +5329,37 @@ def _reset_live_analytics():
                    ('PhaseDrySharePct', -1),
                    ('PhaseMaiSharePct', -1),
                    ('PhaseDevSharePct', -1)])
+    # HUNT-787: the If Alarm trigger latch clears
+    # with the fired set above, on every charge and
+    # reset route through here, so a dependent waits
+    # for its guard to trigger again in the new
+    # roast. Bare except like the root tags below.
+    try:
+        system.tag.writeBlocking(
+            [ALARM_TRIGGERED_TAG], [''])
+    except:
+        pass
+    # HUNT-827: relative baselines clear with the
+    # trigger latch they anchor.
+    try:
+        system.tag.writeBlocking(
+            [ALARM_TRIGGER_BASE_TAG], [''])
+    except:
+        pass
     try:
         system.tag.writeBlocking(
             [PROJECTION_LINE_TAG], ['Proj: --'])
     except:
         pass
+    try:
+        system.tag.writeBlocking(
+            [PHASE_GAIN_LINE_TAG],
+            [PHASE_GAIN_IDLE_TEXT])
+    except:
+        pass
 
 
-def clear_roast_again_outcome():
+def clear_roast_again_outcome(reset_levels=False):
     """HUNT-434 (polish round 61): clear the Roast
     Again staging pair. Called by reset_batch (every
     fresh workspace route passes through it, and
@@ -3304,9 +5367,25 @@ def clear_roast_again_outcome():
     call), by save_current_batch once the repeat roast
     lands, and by confirm_delete when the deleted
     batch is the staged source."""
+    _was_live = False
+    if reset_levels:
+        try:
+            _was_live = bool(system.tag.readBlocking(
+                [ROAST_AGAIN_SOURCE_TAG])[0].value)
+        except:
+            _was_live = False
     system.tag.writeBlocking(
         [ROAST_AGAIN_SOURCE_TAG, ROAST_AGAIN_OUTCOME_TAG],
         [0, ''])
+    if reset_levels and _was_live:
+        # HUNT-639 (polish round 85): levels staged by
+        # Roast Again are bean specific staging like
+        # the outcome; a bean change that supersedes
+        # the staging returns Fan and Heat to the 5
+        # and 5 defaults instead of silently keeping
+        # the source roast's start for a new bean.
+        write_members([('FanLevel', 5), ('HeatLevel', 5)])
+        sim_apply_rate()
 
 
 def clear_background(self=None):
@@ -3316,13 +5395,29 @@ def clear_background(self=None):
     the ghost (Tier 2 item 11)."""
     system.tag.writeBlocking(
         [BACKGROUND_JSON, '[default]Roastery/BackgroundLabel',
-         BACKGROUND_DROP_TAG, BACKGROUND_EVENTS_TAG],
-        ['', '', -1.0, ''])
+         BACKGROUND_DROP_TAG, BACKGROUND_EVENTS_TAG,
+         BG_ALARMS_TAG],
+        ['', '', -1.0, '', ''])
     write_members([('BgPhaseDrySec', -1), ('BgPhaseFcSec', -1),
                    ('BgPhaseDropSec', -1),
                    ('BgDeviationText', '--'),
                    ('PlaybackText', ''), ('PlaybackActive', False),
                    ('_PlaybackFiredJson', '')])
+    _write_auc_delta('--')
+    # HUNT-682: the staged phase temps die with the
+    # ghost, the BgPhase seconds rule.
+    try:
+        system.tag.writeBlocking(
+            [BG_PHASE_DRY_TEMP_TAG, BG_PHASE_FC_TEMP_TAG],
+            [0.0, 0.0])
+    except:
+        pass
+    _write_bg_ror_deviation('--')
+    # HUNT-692 (round 89): a standing suggestion
+    # raised at a ghost threshold comes down with
+    # the ghost; one raised at the saved scalar
+    # stands, it never read the ghost.
+    _clear_stale_suggestion()
     build_overlays()
     if self is not None:
         show_toast(self, 'Background cleared', 'success')
@@ -3334,18 +5429,89 @@ def clear_background(self=None):
 # per alarm editor on view custom props (the same custom prop
 # plus library pattern the batch editor uses).
 
+# HUNT-787: guardAlarm joins the table dataset (the
+# If Alarm guard's name snapshot); every producer of
+# this dataset is alarms_table_dataset below, and the
+# SettingsAlarms view columns carry the same field.
 ALARM_EDITOR_COLS = ['idx', 'name', 'enabled', 'guard',
+                     'guardAlarm',
                      'offsetSec', 'source', 'cond', 'value',
                      'message', 'action']
 ALARM_GUARDS = ['None', 'Charge', 'TP', 'Dry End', 'FC Start',
                 'FC End', 'SC Start', 'SC End', 'Drop']
 ALARM_SOURCES = ['BT', 'RoR', 'Time']
 ALARM_ACTIONS = ['Banner', 'Message']
+# HUNT-746/747 (round 95): the backup validator's
+# aggregate caps, named once so every door that can
+# grow the table or the sets (editor add and save,
+# set save, ghost generation) refuses BEFORE the
+# data becomes backup-unrepresentable, instead of
+# backup_settings silently omitting the whole
+# member. The validators below read the same
+# constants, so door and backup can never drift.
+ALARM_MAX = 100
+ALARM_DEFS_TEXT_MAX = 32768
+ALARM_SETS_TEXT_MAX = 262144
+
+
+def _alarm_encoded_len(value):
+    try:
+        return len(system.util.jsonEncode(value))
+    except:
+        return ALARM_SETS_TEXT_MAX + 1
+
+
+def _alarm_table_aggregate_refusal(defs):
+    """Why a candidate table breaks the aggregate
+    backup caps (HUNT-746/747), or None. Count and
+    encoded size only: the editor is the fix-it
+    surface for a junk row, so a pre-existing junk
+    definition must not trap one-by-one repairs;
+    the doors that are not fix-it surfaces use
+    _alarm_table_backup_refusal whole."""
+    if len(defs) > ALARM_MAX:
+        return ('%d alarms is over the %d limit a '
+                'backup carries; delete alarms first'
+                % (len(defs), ALARM_MAX))
+    size = _alarm_encoded_len(defs)
+    if size > ALARM_DEFS_TEXT_MAX:
+        return ('%d chars is over the %d char limit '
+                'a backup carries; shorten alarm '
+                'names or messages'
+                % (size, ALARM_DEFS_TEXT_MAX))
+    return None
+
+
+def _alarm_table_backup_refusal(defs):
+    """Why a candidate table would not ride in a
+    backup whole (HUNT-746/747), or None: the
+    aggregate caps first (so the note names the
+    real cause, not a junk definition), then the
+    backup validator itself."""
+    refusal = _alarm_table_aggregate_refusal(defs)
+    if refusal:
+        return refusal
+    try:
+        _validate_alarm_defs_text(
+            system.util.jsonEncode(defs))
+    except:
+        return ('the table holds a definition a '
+                'backup would refuse')
+    return None
+
+
+def _alarm_count_text(n):
+    # HUNT-751: singular form, no '(1 alarms)'.
+    return '%d alarm%s' % (n, '' if n == 1 else 's')
 
 
 def alarms_table_dataset():
     rows = []
-    for i, a in enumerate(alarm_definitions()):
+    defs = alarm_definitions()
+    _keys = [_alarm_key(d) for d in defs]
+    _refs = [_alarm_key_ref(k) for k in _keys]
+    _index = _alarm_match_index(defs, _keys, _refs)
+    for i, a in enumerate(defs):
         # HUNT-181 (polish round 24): the same unguarded
         # conversions as evaluate_alarms; a malformed
         # stored definition broke the Settings alarms
@@ -3383,9 +5549,42 @@ def alarms_table_dataset():
         # column) or printed as its Python repr (name,
         # source, message), in the very table the user
         # opens to fix the entry.
-        rows.append([i, _text(a.get('name')),
+        # HUNT-787: the If Alarm column shows the
+        # guard name snapshot, so a dependent reads as
+        # waiting on that alarm in the table itself; a
+        # junk pair shows its surviving snapshot (or a
+        # marker) instead of reading as unguarded.
+        _gkey, _gname = _alarm_guard_alarm(a)
+        # HUNT-807: the If Alarm column prints the
+        # resolved target's current name, not the
+        # stale snapshot. HUNT-804 (round 100): the
+        # # column is 1-based, matching the editor
+        # index and If Alarm dropdown labels (Alarm
+        # 1 is row # 1); the 0-based # beside
+        # 1-based picker labels silently wired the
+        # wrong guard.
+        _gname = _alarm_guard_resolved_name(
+            a, defs, _keys, _refs, _index)
+        # HUNT-816: a negative guard reads not
+        # plus the name in the If Alarm column, so
+        # the table cannot be misread as waiting
+        # on that alarm. HUNT-833: junk polarity
+        # keeps that naming, and HUNT-827 relative
+        # reads rel plus the name (not rel for
+        # both), so the mode is visible in the
+        # table itself.
+        if _gkey:
+            _prefix = ''
+            if _alarm_guard_neg_shown(a):
+                _prefix += 'not '
+            if _alarm_guard_rel_shown(a):
+                _prefix += 'rel '
+            if _prefix:
+                _gname = _prefix + (_gname or '(guard)')
+        rows.append([i + 1, _text(a.get('name')),
                      _alarm_enabled(a),
                      _text(a.get('guard')) or 'None',
+                     (_gname or '(guard)') if _gkey else '',
                      offset,
                      _text(a.get('source')) or 'BT',
                      _text(a.get('cond')) or '>=',
@@ -3398,18 +5597,60 @@ def alarms_table_dataset():
 def alarms_startup(self):
     self.view.custom.alarmsDs = alarms_table_dataset()
     self.view.custom.alarmCount = len(alarm_definitions())
+    # HUNT-731: the set list line reads on open.
+    self.view.custom.alarmSetsLabel = alarm_sets_label()
+    # HUNT-787: the If Alarm status line reads on open.
+    self.view.custom.alarmGuardLabel = \
+        alarm_guard_status_text()
     if alarm_definitions():
         alarm_editor_load(self, 0)
+    else:
+        # HUNT-751 (round 95): startup over an empty
+        # table clears the editor staging; the stale
+        # previous alarm stood there and Add as New
+        # resurrected it.
+        _alarm_editor_clear(self)
 
 
 ALARM_EDITOR = '[default]Roastery/AlarmEditor'
 ALARM_EDITOR_FIELDS = ('Idx', 'Name', 'Message', 'Enabled',
                        'Guard', 'OffsetSec', 'Source', 'Cond',
-                       'Value', 'Action')
+                       'Value', 'Action',
+                       # HUNT-787: If Alarm staging. The
+                       # dropdown stages a table position
+                       # only while editing (GuardAlarmIdx:
+                       # -1 none, -2 keep the staged
+                       # unresolved pair, else the picked
+                       # alarm); save resolves it to the
+                       # target key plus name snapshot, so
+                       # the stored definition never carries
+                       # an index. Key and Name stage the
+                       # loaded pair for the -2 keep path.
+                       'GuardAlarmIdx', 'GuardAlarmKey',
+                       'GuardAlarmName',
+                       # HUNT-816: guard polarity
+                       # staging, the If Not checkbox.
+                       'GuardAlarmNeg',
+                       # HUNT-827: relative mode
+                       # staging, the Relative checkbox.
+                       'GuardAlarmRel')
 
 
 def _ed_paths():
     return [ALARM_EDITOR + '/' + f for f in ALARM_EDITOR_FIELDS]
+
+
+def _alarm_editor_clear(self):
+    """Blank editor staging (HUNT-751): empty-set
+    load, startup over an empty table and deleting
+    the last alarm all leave no alarm selected, so
+    the staging must not keep showing the previous
+    one for Add as New to resurrect."""
+    system.tag.writeBlocking(
+        _ed_paths(),
+        [0, '', '', True, 'None', 0, 'BT', '>=', 0.0,
+         'Banner', -1, '', '', False, False])
+    self.view.custom.alarmIdx = 0
 
 
 def alarm_editor_load(self, idx):
@@ -3437,14 +5678,53 @@ def alarm_editor_load(self, idx):
     # container stored in one rode into the editor
     # staging tags verbatim (the Guard tag ended up
     # holding the list itself).
+    # HUNT-737 (round 94): junk enums map to the
+    # field default on load, the offset and value
+    # precedent. Verbatim junk (guard Bogus, source
+    # ror) saved back unchanged, so the fix-it table
+    # could not fix a never-firing definition.
+    def _enum(key, default, allowed):
+        v = _text(a.get(key))
+        return v if v in allowed else default
+    # HUNT-787: stage the If Alarm guard. A guard key
+    # that still matches another row stages that row
+    # for the dropdown; a self, deleted or edited
+    # guard stages -2 (keep) with its snapshot, so
+    # saving an unrelated edit cannot silently drop
+    # the guard and let the alarm fire early. The
+    # status line names why it never arms.
+    guard_key, guard_name = _alarm_guard_alarm(a)
+    guard_idx = -1
+    if guard_key:
+        guard_idx = -2
+        _keys = [_alarm_key(d) for d in defs]
+        _refs = [_alarm_key_ref(k) for k in _keys]
+        for j in _alarm_guard_match_indices(
+                guard_key, defs, _keys, _refs,
+                _alarm_match_index(defs, _keys,
+                                   _refs)):
+            if j != idx:
+                guard_idx = j
+                break
     system.tag.writeBlocking(
         _ed_paths(),
         [idx, _text(a.get('name')), _text(a.get('message')),
          _alarm_enabled(a),
-         _text(a.get('guard')) or 'None',
-         offset, _text(a.get('source')) or 'BT',
-         _text(a.get('cond')) or '>=', value,
-         _text(a.get('action')) or 'Banner'])
+         _enum('guard', 'None', ALARM_GUARDS),
+         offset,
+         _enum('source', 'BT', ALARM_SOURCES),
+         _enum('cond', '>=', ALARM_CONDS),
+         value,
+         _enum('action', 'Banner', ALARM_ACTIONS),
+         guard_idx, guard_key, guard_name,
+         # HUNT-833: junk polarity or relative
+         # stages as the tick it tried to be, so
+         # an unrelated save keeps the sentinel
+         # with its mode instead of storing it
+         # plain and falsely naming the guard
+         # missing.
+         _alarm_guard_neg_shown(a),
+         _alarm_guard_rel_shown(a)])
 
 
 def alarm_editor_load_idx(self):
@@ -3461,7 +5741,14 @@ def _alarm_editor_idx(self):
     return int(idx or 0)
 
 
-def _alarm_from_editor(self):
+def _alarm_from_editor(self, defs, self_idx):
+    # HUNT-787: defs and self_idx resolve the staged
+    # If Alarm pick. Returns (entry, refusal): a pick
+    # of the alarm being saved, or of a row that no
+    # longer exists, refuses out loud instead of
+    # storing a self guard or silently dropping to
+    # unguarded. Add as New passes self_idx past the
+    # end, so any existing alarm can be its guard.
     # The editor fields are bound to the AlarmEditor staging
     # tags: view.custom property bindings push library values
     # into components but never write user edits back in this
@@ -3470,24 +5757,225 @@ def _alarm_from_editor(self):
     vals = system.tag.readBlocking(_ed_paths())
     d = dict((f, v.value) for f, v in
              zip(ALARM_EDITOR_FIELDS, vals))
-    return {'name': d.get('Name') or 'Alarm',
+    # HUNT-734 (round 94): the editor enforces the
+    # backup validator's bounds at its own door. A
+    # whitespace name, an overlong text, an offset
+    # or value out of band used to save fine and
+    # then silently drop the WHOLE alarm table (and
+    # every alarm set) from backups. Name strips
+    # and falls back, texts cap, numbers clamp.
+    # HUNT-747: NULs strip like the backup text
+    # rule; a pasted NUL saved fine and then
+    # dropped the whole table from backups.
+    name = _text(d.get('Name')).replace(
+        u'\x00', '').strip()[:200]
+    try:
+        offset = int(float(d.get('OffsetSec') or 0))
+    except Exception:
+        offset = 0
+    try:
+        value = float(d.get('Value') or 0)
+    except Exception:
+        value = 0.0
+    if not _finite(value):
+        value = 0.0
+    # HUNT-747: the enum staging reads through the
+    # load door's defaults; a junk staged enum
+    # saved verbatim and dropped the whole table
+    # from backups (the HUNT-737 shape at the save
+    # door instead of the load door).
+    def _enum(key, default, allowed):
+        v = _text(d.get(key))
+        return v if v in allowed else default
+    # HUNT-787: resolve the If Alarm staging to the
+    # stored pair. -1 is none, -2 keeps the staged
+    # unresolved pair sanitized through the read door,
+    # a row pick stores that alarm's identity key and
+    # name snapshot at save time. Junk staging reads
+    # as none only when it carries no pair at all.
+    try:
+        guard_idx = int(float(d.get('GuardAlarmIdx')))
+    except Exception:
+        guard_idx = -1
+    # HUNT-816: polarity staging. Only an explicit
+    # True tick counts; ticking If Not with no
+    # guard picked refuses out loud instead of
+    # saving silently unguarded or positive.
+    # HUNT-827: Relative takes the same refusal.
+    guard_neg = isinstance(
+        d.get('GuardAlarmNeg'), bool) \
+        and bool(d.get('GuardAlarmNeg'))
+    guard_rel = isinstance(
+        d.get('GuardAlarmRel'), bool) \
+        and bool(d.get('GuardAlarmRel'))
+    # HUNT-832: a junk guard index below the -2
+    # keep mark saved silently unguarded (with If
+    # Not ticked, a success note over a dropped
+    # gate). Refuse out loud, the no-guard-picked
+    # rule for every unreadable pick.
+    if guard_idx < -2:
+        return None, ('That If Alarm guard pick is '
+                      'unreadable. Pick a guard alarm '
+                      'or choose No alarm guard.')
+    if guard_neg and guard_idx == -1:
+        return None, ('If Not needs a guard alarm. '
+                      'Pick a guard alarm or untick '
+                      'If Not.')
+    if guard_rel and guard_idx == -1:
+        return None, ('Relative needs a guard alarm. '
+                      'Pick a guard alarm or untick '
+                      'Relative.')
+    guard_pair = ('', '')
+    if guard_idx == -2:
+        # HUNT-832: keep with no staged pair at
+        # all refuses before sanitizing; with If
+        # Not or Relative ticked the sanitizer
+        # manufactured the junk sentinel and
+        # bypassed the HUNT-809 refusal.
+        if not _text(d.get('GuardAlarmKey')).strip() \
+                and not _text(
+                    d.get('GuardAlarmName')).strip():
+            return None, ('There is no unresolved '
+                          'If Alarm guard to keep. '
+                          'Pick a guard alarm or '
+                          'choose No alarm guard.')
+        guard_pair = _alarm_guard_alarm({
+            'guardAlarmKey': d.get('GuardAlarmKey'),
+            'guardAlarmName': d.get('GuardAlarmName'),
+            'guardAlarmNeg': guard_neg,
+            'guardAlarmRel': guard_rel})
+        # HUNT-809 (round 100): Keep unresolved
+        # guard with no staged pair (a fresh alarm,
+        # or after loading an unguarded one) saved
+        # silently unguarded. Refuse out loud; the
+        # option is always in the dropdown.
+        if not guard_pair[0]:
+            return None, ('There is no unresolved '
+                          'If Alarm guard to keep. '
+                          'Pick a guard alarm or '
+                          'choose No alarm guard.')
+    elif guard_idx >= 0:
+        if guard_idx == self_idx:
+            return None, ('An alarm cannot wait on '
+                          'itself. Pick a different '
+                          'If Alarm guard.')
+        if guard_idx >= len(defs):
+            return None, ('That If Alarm guard alarm '
+                          'no longer exists. Pick '
+                          'again or choose No alarm '
+                          'guard.')
+        target = defs[guard_idx]
+        # HUNT-802: a new pick stores the fixed
+        # size digest reference. HUNT-807: a pick
+        # resolving to the guard this alarm already
+        # carries keeps the stored pair verbatim,
+        # so an unrelated save neither rewrites the
+        # snapshot to an identical copy's name nor
+        # changes the dependent identity (and its
+        # latch) under a legacy full key.
+        _existing = defs[self_idx] \
+            if 0 <= self_idx < len(defs) else {}
+        _existing_pair = _alarm_guard_alarm(_existing)
+        if _existing_pair[0] and _alarm_guard_matches(
+                _existing_pair[0], _alarm_key(target)):
+            guard_pair = _existing_pair
+        else:
+            guard_pair = (
+                _alarm_guard_ref(target),
+                _text(target.get('name')).replace(
+                    u'\x00', '').strip()[:200]
+                or 'Alarm')
+    entry = {'name': name or 'Alarm',
             'enabled': bool(d.get('Enabled')),
-            'guard': d.get('Guard') or 'None',
-            'offsetSec': int(d.get('OffsetSec') or 0),
-            'source': d.get('Source') or 'BT',
-            'cond': d.get('Cond') or '>=',
-            'value': float(d.get('Value') or 0),
-            'message': d.get('Message') or '',
-            'action': d.get('Action') or 'Banner'}
+            'guard': _enum('Guard', 'None', ALARM_GUARDS),
+            'offsetSec': max(-86400,
+                             min(86400, offset)),
+            'source': _enum('Source', 'BT', ALARM_SOURCES),
+            'cond': _enum('Cond', '>=', ALARM_CONDS),
+            'value': max(-100000.0,
+                         min(100000.0, value)),
+            'message': _text(d.get('Message')).replace(
+                u'\x00', '')[:500],
+            'action': _enum('Action', 'Banner',
+                            ALARM_ACTIONS)}
+    if guard_pair[0]:
+        # An identical-condition target carries this
+        # entry's own base identity, which the guard
+        # read cannot tell apart from waiting on
+        # itself; refuse at the door instead of
+        # storing a guard that reads self forever.
+        # HUNT-809 (round 100): a stored self or
+        # identical guard kept unchanged, with the
+        # condition fields unchanged, saves: the
+        # refusal blocked an unrelated message edit
+        # until the guard itself was fixed, while a
+        # merely missing guard kept fine. The status
+        # line still names it never-arming. Editing
+        # a condition field into identical still
+        # refuses, and a fresh self pick still
+        # refuses above.
+        _existing = defs[self_idx] \
+            if 0 <= self_idx < len(defs) else {}
+        _existing_pair = _alarm_guard_alarm(_existing)
+        _existing_base = dict(_existing)
+        _existing_base.pop('guardAlarmKey', None)
+        _existing_base.pop('guardAlarmName', None)
+        _existing_base.pop('guardAlarmNeg', None)
+        _existing_base.pop('guardAlarmRel', None)
+        _unchanged = bool(
+            _existing_pair[0]
+            and _existing_pair[0] == guard_pair[0]
+            and _alarm_guard_neg(_existing)
+            == guard_neg
+            and _alarm_guard_rel(_existing)
+            == guard_rel
+            and _existing
+            and _alarm_key(_existing_base)
+            == _alarm_key(entry))
+        if not _unchanged and _alarm_guard_matches(
+                guard_pair[0], _alarm_key(entry)):
+            return None, ('That If Alarm guard is '
+                          'this alarm itself or an '
+                          'identical alarm. Change a '
+                          'condition field or pick a '
+                          'different guard.')
+        entry['guardAlarmKey'] = guard_pair[0]
+        entry['guardAlarmName'] = guard_pair[1]
+        # HUNT-816: only the negative polarity is
+        # stored; absent reads positive, so every
+        # pre-round-101 definition keeps its exact
+        # identity. HUNT-827: relative stores the
+        # same way; absent reads absolute.
+        if guard_neg:
+            entry['guardAlarmNeg'] = True
+        if guard_rel:
+            entry['guardAlarmRel'] = True
+    return entry, None
+
+
+def _write_alarm_defs(defs):
+    # HUNT-800: the tag write alone, for doors whose
+    # view is not SettingsAlarms (BatchDetail Load
+    # Alarms has no alarmsDs custom prop to refresh).
+    system.tag.writeBlocking([path('AlarmDefsJson')],
+                             [system.util.jsonEncode(defs)])
+    try:
+        evaluate_alarms()
+    except Exception:
+        pass
 
 
 def _save_alarm_defs(self, defs):
-    system.tag.writeBlocking([path('AlarmDefsJson')],
-                             [system.util.jsonEncode(defs)])
+    _write_alarm_defs(defs)
     self.view.custom.alarmsDs = alarms_table_dataset()
     self.view.custom.alarmCount = len(defs)
+    # HUNT-787: every table write (save, add, delete,
+    # set load, ghost generation) refreshes the If
+    # Alarm status line, so orphaning a dependent by
+    # deleting or editing its guard is named at once.
     try:
-        evaluate_alarms()
+        self.view.custom.alarmGuardLabel = \
+            alarm_guard_status_text(defs)
     except Exception:
         pass
 
@@ -3495,32 +5983,105 @@ def _save_alarm_defs(self, defs):
 def alarm_editor_save(self):
     defs = alarm_definitions()
     idx = _alarm_editor_idx(self)
-    entry = _alarm_from_editor(self)
-    if 0 <= idx < len(defs):
-        defs[idx] = entry
-    else:
-        defs.append(entry)
-        idx = len(defs) - 1
+    # HUNT-736 (round 94): Save refuses out of
+    # range instead of appending. Delete the last
+    # alarm and tap Save and the deleted alarm
+    # resurrected from staging; Add as New is the
+    # append path its label promises.
+    if not 0 <= idx < len(defs):
+        self.view.custom.alarmNote = (
+            'Select an alarm to save first.')
+        return
+    entry, refusal = _alarm_from_editor(self, defs, idx)
+    if refusal:
+        self.view.custom.alarmNote = refusal
+        show_toast(self, refusal, 'warning')
+        return
+    defs[idx] = entry
+    # HUNT-747: growing one row can cross the
+    # aggregate text cap; refuse before writing.
+    refusal = _alarm_table_aggregate_refusal(defs)
+    if refusal:
+        note = 'Not saved: %s.' % refusal
+        self.view.custom.alarmNote = note
+        show_toast(self, note, 'warning')
+        return
     _save_alarm_defs(self, defs)
     self.view.custom.alarmIdx = idx
-    self.view.custom.alarmNote = ('Saved alarm %d: %s'
-                                  % (idx + 1, entry['name']))
+    _survival = ''
+    if not entry['enabled']:
+        _survival = _alarm_identical_survival_note(
+            [d for j, d in enumerate(defs) if j != idx],
+            _alarm_key(entry))
+    self.view.custom.alarmNote = (
+        'Saved alarm %d: %s' % (idx + 1, entry['name'])
+        + _survival
+        + _alarm_guard_note_suffix(defs))
     show_toast(self, 'Alarm saved: %s' % entry['name'], 'success')
 
 
 def alarm_editor_add(self):
     defs = alarm_definitions()
-    entry = _alarm_from_editor(self)
+    # HUNT-734: the validator's 100 definition cap
+    # at the editor door, refused out loud.
+    if len(defs) >= ALARM_MAX:
+        self.view.custom.alarmNote = (
+            'Alarm limit reached (%d). '
+            'Delete one first.' % ALARM_MAX)
+        return
+    entry, refusal = _alarm_from_editor(
+        self, defs, len(defs))
+    if refusal:
+        self.view.custom.alarmNote = refusal
+        show_toast(self, refusal, 'warning')
+        return
     defs.append(entry)
+    # HUNT-747: max-size rows cross the aggregate
+    # text cap near 39 alarms, long before the
+    # count cap; refuse before the table becomes
+    # backup-unrepresentable.
+    refusal = _alarm_table_aggregate_refusal(defs)
+    if refusal:
+        note = 'Not added: %s.' % refusal
+        self.view.custom.alarmNote = note
+        show_toast(self, note, 'warning')
+        return
     _save_alarm_defs(self, defs)
     alarm_editor_load(self, len(defs) - 1)
-    self.view.custom.alarmNote = ('Added alarm %d: %s'
-                                  % (len(defs), entry['name']))
+    # HUNT-809: Add carries the orphan suffix
+    # Save, Delete and ghost generation already
+    # had; adding a dependent of a disabled or
+    # blocked guard noted plain success.
+    self.view.custom.alarmNote = (
+        'Added alarm %d: %s'
+        % (len(defs), entry['name'])
+        + _alarm_guard_note_suffix(defs))
     # Polish round 3 (HUNT-28): Save toasted but Add and
     # Delete only wrote the note line; the editor's feedback
     # now goes through the toast choke point on all three.
     show_toast(self, 'Alarm added: %s' % entry['name'],
                'success')
+
+
+def _alarm_identical_survival_note(defs, key):
+    """Note when deleting or disabling one copy
+    leaves an identical alarm carrying the If
+    Alarm dependents (HUNT-807, round 100): the
+    dependent keeps arming on the surviving copy,
+    which identity cannot tell apart, and the
+    note says so instead of leaving the snapshot
+    naming the gone copy unexplained."""
+    if not any(_alarm_key(d) == key
+               and _alarm_enabled(d) for d in defs):
+        return ''
+    for a in defs:
+        guard_key = _alarm_guard_alarm(a)[0]
+        if guard_key and _alarm_guard_matches(
+                guard_key, key):
+            return (' An identical alarm still '
+                    'carries its If Alarm '
+                    'dependents.')
+    return ''
 
 
 def alarm_editor_delete(self):
@@ -3529,12 +6090,19 @@ def alarm_editor_delete(self):
     if 0 <= idx < len(defs):
         gone = defs.pop(idx)
         _save_alarm_defs(self, defs)
-        self.view.custom.alarmNote = ('Deleted alarm: %s'
-                                      % (gone.get('name') or ''))
+        self.view.custom.alarmNote = (
+            'Deleted alarm: %s' % (gone.get('name') or '')
+            + _alarm_identical_survival_note(
+                defs, _alarm_key(gone))
+            + _alarm_guard_note_suffix(defs))
         show_toast(self, 'Alarm deleted: %s'
                    % (gone.get('name') or ''), 'success')
         if defs:
             alarm_editor_load(self, min(idx, len(defs) - 1))
+        else:
+            # HUNT-751: deleting the last alarm
+            # clears staging, the empty-set rule.
+            _alarm_editor_clear(self)
     else:
         # HUNT-382 (polish round 53): with no alarm in
         # range (the last one already deleted, or a stale
@@ -3545,6 +6113,745 @@ def alarm_editor_delete(self):
         # does ('Pick a point to delete first.').
         self.view.custom.alarmNote = (
             'Select an alarm to delete first.')
+
+
+# HUNT-731 (round 94): alarm sets, the Artisan
+# alarm set idea in Roastery shape. A set is a
+# named snapshot of the whole alarm table on the
+# AlarmSetsJson root tag; Save Set stores the
+# current definitions under the typed name
+# (replacing a same name set, case insensitive),
+# Load Set replaces the live table with the set,
+# Delete Set removes it. The typed name rides the
+# AlarmEditor/SetName staging tag (the BlendEditor
+# precedent: one name field drives save, recall
+# and delete). Junk staging reads as no sets, the
+# alarm_definitions rule, so a hand edited tag
+# cannot break the Settings page; the backup
+# validator is the strict door.
+ALARM_SET_NAME_TAG = ALARM_EDITOR + '/SetName'
+ALARM_SET_MAX = 50
+ALARM_SET_NAME_MAX = 100
+
+
+def _alarm_set_key(name):
+    """An alarm set identity key (HUNT-843): the
+    name trimmed, NFC folded and case folded, the
+    _stock_key rule (HUNT-460). The composed and
+    decomposed spellings of one accented set name
+    read identically and keyed differently under
+    lower() alone, so twins coexisted and load,
+    save and delete picked by spelling."""
+    if not isinstance(name, basestring):
+        return ''
+    text = name.strip()
+    try:
+        import unicodedata
+        text = unicodedata.normalize('NFC', text)
+    except Exception:
+        pass
+    key = text.lower()
+    try:
+        key = key.replace(u'\u00df', u'ss')
+    except Exception:
+        pass
+    return key
+
+
+def _alarm_set_name(raw):
+    """A typed alarm set name normalized, or '' when
+    it carries nothing usable (blank, overlong, or
+    not text)."""
+    name = _text(raw).strip()
+    if not name or len(name) > ALARM_SET_NAME_MAX:
+        return ''
+    return name
+
+
+def _alarm_set_label_name(name):
+    """A set name as the one-line label and notes
+    may print it (HUNT-751): commas and control
+    characters (a pasted newline) read as spaces,
+    so one set never garbles into what looks like
+    extra sets or a broken line. The stored name
+    itself is untouched; backup and restore carry
+    it verbatim."""
+    out = []
+    for ch in _text(name):
+        out.append(ch if ord(ch) >= 32
+                   and ord(ch) != 127 and ch != ','
+                   else ' ')
+    return ' '.join(u''.join(out).split()) or 'unnamed'
+
+
+def _alarm_sets_scan():
+    """The stored alarm sets split into (valid,
+    dropped_names) (HUNT-750, round 95). The load
+    door validates like the backup door: a set
+    whose definitions fail the AlarmDefsJson
+    validator whole (junk fields, over the 100
+    count, over the text cap) is dropped by name
+    instead of loading half broken into the live
+    table and poisoning both backup members. A
+    duplicate name and a valid set past the
+    ALARM_SET_MAX cap drop by name too; the 51st
+    set used to vanish silently on the next
+    rewrite. Dropped names print through
+    _alarm_set_label_name."""
+    try:
+        raw = system.tag.readBlocking(
+            [ALARM_SETS_TAG])[0].value
+    except:
+        return [], []
+    if not raw or not isinstance(raw, basestring):
+        return [], []
+    try:
+        data = system.util.jsonDecode(raw)
+    except:
+        return [], []
+    if not isinstance(data, list):
+        return [], []
+    out = []
+    dropped = []
+    seen = []
+    for entry in data:
+        if not isinstance(entry, dict):
+            dropped.append('unnamed')
+            continue
+        name = _alarm_set_name(entry.get('name'))
+        defs = entry.get('defs')
+        if not name:
+            dropped.append(_alarm_set_label_name(
+                entry.get('name')))
+            continue
+        if _alarm_set_key(name) in seen:
+            dropped.append(_alarm_set_label_name(name))
+            continue
+        if not isinstance(defs, list):
+            dropped.append(_alarm_set_label_name(name))
+            continue
+        try:
+            _validate_alarm_defs_text(
+                system.util.jsonEncode(defs))
+        except:
+            dropped.append(_alarm_set_label_name(name))
+            continue
+        if len(out) >= ALARM_SET_MAX:
+            dropped.append(_alarm_set_label_name(name))
+            continue
+        seen.append(_alarm_set_key(name))
+        out.append({'name': name, 'defs': defs})
+    return out, dropped
+
+
+def alarm_sets():
+    """The stored alarm sets as [{'name', 'defs'}],
+    invalid entries dropped whole (HUNT-750: the
+    backup validator's rules, not just list-of-
+    dicts shape)."""
+    return _alarm_sets_scan()[0]
+
+
+def _write_alarm_sets(sets):
+    system.tag.writeBlocking(
+        [ALARM_SETS_TAG],
+        [system.util.jsonEncode(sets)])
+
+
+def alarm_sets_label():
+    """One line naming the stored sets for the
+    Settings Alarms section. HUNT-750: dropped
+    invalid or over-cap sets are named on the
+    line instead of vanishing silently; HUNT-751:
+    names print comma and newline safe."""
+    sets, dropped = _alarm_sets_scan()
+    if sets:
+        text = 'Alarm sets: ' + ', '.join(
+            '%s (%d)' % (_alarm_set_label_name(e['name']),
+                         len(e['defs']))
+            for e in sets)
+    else:
+        text = 'No alarm sets saved.'
+    if dropped:
+        text += (' Ignored invalid alarm set%s: %s.'
+                 % ('' if len(dropped) == 1 else 's',
+                    ', '.join(dropped)))
+    return text
+
+
+def _alarm_set_typed_name(self):
+    raw = system.tag.readBlocking(
+        [ALARM_SET_NAME_TAG])[0].value
+    return _alarm_set_name(raw)
+
+
+def _alarm_set_name_refusal(self, for_save=False):
+    """Why the typed set name cannot be used, or
+    None (HUNT-751): blank and overlong are
+    different refusals (a 101-char name used to
+    read 'Type a set name first.'), and Save
+    refuses commas and control characters so a
+    new set name can never garble the label;
+    Load and Delete still accept such a name
+    typed exactly, for sets a restore carried."""
+    raw = system.tag.readBlocking(
+        [ALARM_SET_NAME_TAG])[0].value
+    name = _text(raw).strip()
+    if not name:
+        return 'Type a set name first.'
+    if len(name) > ALARM_SET_NAME_MAX:
+        return ('Set name too long (%d chars, limit '
+                '%d). Shorten it.'
+                % (len(name), ALARM_SET_NAME_MAX))
+    if for_save and any(ord(ch) < 32 or ord(ch) == 127
+                        or ch == ',' for ch in name):
+        return ('Set names cannot contain commas or '
+                'line breaks.')
+    return None
+
+
+def _alarm_set_note(self, text):
+    self.view.custom.alarmSetNote = text
+    self.view.custom.alarmSetsLabel = alarm_sets_label()
+
+
+def alarm_set_save(self):
+    refusal = _alarm_set_name_refusal(self, for_save=True)
+    if refusal:
+        _alarm_set_note(self, refusal)
+        return
+    name = _alarm_set_typed_name(self)
+    # HUNT-738: a set never stores definitions the
+    # backup validator would refuse; one junk row
+    # would drop every set from backups (HUNT-734).
+    # HUNT-746/747: the note names the real cause
+    # (count, aggregate size, or a junk row).
+    defs = alarm_definitions()
+    refusal = _alarm_table_backup_refusal(defs)
+    if refusal:
+        note = 'Fix the alarm table first: %s.' % refusal
+        _alarm_set_note(self, note)
+        show_toast(self, note, 'warning')
+        return
+    sets, dropped = _alarm_sets_scan()
+    entry = {'name': name, 'defs': defs}
+    for i, e in enumerate(sets):
+        if _alarm_set_key(e['name']) == _alarm_set_key(name):
+            sets[i] = entry
+            break
+    else:
+        if len(sets) >= ALARM_SET_MAX:
+            _alarm_set_note(
+                self, 'Alarm set limit reached (%d). '
+                'Delete a set first.' % ALARM_SET_MAX)
+            return
+        sets.append(entry)
+    # HUNT-747: the sets aggregate cap at the save
+    # door. Thirty ordinary sets crossed 262144
+    # chars while every save noted success, and
+    # backups then omitted every set silently.
+    size = _alarm_encoded_len(sets)
+    if size > ALARM_SETS_TEXT_MAX:
+        note = ('Not saved: the alarm sets would be '
+                'too large for a backup (%d chars, '
+                'limit %d). Delete a set or shorten '
+                'alarm names or messages first.'
+                % (size, ALARM_SETS_TEXT_MAX))
+        _alarm_set_note(self, note)
+        show_toast(self, note, 'warning')
+        return
+    _write_alarm_sets(sets)
+    note = ('Saved alarm set %s (%s).'
+            % (_alarm_set_label_name(name),
+               _alarm_count_text(len(entry['defs']))))
+    if dropped:
+        # HUNT-750: the rewrite drops invalid
+        # staged sets; say so by name.
+        note += (' Dropped invalid alarm set%s: %s.'
+                 % ('' if len(dropped) == 1 else 's',
+                    ', '.join(dropped)))
+    _alarm_set_note(self, note)
+    show_toast(self, 'Alarm set saved: %s'
+               % _alarm_set_label_name(name), 'success')
+
+
+def alarm_set_load(self):
+    refusal = _alarm_set_name_refusal(self)
+    if refusal:
+        _alarm_set_note(self, refusal)
+        return
+    name = _alarm_set_typed_name(self)
+    sets, dropped = _alarm_sets_scan()
+    for e in sets:
+        if _alarm_set_key(e['name']) == _alarm_set_key(name):
+            # HUNT-750: e passed the backup
+            # validator in the scan, so the loaded
+            # table is always backup-valid.
+            # HUNT-822: stale latch entries the
+            # loaded table cannot stand behind
+            # clear before the write evaluates.
+            _pruned = _prune_stale_trigger_latch(
+                list(e['defs']))
+            _save_alarm_defs(self, list(e['defs']))
+            if e['defs']:
+                alarm_editor_load(self, 0)
+            else:
+                # HUNT-751: an empty set clears the
+                # editor staging with the table.
+                _alarm_editor_clear(self)
+            # HUNT-809: set load carries the orphan
+            # suffix; loading a set with an orphan
+            # dependent noted plain success.
+            _alarm_set_note(
+                self, 'Loaded alarm set %s (%s).'
+                % (_alarm_set_label_name(e['name']),
+                   _alarm_count_text(len(e['defs'])))
+                + ((' Cleared stale trigger latch '
+                    'entries for %d loaded alarm%s '
+                    'that cannot arm under this '
+                    'table.' % (_pruned,
+                                '' if _pruned == 1
+                                else 's'))
+                   if _pruned else '')
+                + _alarm_guard_note_suffix(
+                    list(e['defs'])))
+            show_toast(
+                self, 'Alarm set loaded: %s'
+                % _alarm_set_label_name(e['name']),
+                'success')
+            return
+    if _alarm_set_label_name(name) in dropped:
+        note = ('Alarm set %s is invalid and was '
+                'not loaded.'
+                % _alarm_set_label_name(name))
+        _alarm_set_note(self, note)
+        show_toast(self, note, 'warning')
+        return
+    _alarm_set_note(
+        self, 'No alarm set named %s.'
+        % _alarm_set_label_name(name))
+
+
+def alarm_set_delete(self):
+    refusal = _alarm_set_name_refusal(self)
+    if refusal:
+        _alarm_set_note(self, refusal)
+        return
+    name = _alarm_set_typed_name(self)
+    sets, dropped = _alarm_sets_scan()
+    kept = [e for e in sets
+            if _alarm_set_key(e['name']) != _alarm_set_key(name)]
+    if len(kept) == len(sets):
+        if _alarm_set_label_name(name) in dropped:
+            # HUNT-750: deleting an invalid staged
+            # set rewrites the valid ones, so the
+            # invalid entry is gone for real.
+            _write_alarm_sets(kept)
+            note = ('Deleted invalid alarm set %s.'
+                    % _alarm_set_label_name(name))
+            _alarm_set_note(self, note)
+            show_toast(self, note, 'success')
+            return
+        _alarm_set_note(
+            self, 'No alarm set named %s.'
+            % _alarm_set_label_name(name))
+        return
+    gone = [e for e in sets
+            if _alarm_set_key(e['name']) == _alarm_set_key(name)][0]
+    _write_alarm_sets(kept)
+    note = ('Deleted alarm set %s (%s).'
+            % (_alarm_set_label_name(name),
+               _alarm_count_text(len(gone['defs']))))
+    if dropped:
+        note += (' Dropped invalid alarm set%s: %s.'
+                 % ('' if len(dropped) == 1 else 's',
+                    ', '.join(dropped)))
+    _alarm_set_note(self, note)
+    show_toast(self, 'Alarm set deleted: %s'
+               % _alarm_set_label_name(name), 'success')
+
+
+# HUNT-732 (round 94): alarms from the ghost, the
+# Artisan alarms from background idea. The staged
+# ghost's Dry End, FC Start and Drop seconds (the
+# BgPhase staging both ghost routes write) become
+# Message time alarms guarded on Charge, so the
+# roast calls out when the ghost reached each
+# phase. Regenerating replaces the previous
+# Ghost alarms and keeps every other definition,
+# so it is safe to press after loading a new
+# ghost. No ghost phases staged refuses out loud
+# and writes nothing. Nothing here writes Fan or
+# Heat; alarms only announce.
+GHOST_ALARM_PREFIX = 'Ghost '
+
+
+def ghost_alarm_defs(dry_sec, fc_sec, drop_sec):
+    """The generated definitions from staged ghost
+    phase seconds. Pure: a second that is missing,
+    junk, out of band or out of order drops its
+    alarm by name, the plan from curve rule, so a
+    partial ghost still yields its honest alarms."""
+    out = []
+    last = 0
+    for label, sec in (('Dry End', dry_sec),
+                       ('FC Start', fc_sec),
+                       ('Drop', drop_sec)):
+        if sec is None or isinstance(sec, bool) \
+                or isinstance(sec, basestring) \
+                or not _finite(sec):
+            continue
+        sec = int(float(sec))
+        if sec <= last or sec > 7200:
+            continue
+        last = sec
+        out.append({
+            'name': GHOST_ALARM_PREFIX + label,
+            'enabled': True, 'guard': 'Charge',
+            'offsetSec': 0, 'source': 'Time',
+            'cond': '>=', 'value': float(sec),
+            'message': 'Ghost %s at %s'
+                       % (label, _mark_mmss(sec)),
+            'action': 'Message'})
+    return out
+
+
+def alarms_from_ghost(self):
+    vals = read_members(['BgPhaseDrySec',
+                         'BgPhaseFcSec',
+                         'BgPhaseDropSec'])
+    made_all = ghost_alarm_defs(vals['BgPhaseDrySec'],
+                                vals['BgPhaseFcSec'],
+                                vals['BgPhaseDropSec'])
+    if not made_all:
+        _alarm_set_note(
+            self, 'No ghost phases staged. Load a '
+            'background first.')
+        return
+    # HUNT-751: a partial ghost names the phase it
+    # does not carry, so a missing FC Start is not
+    # easy to miss in the success note.
+    made_names = [d['name'] for d in made_all]
+    missing = [label for label in
+               ('Dry End', 'FC Start', 'Drop')
+               if GHOST_ALARM_PREFIX + label
+               not in made_names]
+    missing_note = ''
+    if missing:
+        missing_note = (' No %s in the ghost.'
+                        % ' or '.join(missing))
+    # HUNT-738 + HUNT-748 (round 95): generating
+    # while a roast is live skips ghost seconds
+    # already elapsed, so past phases do not latch
+    # and toast on the spot for moments already
+    # gone. Dropped and Cooling are live states
+    # evaluate_alarms runs in, so the skip applies
+    # there exactly as in Roasting; Idle and
+    # Complete generation is prep for the next
+    # roast and sets every phase.
+    vals2 = read_members(['State', 'StartTime',
+                          '_AlarmFiredJson'])
+    live = vals2['State'] in ('Roasting', 'Dropped',
+                              'Cooling')
+    made = made_all
+    passed = []
+    if live:
+        elapsed = elapsed_sec(vals2['StartTime'])
+        made = [d for d in made_all
+                if d['value'] > elapsed]
+        passed = [d['name'] for d in made_all
+                  if d['value'] <= elapsed]
+        if not made:
+            _alarm_set_note(
+                self, 'Ghost phases already passed '
+                'in this roast; no alarms set.'
+                + missing_note)
+            return
+    existing = alarm_definitions()
+    # HUNT-749 (round 95): mid-roast regeneration
+    # keeps a latched generated alarm's definition
+    # verbatim, so its banner keeps showing and
+    # its fired key is never orphaned. This is
+    # the all-past case's behavior (that path
+    # returns before touching the table) applied
+    # to the partial-past case; an unlatched
+    # generated alarm is replaced as before, and
+    # Idle or Complete regeneration replaces all
+    # three for the next roast. A kept name is
+    # not re-made, even if its new ghost second
+    # is still ahead (it latched early).
+    preserved = []
+    if live:
+        fired = _fired_keys(vals2['_AlarmFiredJson'],
+                            existing, _alarm_key)
+        preserved = [d for d in existing
+                     if _text(d.get('name')) in (
+                         'Ghost Dry End',
+                         'Ghost FC Start', 'Ghost Drop')
+                     and _alarm_key(d) in fired]
+        kept_names = [_text(d.get('name'))
+                      for d in preserved]
+        made = [d for d in made
+                if d['name'] not in kept_names]
+    else:
+        kept_names = []
+    # HUNT-738 (round 94): regeneration replaces
+    # exactly the three generated names, never a
+    # user alarm that happens to start with Ghost.
+    kept = [d for d in existing
+            if _text(d.get('name')) not in (
+                'Ghost Dry End', 'Ghost FC Start',
+                'Ghost Drop')]
+    candidate = kept + preserved + made
+    # HUNT-746/747: generation respects the same
+    # aggregate caps as every other door and the
+    # resulting table is backup-valid whole, or
+    # nothing is written and the note and toast
+    # name the cause. A 100-alarm table plus three
+    # ghost alarms used to land at 103 and drop
+    # out of backups silently.
+    refusal = _alarm_table_backup_refusal(candidate)
+    if refusal:
+        note = ('Ghost alarms not set: %s. '
+                'Nothing changed.' % refusal)
+        _alarm_set_note(self, note)
+        show_toast(self, note, 'warning')
+        return
+    _save_alarm_defs(self, candidate)
+    note = ('Alarms from ghost: %s.'
+            % ', '.join(d['name'] for d in made)
+            if made else 'Alarms from ghost: none new.')
+    passed_unkept = [n for n in passed
+                     if n not in kept_names]
+    if passed_unkept:
+        note += (' %s already passed.'
+                 % ', '.join(passed_unkept))
+    if kept_names:
+        note += (' Kept latched %s.'
+                 % ', '.join(
+                     [n for i, n in enumerate(kept_names)
+                      if n not in kept_names[:i]]))
+    note += missing_note
+    # HUNT-787: regenerating over a guard alarm
+    # orphans its dependents; name the count here,
+    # the status line names each one.
+    note += _alarm_guard_note_suffix(candidate)
+    _alarm_set_note(self, note)
+    show_toast(self, 'Ghost alarms set (%d).'
+               % len(made), 'success')
+
+
+# HUNT-800 (round 100): per-batch alarm store with
+# load-from-ghost table, Artisan parity in Roastery
+# shape. Artisan stores the alarm arrays in every
+# profile and can load them back from a profile or a
+# background (loadalarmsfromprofile and
+# loadalarmsfrombackground, both off by default
+# there). Roastery saves the standing table into the
+# batch document as doc['alarms'] at save time, the
+# snapshot the roast actually ran under, and loading
+# is always the explicit button: Settings Load Ghost
+# Alarms for the staged ghost, BatchDetail Load
+# Alarms for the viewed batch. Nothing auto-loads on
+# ghost staging, Roast Again or import, and no load
+# ever merges: the stored table replaces the
+# standing one whole, the alarm set load rule.
+# A snapshot the backup validator would refuse (a
+# junk row, over the aggregate caps) is not stored
+# and not silently dropped either: the document
+# carries alarmStoreNote naming the refusal, and
+# every load door repeats it. Stored definitions
+# validate whole at the load door, guard pairs
+# included, so an unresolved If Alarm guard loads
+# as never-arming and named, never dropped.
+
+
+def batch_alarm_snapshot():
+    """The standing table as a batch document may
+    store it (HUNT-800): (defs, '') when the table
+    rides in a backup whole, else (None, note)
+    naming why no snapshot was stored. An empty
+    table is a real snapshot and stores as [].
+    HUNT-822: an unreadable or non-list
+    AlarmDefsJson snapshots as no defs with the
+    note naming it, never as a stored empty table,
+    and non-definition entries the reader filters
+    out are named in the note beside the defs that
+    do store; both used to vanish silently, so a
+    batch claimed the empty table the roast never
+    ran under."""
+    raw = read_members(['AlarmDefsJson'])['AlarmDefsJson']
+    if raw:
+        try:
+            parsed = system.util.jsonDecode(raw)
+        except:
+            parsed = None
+        if not isinstance(parsed, list):
+            return None, ('Alarms were not stored '
+                          'with this batch: the '
+                          'standing alarm table is '
+                          'unreadable as written.')
+        junk = len([a for a in parsed
+                    if not isinstance(a, dict)])
+    else:
+        junk = 0
+    defs = alarm_definitions()
+    refusal = _alarm_table_backup_refusal(defs)
+    if refusal:
+        return None, ('Alarms were not stored with '
+                      'this batch: %s.' % refusal)
+    if junk:
+        return defs, ('%d non-definition entr%s in '
+                      'the standing alarm table '
+                      'w%s not stored with this '
+                      'batch.'
+                      % (junk,
+                         'y' if junk == 1 else 'ies',
+                         'as' if junk == 1 else 'ere'))
+    return defs, ''
+
+
+def stored_alarms_of(doc):
+    """A batch document's stored alarms as
+    (defs_or_None, note) (HUNT-800). No alarms key
+    reads as (None, note): the batch predates the
+    store, or its snapshot was refused at save and
+    the note says so. A present but malformed or
+    over-cap list reads as (None, refusal), never
+    as a partial table. A valid list returns whole
+    with whatever note the document carries (a
+    partial Artisan conversion names its skipped
+    rows there)."""
+    if not isinstance(doc, dict):
+        return None, ''
+    note = _text(doc.get('alarmStoreNote'))[:500]
+    if 'alarms' not in doc:
+        return None, note
+    defs = doc.get('alarms')
+    if not isinstance(defs, list):
+        return None, ('the stored alarms are '
+                      'malformed')
+    refusal = _alarm_table_backup_refusal(defs)
+    if refusal:
+        return None, refusal
+    return defs, note
+
+
+def stage_bg_alarms(doc, source):
+    """Stage a ghost's stored alarms beside the
+    ghost curve (HUNT-800), both ghost routes. The
+    wrapper carries the document's alarms verbatim
+    (the load door validates whole) plus its note;
+    a foreign document's oversized list stages as
+    no defs with the refusal in the note instead of
+    taxing the tag."""
+    defs = doc.get('alarms') if isinstance(doc, dict) \
+        else None
+    note = _text(doc.get('alarmStoreNote'))[:500] \
+        if isinstance(doc, dict) else ''
+    if defs is not None and _alarm_encoded_len(defs) \
+            > ALARM_DEFS_TEXT_MAX:
+        defs = None
+        note = ('the stored alarms are over the %d '
+                'char limit a backup carries'
+                % ALARM_DEFS_TEXT_MAX)
+    system.tag.writeBlocking(
+        [BG_ALARMS_TAG],
+        [system.util.jsonEncode(
+            {'source': source, 'defs': defs,
+             'note': note})])
+
+
+def apply_stored_alarms(defs, note, source):
+    """Replace the standing table with a stored one
+    (HUNT-800), the one load door behind Settings
+    and BatchDetail. Returns (ok, message): a
+    refusal writes nothing and names the cause, a
+    load names the count, the source, any document
+    note, and any dependent the loaded table leaves
+    never-arming."""
+    if defs is None:
+        msg = '%s has no stored alarms.' % (
+            source[:1].upper() + source[1:])
+        if note:
+            msg += ' ' + note
+        return False, msg
+    refusal = _alarm_table_backup_refusal(defs)
+    if refusal:
+        return False, ('Stored alarms not loaded: '
+                       '%s. Nothing changed.'
+                       % refusal)
+    # HUNT-822: stale latch entries clear before
+    # the write evaluates, and the load note names
+    # the clear; status must not claim a loaded
+    # never-arming alarm already triggered under
+    # this table.
+    pruned = _prune_stale_trigger_latch(list(defs))
+    _write_alarm_defs(list(defs))
+    msg = 'Loaded %s from %s.' % (
+        _alarm_count_text(len(defs)), source)
+    if pruned:
+        msg += (' Cleared stale trigger latch '
+                'entries for %d loaded alarm%s '
+                'that cannot arm under this table.'
+                % (pruned, '' if pruned == 1
+                   else 's'))
+    if note:
+        msg += ' ' + note
+    msg += _alarm_guard_note_suffix(defs)
+    return True, msg
+
+
+def alarms_load_from_ghost(self):
+    """Settings Load Ghost Alarms (HUNT-800): the
+    staged ghost's stored table replaces the
+    standing one, the Artisan load alarms from
+    background door. No ghost, a ghost with no
+    stored alarms, and a malformed stored table all
+    refuse out loud and write nothing."""
+    try:
+        raw = system.tag.readBlocking(
+            [BG_ALARMS_TAG])[0].value
+    except:
+        raw = ''
+    if not raw or not isinstance(raw, basestring):
+        _alarm_set_note(
+            self, 'No ghost staged. Use Use as '
+            'Ghost on a batch first.')
+        return
+    try:
+        staged = system.util.jsonDecode(raw)
+    except:
+        staged = None
+    if not isinstance(staged, dict):
+        _alarm_set_note(
+            self, 'The staged ghost alarms are '
+            'unreadable. Stage the ghost again.')
+        return
+    source = _text(staged.get('source')) \
+        or 'the ghost'
+    defs = staged.get('defs')
+    note = _text(staged.get('note'))[:500]
+    if defs is not None and not isinstance(defs, list):
+        defs = None
+        note = note or 'the stored alarms are malformed'
+    ok, msg = apply_stored_alarms(defs, note, source)
+    if ok:
+        loaded = alarm_definitions()
+        self.view.custom.alarmsDs = \
+            alarms_table_dataset()
+        self.view.custom.alarmCount = len(loaded)
+        try:
+            self.view.custom.alarmGuardLabel = \
+                alarm_guard_status_text(loaded)
+        except Exception:
+            pass
+        if loaded:
+            alarm_editor_load(self, 0)
+        else:
+            _alarm_editor_clear(self)
+    _alarm_set_note(self, msg)
+    show_toast(self, msg, 'success' if ok else 'warning')
 
 
 # ------------------------------------------------- backup settings
@@ -3638,10 +6945,69 @@ for _slot in (1, 2, 3, 4):
         ('CustomEvent%dEnabled' % _slot, 'bool', None, None)]
 SETTINGS_BACKUP_SPEC += [
     ('CompareAlignEvent', 'choice',
-     ('charge', 'dryEnd', 'fcStart', 'fcEnd', 'scStart',
-      'scEnd', 'drop'), None),
+     ('charge', 'tp', 'dryEnd', 'fcStart', 'fcEnd',
+      'scStart', 'scEnd', 'drop'), None),
     ('PhaseFromBg', 'bool', None, None),
+    # HUNT-684: root tag special, not a CurrentBatch
+    # member; backup_settings and apply_backup_settings
+    # route it to PLAN_CORRIDOR_TAG.
+    ('PlanCorridorF', 'float', 1.0, 15.0),
+    # HUNT-701: root tag special the same way,
+    # routed to AUC_TARGET_FROM_BG_TAG.
+    ('AucTargetFromBg', 'bool', None, None),
+    # HUNT-731: alarm sets, root tag special
+    # routed to ALARM_SETS_TAG.
+    ('AlarmSetsJson', 'alarmsets', None, None),
+    # HUNT-745: playback trigger mode, root tag
+    # special routed to PLAYBACK_TRIGGER_TAG; the
+    # choice validator refuses anything but the
+    # two modes whole, the strict backup rule.
+    ('PlaybackTriggerMode', 'choice',
+     ('Time', 'BT'), None),
+    ('ShowGhostRor', 'bool', None, None),
+    ('ShowPhaseBands', 'bool', None, None),
+    ('ShowTimeGuide', 'bool', None, None),
+    ('PlaybackAidFan', 'bool', None, None),
+    ('PlaybackAidHeat', 'bool', None, None),
+    ('PlaybackAidDrop', 'bool', None, None),
+    # HUNT-878: playback ramp toggles and
+    # lookahead, root tag specials; the lookahead
+    # range is the reader clamp, so a file value
+    # outside 0..60 refuses whole like every
+    # other out of range setting.
+    ('PlaybackRampFan', 'bool', None, None),
+    ('PlaybackRampHeat', 'bool', None, None),
+    ('PlaybackRampLookaheadSec', 'int', 0, 60),
+    # HUNT-879: AUC LCD delta toggle, root tag
+    # special the same way.
+    ('AucLcdDelta', 'bool', None, None),
+    # HUNT-865: plotter equations, root tag special
+    # routed to PLOTTER_TAG, the AlarmSetsJson shape.
+    ('PlotterEquationsJson', 'plotter', None, None),
 ]
+
+# HUNT-701: the root tag specials in one map, so
+# backup_settings and apply_backup_settings route
+# every root setting the same way instead of one
+# hand written branch per tag.
+ROOT_SETTING_TAGS = {
+    'PlanCorridorF': PLAN_CORRIDOR_TAG,
+    'AucTargetFromBg': AUC_TARGET_FROM_BG_TAG,
+    'AlarmSetsJson': ALARM_SETS_TAG,
+    'PlaybackTriggerMode': PLAYBACK_TRIGGER_TAG,
+    'ShowGhostRor': SHOW_GHOST_ROR_TAG,
+    'ShowPhaseBands': SHOW_PHASE_BANDS_TAG,
+    'ShowTimeGuide': SHOW_TIME_GUIDE_TAG,
+    'PlaybackAidFan': PLAYBACK_AID_TAGS['Fan'],
+    'PlaybackAidHeat': PLAYBACK_AID_TAGS['Heat'],
+    'PlaybackAidDrop': PLAYBACK_AID_TAGS['Drop'],
+    'PlaybackRampFan': PLAYBACK_RAMP_TAGS['Fan'],
+    'PlaybackRampHeat': PLAYBACK_RAMP_TAGS['Heat'],
+    'PlaybackRampLookaheadSec':
+        PLAYBACK_RAMP_LOOKAHEAD_TAG,
+    'AucLcdDelta': AUC_LCD_DELTA_TAG,
+    'PlotterEquationsJson': PLOTTER_TAG,
+}
 
 
 def _has_unpaired_surrogate(value):
@@ -3736,7 +7102,8 @@ def _sanitize_backup_value(kind, lo, hi, v):
             return (False, None)
         return (True, _clean_backup_text(
             _clean_backup_text(v)[:hi]))
-    if kind in ('alarmdefs', 'targetplan'):
+    if kind in ('alarmdefs', 'targetplan',
+                'alarmsets', 'plotter'):
         if not isinstance(v, basestring) \
                 or _settings_has_nul(v) \
                 or _has_unpaired_surrogate(v):
@@ -3744,6 +7111,10 @@ def _sanitize_backup_value(kind, lo, hi, v):
         try:
             if kind == 'alarmdefs':
                 _validate_alarm_defs_text(v)
+            elif kind == 'alarmsets':
+                _validate_alarm_sets_text(v)
+            elif kind == 'plotter':
+                _validate_plotter_text(v)
             else:
                 _validate_target_plan_text(v)
         except:
@@ -3761,8 +7132,19 @@ def backup_settings():
     (the two JSON members included), and only a value the
     editors let out of range is clamped, truncated or
     omitted."""
-    names = [row[0] for row in SETTINGS_BACKUP_SPEC]
+    # HUNT-684: PlanCorridorF is a root tag, not a
+    # member; it joins vals from its own read.
+    # HUNT-701: every root special joins the same
+    # way through ROOT_SETTING_TAGS.
+    names = [row[0] for row in SETTINGS_BACKUP_SPEC
+             if row[0] not in ROOT_SETTING_TAGS]
     vals = read_members(names)
+    for _name, _path in ROOT_SETTING_TAGS.items():
+        try:
+            vals[_name] = system.tag.readBlocking(
+                [_path])[0].value
+        except:
+            vals[_name] = None
     out = {}
     for member, kind, lo, hi in SETTINGS_BACKUP_SPEC:
         keep, value = _sanitize_backup_value(
@@ -3804,6 +7186,19 @@ def backup_settings():
         for _m in list(TARGET_SCALAR_RANGES) + [
                 'TargetPlanJson']:
             out.pop(_m, None)
+    # HUNT-750 (round 95): a hand-junked
+    # AlarmSetsJson used to omit every set from
+    # the backup, valid ones included. The valid
+    # sets the load door sees ride instead; the
+    # invalid ones are named on the Settings
+    # label, not silently carried or silently
+    # taking the valid sets down with them.
+    if 'AlarmSetsJson' not in out:
+        cleaned = alarm_sets()
+        if cleaned:
+            text = system.util.jsonEncode(cleaned)
+            if len(text) <= ALARM_SETS_TEXT_MAX:
+                out['AlarmSetsJson'] = text
     return out
 
 
@@ -3831,7 +7226,12 @@ def _validate_alarm_defs_text(raw):
     (HUNT-461): a JSON list of at most 100 definitions,
     each carrying the nine fields the alarm editor writes,
     with the editor's choice sets for guard, source, cond
-    and action. The live readers tolerate junk by skipping
+    and action, plus the optional HUNT-787 If Alarm pair
+    (guardAlarmKey bounded non-empty text with a bounded
+    guardAlarmName snapshot; an unresolved key is valid
+    shape and rides verbatim, so a dependent whose guard
+    was deleted restores as never-arming, named in
+    Settings, instead of dropping the whole table). The live readers tolerate junk by skipping
     a definition (HUNT-181 and friends); a restore must
     not, because it would replace a working alarm table
     with one whose junk rows silently never fire. Extra
@@ -3842,7 +7242,8 @@ def _validate_alarm_defs_text(raw):
     definitions are checked for NUL and unpaired
     surrogates, which ride the outer string as JSON
     escapes the settings walk cannot see."""
-    if not isinstance(raw, basestring) or len(raw) > 32768:
+    if not isinstance(raw, basestring) \
+            or len(raw) > ALARM_DEFS_TEXT_MAX:
         raise ValueError('the backup settings alarm '
                          'definitions are malformed.')
     if not raw.strip():
@@ -3852,7 +7253,7 @@ def _validate_alarm_defs_text(raw):
     except:
         raise ValueError('the backup settings alarm '
                          'definitions are not readable JSON.')
-    if not isinstance(defs, list) or len(defs) > 100:
+    if not isinstance(defs, list) or len(defs) > ALARM_MAX:
         raise ValueError('the backup settings alarm '
                          'definitions are malformed.')
     if _settings_has_nul(defs) \
@@ -3868,6 +7269,10 @@ def _validate_alarm_defs_text(raw):
         message = a.get('message')
         offset = a.get('offsetSec')
         value = a.get('value')
+        guard_key = a.get('guardAlarmKey')
+        guard_name = a.get('guardAlarmName')
+        guard_neg = a.get('guardAlarmNeg')
+        guard_rel = a.get('guardAlarmRel')
         if not isinstance(name, basestring) \
                 or not name.strip() or len(name) > 200 \
                 or not isinstance(message, basestring) \
@@ -3881,14 +7286,98 @@ def _validate_alarm_defs_text(raw):
                 or int(float(offset)) < -86400 \
                 or int(float(offset)) > 86400 \
                 or a.get('source') not in ALARM_SOURCES \
-                or a.get('cond') not in ('>=', '<=') \
+                or a.get('cond') not in ALARM_CONDS \
                 or isinstance(value, bool) \
                 or isinstance(value, basestring) \
                 or not _finite(value) \
                 or abs(float(value)) > 100000.0 \
-                or a.get('action') not in ALARM_ACTIONS:
+                or a.get('action') not in ALARM_ACTIONS \
+                or ((guard_key is not None
+                     or guard_name is not None
+                     or guard_neg is not None
+                     or guard_rel is not None)
+                    and not (isinstance(guard_key,
+                                        basestring)
+                             and guard_key.strip()
+                             and len(guard_key)
+                             <= ALARM_GUARD_KEY_MAX
+                             and isinstance(guard_name,
+                                            basestring)
+                             and len(guard_name) <= 200
+                             # HUNT-816: polarity
+                             # rides only as a bool
+                             # beside a valid pair;
+                             # junk polarity refuses
+                             # whole, the junk pair
+                             # rule.
+                             and (guard_neg is None
+                                  or isinstance(
+                                      guard_neg,
+                                      bool))
+                             # HUNT-827: relative
+                             # rides only as a bool
+                             # beside a valid pair,
+                             # the polarity rule.
+                             and (guard_rel is None
+                                  or isinstance(
+                                      guard_rel,
+                                      bool)))):
             raise ValueError('an alarm definition in the '
                              'backup settings is malformed.')
+
+
+def _validate_alarm_sets_text(raw):
+    """The AlarmSetsJson backup value checked
+    strictly (HUNT-731): a JSON list of at most
+    ALARM_SET_MAX sets, each a name (1 to
+    ALARM_SET_NAME_MAX chars, unique case
+    insensitive) plus a defs list that passes the
+    AlarmDefsJson rules whole. The whole text is
+    capped like the definitions text, scaled for
+    sets."""
+    if not isinstance(raw, basestring) \
+            or len(raw) > ALARM_SETS_TEXT_MAX:
+        raise ValueError('the backup settings alarm '
+                         'sets are malformed.')
+    if not raw.strip():
+        return
+    try:
+        sets = system.util.jsonDecode(raw)
+    except:
+        raise ValueError('the backup settings alarm '
+                         'sets are not readable JSON.')
+    if not isinstance(sets, list) \
+            or len(sets) > ALARM_SET_MAX:
+        raise ValueError('the backup settings alarm '
+                         'sets are malformed.')
+    if _settings_has_nul(sets) \
+            or _has_unpaired_surrogate(sets):
+        raise ValueError('the backup settings alarm '
+                         'sets contain an invalid '
+                         'character.')
+    seen = []
+    for entry in sets:
+        if not isinstance(entry, dict):
+            raise ValueError('an alarm set in the '
+                             'backup settings is '
+                             'malformed.')
+        name = entry.get('name')
+        if not isinstance(name, basestring) \
+                or not name.strip() \
+                or len(name.strip()) \
+                > ALARM_SET_NAME_MAX \
+                or _alarm_set_key(name) in seen:
+            raise ValueError('an alarm set in the '
+                             'backup settings is '
+                             'malformed.')
+        seen.append(_alarm_set_key(name))
+        defs = entry.get('defs')
+        if not isinstance(defs, list):
+            raise ValueError('an alarm set in the '
+                             'backup settings is '
+                             'malformed.')
+        _validate_alarm_defs_text(
+            system.util.jsonEncode(defs))
 
 
 def _validate_target_plan_text(raw):
@@ -3909,17 +7398,12 @@ def _validate_target_plan_text(raw):
     if not isinstance(data, list):
         raise ValueError('the backup settings target plan '
                          'is malformed.')
-    pts = []
-    for p in data:
-        if not isinstance(p, (list, tuple)) or len(p) != 2 \
-                or isinstance(p[0], bool) \
-                or isinstance(p[1], bool) \
-                or isinstance(p[0], basestring) \
-                or isinstance(p[1], basestring) \
-                or not _finite(p[0]) or not _finite(p[1]):
-            raise ValueError('the backup settings target '
-                             'plan is malformed.')
-        pts.append((float(p[0]), float(p[1])))
+    # HUNT-662: the shared strict parser, the same
+    # shapes this validator always refused.
+    pts = strict_plan_points(data)
+    if pts is None:
+        raise ValueError('the backup settings target '
+                         'plan is malformed.')
     err = validate_target_plan(pts)
     if err:
         raise ValueError('the backup settings target plan '
@@ -3988,9 +7472,24 @@ def validate_backup_settings(settings):
                 raise bad
             pairs.append((member, float(v)))
         elif kind == 'choice':
-            if v not in lo:
+            # HUNT-814 (round 100): a choice matches
+            # in shape as well as value. DispMarkerSize
+            # 4.0 planned as a float pair and True
+            # equals an int option; the editors only
+            # produce the option's own type. The pair
+            # carries the matched option itself.
+            matched = None
+            for opt in lo:
+                if v == opt and isinstance(
+                        v, bool) == isinstance(
+                        opt, bool) and (
+                        not isinstance(opt, (int, long))
+                        or isinstance(v, (int, long))):
+                    matched = opt
+                    break
+            if matched is None:
                 raise bad
-            pairs.append((member, v))
+            pairs.append((member, matched))
         elif kind == 'text':
             if not isinstance(v, basestring) \
                     or len(v) > hi:
@@ -4012,6 +7511,12 @@ def validate_backup_settings(settings):
             pairs.append((member, v))
         elif kind == 'targetplan':
             _validate_target_plan_text(v)
+            pairs.append((member, v))
+        elif kind == 'alarmsets':
+            _validate_alarm_sets_text(v)
+            pairs.append((member, v))
+        elif kind == 'plotter':
+            _validate_plotter_text(v)
             pairs.append((member, v))
     # HUNT-599 (polish round 82): the target family
     # validates as a set, merged with the standing
@@ -4074,7 +7579,22 @@ def apply_backup_settings(pairs):
     whether a roast is live; this never runs mid-roast."""
     if not pairs:
         return 0
-    write_members(pairs)
+    # HUNT-684: the corridor pair writes its root
+    # tag; build_overlays below redraws the band.
+    # HUNT-701: every root special writes its root
+    # tag through ROOT_SETTING_TAGS.
+    _member_pairs = [(m, v) for m, v in pairs
+                     if m not in ROOT_SETTING_TAGS]
+    if _member_pairs:
+        write_members(_member_pairs)
+    _restored_root = dict(pairs)
+    for _name, _path in ROOT_SETTING_TAGS.items():
+        if _name in _restored_root:
+            try:
+                system.tag.writeBlocking(
+                    [_path], [_restored_root[_name]])
+            except:
+                pass
     # HUNT-571 (polish round 80): the restore writes the
     # plan and the drop temp scalar as independent
     # settings, so a divergent pair in the file (or a
@@ -5162,18 +8682,26 @@ def _live_chart_span(evs):
     return span if span > 0 else 720
 
 
-def _phase_temp_items(temps, color=None):
+def _phase_temp_items(temps):
     """Watermark horizontal phase temp lines
     (round 82 spike): faint dotted lines at the
     Dry End, FC and Drop target temps, no labels,
-    so nothing can overlap text."""
+    so nothing can overlap text. HUNT-624 (round
+    83): the color parameter is gone; it was
+    accepted and ignored, so callers passed the
+    marker color expecting it to apply. Equal
+    target temps draw one line, not a stack."""
     # Neutral gray, not the amber marker color: these
     # are watermarks, and bright amber on the light
     # panel reads as a marker (HUNT-102 family).
     items = []
+    seen = set()
     for temp in temps:
         if not _finite(temp) or float(temp) <= 0:
             continue
+        if float(temp) in seen:
+            continue
+        seen.add(float(temp))
         items.append({
             'value': float(temp),
             'orientation': 'horizontal',
@@ -5184,6 +8712,154 @@ def _phase_temp_items(temps, color=None):
                      'width': 1, 'type': 'dotted',
                      'opacity': 0.35}})
     return items
+
+
+def analyzer_mark_items(self=None, evs=None, top_gap=55.0):
+    """Analyzer A/B chart lines (HUNT-702, round
+    89): vertical reference items at the session
+    analyzer marks, labeled A and B in violet so
+    they never read as event markers. The marks
+    are view custom props, so the items read them
+    off the calling component view and stay per
+    session; clearing the marks (the clear button,
+    the batch and epoch guard) clears the lines
+    with them, and a session-less caller draws
+    none. The chart binding expression triggers
+    on the two mark props, so a capture, a clear
+    and a guard clearing all redraw at once."""
+    items = []
+    try:
+        custom = self.view.custom
+    except:
+        return items
+    # HUNT-714 (round 91): A/B labels shared the top
+    # band with event labels and each other with no
+    # separation check, so capturing A at FC Start (a
+    # natural use) printed A over FC START, and A
+    # equals B printed both at one spot. A mark label
+    # within clearance of an event bucket drops (the
+    # line stays, the delta text still names it), and
+    # coincident marks draw one A/B label.
+    _ev_buckets = []
+    for _t, _lbl in (evs or []):
+        try:
+            _ev_buckets.append(float(grid_bucket(_t)))
+        except Exception:
+            pass
+    _clear = max(30.0, float(top_gap or 55.0) * 0.55)
+    _seen_buckets = {}
+    for which in ('A', 'B'):
+        try:
+            sec = int(getattr(
+                custom, 'analyzerMark' + which, -1))
+        except Exception:
+            sec = -1
+        if sec < 0:
+            continue
+        _bucket = float(grid_bucket(sec))
+        _vis = all(abs(_bucket - _b) >= _clear
+                   for _b in _ev_buckets)
+        # HUNT-729 (round 93 hunter): the same
+        # clearance between the A and B labels
+        # themselves; marks 30 s apart printed over
+        # each other on the phone chart. The line
+        # stays, the delta text names the mark.
+        if _vis and _seen_buckets and all(
+                abs(_bucket - _b) < _clear
+                and _bucket != _b
+                for _b in _seen_buckets):
+            _vis = False
+        _text = which
+        if _bucket in _seen_buckets:
+            _prev = _seen_buckets[_bucket]
+            _prev['label']['text'] = 'A/B'
+            _vis = False
+        _item = {
+            'value': axis_label(grid_bucket(sec)),
+            'orientation': 'vertical',
+            'label': {'visible': _vis,
+                      'position': 'end',
+                      'text': _text,
+                      'color': '#a855f7',
+                      'fontSize': 11,
+                      'elementStyle': {}},
+            'line': {'color': '#a855f7', 'width': 1.5,
+                     'type': 'dashed', 'opacity': 0.9}}
+        _seen_buckets[_bucket] = _item
+        items.append(_item)
+    return items
+
+
+def time_guide_items(self=None):
+    """The live time guide line (HUNT-815, Artisan
+    showtimeguide): one vertical reference line at
+    the live elapsed time while a roast is live
+    (Roasting, Dropped or Cooling), solid width 1
+    at half opacity in Artisan's timeguide blue
+    on the light panel and a brighter literal hex
+    on the dark panel, where #0a5c90 sinks into
+    the background. No label: Artisan names it
+    only in the legend, and a top band label at
+    the moving edge would collide with event
+    labels at 360px and 320px. The category axis
+    snaps it to the 30 s grid bucket like every
+    reference line (HUNT-51), so it steps bucket
+    to bucket as the roast runs and nothing else
+    moves. Idle and Complete draw none (Artisan
+    hides it when recording stops); the Settings
+    Display toggle defaults on and junk reads on.
+    Display only: no sample, event or alarm reads
+    it. The chart binding trigger carries the
+    elapsed bucket and the toggle, so the line
+    advances on time alone, not only on a temp
+    change or press."""
+    try:
+        if not _root_bool_on(SHOW_TIME_GUIDE_TAG):
+            return []
+        vals = read_members(['State', 'StartTime'])
+        if vals['State'] not in ('Roasting',
+                                 'Dropped',
+                                 'Cooling') \
+                or vals['StartTime'] is None:
+            return []
+        elapsed = elapsed_sec(vals['StartTime'])
+        if elapsed < 0:
+            return []
+        # HUNT-834: the guide category must exist
+        # on the staged grid. Past Drop the samples
+        # stop and the grid top stands still while
+        # elapsed runs on, so the guide named a
+        # category the chart does not carry and
+        # silently vanished in states it claims to
+        # draw in; a roast past the 7200 s grid cap
+        # did the same. Clamp to the staged grid
+        # top (and the cap), so the line parks at
+        # the right edge instead of disappearing.
+        bucket = grid_bucket(elapsed)
+        top = GRID_SPAN_MAX_SEC
+        ds = system.tag.readBlocking([LIVE_DS])[0].value
+        if ds is not None and ds.rowCount > 0:
+            top = min(top, (ds.rowCount - 1)
+                      * AXIS_GRID_STEP_SEC)
+        if bucket > top:
+            bucket = top
+        color = '#0a5c90'
+        if self is not None and chart_dark(self):
+            color = '#38bdf8'
+        return [{
+            'value': axis_label(bucket),
+            'orientation': 'vertical',
+            'label': {'visible': False,
+                      'position': 'end', 'text': '',
+                      'color': color, 'fontSize': 11,
+                      'elementStyle': {}},
+            'line': {'color': color, 'width': 1,
+                     'type': 'solid',
+                     'opacity': 0.5}}]
+    except:
+        # Bare except: a guide read fault costs the
+        # guide line, never the event markers.
+        return []
 
 
 def event_reference_lines(self=None):
@@ -5210,8 +8886,10 @@ def event_reference_lines(self=None):
         + _phase_temp_items(
             [vals['TargetDryEndTempF'],
              vals['TargetFCTempF'],
-             vals['TargetDropTempF']],
-            mark_color(self))
+             vals['TargetDropTempF']]) \
+        + analyzer_mark_items(
+            self, evs, max(55.0, 55.0 * span / 720.0)) \
+        + time_guide_items(self)
 
 
 def event_reference_lines_compact(self=None):
@@ -5237,8 +8915,10 @@ def event_reference_lines_compact(self=None):
         + _phase_temp_items(
             [vals['TargetDryEndTempF'],
              vals['TargetFCTempF'],
-             vals['TargetDropTempF']],
-            mark_color(self))
+             vals['TargetDropTempF']]) \
+        + analyzer_mark_items(
+            self, evs, max(175.0, 175.0 * span / 720.0)) \
+        + time_guide_items(self)
 
 
 def append_curve_sample(elapsed, t_stamp, temp, ror, fan, heat):
@@ -5254,6 +8934,12 @@ def append_curve_sample(elapsed, t_stamp, temp, ror, fan, heat):
     # usual. A non-finite RoR stores as 0.0, the same value
     # the RoR None fill uses.
     if not _finite(temp):
+        return
+    # HUNT-853: the house band at the capture
+    # door too, so a direct caller cannot record
+    # the spike or the 0 F dead sentinel the
+    # temp change path now refuses.
+    if _live_bt(temp) is None:
         return
     # HUNT-395 (polish round 55): a sample from before
     # Charge (negative elapsed) is not a curve sample;
@@ -5306,9 +8992,15 @@ def _projection_deltadelta(rors, t_last, ror_last):
             old = rors[i]
             break
     if old is None:
+        # HUNT-622 (round 83): the fallback sample is
+        # at most 120 seconds old. An ancient sample
+        # (a long probe gap) described a roast phase
+        # that no longer exists, and its slope bent
+        # the projection on stale evidence.
         for i in range(len(rors) - 1, -1, -1):
             if rors[i][1] is not None \
-                    and rors[i][0] <= t_last - 30:
+                    and rors[i][0] <= t_last - 30 \
+                    and rors[i][0] >= t_last - 120:
                 old = rors[i]
                 break
     if old is None or old[1] <= 0 or ror_last <= 0 \
@@ -5332,14 +9024,32 @@ def projection_line_text(state, tp_elapsed, elapsed,
     if ror is None or not _finite(ror) \
             or not _finite(temp):
         return 'Proj: --'
+    # HUNT-621 (round 83): a passed milestone closes
+    # every earlier one too. With non-monotonic
+    # targets (Dry 300, FC 290) at 295 F the old scan
+    # still projected to Dry End, a phase the FC
+    # target says is already over; the search now
+    # starts after the last passed milestone.
+    start = 0
+    for i, (_lbl, _tf) in enumerate(milestones):
+        if _finite(_tf) and float(temp) >= float(_tf):
+            start = i + 1
     target = None
-    for label, temp_f in milestones:
+    for label, temp_f in milestones[start:]:
         if _finite(temp_f) and float(temp) < float(temp_f):
             target = (label, float(temp_f))
             break
     if target is None:
+        # Past every target, Drop included: say so
+        # instead of the idle dash, which read as
+        # projection off.
+        if milestones:
+            return 'Proj: past %s target' % (
+                milestones[-1][0],)
         return 'Proj: --'
     label, temp_f = target
+    if float(ror) < -0.5:
+        return 'Proj: RoR falling'
     if float(ror) <= 0.5:
         return 'Proj: flat RoR'
     dd = _projection_deltadelta(
@@ -5377,14 +9087,47 @@ def update_projection_line(temp, elapsed, ror):
         'TargetDryEndTempF', 'TargetFCTempF',
         'TargetDropTempF', 'ProjectionEnabled',
         'ProjectionMode'])
+    # HUNT-617 (round 83): disabled or not roasting
+    # returns before the curve read. This runs on
+    # every temp change, and the old body rebuilt
+    # the RoR list from CurveSamples even at Idle
+    # with projection off, only to publish the dash.
+    if not vals['ProjectionEnabled'] \
+            or vals['State'] != 'Roasting':
+        cur = system.tag.readBlocking(
+            [PROJECTION_LINE_TAG])[0].value
+        if cur != 'Proj: --':
+            system.tag.writeBlocking(
+                [PROJECTION_LINE_TAG], ['Proj: --'])
+        return
     milestones = []
-    if (vals['DryEndElapsedSec'] or -1) < 0:
+    # HUNT-682: ghost phase temps while PhaseFromBg
+    # is on, the suggestion threshold rule.
+    _bg_dry, _bg_fc = bg_phase_temps()
+    # HUNT-621: a stamp at elapsed 0 is stamped.
+    # The or -1 read turned Dry End at charge into
+    # an open milestone and projected to a phase
+    # already closed; None is the only unstamped.
+    if vals['DryEndElapsedSec'] is None \
+            or vals['DryEndElapsedSec'] < 0:
         milestones.append(
-            ('Dry', vals['TargetDryEndTempF']))
-    if (vals['FirstCrackStartElapsedSec'] or -1) < 0:
-        milestones.append(('FC', vals['TargetFCTempF']))
+            ('Dry', _bg_dry if _bg_dry is not None
+             else vals['TargetDryEndTempF']))
+    if vals['FirstCrackStartElapsedSec'] is None \
+            or vals['FirstCrackStartElapsedSec'] < 0:
+        milestones.append(
+            ('FC', _bg_fc if _bg_fc is not None
+             else vals['TargetFCTempF']))
     milestones.append(('Drop', vals['TargetDropTempF']))
-    rors = [(p['t'], p['ror']) for p in curve_points()]
+    # HUNT-617: the RoR history feeds only the
+    # Quadratic trend past 300 seconds (the
+    # projection_line_text gate); Linear mode and
+    # the first five minutes never read the curve.
+    rors = []
+    if (vals['ProjectionMode'] or 'Linear') == 'Quadratic' \
+            and _finite(elapsed) and float(elapsed) > 300:
+        rors = [(p['t'], p['ror'])
+                for p in curve_points()]
     text = projection_line_text(
         vals['State'], vals['TurningPointElapsedSec'],
         elapsed, temp, ror, rors, milestones,
@@ -5395,6 +9138,65 @@ def update_projection_line(temp, elapsed, ror):
     if cur != text:
         system.tag.writeBlocking(
             [PROJECTION_LINE_TAG], [text])
+
+
+def _projection_setup(points, rors):
+    """Shared projection gates and trend (HUNT-712):
+    the BT projection and the delta RoR projection
+    read one setup so the two drawn lines can never
+    disagree about mode, anchor or drift. Returns
+    (t_last, bt_last, ror_last, quad, deltadelta)
+    or None when projection is off, not roasting,
+    or the current RoR is zero or unknown."""
+    vals = read_members(['ProjectionEnabled',
+                         'ProjectionMode', 'State'])
+    if not vals['ProjectionEnabled'] \
+            or vals['State'] != 'Roasting':
+        return None
+    if len(points) < 2:
+        return None
+    t_last, bt_last = points[-1]
+    ror_last = None
+    for _t, r in reversed(rors):
+        if r is not None:
+            ror_last = r
+            break
+    if ror_last is None or ror_last == 0:
+        return None
+    quad = ((vals['ProjectionMode'] or 'Linear')
+            == 'Quadratic' and t_last > 300)
+    deltadelta = 0.0
+    if quad:
+        deltadelta = _projection_deltadelta(
+            rors, t_last, ror_last)
+        if not deltadelta:
+            quad = False
+    return (t_last, bt_last, ror_last, quad,
+            deltadelta)
+
+
+def ror_projection_points(points, rors):
+    """Delta RoR projection (HUNT-712), Artisan's
+    DeltaBT projection endpoint drawn as a line:
+    the RoR the BT projection integrates, flat in
+    Linear mode and drifting by deltadelta in
+    Quadratic mode, same horizon and step. Values
+    clamp through chart_ror at merge time, the
+    plan RoR rule; a projected RoR at or below
+    zero reads null there, not flat on the floor."""
+    setup = _projection_setup(points, rors)
+    if setup is None:
+        return []
+    t_last, _bt, ror_last, quad, deltadelta = setup
+    out = [(t_last, float(ror_last))]
+    delta_sec = ror_last / 60.0
+    steps = PROJECTION_HORIZON_SEC // PROJECTION_STEP_SEC
+    for k in range(1, steps + 1):
+        if quad:
+            delta_sec += deltadelta * PROJECTION_STEP_SEC
+        out.append((t_last + k * PROJECTION_STEP_SEC,
+                    delta_sec * 60.0))
+    return out
 
 
 def projection_points(points, rors):
@@ -5411,38 +9213,46 @@ def projection_points(points, rors):
     point, or [] when projection is off, the roast is not
     running (Artisan draws projections only after CHARGE and
     before DROP), or the current RoR is zero or unknown."""
-    vals = read_members(['ProjectionEnabled', 'ProjectionMode',
-                         'State'])
-    if not vals['ProjectionEnabled'] or vals['State'] != 'Roasting':
+    setup = _projection_setup(points, rors)
+    if setup is None:
         return []
-    if len(points) < 2:
-        return []
-    t_last, bt_last = points[-1]
-    ror_last = None
-    for _t, r in reversed(rors):
-        if r is not None:
-            ror_last = r
-            break
-    if ror_last is None or ror_last == 0:
-        return []
-    quad = ((vals['ProjectionMode'] or 'Linear') == 'Quadratic'
-            and t_last > 300)
-    deltadelta = 0.0
-    if quad:
-        deltadelta = _projection_deltadelta(
-            rors, t_last, ror_last)
-        if not deltadelta:
-            quad = False
+    t_last, bt_last, ror_last, quad, deltadelta = setup
     out = [(t_last, bt_last)]
-    temp = float(bt_last)
-    delta_sec = ror_last / 60.0
+    # HUNT-872 (round 104): exact quadratic per step,
+    # the same integral projection_line_text solves
+    # for its ETA. The Euler walk added the step's
+    # starting rate for the whole 15 s, so the drawn
+    # line lagged the numeric ETA by about 6 s at the
+    # horizon (412.0 drawn against 413.8 exact).
+    rate = ror_last / 60.0
     steps = PROJECTION_HORIZON_SEC // PROJECTION_STEP_SEC
     for k in range(1, steps + 1):
-        temp += delta_sec * PROJECTION_STEP_SEC
+        dt = k * PROJECTION_STEP_SEC
+        temp = float(bt_last) + rate * dt
         if quad:
-            delta_sec += deltadelta * PROJECTION_STEP_SEC
-        out.append((t_last + k * PROJECTION_STEP_SEC, temp))
+            temp += 0.5 * deltadelta * dt * dt
+        out.append((t_last + dt, temp))
     return out
+
+
+def dedupe_pairs(pairs):
+    """Sorted (t, v) pairs with duplicate times
+    collapsed, last recorded wins (HUNT-883, round
+    105, the HUNT-869 viewed-points rule). The ghost
+    decode sorted by (t, v) tuple, so at a duplicated
+    second the larger temp always ended last and
+    every interp reader read the max, whatever was
+    recorded last; plotter B2 and segment ghost mode
+    each had their own duplicate answer. One rule at
+    every ghost door: stable sort by time only, then
+    the last sample at a second replaces earlier
+    ones. Conflicting duplicates are defined by
+    recorded order, the same definition everywhere."""
+    by_t = {}
+    for pair in pairs or []:
+        by_t[float(pair[0])] = (float(pair[0]),
+                                 pair[1])
+    return [by_t[t] for t in sorted(by_t)]
 
 
 def _bg_pairs(raw):
@@ -5468,10 +9278,25 @@ def _bg_pairs(raw):
         return []
     out = []
     for p in data:
+        # HUNT-646 (polish round 86): a bool pair
+        # ([true, 200]) floated to a 1 second sample,
+        # and a negative or overlong time staged a
+        # ghost row the grid cannot carry (bucketed
+        # onto 0, or past the GRID_SPAN_MAX_SEC
+        # ceiling); the delta strip then interpolated
+        # against samples nobody recorded. Bools and
+        # times outside 0 to the grid ceiling are not
+        # ghost samples, the curve_points rule.
+        if isinstance(p, (list, tuple)) and len(p) >= 2 \
+                and (isinstance(p[0], bool)
+                     or isinstance(p[1], bool)):
+            continue
         try:
             t = float(p[0])
             v = float(p[1])
         except:
+            continue
+        if t < 0.0 or t > GRID_SPAN_MAX_SEC:
             continue
         if not _finite(t) or not _finite(v):
             continue
@@ -5488,10 +9313,29 @@ def _bg_pairs(raw):
         # tile, analyzer). The band is the _bt_reading
         # band, applied here at the one decode both ghost
         # readers share.
-        if v < 0.0 or v > 700.0:
+        # HUNT-651 (round 87): 0 F is the dead probe
+        # sentinel, not a ghost sample (the HUNT-642
+        # event temp rule). The band read v < 0, so
+        # a 0 sample drew the ghost line to zero and
+        # the deviation tile read the full bean temp
+        # while the delta strip, which already
+        # rejected v <= 0, interpolated across it:
+        # three surfaces, three stories. One band
+        # at the shared decode drops it everywhere.
+        if v <= 0.0 or v > 700.0:
             continue
         out.append((t, v))
-    return out
+    # HUNT-696 (round 89): sort at the shared
+    # decode door. background_points and the delta
+    # strip sorted their own reads, but
+    # build_overlays fed the raw order into
+    # BackgroundDS and the ghost RoR, so a hand
+    # edited unsorted BackgroundCurveJson drew a
+    # zigzag ghost with a wrong tail RoR while
+    # every other ghost surface read the sorted
+    # curve. One sorted decode for every reader.
+    # HUNT-883: dedupe last-wins, never tuple sort.
+    return dedupe_pairs(out)
 
 
 def background_points():
@@ -5500,35 +9344,222 @@ def background_points():
     (saved batch via roastery.batches.set_background, file via
     roastery.artisan.stage_background_upload)."""
     raw = system.tag.readBlocking([BACKGROUND_JSON])[0].value
-    out = _bg_pairs(raw)
-    out.sort()
-    return out
+    return _bg_pairs(raw)
 
 
 def interp_at(pairs, t):
     """Piecewise linear interpolation over sorted (t, v) pairs;
-    None outside the covered range."""
+    None outside the covered range. HUNT-616 (round
+    83): binary search instead of the linear scan.
+    Every caller hands sorted pairs (curve_points,
+    background_points, the detail and compare series
+    readers all sort; RoR lists align with their
+    points), and the segment, closest and compare
+    RMSE readers call this per sample, where the
+    scan made each read quadratic in curve length.
+    Duplicate seconds keep the old answer: the last
+    sample at the second wins."""
     if not pairs or t < pairs[0][0] or t > pairs[-1][0]:
         return None
-    for i in range(len(pairs) - 1):
-        t0, v0 = pairs[i]
-        t1, v1 = pairs[i + 1]
-        if t0 <= t <= t1:
-            if t1 <= t0:
-                return v1
-            return v0 + (v1 - v0) * (t - t0) / (t1 - t0)
-    return pairs[-1][1]
+    lo = 0
+    hi = len(pairs) - 1
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if pairs[mid][0] <= t:
+            lo = mid
+        else:
+            hi = mid - 1
+    if lo >= len(pairs) - 1:
+        return pairs[-1][1]
+    t0, v0 = pairs[lo]
+    t1, v1 = pairs[lo + 1]
+    if t1 <= t0:
+        return v1
+    return v0 + (v1 - v0) * (t - t0) / (t1 - t0)
 
 
-def update_bg_deviation(temp, elapsed):
+def interp_covered(pairs, t, max_gap=120.0):
+    """interp_at with the bracket honesty rule
+    (HUNT-658, round 87): a value reads only when
+    real samples bracket it within max_gap
+    seconds, the compare RMSE (HUNT-629), analyzer
+    mark (HUNT-627) and ghost delta (HUNT-641)
+    rule. An exact recorded sample always reads.
+    Segment ghost mode and closest prior paired
+    through plain interp_at, so a curve missing
+    its middle scored over the full interval on
+    fabricated samples."""
+    if not pairs or t < pairs[0][0] or t > pairs[-1][0]:
+        return None
+    lo = 0
+    hi = len(pairs) - 1
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if pairs[mid][0] <= t:
+            lo = mid
+        else:
+            hi = mid - 1
+    if pairs[lo][0] == t:
+        return pairs[lo][1]
+    if lo >= len(pairs) - 1:
+        return None
+    if pairs[lo + 1][0] - pairs[lo][0] > max_gap:
+        return None
+    return interp_at(pairs, t)
+
+
+_BG_ROR_CACHE = {'key': None, 'pairs': []}
+
+
+def _bg_ror_pairs(points):
+    """Ghost RoR series for the deviation readout
+    (HUNT-723), cached on the exact point tuple so
+    the per-tick deviation update does not recompute
+    the whole ghost derivative every second. Same
+    compute_ror_series and ror_params as the drawn
+    ghost RoR, so readout and chart agree. None
+    RoR samples drop out, leaving covered-read gaps
+    where the ghost RoR does not read."""
+    # HUNT-740 (round 94): the cache key carries
+    # the RoR params too. Points-only keying left
+    # the readout on the old derivation after a
+    # settings change while the drawn ghost RoR
+    # recomputed fresh, so the two disagreed.
+    # Dropped (clipped) samples stay in the list
+    # as None holes: interp_covered over readable
+    # pairs bridged a clipped stretch under 120 s
+    # with an invented value where the chart gaps.
+    params = ror_params()
+    key = (tuple(points),
+           tuple(sorted(params.items())))
+    if _BG_ROR_CACHE['key'] != key:
+        _BG_ROR_CACHE['key'] = key
+        _BG_ROR_CACHE['pairs'] = [
+            (t, r if r is not None and _finite(r)
+             else None)
+            for t, r in compute_ror_series(
+                points, params, offline=True)]
+    return _BG_ROR_CACHE['pairs']
+
+
+def dash_bg_deviation():
+    """Both deviation texts dash (HUNT-743, round
+    94): ghost staging routes call this beside the
+    overlay rebuild, so swapping the ghost at Idle
+    or Complete never leaves the previous ghost's
+    deviation on screen. Clear and reset already
+    dashed; staging did not."""
+    write_members([('BgDeviationText', '--')])
+    _write_bg_ror_deviation('--')
+
+
+def _write_bg_ror_deviation(text):
+    try:
+        system.tag.writeBlocking(
+            [BG_ROR_DEVIATION_TAG], [text])
+    except:
+        pass
+
+
+def _bg_ror_at(points, elapsed):
+    """Ghost RoR at elapsed under the covered rule
+    with hole honesty (HUNT-740): an exact readable
+    sample reads, a bracket of adjacent readable
+    samples within 120 s interpolates, and a
+    bracket spanning a dropped (clipped) sample
+    dashes, the chart's own gap."""
+    pairs = _bg_ror_pairs(points)
+    readable = [(t, r) for t, r in pairs
+                if r is not None]
+    value = interp_covered(readable, elapsed)
+    if value is None:
+        return None
+    for t, r in pairs:
+        if r is None and _bg_ror_bracket_spans(
+                readable, elapsed, t):
+            return None
+    return value
+
+
+def _bg_ror_bracket_spans(readable, elapsed, hole_t):
+    lo = None
+    hi = None
+    for t, r in readable:
+        if t <= elapsed:
+            lo = t
+        if t >= elapsed and hi is None:
+            hi = t
+    if lo is None or hi is None or lo == hi:
+        return False
+    return lo < hole_t < hi
+
+
+def _dash_post_drop_readouts():
+    """Deviation texts and AUC guide dashed
+    (HUNT-752), writing only when a stale value
+    stands, the update_projection_line rule, so
+    the per-tick callers at Idle and Complete do
+    not churn tags."""
+    vals = read_members(['BgDeviationText',
+                         'AucGuideElapsedSec'])
+    pairs = []
+    if vals['BgDeviationText'] != '--':
+        pairs.append(('BgDeviationText', '--'))
+    if vals['AucGuideElapsedSec'] != -1:
+        pairs.append(('AucGuideElapsedSec', -1))
+    if pairs:
+        write_members(pairs)
+    try:
+        cur = system.tag.readBlocking(
+            [BG_ROR_DEVIATION_TAG])[0].value
+    except:
+        cur = '--'
+    if cur != '--':
+        _write_bg_ror_deviation('--')
+
+
+def update_bg_deviation(temp, elapsed, ror=None):
     """Live deviation from the background (Tier 2 item 10a):
     live BT minus the ghost BT at the same elapsed time,
     published as text on the BgDeviationText tag for the Roast
     page tile and summary. '--' when no ghost is staged or the
-    elapsed time is outside the ghost's range."""
-    bg = interp_at(background_points(), float(elapsed))
-    text = '--' if bg is None else '%+.1f F' % (float(temp) - bg)
+    elapsed time is outside the ghost's range. HUNT-723
+    (round 93) also publishes live RoR minus ghost RoR
+    on the BgRorDeviationText root tag for the summary
+    line, '--' under the same covered-read rule or
+    when the live RoR does not read."""
+    # HUNT-675 (round 88): covered read, the
+    # HUNT-658 bracket rule. The tile interpolated
+    # across a ghost hole over 120 s while the
+    # delta strip beside it read null at the same
+    # second.
+    # HUNT-752 (round 95): deviation is a live
+    # roast readout. Past Drop the cooling bean
+    # against the ghost roast curve is not a
+    # deviation anyone can act on, and the value
+    # froze at Finish; dash both texts at Drop,
+    # the HUNT-620 projection rule. Undo Drop
+    # returns to Roasting and the next tick
+    # recomputes.
+    if read_members(['State'])['State'] != 'Roasting':
+        dash_bg_deviation()
+        return
+    points = background_points()
+    bg = interp_covered(points, float(elapsed))
+    # HUNT-836: an out of band live temp is no
+    # reading; the tile dashes instead of printing
+    # a spike deviation.
+    live = _live_bt(temp)
+    text = '--' if bg is None or live is None \
+        else '%+.1f F' % nz(live - bg, 1)
     write_members([('BgDeviationText', text)])
+    bg_ror = _bg_ror_at(points, float(elapsed)) \
+        if points else None
+    if bg_ror is None or not _finite(ror):
+        _write_bg_ror_deviation('--')
+    else:
+        _write_bg_ror_deviation(
+            '%+.1f F/min' % nz(float(ror) - bg_ror, 1))
 
 
 # ------------------------------------------------------- Tier 2 items 11 to 14
@@ -5539,38 +9570,288 @@ def update_bg_deviation(temp, elapsed):
 # FanLevel, HeatLevel or an event tag. Control stays manual.
 
 
-def build_background_events(rows, drop_sec):
+# HUNT-763 (round 96): the playback event list
+# cap, the alarm cap shape (HUNT-746/747). A
+# ghost toggling a level every second staged
+# 3599 events and a 201 KB tag write nobody
+# could ever follow prompt by prompt; the
+# builder refuses past this count and the
+# staging doors name the refusal instead of
+# storing the flood. A real roast changes
+# levels a few dozen times at most.
+PLAYBACK_EVENTS_MAX = 200
+# HUNT-756 (round 96): a ghost BT sample this
+# far from the curve its neighbors draw is a
+# probe spike, not a roast temp. The allowance
+# grows a little with the neighbor span, since
+# sparse samples legitimately bend further
+# from the chord (the turning point dip).
+PLAYBACK_BT_SPIKE_F = 30.0
+
+
+def _bt_spike_flags(pairs):
+    """Which readable ghost BT samples are spikes
+    (HUNT-756), as a bool list aligned with the
+    sorted (t_sec, bt_f) pairs. Each sample is
+    judged against the interpolation between its
+    nearest neighbors (the trend extrapolation
+    at the ends); a deviation past
+    PLAYBACK_BT_SPIKE_F plus a span allowance
+    flags it. A second pass rescues a flagged
+    sample that agrees with its nearest
+    UNFLAGGED neighbors, so the genuine samples
+    beside one spike are not condemned by the
+    chord drawn through the spike itself. Fewer
+    than three samples cannot be judged and
+    pass whole. Pure."""
+    n = len(pairs)
+    flags = [False] * n
+    if n < 3:
+        return flags
+
+    def _expected(i, skip):
+        lo = i - 1
+        while lo >= 0 and skip[lo]:
+            lo -= 1
+        hi = i + 1
+        while hi < n and skip[hi]:
+            hi += 1
+        if lo >= 0 and hi < n:
+            t0, v0 = pairs[lo]
+            t1, v1 = pairs[hi]
+            if t1 <= t0:
+                return None, 0.0
+            return (v0 + (v1 - v0)
+                    * (pairs[i][0] - t0) / (t1 - t0),
+                    t1 - t0)
+        side = []
+        j = lo if lo >= 0 else hi
+        step = -1 if lo >= 0 else 1
+        while 0 <= j < n and len(side) < 2:
+            if not skip[j]:
+                side.append(j)
+            j += step
+        if not side:
+            return None, 0.0
+        ta, va = pairs[side[0]]
+        if len(side) == 1 or pairs[side[1]][0] == ta:
+            return va, abs(pairs[i][0] - ta)
+        tb, vb = pairs[side[1]]
+        return (va + (va - vb) * (pairs[i][0] - ta)
+                / (ta - tb),
+                abs(ta - tb) + abs(pairs[i][0] - ta))
+
+    def _is_spike(i, skip):
+        expected, span = _expected(i, skip)
+        if expected is None:
+            return False
+        return abs(pairs[i][1] - expected) > \
+            PLAYBACK_BT_SPIKE_F + 0.1 * span
+
+    none_skip = [False] * n
+    for i in range(n):
+        flags[i] = _is_spike(i, none_skip)
+    for i in range(n):
+        if flags[i] and not _is_spike(i, flags):
+            flags[i] = False
+    return flags
+
+
+def build_background_events(rows, drop_sec,
+                            drop_temp_f=None):
     """Derive the playback event list for a staged ghost from
-    its per sample levels. rows: [(t_sec, fan, heat)] oldest
-    first (batch_series rows for a saved batch, imported
-    samples for an .alog). The first row sets the starting
-    levels (no prompt: the roaster sets those before charge);
-    every later change of Fan or Heat becomes one event, and
-    the ghost DROP time becomes a Drop event when known.
+    its per sample levels. rows: [(t_sec, fan, heat)] or
+    [(t_sec, fan, heat, bt_f)] oldest first (batch_series
+    rows for a saved batch, imported samples for an .alog).
+    The first row sets the starting levels (no prompt: the
+    roaster sets those before charge); every later change
+    of Fan or Heat becomes one event, and the ghost DROP
+    time becomes a Drop event when known. HUNT-745: each
+    event also carries 'bt', the ghost bean temp at its
+    second (the sample temp for a level change, the
+    covered interpolation at the drop second), when that
+    temp reads strictly; an event with no readable ghost
+    BT simply has no 'bt' key, the legacy shape, and BT
+    playback falls back to time for it. HUNT-756: a
+    spiked sample stages no bt and never brackets the
+    Drop interpolation. HUNT-757: level changes after
+    the drop stage no event. HUNT-759: drop_temp_f, the
+    document drop temp, is the Drop bt when the series
+    does not bracket the drop second. HUNT-762:
+    same second same kind changes collapse to the
+    last level. HUNT-763: past PLAYBACK_EVENTS_MAX
+    events this raises ValueError naming the count,
+    and the staging doors refuse the ghost whole.
     Returns [{'t': sec, 'kind': 'Fan'|'Heat'|'Drop',
-    'level': int or None}] sorted by time. Both ghost staging
-    routes (roastery.batches.set_background and
-    roastery.artisan.stage_background_upload) store the result
-    as JSON on the BackgroundEventsJson tag."""
+    'level': int or None, 'bt': float (optional)}] sorted
+    by time. Both ghost staging routes
+    (roastery.batches.set_background and
+    roastery.artisan.stage_background_upload) store the
+    result as JSON on the BackgroundEventsJson tag."""
+    # HUNT-680 (round 88): strict row reads, the
+    # HUNT-660 and 662 rule. A bool, string,
+    # fractional or out of band level used to stage
+    # an event (fan True read Fan 1, fan 99 staged
+    # and poisoned the previous level so the next
+    # real change fired), and an infinite or bool
+    # drop staged a Drop jsonEncode then mangled.
+    # Junk is inert here and never moves the
+    # previous level; real callers feed DB ints and
+    # sanitized import levels.
+    def _lvl(v):
+        if v is None or isinstance(v, bool) \
+                or isinstance(v, basestring) \
+                or not _finite(v) \
+                or float(v) != int(float(v)):
+            return None
+        v = int(float(v))
+        return v if 1 <= v <= 9 else None
+
+    def _sec(v):
+        if v is None or isinstance(v, bool) \
+                or isinstance(v, basestring) \
+                or not _finite(v):
+            return None
+        v = float(v)
+        return v if 0.0 <= v <= 7200.0 else None
+
     events = []
     prev_fan = prev_heat = None
-    for t, fan, heat in sorted(rows):
+    clean = []
+    for row in rows or []:
+        # HUNT-745: rows may carry the ghost BT as a
+        # fourth member; a three member row is the
+        # legacy shape and stages no bt.
+        try:
+            if len(row) >= 4:
+                t, fan, heat, bt = row[:4]
+            else:
+                t, fan, heat = row
+                bt = None
+        except Exception:
+            continue
+        t = _sec(t)
+        if t is not None:
+            clean.append((t, fan, heat,
+                          _playback_bt_read(bt)))
+    clean.sort(key=lambda r: r[0])
+    drop_t = _sec(drop_sec)
+    if drop_t is not None and drop_t <= 0:
+        drop_t = None
+    # HUNT-756 (round 96): a spiked ghost sample
+    # staged its spike as the event bt, and in BT
+    # mode that one bad temp blocked every later
+    # prompt behind a crossing that never comes
+    # (a Fan bt of 450 ahead of Drop bt 410). A
+    # sample the neighbors call a spike stages
+    # no bt, the time fallback, and never
+    # brackets the Drop interpolation either: a
+    # spiked bracket endpoint read Drop bt 495.
+    _bt_pairs = [(t, bt) for t, _f, _h, bt in clean
+                 if bt is not None]
+    _spikes = _bt_spike_flags(_bt_pairs)
+    _sane_bt = {}
+    _sane_pairs = []
+    _j = 0
+    for _i in range(len(clean)):
+        if clean[_i][3] is not None:
+            if not _spikes[_j]:
+                _sane_bt[_i] = clean[_i][3]
+                _sane_pairs.append(
+                    (clean[_i][0], clean[_i][3]))
+            _j += 1
+    for _i in range(len(clean)):
+        t, fan, heat, _raw_bt = clean[_i]
+        bt = _sane_bt.get(_i)
+        # HUNT-757 (round 96): cooling level
+        # changes after the ghost drop staged
+        # playback events that prompted after
+        # Drop, when nothing is left to replay.
+        # Post drop samples still feed the Drop
+        # bt bracket below; they stage no event.
+        _live = drop_t is None or t <= drop_t
+        fan = _lvl(fan)
         if fan is not None:
-            fan = int(float(fan))
-            if prev_fan is not None and fan != prev_fan:
-                events.append({'t': float(t), 'kind': 'Fan',
-                               'level': fan})
+            if _live and prev_fan is not None \
+                    and fan != prev_fan:
+                # HUNT-878: 'from' is the level the
+                # ghost held before this change, the
+                # ramp segment start for the first
+                # event of a kind (later segments
+                # anchor on the previous event).
+                ev = {'t': float(t), 'kind': 'Fan',
+                      'level': fan, 'from': prev_fan}
+                if bt is not None:
+                    ev['bt'] = bt
+                events.append(ev)
             prev_fan = fan
+        heat = _lvl(heat)
         if heat is not None:
-            heat = int(float(heat))
-            if prev_heat is not None and heat != prev_heat:
-                events.append({'t': float(t), 'kind': 'Heat',
-                               'level': heat})
+            if _live and prev_heat is not None \
+                    and heat != prev_heat:
+                ev = {'t': float(t), 'kind': 'Heat',
+                      'level': heat, 'from': prev_heat}
+                if bt is not None:
+                    ev['bt'] = bt
+                events.append(ev)
             prev_heat = heat
-    if drop_sec is not None and float(drop_sec) > 0:
-        events.append({'t': float(drop_sec), 'kind': 'Drop',
-                       'level': None})
+    if drop_t is not None:
+        ev = {'t': drop_t, 'kind': 'Drop', 'level': None}
+        # The drop second rarely lands on a sample;
+        # its ghost BT is the covered interpolation
+        # over the sane BT samples (HUNT-756), the
+        # HUNT-658 bracket rule, so a hole at the
+        # drop stages no interpolated temp.
+        drop_bt = interp_covered(_sane_pairs, drop_t)
+        if drop_bt is None:
+            # HUNT-759 (round 96): a series ending
+            # before the drop second staged Drop
+            # with no bt, so BT mode fell back to
+            # time for the one event whose temp
+            # the document records outright. The
+            # recorded drop temp, read strictly,
+            # is the bt when no bracket reads.
+            drop_bt = _playback_bt_read(drop_temp_f)
+        if drop_bt is not None:
+            ev['bt'] = float(drop_bt)
+        events.append(ev)
+    # HUNT-762 (round 96): a same second toggle
+    # (Fan 6, Fan 5, Fan 6 inside one second)
+    # staged two events with one _playback_key
+    # identity, so the third change shared the
+    # first prompt's fired key and never
+    # prompted. Same second same kind changes
+    # collapse to the last level, the only one
+    # still true when the prompt can show.
+    _collapsed = []
+    _seen = {}
+    for ev in events:
+        _key = (ev['t'], ev['kind'])
+        if _key in _seen:
+            _old = _collapsed[_seen[_key]]
+            if 'bt' not in ev and 'bt' in _old:
+                ev['bt'] = _old['bt']
+            # HUNT-878: the collapsed event ramps
+            # from the level before the whole same
+            # second toggle, not the intermediate.
+            if 'from' in _old:
+                ev['from'] = _old['from']
+            _collapsed[_seen[_key]] = ev
+        else:
+            _seen[_key] = len(_collapsed)
+            _collapsed.append(ev)
+    events = _collapsed
     events.sort(key=lambda e: e['t'])
+    # HUNT-763: refuse the flood whole, the
+    # alarm cap refusal shape; the staging
+    # doors surface this message and stage
+    # nothing, rather than storing a list no
+    # roast could ever replay.
+    if len(events) > PLAYBACK_EVENTS_MAX:
+        raise ValueError(
+            '%d playback events is over the %d '
+            'limit; ghost not staged'
+            % (len(events), PLAYBACK_EVENTS_MAX))
     return events
 
 
@@ -5619,25 +9900,359 @@ def background_events():
                    if isinstance(e, dict)], key=_tkey)
 
 
+# HUNT-666 (round 87): playback aid countdown.
+# Artisan's playback aid warns before a background
+# event lands; Roastery only prompted at the event
+# second, when the level change was already due.
+# Inside PLAYBACK_AID_LEAD_SEC of the next unfired
+# event, the prompt strip counts down ('In 12s:
+# Fan 6') in the same fixed height slot, then the
+# due prompt replaces it at the event second.
+# Dismissing the countdown silences the warning
+# for that event only (an 'aid:' key in the fired
+# set); the due prompt still fires. Nothing here
+# writes FanLevel or HeatLevel, the item 11 rule.
+PLAYBACK_AID_LEAD_SEC = 30
+PLAYBACK_AID_PREFIX = 'In '
+# HUNT-745 (round 95): playback by BT, Artisan
+# replayType 1. In BT mode an event prompts when
+# the live BT reaches the ghost BT recorded at
+# that event, and the aid counts degrees to go
+# inside this lead instead of seconds. Artisan
+# falls back to time before the turning point
+# (canvas.py playbackevent: by-temp only after
+# TP, because BT falls from charge to TP and a
+# falling crossing is not the event moment);
+# Roastery keeps that rule, and an event with no
+# readable ghost BT also falls back to time, so
+# a legacy staged ghost still plays. Events keep
+# ghost order: a later event never prompts ahead
+# of an earlier unfired one, the Artisan
+# next_byTemp_checked ordering across the whole
+# queue. Drop is an event like the rest here
+# (Artisan keeps a separate replayDropType;
+# Roastery has one mode switch, stated in
+# Settings).
+PLAYBACK_AID_LEAD_F = 15.0
+
+
+def _playback_bt_read(v):
+    """One ghost BT read strictly, as a float or
+    None: bool, string, non-finite, the dead probe
+    zero and out of band temps are junk staging
+    and stage no bt (HUNT-745, the HUNT-680 strict
+    reader rule). The band is generous around a
+    real roast curve, charge plateau to drop."""
+    if v is None or isinstance(v, bool) \
+            or isinstance(v, basestring) \
+            or not _finite(v):
+        return None
+    v = float(v)
+    # HUNT-858: the house 700 F band, not 600.
+    # A ghost or live reading at 620 F staged
+    # no BT and blocked the BT playback queue
+    # while every other reader took it as real.
+    return v if 0.0 < v <= 700.0 else None
+
+
+def playback_trigger_mode():
+    """The PlaybackTriggerMode root setting read
+    strictly: 'BT' only when the tag says exactly
+    that, 'Time' for the default, junk or a
+    missing tag (a gateway that predates the tag
+    keeps by-time playback)."""
+    try:
+        v = system.tag.readBlocking(
+            [PLAYBACK_TRIGGER_TAG])[0].value
+    except:
+        return 'Time'
+    return 'BT' if v == 'BT' else 'Time'
+
+
+def _playback_event_read(e):
+    """One staged playback event read strictly, as
+    (t_sec, kind, level, prompt_text, ghost_bt,
+    from_level) or None for junk staging. ghost_bt
+    is the HUNT-745 recorded BT read through
+    _playback_bt_read, or None when absent or
+    junk; a junk bt never kills the event, it only
+    loses its BT trigger. from_level is the
+    HUNT-878 staged level before the change, read
+    with the same strictness as level, or None
+    when absent or junk (a legacy staged ghost
+    ramps only between its own events). The due
+    prompt and the aid countdown share this one
+    read, so a junk event neither prompts nor
+    counts down (the HUNT-187, 407, 412 and 417
+    guards, moved here whole)."""
+    # HUNT-680: numeric strings and unbounded
+    # times are junk here too, the HUNT-660 and
+    # 662 strict reader rule; t 100000 staged an
+    # event that simply never fired.
+    _raw_t = e.get('t')
+    if _raw_t is None or isinstance(_raw_t, bool) \
+            or isinstance(_raw_t, basestring):
+        return None
+    try:
+        et = float(_raw_t)
+    except Exception:
+        return None
+    if et != et or et in (float('inf'), float('-inf')) \
+            or et < 0 or et > 7200:
+        return None
+    kind = _text(e.get('kind'))
+    bt = _playback_bt_read(e.get('bt'))
+    if kind == 'Drop':
+        return (et, kind, None, 'Background: Drop now',
+                bt, None)
+    if kind not in ('Fan', 'Heat'):
+        return None
+    raw_level = e.get('level')
+    if isinstance(raw_level, bool) \
+            or isinstance(raw_level, basestring):
+        return None
+    try:
+        lf = float(raw_level)
+    except Exception:
+        return None
+    if lf != lf or lf in (float('inf'),
+                           float('-inf')) \
+            or lf != int(lf):
+        return None
+    lvl = int(lf)
+    if lvl < 1 or lvl > 9:
+        return None
+    from_lvl = None
+    raw_from = e.get('from')
+    if raw_from is not None \
+            and not isinstance(raw_from, bool) \
+            and not isinstance(raw_from, basestring) \
+            and _finite(raw_from) \
+            and float(raw_from) == int(float(raw_from)) \
+            and 1 <= int(float(raw_from)) <= 9:
+        from_lvl = int(float(raw_from))
+    return (et, kind, lvl,
+            'Background: %s %d' % (kind, lvl), bt,
+            from_lvl)
+
+
+def playback_aid_text(kind, level, secs_left):
+    """The countdown line for one upcoming event.
+    Pure."""
+    what = 'Drop' if kind == 'Drop' else (
+        '%s %d' % (kind, level))
+    return '%s%ds: %s' % (
+        PLAYBACK_AID_PREFIX, int(secs_left), what)
+
+
+def playback_aid_bt_text(kind, level, deg_left):
+    """The BT mode aid line (HUNT-745): degrees to
+    go, rounded up so the line never claims the
+    event is closer than it is, at least 1 while
+    the crossing is still ahead. The shared 'In '
+    prefix keeps the countdown detection and the
+    dismiss parse identical across modes. Pure."""
+    what = 'Drop' if kind == 'Drop' else (
+        '%s %d' % (kind, level))
+    deg = int(deg_left)
+    if deg < deg_left:
+        deg += 1
+    return '%s%dF: %s' % (
+        PLAYBACK_AID_PREFIX, max(1, deg), what)
+
+
+def _root_bool_on(tag_path):
+    """A default-on root bool toggle; only an
+    explicit False reads off, junk or a missing
+    tag reads on (the shipped behavior)."""
+    try:
+        v = system.tag.readBlocking(
+            [tag_path])[0].value
+    except:
+        return True
+    return v is not False
+
+
+def playback_aid_enabled(kind):
+    tag = PLAYBACK_AID_TAGS.get(kind)
+    return True if tag is None else _root_bool_on(tag)
+
+
+# HUNT-878 (round 105): playback ramp readers and
+# the interpolated target. The ramp replaces only
+# the aid countdown text for its kind; the due
+# prompt, the ghost order, the aid toggles and
+# the dismiss semantics are the shipped ones, and
+# FanLevel / HeatLevel are never written. Time
+# mode interpolates over ghost seconds taken at
+# elapsed plus the lookahead (the Artisan offset:
+# the target arrives at the next level lookahead
+# seconds before the event second, then holds,
+# and the aid window widens by the lookahead so
+# the glide is visible instead of only the hold).
+# BT mode interpolates over ghost BT between the
+# segment anchors at the live BT; the lookahead
+# is seconds and does not map to degrees, so it
+# does not apply there, which Settings states.
+PLAYBACK_RAMP_LOOKAHEAD_MAX = 60
+
+
+def playback_ramp_enabled(kind):
+    """A ramp toggle reads on only when the tag
+    says exactly True; the default, junk or a
+    missing tag keeps the shipped step warning.
+    Drop has no ramp tag and never ramps."""
+    tag = PLAYBACK_RAMP_TAGS.get(kind)
+    if tag is None:
+        return False
+    try:
+        v = system.tag.readBlocking([tag])[0].value
+    except:
+        return False
+    return v is True
+
+
+def playback_ramp_lookahead():
+    """The lookahead seconds read strictly: junk,
+    bool, string or non-finite reads 0 (no
+    offset, the shipped timing), a finite value
+    clamps to 0..60 whole seconds."""
+    try:
+        v = system.tag.readBlocking(
+            [PLAYBACK_RAMP_LOOKAHEAD_TAG])[0].value
+    except:
+        return 0
+    if v is None or isinstance(v, bool) \
+            or isinstance(v, basestring) \
+            or not _finite(v):
+        return 0
+    return int(min(PLAYBACK_RAMP_LOOKAHEAD_MAX,
+                   max(0.0, float(v))))
+
+
+def playback_ramp_lookahead_label(value=None):
+    """Settings lookahead value label, the
+    clamped seconds the evaluator reads."""
+    if value is None:
+        secs = playback_ramp_lookahead()
+    elif isinstance(value, bool) \
+            or isinstance(value, basestring) \
+            or not _finite(value):
+        secs = 0
+    else:
+        secs = int(min(PLAYBACK_RAMP_LOOKAHEAD_MAX,
+                       max(0.0, float(value))))
+    return '%d s' % secs
+
+
+def playback_ramp_lookahead_step(delta):
+    """Settings Background Playback lookahead
+    stepper: move the offset by delta seconds
+    inside 0..60, write the root tag, and
+    re-evaluate playback so a standing ramp line
+    follows at once (the corridor_step shape)."""
+    new = int(min(PLAYBACK_RAMP_LOOKAHEAD_MAX,
+                  max(0, playback_ramp_lookahead()
+                      + int(delta))))
+    try:
+        system.tag.writeBlocking(
+            [PLAYBACK_RAMP_LOOKAHEAD_TAG], [new])
+    except:
+        return
+    try:
+        vals = read_members(
+            ['State', 'StartTime', 'BeanTempF'])
+        if vals['State'] == 'Roasting' \
+                and vals['StartTime'] is not None:
+            elapsed = int((
+                system.date.now().getTime()
+                - vals['StartTime'].getTime()) / 1000)
+            evaluate_playback(vals['BeanTempF'],
+                              elapsed)
+    except:
+        pass
+    return new
+
+
+def playback_ramp_target(anchor, et, lvl, bt, by_bt,
+                         elapsed, live_bt, lookahead):
+    """The interpolated ramp target for one
+    upcoming Fan or Heat event, or None when no
+    honest segment exists. anchor is the previous
+    same kind event as (t_sec, level, ghost_bt)
+    or the synthesized charge anchor (0, from
+    level, None) for the first event of a kind.
+    A segment whose ends hold one level, a Time
+    segment with no span, and a BT segment whose
+    ghost temps do not rise (a falling or flat
+    ghost curve names no temp ramp) all read
+    None and the step warning shows. The target
+    clamps to the segment ends, so the lookahead
+    hold reads exactly the next level. Pure."""
+    if anchor is None or lvl is None:
+        return None
+    t0, lvl0, bt0 = anchor
+    if lvl0 is None or lvl0 == lvl:
+        return None
+    if by_bt:
+        if bt is None or bt0 is None or bt <= bt0 \
+                or live_bt is None:
+            return None
+        frac = (live_bt - bt0) / (bt - bt0)
+    else:
+        if et <= t0:
+            return None
+        frac = (elapsed + lookahead - t0) / (et - t0)
+    frac = min(1.0, max(0.0, frac))
+    return lvl0 + (lvl - lvl0) * frac
+
+
+def playback_ramp_text(kind, lvl, target, head):
+    """The ramp countdown line: the shared 'In '
+    head (seconds or degrees to go) plus the
+    interpolated target at one decimal and the
+    level it heads to. A target that rounds to
+    the destination while still short of it shows
+    one tenth short, so the line never claims
+    arrival early. Pure."""
+    shown = round(float(target) * 10.0) / 10.0
+    if shown == lvl and target != lvl:
+        shown = lvl - 0.1 if target < lvl else lvl + 0.1
+    return '%s%s ramp %.1f to %d' % (
+        head, kind, shown, lvl)
+
+
 def evaluate_playback(temp, elapsed):
-    """Background playback prompts (item 11). Artisan
-    background.py / canvas.py playbackevent() replays the
-    background profile's slider events by time, each exactly
-    once (its replayedBackgroundEvents set), with DROP behind
-    its own flag (backgroundPlaybackDROP); the
-    backgroundReproduceBeep option beeps. Roastery keeps the
-    by time, once each shape and the DROP event, but the
-    prompt is ALL that happens: the suggested level is shown
-    on the PlaybackText tag for the Roast page prompt strip
-    and FanLevel / HeatLevel are never written from here.
-    Sound: the PlaybackSound setting is stored and shown, but
-    Perspective has no clean beep API reachable from the
-    client scripting layer (no system.perspective audio call
-    and no media component in this project), so the prompt
-    itself is the signal; the flag changes nothing audible in
-    this build, which the Settings section states plainly."""
+    """Background playback prompts (item 11) with
+    the HUNT-666 aid countdown. Artisan
+    background.py / canvas.py playbackevent()
+    replays the background profile's slider events
+    by time, by BT or by ET (replayType), each
+    exactly once (its replayedBackgroundEvents
+    set), with DROP behind its own flag
+    (backgroundPlaybackDROP); the
+    backgroundReproduceBeep option beeps. Roastery
+    keeps the once each shape and the DROP event,
+    by time or by BT (HUNT-745, the
+    PlaybackTriggerMode setting; no ET probe on
+    the SR800), but the prompt is ALL that
+    happens: the suggested level is shown on the
+    PlaybackText tag for the Roast page prompt
+    strip and FanLevel / HeatLevel are never
+    written from here. Sound: the PlaybackSound
+    setting is stored and shown, but Perspective
+    has no clean beep API reachable from the
+    client scripting layer (no system.perspective
+    audio call and no media component in this
+    project), so the prompt itself is the signal;
+    the flag changes nothing audible in this
+    build, which the Settings section states
+    plainly."""
     vals = read_members(['PlaybackEnabled', 'State',
-                         '_PlaybackFiredJson', 'PlaybackActive'])
+                         '_PlaybackFiredJson',
+                         'PlaybackActive',
+                         'PlaybackText',
+                         'TurningPointElapsedSec'])
     if not vals['PlaybackEnabled']:
         # HUNT-408 (polish round 56): turning playback
         # off while a prompt is showing left the prompt
@@ -5651,16 +10266,36 @@ def evaluate_playback(temp, elapsed):
             write_members([('PlaybackText', ''),
                            ('PlaybackActive', False)])
         return
+    showing = vals['PlaybackText'] or ''
+    countdown = bool(vals['PlaybackActive']) and \
+        showing.startswith(PLAYBACK_AID_PREFIX)
     if vals['State'] != 'Roasting':
+        # HUNT-677 (round 88): a countdown is a
+        # false statement once the roast leaves
+        # Roasting; dropping inside the lead froze
+        # 'In 12s: Drop' on the strip through
+        # Dropped, Cooling and Complete. A due
+        # prompt standing until dismissed is the
+        # designed readable rule and stays.
+        if countdown:
+            write_members([('PlaybackText', ''),
+                           ('PlaybackActive', False)])
         return
-    if vals['PlaybackActive']:
-        # A prompt is already showing: later events queue
-        # behind it instead of overwriting it, so each prompt
-        # stays readable until it is dismissed (the next one
-        # fires on the first temp change after the dismiss).
+    if vals['PlaybackActive'] and not countdown:
+        # A due prompt is already showing: later
+        # events queue behind it instead of
+        # overwriting it, so each prompt stays
+        # readable until it is dismissed (the next
+        # one fires on the first temp change after
+        # the dismiss). A countdown is not a due
+        # prompt: evaluation continues so the count
+        # ticks and the due prompt replaces it.
         return
     events = background_events()
     if not events:
+        if countdown:
+            write_members([('PlaybackText', ''),
+                           ('PlaybackActive', False)])
         return
     # HUNT-255 (polish round 37): the fired set reads
     # as identity keys through _fired_keys (the
@@ -5670,98 +10305,270 @@ def evaluate_playback(temp, elapsed):
     # shifted the event list.
     fired = _fired_keys(vals['_PlaybackFiredJson'],
                         events, _playback_key)
+    # HUNT-745: BT mode keys each event off the
+    # live BT crossing its recorded ghost BT, but
+    # only once the turning point exists (the
+    # Artisan rule: before TP the BT is falling
+    # from charge and a crossing means nothing, so
+    # events play by time) and only for an event
+    # whose ghost BT read strictly; anything else
+    # plays by time, per event.
+    # HUNT-760 (round 96): the live temp reads
+    # through the same band as a staged bt. A
+    # finite spike past the band fired and
+    # consumed the prompt, and an infinite temp
+    # fell back to time; both are no reading at
+    # all for a BT triggered event below, while
+    # pre TP and no bt events keep time.
+    mode = playback_trigger_mode()
+    tp = vals['TurningPointElapsedSec']
+    live_bt = _playback_bt_read(temp)
+    # An aid-dismissed event still ahead blocks a
+    # later event that is already due by BT (ghost
+    # BT is not strictly monotonic, so a later,
+    # lower BT event can cross first): prompts
+    # keep ghost order and the blocked event waits
+    # behind the earlier due prompt. Its countdown
+    # would be a false statement, so it shows
+    # nothing until its turn.
+    blocked = False
+    # HUNT-878: ramp segment anchors, the previous
+    # readable event per kind (fired or not: the
+    # segment runs from the last ghost change of
+    # that kind to the next one, the Artisan last
+    # replayed to succeeding shape). Junk staging
+    # anchors nothing.
+    anchors = {}
+    lookahead = playback_ramp_lookahead()
     for e in events:
+        read = _playback_event_read(e)
+        if read is None:
+            continue
+        et, kind, lvl, text, bt, from_lvl = read
+        anchor = anchors.get(kind)
+        if kind in ('Fan', 'Heat'):
+            anchors[kind] = (et, lvl, bt)
         if _playback_key(e) in fired:
             continue
-        # HUNT-187: an unreadable event time or level
-        # skips the one event, the HUNT-181 rule; the
-        # valid events behind it still fire. Before,
-        # float() on a string t and int() on a null
-        # level raised out of the whole evaluation.
-        # HUNT-417 (polish round 58): a MISSING time is
-        # junk staging too. float(e.get('t') or 0)
-        # coerced the missing time to 0, which is always
-        # due, so a time-less event prompted at the
-        # first evaluation and spent its fired key
-        # ([null, kind, level]); background_events
-        # already sorts such an entry last as unreadable
-        # (HUNT-406), the evaluator now skips it the
-        # same way. A boolean time is the HUNT-412
-        # boolean level shape and skips too. A real 0
-        # still reads as 0 and is due at charge, the way
-        # a ghost event stamped at charge behaves.
-        _raw_t = e.get('t')
-        if _raw_t is None or isinstance(_raw_t, bool):
-            continue
-        try:
-            et = float(_raw_t)
-        except Exception:
-            continue
-        # HUNT-407 (polish round 56): a negative time is
-        # junk staging, like an unreadable one; it used
-        # to pass the due test at elapsed 0 and prompt
-        # at charge for a moment that never exists in
-        # the ghost.
-        if et != et or et in (float('inf'), float('-inf')) \
-                or et < 0 or et > elapsed:
-            continue
-        # HUNT-412 (polish round 57): the kind reads
-        # through _text first and must be exactly one of
-        # the three kinds build_background_events can
-        # generate. The HUNT-251 text read kept a
-        # container kind from printing its repr, but any
-        # other non-empty text ('Bogus', lowercase
-        # 'fan') was interpolated verbatim into the
-        # prompt, an instruction the ghost never gave.
-        kind = _text(e.get('kind'))
-        if kind == 'Drop':
-            text = 'Background: Drop now'
-        elif kind not in ('Fan', 'Heat'):
-            continue
+        # HUNT-761 deferred (round 96): a ghost
+        # event from before the ghost turning
+        # point, first reached after the live TP,
+        # still switches to its falling curve bt
+        # and can wait far past its ghost second.
+        # The clean fixes both need a call this
+        # round does not invent: staging would
+        # need a ghost TP rule to strip such bt,
+        # and judging by the live TP second here
+        # would force genuine post ghost TP
+        # events to time whenever the live TP ran
+        # late. Left as the HUNT-745 rule stands.
+        bt_event = mode == 'BT' and bt is not None \
+            and tp is not None and tp >= 0
+        if bt_event and live_bt is None:
+            # HUNT-760: no readable live BT is no
+            # evaluation for this event, and the
+            # queue behind it keeps ghost order.
+            # A standing countdown is a claim the
+            # junk temp cannot support; it comes
+            # down until a real reading returns.
+            if countdown:
+                write_members([('PlaybackText', ''),
+                               ('PlaybackActive', False)])
+            return
+        by_bt = bt_event
+        # HUNT-878: the ramp target for this event
+        # when its kind ramps. The first event of a
+        # kind anchors at the charge second with
+        # its staged from level in Time mode; in BT
+        # mode it has no ghost temp anchor and the
+        # step warning shows. A legacy ghost with
+        # no from level ramps only between its own
+        # events. The aid window widens by the
+        # lookahead only while a real segment
+        # exists, so the glide shows and a kind
+        # with no segment keeps the shipped lead.
+        ramp_target = None
+        if playback_ramp_enabled(kind):
+            seg_anchor = anchor
+            if seg_anchor is None \
+                    and from_lvl is not None \
+                    and not by_bt:
+                seg_anchor = (0.0, from_lvl, None)
+            ramp_target = playback_ramp_target(
+                seg_anchor, et, lvl, bt, by_bt,
+                elapsed, live_bt, lookahead)
+        if by_bt:
+            due = live_bt >= bt
+            deg_left = bt - live_bt
+            beyond = deg_left > PLAYBACK_AID_LEAD_F
         else:
-            # HUNT-407 (polish round 56): the level must
-            # read as a whole number. int() truncated a
-            # stored 5.5 into a plausible looking
-            # 'Background: Fan 5' prompt for a level the
-            # ghost never used, while its fired key kept
-            # the 5.5; SR800 levels are integers, so a
-            # fractional level is junk staging and skips,
-            # the null level rule. A string '5' still
-            # coerces through float and fires.
-            raw_level = e.get('level')
-            # HUNT-412: a boolean is not a level either;
-            # float(True) coerced to a whole 1.0 and
-            # prompted 'Background: Fan 1'.
-            if isinstance(raw_level, bool):
-                continue
-            try:
-                lf = float(raw_level)
-            except Exception:
-                continue
-            if lf != lf or lf in (float('inf'),
-                                   float('-inf')) \
-                    or lf != int(lf):
-                continue
-            lvl = int(lf)
-            # HUNT-412: and the level must sit inside
-            # the SR800 range the stepper clamps to
-            # (1 to 9, the same domain the .alog import
-            # maps onto). A staged -3 or 99 prompted
-            # 'Background: Fan -3' / 'Fan 99', an
-            # instruction no ghost on this roaster can
-            # have given; out of range skips the event,
-            # the HUNT-407 rule for fractional levels.
-            if lvl < 1 or lvl > 9:
-                continue
-            text = 'Background: %s %d' % (kind, lvl)
-        # Fire the earliest due event only; the next temp
-        # change fires the next one, so prompts never stack.
-        fired.append(_playback_key(e))
-        write_members([('PlaybackText', text),
-                       ('PlaybackActive', True),
-                       ('_PlaybackFiredJson',
-                        system.util.jsonEncode(fired))])
+            due = et <= elapsed
+            left = int(et - elapsed + 0.5)
+            lead = PLAYBACK_AID_LEAD_SEC
+            if ramp_target is not None:
+                lead += lookahead
+            beyond = left > lead
+        if due:
+            if blocked:
+                # HUNT-758 (round 96): the aid scan
+                # continued past a due but blocked
+                # event and counted down a later
+                # one, a warning for an event that
+                # cannot prompt next while the due
+                # prompt waits behind the dismissed
+                # countdown ahead of it. The scan
+                # stops here; a standing countdown
+                # for a later event comes down.
+                if countdown:
+                    write_members(
+                        [('PlaybackText', ''),
+                         ('PlaybackActive', False)])
+                return
+            # Fire the earliest due event only; the
+            # next temp change fires the next one, so
+            # prompts never stack. A showing
+            # countdown is replaced in place.
+            fired.append(_playback_key(e))
+            write_members([('PlaybackText', text),
+                           ('PlaybackActive', True),
+                           ('_PlaybackFiredJson',
+                            system.util.jsonEncode(
+                                fired))])
+            return
+        # The earliest unfired event is still ahead.
+        if beyond:
+            # Nothing later counts down ahead of it:
+            # prompts keep ghost order. A stale
+            # countdown comes down (a restaged
+            # ghost moved the event out, or the
+            # mode switched under it).
+            if countdown:
+                write_members([('PlaybackText', ''),
+                               ('PlaybackActive', False)])
+            return
+        aid_key = 'aid:' + _playback_key(e)
+        # HUNT-780: a kind with its aid toggle off
+        # reads exactly like an aid-dismissed
+        # event: no countdown, later kinds still
+        # count down, due prompt still fires in
+        # ghost order.
+        if aid_key in fired \
+                or not playback_aid_enabled(kind):
+            # HUNT-668 (round 88): this event's
+            # countdown was dismissed; the NEXT
+            # event inside the lead still counts
+            # down. Returning at the first unfired
+            # event suppressed the Heat warning
+            # behind a dismissed Fan warning when
+            # the windows overlapped, exactly the
+            # close events case the lead exists
+            # for. The dismissed event's due
+            # prompt still fires first: due checks
+            # run in ghost order above, and a later
+            # already-due BT event blocks behind it
+            # (HUNT-745).
+            blocked = True
+            continue
+        # HUNT-669 (round 88): the aid key is
+        # written on dismiss only (dismiss_prompt),
+        # never on display. Writing it here made
+        # toggling playback off and on, or swapping
+        # the ghost away and back, a dismiss the
+        # user never pressed.
+        if by_bt:
+            aid_text = playback_aid_bt_text(
+                kind, lvl, deg_left)
+            head = aid_text.split(': ')[0] + ': '
+        else:
+            aid_text = playback_aid_text(
+                kind, lvl, max(1, left))
+            head = aid_text.split(': ')[0] + ': '
+        # HUNT-878: inside the window a ramping
+        # kind shows its interpolated target; once
+        # the target reaches the next level (the
+        # lookahead hold) the plain step warning
+        # takes over, and the due prompt at the
+        # event second is unchanged either way.
+        if ramp_target is not None \
+                and ramp_target != lvl:
+            aid_text = playback_ramp_text(
+                kind, lvl, ramp_target, head)
+        if aid_text != showing or not countdown:
+            write_members([('PlaybackText', aid_text),
+                           ('PlaybackActive', True)])
         return
+    if countdown:
+        # Every event fired or junk: no countdown
+        # stands over nothing.
+        write_members([('PlaybackText', ''),
+                       ('PlaybackActive', False)])
+
+
+def _suggestion_threshold(text):
+    """The crossed temp a standing suggestion text
+    names, or None when the text is not the
+    crossing shape evaluate_suggestions writes."""
+    if not isinstance(text, basestring):
+        return None
+    parts = text.split(' ')
+    # 'BT crossed 295 F, stamp Dry End?'
+    if len(parts) >= 4 and parts[0] == 'BT' \
+            and parts[1] == 'crossed':
+        try:
+            return float(parts[2])
+        except Exception:
+            return None
+    return None
+
+
+def _clear_stale_suggestion():
+    """Take a standing suggestion down when the
+    threshold it names is no longer the effective
+    threshold for its kind (HUNT-692, round 89):
+    PhaseFromBg turned off, the ghost cleared, or
+    a ghost swap restaged a different phase temp
+    left the strip urging a stamp against a
+    threshold that no longer exists, because
+    evaluate_suggestions returned early on
+    SuggestionActive. The HUNT-408 shape: the
+    latch keeps its state, so a presented
+    suggestion stays consumed and an unpresented
+    one can re-raise at the new threshold on the
+    next evaluation. A suggestion naming the
+    standing threshold is untouched. Returns True
+    when it cleared."""
+    try:
+        vals = read_members(
+            ['SuggestionActive', 'SuggestionKind',
+             'SuggestionText', 'TargetDryEndTempF',
+             'TargetFCTempF'])
+        if not vals['SuggestionActive']:
+            return False
+        kind = vals['SuggestionKind']
+        if kind == 'DryEnd':
+            target = vals['TargetDryEndTempF']
+            bg = bg_phase_temps()[0]
+        elif kind == 'FCStart':
+            target = vals['TargetFCTempF']
+            bg = bg_phase_temps()[1]
+        else:
+            return False
+        if bg is not None:
+            target = bg
+        named = _suggestion_threshold(
+            vals['SuggestionText'])
+        if named is None or not _finite(target):
+            return False
+        if abs(named - float(target)) < 0.001:
+            return False
+        write_members([('SuggestionText', ''),
+                       ('SuggestionActive', False),
+                       ('SuggestionKind', '')])
+        return True
+    except:
+        # Bare except (HUNT-36): a fault costs the
+        # clearing, never the caller.
+        return False
 
 
 def evaluate_suggestions(temp, elapsed):
@@ -5806,8 +10613,37 @@ def evaluate_suggestions(temp, elapsed):
             write_members([('SuggestionText', ''),
                            ('SuggestionActive', False),
                            ('SuggestionKind', '')])
+            return
+        # HUNT-692: the phase source changed under
+        # a standing suggestion (PhaseFromBg off,
+        # ghost cleared or swapped); its threshold
+        # no longer exists, so it comes down the
+        # HUNT-408 way, latch state kept.
+        if _clear_stale_suggestion():
+            return
+        # HUNT-670 (round 88): a suggestion raised
+        # behind playback keeps its latch until it
+        # is presented. Dismissing the playback now
+        # leaves it standing on the strip, so the
+        # first evaluation that sees it presented
+        # consumes the latch, the HUNT-318 rule at
+        # presentation time. Without this a
+        # dismissed suggestion re-raised once more
+        # before its latch ever landed.
+        if not vals['PlaybackActive']:
+            if kind == 'DryEnd' \
+                    and not vals['_DrySuggested']:
+                write_members([('_DrySuggested', True)])
+            elif kind == 'FCStart' \
+                    and not vals['_FcSuggested']:
+                write_members([('_FcSuggested', True)])
         return
     if vals['State'] != 'Roasting':
+        return
+    # HUNT-836: a spike temp suggests nothing and
+    # spends no latch; the crossing it fakes is
+    # not a reading.
+    if _live_bt(temp) is None:
         return
     # Turning point guard (the Artisan shape in the docstring
     # above, enforced 2026-11-17): no suggestion before the
@@ -5843,15 +10679,31 @@ def evaluate_suggestions(temp, elapsed):
     # suggestion. Such a target simply never suggests.
     dry_tgt = vals['TargetDryEndTempF']
     fc_tgt = vals['TargetFCTempF']
+    # HUNT-682: while phases from background is on
+    # and the ghost staged phase temps, the
+    # suggestion thresholds are the ghost's Dry End
+    # and FC temps (Artisan phases[1] and phases[2]
+    # from the background), not the saved scalars.
+    _bg_dry, _bg_fc = bg_phase_temps()
+    if _bg_dry is not None:
+        dry_tgt = _bg_dry
+    if _bg_fc is not None:
+        fc_tgt = _bg_fc
+    # HUNT-694: stamp 0 is stamped, the HUNT-621
+    # read; the or -1 form suggested Dry End for a
+    # phase stamped in the charge second and let
+    # an FC stamp at 0 fail to block it.
     if (vals['SuggestDryEndEnabled']
             and not vals['_DrySuggested']
-            and (vals['DryEndElapsedSec'] or -1) < 0
-            and (vals['FirstCrackStartElapsedSec'] or -1) < 0
+            and (vals['DryEndElapsedSec'] is None
+                 or vals['DryEndElapsedSec'] < 0)
+            and (vals['FirstCrackStartElapsedSec'] is None
+                 or vals['FirstCrackStartElapsedSec'] < 0)
             and _finite(dry_tgt) and float(dry_tgt) > 0
             and temp >= float(dry_tgt)):
         pairs = [('SuggestionText',
                   'BT crossed %g F, stamp Dry End?'
-                  % float(vals['TargetDryEndTempF'])),
+                  % float(dry_tgt)),
                  ('SuggestionActive', True),
                  ('SuggestionKind', 'DryEnd')]
         if not vals['PlaybackActive']:
@@ -5860,7 +10712,8 @@ def evaluate_suggestions(temp, elapsed):
         return
     if (vals['SuggestFcEnabled']
             and not vals['_FcSuggested']
-            and (vals['FirstCrackStartElapsedSec'] or -1) < 0
+            and (vals['FirstCrackStartElapsedSec'] is None
+                 or vals['FirstCrackStartElapsedSec'] < 0)
             # HUNT-409 (polish round 56): the Artisan
             # shape in this function's docstring checks
             # FCs and FCe both unstamped, but the code
@@ -5869,12 +10722,13 @@ def evaluate_suggestions(temp, elapsed):
             # a library path) the FC Start suggestion
             # still fired for a window that had already
             # closed.
-            and (vals['FirstCrackEndElapsedSec'] or -1) < 0
+            and (vals['FirstCrackEndElapsedSec'] is None
+                 or vals['FirstCrackEndElapsedSec'] < 0)
             and _finite(fc_tgt) and float(fc_tgt) > 0
             and temp >= float(fc_tgt)):
         pairs = [('SuggestionText',
                   'BT crossed %g F, stamp FC Start?'
-                  % float(vals['TargetFCTempF'])),
+                  % float(fc_tgt)),
                  ('SuggestionActive', True),
                  ('SuggestionKind', 'FCStart')]
         if not vals['PlaybackActive']:
@@ -5884,7 +10738,7 @@ def evaluate_suggestions(temp, elapsed):
 
 def dismiss_prompt():
     """Prompt strip Dismiss button (thin handler target):
-    clear whichever prompt is showing. A dismissed playback
+    clear what the strip is showing. A dismissed playback
     event stays fired (it does not re-prompt) and a dismissed
     suggestion stays latched for this roast; stamping the
     event is the other way a suggestion clears."""
@@ -5893,8 +10747,67 @@ def dismiss_prompt():
     # like every other roast-continuing control; the arm
     # toast promises keeping roasting cancels.
     set_abort_armed(False)
-    write_members([('PlaybackText', ''), ('PlaybackActive', False),
-                   ('SuggestionText', ''),
+    vals = read_members(['PlaybackText', 'PlaybackActive',
+                         '_PlaybackFiredJson'])
+    showing = vals['PlaybackText'] or ''
+    if vals['PlaybackActive']:
+        # HUNT-670 (round 88): dismiss clears only
+        # what the strip shows. Playback takes the
+        # strip over a suggestion, and clearing
+        # both killed a presented suggestion whose
+        # latch was already consumed: dismissing a
+        # Fan countdown silently lost the Dry End
+        # suggestion it covered. The suggestion
+        # stands and reappears; a second tap
+        # dismisses it on its own.
+        pairs = [('PlaybackText', ''),
+                 ('PlaybackActive', False)]
+        if showing.startswith(PLAYBACK_AID_PREFIX):
+            # HUNT-669: the aid key lands here, on
+            # the explicit dismiss of the countdown
+            # the strip is showing, identified by
+            # its kind and level text: the earliest
+            # unfired event of that kind and level
+            # whose aid is not already dismissed is
+            # the one counting down (an earlier
+            # twin would be fired or dismissed).
+            events = background_events()
+            fired = _fired_keys(
+                vals['_PlaybackFiredJson'], events,
+                _playback_key)
+            what = showing.split(': ', 1)[-1]
+            # HUNT-878: a ramp line names its kind
+            # and a moving target, not a fixed
+            # level, so it identifies the counting
+            # event by kind alone: the earliest
+            # unfired event of that kind whose aid
+            # is not already dismissed is the one
+            # counting down, the twin argument the
+            # step parse already relies on.
+            ramp_kind = None
+            for _k in ('Fan', 'Heat'):
+                if what.startswith(_k + ' ramp '):
+                    ramp_kind = _k
+            for e in events:
+                if _playback_key(e) in fired:
+                    continue
+                read = _playback_event_read(e)
+                if read is None:
+                    continue
+                _et, kind, lvl, _text, _bt, _from = read
+                name = 'Drop' if kind == 'Drop' else (
+                    '%s %d' % (kind, lvl))
+                aid_key = 'aid:' + _playback_key(e)
+                if (name == what or kind == ramp_kind) \
+                        and aid_key not in fired:
+                    fired.append(aid_key)
+                    pairs.append(
+                        ('_PlaybackFiredJson',
+                         system.util.jsonEncode(fired)))
+                    break
+        write_members(pairs)
+        return
+    write_members([('SuggestionText', ''),
                    ('SuggestionActive', False),
                    ('SuggestionKind', '')])
 
@@ -5952,12 +10865,19 @@ def analyzer_values(points, rors, t_sec):
     # published the literal text 'nan' / 'inf' as the
     # readout; a non-finite sample is a gap, and the
     # interpolation fills a gap honestly.
-    bt = interp_at([(float(t), float(v)) for t, v in points
-                    if _finite(v)], float(t_sec))
+    # HUNT-675: covered reads for BT, RoR and
+    # ghost alike; the analyzer printed values
+    # across a 600 s hole while the mark delta on
+    # the same curve said outside the curve.
+    bt = interp_covered(
+        [(float(t), float(v)) for t, v in points
+         if _finite(v)], float(t_sec))
     ror_pairs = [(float(t), float(r)) for t, r in rors
                  if r is not None and _finite(r)]
-    ror = interp_at(ror_pairs, float(t_sec)) if ror_pairs else None
-    bg = interp_at(background_points(), float(t_sec))
+    ror = interp_covered(ror_pairs, float(t_sec)) \
+        if ror_pairs else None
+    bg = interp_covered(background_points(),
+                        float(t_sec))
     return {'t': float(t_sec), 'bt': bt, 'ror': ror, 'bg': bg,
             'dev': (bt - bg) if (bt is not None and bg is not None)
             else None}
@@ -5969,7 +10889,8 @@ def _analyzer_write(prefix_paths, vals):
     members, the detail readout on the DetailAnalyzer folder),
     so this takes an explicit path map."""
     def fmt(v, suffix=''):
-        return '--' if v is None else '%.1f%s' % (v, suffix)
+        return '--' if v is None else '%.1f%s' % (
+            nz(v, 1), suffix)
     system.tag.writeBlocking(
         [prefix_paths['timeText'], prefix_paths['btText'],
          prefix_paths['rorText'], prefix_paths['bgText'],
@@ -5978,7 +10899,8 @@ def _analyzer_write(prefix_paths, vals):
          prefix_paths['devF'], prefix_paths['hasBg']],
         [_mmss(vals['t']), fmt(vals['bt']), fmt(vals['ror']),
          fmt(vals['bg']),
-         '--' if vals['dev'] is None else '%+.1f' % vals['dev'],
+         '--' if vals['dev'] is None else '%+.1f'
+         % nz(vals['dev'], 1),
          float(vals['bt'] or 0.0), float(vals['ror'] or 0.0),
          float(vals['bg'] or 0.0), float(vals['dev'] or 0.0),
          vals['bg'] is not None])
@@ -6036,6 +10958,281 @@ def analyzer_latest():
     update_analyzer()
 
 
+# ------------------------------------------------------- analyzer A/B marks
+# HUNT-611 (round 83): Artisan crosshair A/B marks on
+# the analyzer strip, RoastPage and BatchDetail. The
+# marks are session view props (analyzerMarkA/B in
+# elapsed seconds, -1 unset; analyzerMarkText the
+# frozen delta line; analyzerMarkBatch the batch the
+# pair belongs to), strip only in v1: no chart lines,
+# so nothing new can overlap chart text and nothing
+# moves during a roast. The delta text freezes at
+# capture; moving the cursor afterwards never
+# rewrites a measurement already taken.
+
+def _mark_mmss(sec):
+    sec = int(round(abs(float(sec))))
+    return '%d:%02d' % (sec // 60, sec % 60)
+
+
+def _mark_num(v):
+    # HUNT-624: -0.0 reads as 0.0 in every mark field.
+    # HUNT-665: values that round to zero at the
+    # printed one decimal read 0.0 too (nz).
+    return nz(v, 1)
+
+
+def analyzer_mark_delta(points, rors, a, b):
+    """Pure A/B delta text (HUNT-611): signed B minus
+    A delta time, delta BT, average RoR over the
+    span (60 * dBT / dSec, the Artisan crosshair
+    math) and delta RoR, dash when either RoR is
+    missing. points [(t, bt)], rors [(t, ror_or_None)]
+    aligned with points, a and b elapsed seconds.
+    A equal B says so instead of dividing by zero."""
+    if a is None or b is None:
+        return ''
+    a = float(a)
+    b = float(b)
+    if a == b:
+        return 'A = B at %s, delta 0' % _mark_mmss(a)
+    # HUNT-627: a mark inside a sample gap over 120
+    # seconds is not a measurement (the HUNT-623 event
+    # RoR rule); interpolation across the hole used to
+    # present invented temps and RoR as read values.
+    def _bracket_gap(pairs, t):
+        prev = None
+        for pt, _v in pairs:
+            if pt >= t:
+                if prev is None or pt == t:
+                    return 0.0
+                return pt - prev
+            prev = pt
+        return 0.0
+    bt_pairs = [(float(t), float(v)) for t, v in points
+                if _finite(v)]
+    bt_a = interp_at(bt_pairs, a)
+    bt_b = interp_at(bt_pairs, b)
+    if bt_a is None or bt_b is None \
+            or _bracket_gap(bt_pairs, a) > 120.0 \
+            or _bracket_gap(bt_pairs, b) > 120.0:
+        return 'Marks outside the curve.'
+    d_sec = b - a
+    d_bt = bt_b - bt_a
+    avg_ror = 60.0 * d_bt / d_sec
+    ror_pairs = [(float(t), float(r)) for t, r in rors
+                 if r is not None and _finite(r)]
+    ror_a = interp_at(ror_pairs, a) if ror_pairs \
+        and _bracket_gap(ror_pairs, a) <= 120.0 else None
+    ror_b = interp_at(ror_pairs, b) if ror_pairs \
+        and _bracket_gap(ror_pairs, b) <= 120.0 else None
+    d_ror = ('%+.1f' % _mark_num(ror_b - ror_a)) \
+        if ror_a is not None and ror_b is not None \
+        else '--'
+    # HUNT-700 (round 89): RoRoR, the RoR slope
+    # over the span in F/min per min (Artisan
+    # deltadelta between the marks), from the same
+    # two RoR reads dRoR uses. Reversed marks keep
+    # the forward slope sign: both differences
+    # flip. Dash when either RoR is missing, the
+    # dRoR rule.
+    roror = ('%+.1f/m' % _mark_num(
+        60.0 * (ror_b - ror_a) / d_sec)) \
+        if ror_a is not None and ror_b is not None \
+        else '--'
+    return ('%s%s  %+.1fF  avgRoR %.1f  dRoR %s  '
+            'RoRoR %s' % (
+                '-' if d_sec < 0 else '',
+                _mark_mmss(d_sec), _mark_num(d_bt),
+                _mark_num(avg_ror), d_ror, roror))
+
+
+def analyzer_mark_batch_guard(self, batch_number,
+                              epoch=None):
+    """Clear a stale mark pair when the batch under
+    the strip changes (HUNT-611), when a pair recorded
+    with no batch meets a real batch, or when the
+    curve epoch moved (HUNT-627: charge or reset
+    discarded the curve the marks were taken on, even
+    under a reused batch number). Returns True when
+    it cleared. epoch None is the BatchDetail strip,
+    whose pair is keyed by batch alone."""
+    c = self.view.custom
+    try:
+        recorded = int(getattr(c, 'analyzerMarkBatch', 0)
+                       or 0)
+    except Exception:
+        recorded = 0
+    try:
+        current = int(batch_number or 0)
+    except Exception:
+        current = 0
+    stale = bool(current and recorded != current)
+    if epoch is not None:
+        try:
+            recorded_epoch = int(getattr(
+                c, 'analyzerMarkEpoch', -1))
+        except Exception:
+            recorded_epoch = -1
+        has_marks = False
+        for _prop in ('analyzerMarkA', 'analyzerMarkB'):
+            try:
+                if int(getattr(c, _prop, -1)) >= 0:
+                    has_marks = True
+            except Exception:
+                pass
+        if has_marks and recorded_epoch != int(epoch):
+            stale = True
+    if stale:
+        c.analyzerMarkA = -1
+        c.analyzerMarkB = -1
+        c.analyzerMarkText = ''
+        c.analyzerMarkBatch = current
+        if epoch is not None:
+            c.analyzerMarkEpoch = int(epoch)
+        return True
+    return False
+
+
+def _analyzer_mark_guard_live(self):
+    """HUNT-655 (round 87): run the mark batch and
+    epoch guard against the live workspace. The
+    guard only ran at page startup and capture, so
+    an in-page Reset or Charge left a stale A/B
+    pair and its frozen delta standing over the
+    new roast. The RoastPage mark button and text
+    bindings trigger on BatchNumber and CurveEpoch
+    and transform through here, so the epoch bump
+    charge and reset already make clears the marks
+    on the open page."""
+    try:
+        vals = read_members(['BatchNumber'])
+        analyzer_mark_batch_guard(
+            self, vals['BatchNumber'], curve_epoch())
+    except:
+        # Bare except (HUNT-36): a guard fault costs
+        # the clearing, never the binding.
+        pass
+
+
+def analyzer_mark_button_text(self, which):
+    """Binding transform for the RoastPage mark
+    buttons (HUNT-655): guard first, then the
+    button text from the surviving mark."""
+    _analyzer_mark_guard_live(self)
+    try:
+        mark = int(getattr(
+            self.view.custom,
+            'analyzerMark' + which, -1))
+    except Exception:
+        mark = -1
+    if mark >= 0:
+        return '%s %s' % (which, _mmss(mark))
+    return 'Set ' + which
+
+
+def analyzer_mark_line_text(self):
+    """Binding transform for the RoastPage mark
+    delta label (HUNT-655): guard first, then the
+    frozen text of the surviving pair."""
+    _analyzer_mark_guard_live(self)
+    text = getattr(self.view.custom,
+                   'analyzerMarkText', '')
+    return text if isinstance(text, basestring) else ''
+
+
+def analyzer_mark_capture(self, which, points, rors,
+                          cursor_sec, batch_number,
+                          epoch=None):
+    """Shared mark capture for both strips
+    (HUNT-611). which is 'A', 'B' or 'clear'. The
+    cursor resolves the way the analyzer refresh
+    resolves it: -1 or missing is the last sample,
+    anything else clamps into the curve. No points
+    is a truthful text, never a fabricated mark."""
+    c = self.view.custom
+    for prop, dflt in (('analyzerMarkA', -1),
+                       ('analyzerMarkB', -1),
+                       ('analyzerMarkText', ''),
+                       ('analyzerMarkBatch', 0),
+                       ('analyzerMarkEpoch', -1)):
+        if not hasattr(c, prop):
+            setattr(c, prop, dflt)
+    analyzer_mark_batch_guard(self, batch_number, epoch)
+    try:
+        current = int(batch_number or 0)
+    except Exception:
+        current = 0
+    if which == 'clear':
+        c.analyzerMarkA = -1
+        c.analyzerMarkB = -1
+        c.analyzerMarkText = ''
+        c.analyzerMarkBatch = current
+        if epoch is not None:
+            c.analyzerMarkEpoch = int(epoch)
+        return
+    if which not in ('A', 'B'):
+        return
+    if not points:
+        # HUNT-627: no curve means no marks; the old
+        # pair used to survive under this text and mix
+        # into the next roast.
+        c.analyzerMarkA = -1
+        c.analyzerMarkB = -1
+        c.analyzerMarkText = 'No curve samples to mark.'
+        c.analyzerMarkBatch = current
+        if epoch is not None:
+            c.analyzerMarkEpoch = int(epoch)
+        return
+    if cursor_sec is None or not _finite(cursor_sec) \
+            or float(cursor_sec) < 0:
+        t = float(points[-1][0])
+    else:
+        t = float(cursor_sec)
+    t = max(float(points[0][0]),
+            min(float(points[-1][0]), t))
+    t = int(round(t))
+    if which == 'A':
+        c.analyzerMarkA = t
+    else:
+        c.analyzerMarkB = t
+    c.analyzerMarkBatch = current
+    if epoch is not None:
+        c.analyzerMarkEpoch = int(epoch)
+    a = c.analyzerMarkA
+    b = c.analyzerMarkB
+    if a is not None and b is not None \
+            and int(a) >= 0 and int(b) >= 0:
+        c.analyzerMarkText = analyzer_mark_delta(
+            points, rors, int(a), int(b))
+    else:
+        other = 'B' if which == 'A' else 'A'
+        c.analyzerMarkText = (
+            'Mark %s set at %s. Set %s to compare.'
+            % (which, _mark_mmss(t), other))
+
+
+def analyzer_mark(self, which):
+    """RoastPage analyzer mark buttons (HUNT-611):
+    capture at the live AnalyzerSec cursor over
+    curve_points with the live RoR series, the same
+    source update_analyzer reads. Page startup and
+    the capture both run the batch and epoch guard,
+    so a pair from a discarded curve never stands
+    over a new roast (HUNT-627)."""
+    points = curve_points()
+    pts = [(float(p['t']), float(p['bt']))
+           for p in points]
+    rors = compute_ror_series(pts, ror_params(),
+                              offline=False) \
+        if pts else []
+    vals = read_members(['AnalyzerSec', 'BatchNumber'])
+    analyzer_mark_capture(self, which, pts, rors,
+                          vals['AnalyzerSec'],
+                          vals['BatchNumber'],
+                          epoch=curve_epoch())
+
+
 # ------------------------------------------------------- Tier 3 items 15, 16
 # Curve display options (item 15) and phases from background with
 # phase band shading (item 16).
@@ -6080,7 +11277,66 @@ BAND_TOP_F = 460.0
 BAND_COLS = ('bandDry', 'bandMai', 'bandDev', 'bandCool')
 
 
-def stage_bg_phases(dry_sec, fc_sec, drop_sec):
+def bg_phase_temps():
+    """HUNT-682 (round 88): the staged ghost phase
+    temp targets as (dry_temp, fc_temp), each a
+    float or None. Read only while PhaseFromBg is
+    on, the phase_band_ranges gate; a staged 0 or
+    junk value is no target. Suggestion thresholds
+    and projection milestones read these; the
+    saved target scalars are never written.
+
+    HUNT-690 (round 89): the temps also need the
+    band rule ordered seconds (dry, FC, drop
+    staged in roast order). A ghost with missing
+    or out of order phase seconds gave bands from
+    the saved targets and suggestion thresholds
+    from the ghost, two phase sources at once; one
+    gate now decides both.
+
+    HUNT-691 (round 89): the pair must cohere.
+    Each temp range checked alone let an inverted
+    pair (Dry 400, FC 300) fire the FC suggestion
+    before Dry End, and a floor Dry temp (50 F)
+    fire right after the turning point. A temp
+    under 150 F is no phase temp (below any
+    turning point), and a Dry temp not below the
+    FC temp refuses the pair as no target, so the
+    saved scalars govern."""
+    try:
+        vals = read_members(
+            ['PhaseFromBg', 'BgPhaseDrySec',
+             'BgPhaseFcSec', 'BgPhaseDropSec'])
+        if not vals['PhaseFromBg']:
+            return (None, None)
+        bg_dry = vals['BgPhaseDrySec'] or -1
+        bg_fc = vals['BgPhaseFcSec'] or -1
+        bg_drop = vals['BgPhaseDropSec'] or -1
+        if not (bg_dry > 0 and bg_fc > bg_dry
+                and bg_drop > bg_fc):
+            return (None, None)
+        staged = system.tag.readBlocking(
+            [BG_PHASE_DRY_TEMP_TAG,
+             BG_PHASE_FC_TEMP_TAG])
+        out = []
+        for qv in staged:
+            v = qv.value
+            if isinstance(v, bool) \
+                    or isinstance(v, basestring) \
+                    or not _finite(v) \
+                    or not 150.0 <= float(v) <= 500.0:
+                out.append(None)
+            else:
+                out.append(float(v))
+        if out[0] is not None and out[1] is not None \
+                and not out[0] < out[1]:
+            return (None, None)
+        return (out[0], out[1])
+    except:
+        return (None, None)
+
+def stage_bg_phases(dry_sec, fc_sec, drop_sec,
+                    dry_temp=None, fc_temp=None):
     """Stage the loaded ghost phase boundaries (Tier 3 item 16)
     from its stamped event times, in elapsed seconds since its
     charge. Called by both ghost routes (roastery.batches
@@ -6096,13 +11352,48 @@ def stage_bg_phases(dry_sec, fc_sec, drop_sec):
         # staging died (an infinite time raised in int()
         # the same way). An unreadable time is -1, this
         # function's own no such event value.
-        if not _finite(v):
+        # HUNT-840: the house 7200 s cap and the
+        # bool rule join the read, the
+        # build_background_events _sec rule. A
+        # phantom drop at 999999 staged here while
+        # the playback builder capped it, so AUC
+        # target, similarity and phase bands read a
+        # drop the events never carried; True read
+        # as 1 second.
+        if isinstance(v, bool) \
+                or isinstance(v, basestring) \
+                or not _finite(v):
             return -1
         f = float(v)
-        return int(f) if f >= 0 else -1
+        return int(f) if 0 <= f <= 7200 else -1
     write_members([('BgPhaseDrySec', _i(dry_sec)),
                    ('BgPhaseFcSec', _i(fc_sec)),
                    ('BgPhaseDropSec', _i(drop_sec))])
+    # HUNT-682: the ghost Dry End and FC event
+    # temps stage beside their seconds (Artisan
+    # phasesfromBackground). Strict read, the
+    # plan band; anything else stages 0, no
+    # target, so a restage without temps never
+    # leaves the previous ghost's temps standing.
+    def _temp(v):
+        if isinstance(v, bool) \
+                or isinstance(v, basestring) \
+                or not _finite(v) \
+                or not 50.0 <= float(v) <= 500.0:
+            return 0.0
+        return float(v)
+    try:
+        system.tag.writeBlocking(
+            [BG_PHASE_DRY_TEMP_TAG,
+             BG_PHASE_FC_TEMP_TAG],
+            [_temp(dry_temp), _temp(fc_temp)])
+    except:
+        pass
+    # HUNT-692: a ghost swap restaging different
+    # phase temps takes a standing ghost threshold
+    # suggestion down at once, not on the next
+    # temp tick.
+    _clear_stale_suggestion()
 
 
 def phase_band_ranges():
@@ -6250,6 +11541,7 @@ def build_live_curve():
     # it extends from the TRUE current RoR, so it is computed
     # from the ungated series before the gate is applied.
     proj_pts = projection_points(pts, rors)
+    ror_proj_pts = ror_projection_points(pts, rors)
     # HUNT-160 (polish round 21): surviving values clamp
     # into the chart axis range through chart_ror; the
     # canvas chart drops segments past its fixed 0 to 47
@@ -6294,7 +11586,16 @@ def build_live_curve():
     # Display smoothing (item 12) shapes ONLY this bean column:
     # the samples and the RoR column above stay raw.
     display = display_smoothed([p['bt'] for p in points])
+    # HUNT-663 (round 87): the raw bean map beside
+    # the drawn one, for the ghost delta column
+    # below. Display smoothing shapes the drawn
+    # line only; the delta strip, the deviation
+    # tile and the analyzer all read raw bean temp,
+    # one bean definition on the screen.
+    raw_bean = {}
     for p, (_t, r), disp in zip(points, rors, display):
+        _s = grid_bucket(p['t'])
+        raw_bean[max(0, _s)] = p['bt']
         put(p['t'], 'bean', disp)
         put(p['t'], 'ror', r)
         put(p['t'], 'fan', float(p['fan']) if p['fan'] is not None
@@ -6303,21 +11604,56 @@ def build_live_curve():
             if p['heat'] is not None else None)
     for t, v in proj_pts:
         put(t, 'proj', v)
-    for path, col in ((BACKGROUND_DS, 'bg'), (BGROR_DS, 'bgRor'),
-                      (TARGET_DS, 'plan')):
+    for t, v in ror_proj_pts:
+        # HUNT-712: clamp to the RoR axis; a
+        # projected RoR at or below zero is null,
+        # the HUNT-699 plan RoR honesty rule.
+        if v is not None and float(v) > 0:
+            put(t, 'rorProj',
+                chart_ror(float(v), ROR_CHART_MAX_F))
+    # HUNT-779: display toggles omit the ink,
+    # never the math; columns stay in place
+    # drawing nulls so the dataset shape holds.
+    _show_bg_ror = _root_bool_on(SHOW_GHOST_ROR_TAG)
+    for path, cols in ((BACKGROUND_DS, ('bg',)),
+                       (BGROR_DS, ('bgRor',)
+                        if _show_bg_ror else ()),
+                       (TARGET_DS, ('plan', 'planHi',
+                                    'planLo', 'planRor'))):
         ds = system.tag.readBlocking([path])[0].value
         if ds is None:
             continue
         for i in range(ds.rowCount):
             t = ds.getValueAt(i, 't_stamp')
-            v = ds.getValueAt(i, col)
-            if t is not None and v is not None:
-                if col == 'bgRor':
-                    # HUNT-160: the ghost RoR rides the same
-                    # fixed axis; clamp it like the live RoR.
-                    v = chart_ror(v, ROR_CHART_MAX_F)
-                put((long(t.getTime()) - AXIS_BASE_MS) / 1000.0,
-                    col, float(v))
+            if t is None:
+                continue
+            for col in cols:
+                try:
+                    v = ds.getValueAt(i, col)
+                except:
+                    # A TargetProfileDS written before
+                    # HUNT-625 has no corridor or plan RoR
+                    # columns; the next build_overlays
+                    # rewrites the shape.
+                    v = None
+                if v is not None:
+                    if col == 'planRor' and float(v) < 0:
+                        # HUNT-699 (round 89): a falling
+                        # plan segment reads null, not
+                        # flat on the axis floor. A
+                        # TargetProfileDS staged before
+                        # the overlay builder nulled
+                        # negative plan RoR still merges
+                        # honestly here.
+                        continue
+                    if col in ('bgRor', 'planRor'):
+                        # HUNT-160: the ghost RoR rides the
+                        # same fixed axis; clamp it like
+                        # the live RoR. Plan RoR likewise.
+                        v = chart_ror(v, ROR_CHART_MAX_F)
+                    put((long(t.getTime())
+                         - AXIS_BASE_MS) / 1000.0,
+                        col, float(v))
     # Phase bands (Tier 3 item 16, polish round 1 item 1):
     # each band contributes ONLY its two boundary seconds.
     # The band series run connectNulls, so the two points
@@ -6325,9 +11661,197 @@ def build_live_curve():
     # width 0 series, shading the strip behind the curves.
     # The band columns change only when a phase boundary
     # changes, never on an ordinary tick.
-    for col, s, e in phase_band_ranges():
-        put(s, col, BAND_TOP_F)
-        put(e, col, BAND_TOP_F)
+    if _root_bool_on(SHOW_PHASE_BANDS_TAG):
+        for col, s, e in phase_band_ranges():
+            put(s, col, BAND_TOP_F)
+            put(e, col, BAND_TOP_F)
+    # HUNT-641: the ghost delta column, bean minus
+    # ghost at each grid second the bean line
+    # carries, null across ghost gaps over 120 s and
+    # outside the ghost range (ghost_delta_points).
+    # Placed directly, never through put(), so the
+    # delta cannot extend the grid past the curve it
+    # describes. HUNT-663: raw bean temp, the
+    # deviation tile's math; under display
+    # smoothing the drawn bean read a spike 50 F
+    # lower and the strip and tile gave opposite
+    # signs at the same second.
+    placed['bgDelta'] = ghost_delta_points(
+        raw_bean, background_points())
+    # HUNT-864: math plotter slots over the recorded
+    # samples. Equations read the standing tag; an
+    # empty slot places nothing and its series hides
+    # through the visibility binding. Placed directly
+    # like bgDelta, never through put(), so a slot
+    # cannot extend the grid past the curve. Ghost
+    # pairs and event stamps feed B2/RB2 and the
+    # event variables; scalars feed WEIGHTin and
+    # friends. Any fault costs the plotter columns,
+    # never the curve (bare except, HUNT-36).
+    for _slot in range(1, 10):
+        placed['plot%d' % _slot] = {}
+    try:
+        _eqs = plotter_equations()
+        if not (any(_e.strip() for _e in _eqs)
+                and points):
+            # HUNT-881: publish the empty state so a
+            # cleared equation or curve cannot leave
+            # a stale draws claim or legend behind.
+            plotter_write_state('live', _eqs, None, [])
+        if any(_e.strip() for _e in _eqs) and points:
+            _vals = read_members([
+                'ChargeWeightG', 'MoisturePct',
+                'AmbientTempF', 'AmbientHumidityPct',
+                'AmbientPressureHPa', 'AucBaseTempF',
+                'AucTargetFMin', 'AucLiveFMin',
+                'TargetDryEndTempF',
+                'TargetFCTempF', 'DryEndElapsedSec',
+                'FirstCrackStartElapsedSec',
+                'FirstCrackEndElapsedSec',
+                'SecondCrackStartElapsedSec',
+                'SecondCrackEndElapsedSec',
+                'DropElapsedSec',
+                'TurningPointElapsedSec'])
+            def _ev(_m):
+                _v = _vals.get(_m)
+                return float(_v) if _finite(_v) \
+                    and float(_v) >= 0 else None
+            _events = {
+                'CHARGE': 0.0,
+                'DRY': _ev('DryEndElapsedSec'),
+                'FCs': _ev(
+                    'FirstCrackStartElapsedSec'),
+                'FCe': _ev('FirstCrackEndElapsedSec'),
+                'SCs': _ev(
+                    'SecondCrackStartElapsedSec'),
+                'SCe': _ev('SecondCrackEndElapsedSec'),
+                'DROP': _ev('DropElapsedSec'),
+                'COOL': None}
+            _ghost = background_points()
+            _ghost_ror = []
+            try:
+                _bg_ds = system.tag.readBlocking(
+                    [BGROR_DS])[0].value
+                if _bg_ds is not None:
+                    for _i in range(_bg_ds.rowCount):
+                        _t = _bg_ds.getValueAt(
+                            _i, 't_stamp')
+                        _v = _bg_ds.getValueAt(
+                            _i, 'bgRor')
+                        if _t is not None \
+                                and _v is not None:
+                            _ghost_ror.append((
+                                (long(_t.getTime())
+                                 - AXIS_BASE_MS)
+                                / 1000.0, float(_v)))
+            except:
+                _ghost_ror = []
+            _drawn, _notes = plotter_series(
+                _eqs,
+                [float(p['t']) for p in points],
+                [p['bt'] for p in points],
+                [r for _t, r in
+                 compute_ror_series(
+                     pts, _params, offline=False)],
+                ghost_bt=_ghost,
+                ghost_ror=_ghost_ror,
+                fan=[p['fan'] for p in points],
+                heat=[p['heat'] for p in points],
+                events=_events,
+                scalars={
+                    'WEIGHTin': _vals.get(
+                        'ChargeWeightG'),
+                    'MOISTUREin': _vals.get(
+                        'MoisturePct'),
+                    'aTMP': _vals.get('AmbientTempF'),
+                    'aHUM': _vals.get(
+                        'AmbientHumidityPct'),
+                    'aPRE': _vals.get(
+                        'AmbientPressureHPa'),
+                    'AUCbase': _vals.get(
+                        'AucBaseTempF'),
+                    'AUCtarget': _vals.get(
+                        'AucTargetFMin'),
+                    # HUNT-882 (round 105): AUCvalue
+                    # wires to the live AUC; neither
+                    # producer supplied it before.
+                    'AUCvalue': _vals.get(
+                        'AucLiveFMin'),
+                    'dryTempF': _vals.get(
+                        'TargetDryEndTempF'),
+                    'fcTempF': _vals.get(
+                        'TargetFCTempF')})
+            for _slot in range(9):
+                _col = {}
+                for _p, _v in zip(points,
+                                  _drawn[_slot]):
+                    if _v is not None:
+                        _col[max(0, grid_bucket(
+                            _p['t']))] = _v
+                placed['plot%d' % (_slot + 1)] = _col
+            # HUNT-881: notes and drawn flags reach
+            # the editor note and series visibility.
+            plotter_write_state(
+                'live', _eqs, _drawn, _notes)
+    except:
+        for _slot in range(1, 10):
+            placed['plot%d' % _slot] = {}
+        try:
+            plotter_write_state(
+                'live', plotter_equations(), None,
+                [])
+        except:
+            pass
+    # HUNT-698: the phase average RoR step column.
+    # Values come from phase_avg_ror_segments, the
+    # gain line math; the in-progress phase measures
+    # to the live bean temp, so its step value
+    # updates each tick and nothing moves. Absent
+    # phases stay null and the series runs
+    # connectNulls off, so a step never bridges a
+    # phase that does not exist. Placed directly,
+    # never through put(), so the column cannot
+    # extend the grid past the curve it describes,
+    # the bgDelta rule. Clamped into the RoR axis
+    # like every drawn RoR (HUNT-160): a greens
+    # based Drying average can pass the axis top.
+    placed['phaseRor'] = {}
+    try:
+        _pv = read_members([
+            'State', 'StartTime', 'BeanTempF',
+            'GreensTempF', 'TurningPointElapsedSec',
+            'TurningPointTempF', 'DryEndElapsedSec',
+            'DryEndTempF', 'FirstCrackStartElapsedSec',
+            'FirstCrackStartTempF', 'DropElapsedSec',
+            'DropTempF'])
+        _elapsed = None
+        if _pv['StartTime'] is not None:
+            _elapsed = elapsed_sec(_pv['StartTime'])
+        for _label, _st, _et, _gain, _avg in \
+                phase_avg_ror_segments(
+                    _pv['State'], _elapsed,
+                    _pv['BeanTempF'], _pv['GreensTempF'],
+                    _pv['TurningPointElapsedSec'],
+                    _pv['TurningPointTempF'],
+                    _pv['DryEndElapsedSec'],
+                    _pv['DryEndTempF'],
+                    _pv['FirstCrackStartElapsedSec'],
+                    _pv['FirstCrackStartTempF'],
+                    _pv['DropElapsedSec'],
+                    _pv['DropTempF']):
+            if _avg is None or _st is None \
+                    or _et is None:
+                continue
+            _b = grid_bucket(_st)
+            _last_b = grid_bucket(_et)
+            while _b <= _last_b:
+                placed['phaseRor'][_b] = chart_ror(
+                    _avg, ROR_CHART_MAX_F)
+                _b += AXIS_GRID_STEP_SEC
+    except:
+        # Bare except (HUNT-36): a phase read fault
+        # costs the step column, never the curve.
+        placed['phaseRor'] = {}
     if max_sec[0] < 0:
         rows = []
     else:
@@ -6335,7 +11859,10 @@ def build_live_curve():
             placed,
             ['bean', 'ror', 'fan', 'heat', 'bg', 'bgRor',
              'plan', 'proj', 'bandDry', 'bandMai', 'bandDev',
-             'bandCool'],
+             'bandCool', 'planHi', 'planLo', 'planRor',
+             'bgDelta', 'phaseRor', 'rorProj', 'plot1',
+             'plot2', 'plot3', 'plot4', 'plot5', 'plot6',
+             'plot7', 'plot8', 'plot9'],
             max_sec[0], fill_cols=('fan', 'heat'))
     system.tag.writeBlocking(
         [LIVE_DS], [system.dataset.toDataSet(LIVE_COLS, rows)])
@@ -6344,6 +11871,24 @@ def build_live_curve():
 def clear_curve_samples():
     system.tag.writeBlocking([CURVE_SAMPLES], [empty_curve_dataset()])
     system.tag.writeBlocking([LIVE_DS], [empty_live_dataset()])
+    # HUNT-627: a cleared curve is a new curve identity
+    # for the analyzer marks (see CURVE_EPOCH_TAG).
+    try:
+        _epoch = system.tag.readBlocking(
+            [CURVE_EPOCH_TAG])[0].value
+        system.tag.writeBlocking(
+            [CURVE_EPOCH_TAG],
+            [int(_epoch or 0) + 1])
+    except:
+        pass
+
+
+def curve_epoch():
+    try:
+        return int(system.tag.readBlocking(
+            [CURVE_EPOCH_TAG])[0].value or 0)
+    except:
+        return 0
 
 
 def curve_points():
@@ -6369,10 +11914,20 @@ def curve_points():
         # live consumer shares.
         if t < 0:
             continue
+        # HUNT-853: a stored row outside the
+        # house band (a spike recorded before
+        # this gate, a hand edited dataset) is a
+        # missing sample at this shared read, so
+        # the live AUC and curve never integrate
+        # it. A junk cell reads missing too,
+        # instead of raising out of the read.
+        _bt = _live_bt(ds.getValueAt(r, 'bean_temp_f'))
+        if _bt is None:
+            continue
         points.append({
             't': t,
             'ts': coerce_ts(ds.getValueAt(r, 't_stamp')),
-            'bt': float(ds.getValueAt(r, 'bean_temp_f')),
+            'bt': _bt,
             'ror': float(ds.getValueAt(r, 'rate_of_rise_f')),
             'fan': int(float(fan)) if fan is not None else None,
             'heat': int(float(heat)) if heat is not None else None})
@@ -6394,6 +11949,17 @@ def curve_points():
 
 
 # ---------------------------------------------------------------- events
+
+def _event_temp(v):
+    """An event stamp temp through the house band
+    (HUNT-837): a finite reading inside 0 to
+    700 F stands; NaN, infinity, a negative or a
+    5000 F spike reads as the 0 F dead probe
+    sentinel (HUNT-642) instead of riding verbatim
+    into the stamp, the document and the exports."""
+    live = _live_bt(v)
+    return live if live is not None else 0.0
+
 
 def _stamp(stem, label):
     # State and idempotence guards (polish round 48,
@@ -6430,9 +11996,9 @@ def _stamp(stem, label):
     # _seek_corrected_temp). Drop passes no drop temp:
     # DropTempF is being written here and the press row
     # fallback reads it next, so it must land corrected.
-    temp = _seek_corrected_temp(
+    temp = _event_temp(_seek_corrected_temp(
         vals['BeanTempF'],
-        None if stem == 'Drop' else vals['DropTempF'])
+        None if stem == 'Drop' else vals['DropTempF']))
     write_members([(stem + 'Time', now), (stem + 'TempF', temp),
                    (stem + 'ElapsedSec', elapsed)])
     append_log('event', label, temp, elapsed, now)
@@ -6581,7 +12147,10 @@ def _unstamp_drop(self, vals):
     # the TP is still live tracking's to decide:
     # re-arm it exactly as an FC Start unstamp does.
     # With FC Start stamped the finalized TP stands.
-    if (vals['FirstCrackStartElapsedSec'] or -1) < 0:
+    # HUNT-694: an FC stamp at second 0 is
+    # stamped; the finalized turning point stands.
+    if (vals['FirstCrackStartElapsedSec'] is None
+            or vals['FirstCrackStartElapsedSec'] < 0):
         _rearm_turning_point()
     update_live_auc(cur['RateOfRiseF'])
     build_marks()
@@ -7074,8 +12643,8 @@ def stamp_custom(index):
     # HUNT-483: stamping means the roast continues.
     set_abort_armed(False)
     # HUNT-495: seek corrected event temp, as in _stamp.
-    temp = _seek_corrected_temp(vals['BeanTempF'],
-                                vals['DropTempF'])
+    temp = _event_temp(_seek_corrected_temp(
+        vals['BeanTempF'], vals['DropTempF']))
     write_members([(stem + 'Time', now), (stem + 'TempF', temp),
                    (stem + 'ElapsedSec', elapsed)])
     append_log('event', vals[name_member], temp, elapsed, now)
@@ -7548,6 +13117,16 @@ def on_theme_mode_change(self):
 
 def page_startup(self):
     """Every page view's startup: come up in the right theme."""
+    # HUNT-627: a mark pair from a discarded curve
+    # clears on page load, not at the next mark press.
+    try:
+        if hasattr(self.view.custom, 'analyzerMarkBatch'):
+            analyzer_mark_batch_guard(
+                self,
+                read_members(['BatchNumber'])['BatchNumber'],
+                epoch=curve_epoch())
+    except:
+        pass
     apply_theme(self)
     init_chart_dark(self)
     report_brightness(self)
@@ -7746,6 +13325,333 @@ def toggle_all_cols(self):
     except Exception:
         cur = False
     self.view.custom.showAllCols = not bool(cur)
+
+
+# ------------------------------------------------------- dev zoom
+# HUNT-640 (polish round 86): development zoom. The
+# Roast page charts run on a category axis whose names
+# are elapsed labels (axis_label), so zooming is
+# binding props.xAxis.min and props.xAxis.max to
+# category names. The round 86 binding spike proved
+# live on the Maker 2027 canvas chart that name and
+# index bounds both crop the axis, and that a bound
+# naming a category the dataset does not carry blanks
+# the whole chart, so the window clamps to the staged
+# grid extent and every failure path reads 'auto'
+# (the full axis), never a guessed label. The toggle
+# is session scoped (session.custom.devZoom, the
+# chartDark pattern): one session zooming never moves
+# another session's chart, and no tag is written.
+# HUNT-645 (polish round 86): the axis expression
+# also triggers on len(LiveCurveDS), the grid row
+# count. The stamp and target tags alone left the
+# clamped end stale when the grid itself grew or
+# shrank under it (a longer ghost staged, the
+# curve extending past the clamp): the axis kept
+# the old max until a retoggle. A trigger on the
+# ghost or plan JSON raced the overlay rebuild and
+# read the old grid; the dataset write is the
+# moment the new grid exists.
+DEV_ZOOM_LEAD_SEC = 60
+DEV_ZOOM_TAIL_SEC = 30
+DEV_ZOOM_MIN_SPAN_SEC = 120
+
+
+def dev_zoom_window(fc_sec, target_fc_sec, drop_sec,
+                    target_drop_sec, grid_top_sec):
+    """The development zoom window as (start_sec,
+    end_sec) on the 30 second chart grid, or None for
+    the full axis. The window opens DEV_ZOOM_LEAD_SEC
+    before first crack (the stamped FC Start when it
+    exists, else the target FC, so the zoom is useful
+    before the stamp and re-anchors when it lands)
+    and closes DEV_ZOOM_TAIL_SEC after Drop (stamped,
+    else the target drop, else three minutes past
+    the anchor). The end clamps to grid_top_sec, the
+    last category the staged dataset actually
+    carries, because a max naming a missing category
+    blanks the canvas chart (spike proven). Pure:
+    every input is a plain number or None."""
+    def _n(v):
+        # HUNT-644 (polish round 86): a bool stamp
+        # (True) read as FC at 1 second and zoomed
+        # the whole roast; bools are junk here too.
+        if isinstance(v, bool):
+            return None
+        return float(v) if _finite(v) else None
+
+    fc = _n(fc_sec)
+    tfc = _n(target_fc_sec)
+    drop = _n(drop_sec)
+    tdrop = _n(target_drop_sec)
+    top = _n(grid_top_sec)
+    if top is None or top <= 0:
+        return None
+    # HUNT-644: the clamp is the last category the
+    # grid carries, floored to the grid step. The
+    # bucket rounded a 615 top up to a 630 max
+    # naming a category the dataset does not carry,
+    # the blank chart the clamp exists to prevent.
+    top_grid = int(top // AXIS_GRID_STEP_SEC) \
+        * AXIS_GRID_STEP_SEC
+    if top_grid <= 0:
+        return None
+    # HUNT-644: an FC stamp at 0 is the junk shape,
+    # not development at charge; it blocked the
+    # target anchor and read no window at all.
+    anchor = fc if (fc is not None and fc > 0) else tfc
+    if anchor is None or anchor <= 0:
+        return None
+    # HUNT-644: an early Drop before the anchor
+    # means development never happened; the window
+    # anchored on the target FC and cropped to a
+    # future plan segment with no bean in it. The
+    # full axis tells that story honestly.
+    if drop is not None and drop > 0 and drop < anchor:
+        return None
+    start = grid_bucket(anchor - DEV_ZOOM_LEAD_SEC)
+    if start < 0:
+        start = 0
+    end_src = drop if (drop is not None and drop > 0) \
+        else tdrop
+    if end_src is None or end_src <= 0:
+        end_src = anchor + 180
+    end = grid_bucket(end_src + DEV_ZOOM_TAIL_SEC)
+    end = max(end, start + DEV_ZOOM_MIN_SPAN_SEC,
+              grid_bucket(anchor) + 60)
+    end = min(end, top_grid, GRID_SPAN_MAX_SEC)
+    # HUNT-644: when the grid shrinks under the
+    # window (a shortened plan, a cleared ghost),
+    # the clamped end could sit before the anchor
+    # itself, cropping to a 30 second pre-FC sliver
+    # labelled dev zoom. A window that cannot hold
+    # the anchor and the minimum span reads as no
+    # window, the full axis.
+    if end < start + DEV_ZOOM_MIN_SPAN_SEC \
+            or end < grid_bucket(anchor):
+        return None
+    return (start, end)
+
+
+def _live_grid_top():
+    """The last elapsed second the staged LiveCurveDS
+    grid carries, or None when it is empty. Rows are
+    staged in grid order, so the last row is the top."""
+    ds = system.tag.readBlocking([LIVE_DS])[0].value
+    if ds is None or ds.rowCount == 0:
+        return None
+    top = ds.getValueAt(ds.rowCount - 1, 't_sec')
+    return float(top) if _finite(top) else None
+
+
+def _live_grid_label(sec):
+    """The staged LiveCurveDS t_label category name
+    at one grid second, or None when the dataset
+    carries no such row. HUNT-649 (round 87): the
+    zoom bound must name a category the dataset
+    actually carries. Formatting the bound from
+    the current DispAxisFormat disagreed with the
+    staged labels after a format change (07:30
+    bound, 7:30 categories) and a bound naming a
+    missing category blanks the canvas chart, the
+    exact failure the HUNT-644 clamp exists to
+    prevent. The dataset is the truth; a missing
+    row reads no zoom."""
+    ds = system.tag.readBlocking([LIVE_DS])[0].value
+    if ds is None:
+        return None
+    for i in range(ds.rowCount):
+        t = ds.getValueAt(i, 't_sec')
+        if _finite(t) and float(t) == float(sec):
+            label = ds.getValueAt(i, 't_label')
+            return label if isinstance(
+                label, basestring) and label else None
+    return None
+
+
+def dev_zoom_axis(self, which, _value=None):
+    """Binding transform for props.xAxis.min and
+    props.xAxis.max on the Roast page charts (main,
+    ghost delta strip and Fan / Heat trace, both
+    roots, so every strip reads the same window).
+    'auto' unless this session has dev zoom on and a
+    window honestly exists. Never raises: a zoom
+    fault costs the zoom, never the chart."""
+    try:
+        if not bool(self.session.custom.devZoom):
+            return 'auto'
+        vals = read_members(['FirstCrackStartElapsedSec',
+                             'TargetFCSec',
+                             'DropElapsedSec',
+                             'TargetDropSec',
+                             'State', 'StartTime'])
+        win = dev_zoom_window(
+            vals['FirstCrackStartElapsedSec'],
+            vals['TargetFCSec'],
+            vals['DropElapsedSec'],
+            vals['TargetDropSec'],
+            _live_grid_top())
+        if win is None:
+            return 'auto'
+        # HUNT-652 (round 87): dev zoom left on from
+        # the last roast cropped the live bean out
+        # of the chart for the first minutes of the
+        # next one: the window sat in a future
+        # segment and the roast in progress was
+        # off-window with no indication. While
+        # Roasting before the window opens, the
+        # axis reads auto (the toggle keeps its
+        # choice and the window takes over when
+        # the roast reaches it; the axis expression
+        # triggers on BeanTempF so the handoff
+        # lands on a temp change). At Idle the
+        # zoomed preview stands.
+        if vals['State'] == 'Roasting' \
+                and vals['StartTime'] is not None \
+                and elapsed_sec(vals['StartTime']) \
+                < win[0]:
+            return 'auto'
+        label = _live_grid_label(
+            win[0] if which == 'min' else win[1])
+        return label if label is not None else 'auto'
+    except:
+        # Bare except (HUNT-36): a Java throwable from
+        # the tag read must not kill the binding.
+        return 'auto'
+
+
+def init_dev_zoom(self):
+    """Default the session's devZoom prop to False at
+    RoastPage startup (the chartDark pattern), so the
+    axis expression bindings have a value from the
+    first paint. A session that already toggled keeps
+    its choice across page navigation. Never raises."""
+    try:
+        if self.session.custom.devZoom is None:
+            self.session.custom.devZoom = False
+    except Exception:
+        pass
+
+
+def toggle_dev_zoom(self):
+    """The Dev zoom toggle button: flip this session's
+    devZoom prop. Session scoped only; no tag write,
+    so other sessions keep their own window."""
+    try:
+        cur = self.session.custom.devZoom
+    except Exception:
+        cur = False
+    self.session.custom.devZoom = not bool(cur)
+
+
+def dev_zoom_button_text(self, value=None):
+    """Binding transform: the toggle button's text."""
+    return 'Dev zoom: On' if value else 'Dev zoom: Off'
+
+
+def dev_zoom_button_classes(self, value=None):
+    """Binding transform: the toggle button's style
+    classes, filled while the zoom is on so the state
+    reads at a glance. Existing classes only."""
+    if value:
+        return 'roast-btn roast-btn-sm roast-btn-blue'
+    return 'roast-btn roast-btn-sm roast-btn-ghost'
+
+
+# ------------------------------------------------------- ghost delta
+# HUNT-641 (polish round 86): the ghost delta strip.
+# LiveCurveDS gains a bgDelta column (bean minus
+# ghost at the same elapsed second, the deviation
+# tile's math drawn as a curve) and the Roast page
+# gains a fixed height strip chart under the
+# analyzer, axis -20 to +20 F. The delta is null
+# outside the ghost's range and across any ghost
+# segment spanning more than GHOST_DELTA_MAX_GAP_SEC,
+# so a hole in the ghost recording breaks the line
+# (the strip series runs connectNulls False) instead
+# of interpolating a deviation nobody measured.
+GHOST_DELTA_MAX_GAP_SEC = 120
+GHOST_DELTA_AXIS_F = 20.0
+
+
+def ghost_delta_points(bean_map, pairs):
+    """{grid_sec: delta_f} for the bean values in
+    bean_map (grid second to raw bean temp,
+    HUNT-663) against
+    the sorted ghost pairs. A second reads only when
+    it sits inside the ghost's covered range on a
+    segment no wider than GHOST_DELTA_MAX_GAP_SEC;
+    the value clamps into the strip axis so an
+    out of band delta pins at the edge instead of
+    dropping its segment (the HUNT-160 rule). Pure."""
+    out = {}
+    if not bean_map or not pairs:
+        return out
+    # HUNT-646 (polish round 86): the strip trusted
+    # its inputs sorted and measured. A NaN ghost
+    # temp wrote a NaN delta into the dataset, a
+    # bool ghost or bean read as 1 F and pinned the
+    # strip at the axis edge, and unsorted pairs
+    # broke the binary search into silence. Junk
+    # points drop here, at the strip's own door,
+    # whatever route staged them; the survivors
+    # sort, the background_points contract.
+    clean = []
+    for p in pairs:
+        try:
+            t, v = p[0], p[1]
+        except Exception:
+            continue
+        if isinstance(t, bool) or isinstance(v, bool) \
+                or not _finite(t) or not _finite(v):
+            continue
+        t, v = float(t), float(v)
+        if t < 0.0 or t > GRID_SPAN_MAX_SEC \
+                or v <= 0.0 or v > 700.0:
+            continue
+        clean.append((t, v))
+    pairs = dedupe_pairs(clean)
+    if len(pairs) < 2:
+        return out
+    for sec in bean_map:
+        bean = bean_map[sec]
+        if isinstance(bean, bool) or not _finite(bean) \
+                or float(bean) <= 0.0 \
+                or float(bean) > 700.0:
+            continue
+        t = float(sec)
+        if t < pairs[0][0] or t > pairs[-1][0]:
+            continue
+        lo = 0
+        hi = len(pairs) - 1
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if pairs[mid][0] <= t:
+                lo = mid
+            else:
+                hi = mid - 1
+        if pairs[lo][0] == t:
+            # An exact ghost sample reads even at the
+            # edge of a gap; the gap rule governs
+            # interpolation, not recorded points.
+            ghost = pairs[lo][1]
+        else:
+            t0, v0 = pairs[lo]
+            t1, v1 = pairs[lo + 1]
+            if t1 - t0 > GHOST_DELTA_MAX_GAP_SEC:
+                continue
+            if t1 <= t0:
+                ghost = v1
+            else:
+                ghost = v0 + (v1 - v0) * (t - t0) \
+                    / (t1 - t0)
+        delta = float(bean) - ghost
+        if delta > GHOST_DELTA_AXIS_F:
+            delta = GHOST_DELTA_AXIS_F
+        elif delta < -GHOST_DELTA_AXIS_F:
+            delta = -GHOST_DELTA_AXIS_F
+        out[sec] = delta
+    return out
 
 
 
@@ -8213,8 +14119,13 @@ def charge():
     _bbp_finalize_charge()
     vals = read_members(['BeanTempF', 'FanLevel', 'HeatLevel'])
     now = system.date.now()
+    # HUNT-837: the charge temp takes the event
+    # band; a spike at charge read verbatim into
+    # ChargeTempF and the saved document.
+    charge_temp = _event_temp(vals['BeanTempF'])
     write_members([('State', 'Roasting'), ('StartTime', now),
-                   ('ChargeTime', now), ('ChargeTempF', vals['BeanTempF']),
+                   ('ChargeTime', now),
+                   ('ChargeTempF', charge_temp),
                    ('Mode', 'Roast')])
     # HUNT-484 (polish round 69): HUNT-482 made
     # reset_batch clear RESULT_MEMBERS, but the
@@ -8242,7 +14153,7 @@ def charge():
     _reset_live_analytics()
     clear_curve_samples()
     _clear_log()
-    append_log('event', 'Charge', vals['BeanTempF'], 0, now,
+    append_log('event', 'Charge', charge_temp, 0, now,
                float(vals['FanLevel']), float(vals['HeatLevel']))
     record_press('Charge')
     build_overlays()
@@ -8263,12 +14174,20 @@ def drop():
     # before dismiss_prompt clears the strip below, so
     # Undo Drop re-arms only that latch and never a
     # suggestion dismissed on purpose earlier.
+    # HUNT-838: Drop honors the stamp refusal. A
+    # negative elapsed (StartTime in the future, a
+    # clock skew) made _stamp refuse while drop()
+    # advanced to Dropped anyway: no stamp, no
+    # Undo Drop, trapped short of Reset, and Save
+    # refused. State and stamp agree now: a
+    # refused stamp leaves the roast Roasting.
+    if _stamp('Drop', 'Drop') < 0:
+        return
     _sug = read_members(['SuggestionActive',
                          'SuggestionKind'])
     _set_suggestion_at_drop(
         _sug['SuggestionKind']
         if _sug['SuggestionActive'] else '')
-    _stamp('Drop', 'Drop')
     # HUNT-366 (polish round 52): finalize the turning
     # point at Drop. The live tracker publishes a TP only
     # once the temp has risen TP_RISE_F above the minimum
@@ -8295,6 +14214,15 @@ def drop():
                         float(_tpv['_TpMinTempF']))])
         build_marks()
     write_members([('State', 'Dropped'), ('Mode', 'Cool')])
+    # HUNT-620 (round 83): the projection line dies
+    # at Drop. Nothing rewrote it after the state
+    # left Roasting, so 'Proj: Drop 415F in 0:12'
+    # stood through Cooling and Complete.
+    system.tag.writeBlocking(
+        [PROJECTION_LINE_TAG], ['Proj: --'])
+    # HUNT-752: deviation and AUC guide die at
+    # Drop with the projection.
+    _dash_post_drop_readouts()
     # HUNT-399 (polish round 55): the prompts die at
     # Drop. A playback prompt ('Background: Drop now')
     # or a suggestion showing when the roast drops has
@@ -8305,8 +14233,15 @@ def drop():
     # header the whole time. dismiss_prompt is the
     # strip's own clear; Drop is downstream of every
     # state the strip serves, so clearing here covers
-    # Cooling and Complete too.
+    # Cooling and Complete too. HUNT-670:
+    # dismiss_prompt now clears only what the
+    # strip shows, so Drop clears the covered
+    # suggestion explicitly; both prompts die
+    # here either way.
     dismiss_prompt()
+    write_members([('SuggestionText', ''),
+                   ('SuggestionActive', False),
+                   ('SuggestionKind', '')])
     # Align the simulator cooling curve with this actual drop
     # (Simulated source only, no-op otherwise). When a seek
     # starts, the between batch window opens when the seek
@@ -8342,6 +14277,11 @@ def cool():
     vals = read_members(['BeanTempF', 'StartTime',
                          'DropTempF'])
     write_members([('State', 'Cooling')])
+    # HUNT-620: same stale line guard as drop().
+    system.tag.writeBlocking(
+        [PROJECTION_LINE_TAG], ['Proj: --'])
+    # HUNT-752: same post-Drop dash as drop().
+    _dash_post_drop_readouts()
     # HUNT-495: seek corrected log temp, as in _stamp.
     append_log('state', 'Cooling',
                _seek_corrected_temp(vals['BeanTempF'],
@@ -8367,6 +14307,11 @@ def finish():
     # the state moves, so Undo Finish can restore it.
     _set_finish_from_state(_prior)
     write_members([('State', 'Complete')])
+    # HUNT-620: same stale line guard as drop().
+    system.tag.writeBlocking(
+        [PROJECTION_LINE_TAG], ['Proj: --'])
+    # HUNT-752: same post-Drop dash as drop().
+    _dash_post_drop_readouts()
     # HUNT-495: seek corrected log temp, as in _stamp.
     append_log('state', 'Finished',
                _seek_corrected_temp(vals['BeanTempF'],
@@ -8569,15 +14514,275 @@ def stepper(member, delta, label):
 
 # ---------------------------------------------------------------- overlays
 
-def _plan_at(pts, s):
+# HUNT-625 (polish round 84): the target plan reads as a
+# monotone cubic (PCHIP, Fritsch and Carlson) through its
+# points instead of straight segments, and its derivative
+# is the plan RoR. One implementation serves the drawn
+# plan line, the corridor, the plan RoR series and the
+# deviation tile, so they cannot disagree. Monotone means
+# no overshoot past a point temp, which a plain spline
+# would invent. The corridor half width is fixed: the
+# band Eric roasts inside, plan plus or minus this many
+# degrees F.
+PLAN_CORRIDOR_F = 5.0
+
+
+def plan_corridor_f():
+    """HUNT-684 (round 88): the corridor half
+    width the overlay builder draws, from the
+    root tag clamped to 1..15 F. Absent or junk
+    reads the old constant 5.0, so a gateway
+    without the tag draws exactly the pre round
+    88 corridor; a finite out of band value
+    clamps to 1 or 15 (HUNT-693 docstring fix:
+    the clamp was always the behavior, the words
+    said otherwise)."""
+    try:
+        v = system.tag.readBlocking(
+            [PLAN_CORRIDOR_TAG])[0].value
+    except:
+        return PLAN_CORRIDOR_F
+    if isinstance(v, bool) or isinstance(v, basestring) \
+            or not _finite(v):
+        return PLAN_CORRIDOR_F
+    return min(15.0, max(1.0, float(v)))
+
+
+def corridor_label_text(value=None):
+    """Settings Targets corridor value label
+    (HUNT-693, round 89): the clamped half width
+    the band actually draws, fractional widths
+    shown honestly (5.5 F, not a rounded 6 F).
+    The label bound the raw tag, so a junk 99
+    read 99 F beside the 1 to 15 F note while
+    the band drew 15 F, and one minus step jumped
+    the display from 99 to 14. Junk reads the
+    plan_corridor_f constant, the same fallback
+    the band uses. Binding transform for the
+    CorridorVal label; value is the raw tag."""
+    if isinstance(value, bool) \
+            or isinstance(value, basestring) \
+            or not _finite(value):
+        width = PLAN_CORRIDOR_F
+    else:
+        width = min(15.0, max(1.0, float(value)))
+    return '%g F' % width
+
+
+def corridor_step(delta):
+    """Settings Targets corridor stepper
+    (HUNT-684): move the half width by delta F
+    inside 1..15, write the root tag and redraw
+    the overlays so the band follows at once."""
+    new = min(15.0, max(1.0, plan_corridor_f()
+                        + float(delta)))
+    try:
+        system.tag.writeBlocking([PLAN_CORRIDOR_TAG],
+                                 [new])
+    except:
+        return
+    try:
+        build_overlays()
+    except:
+        pass
+    return new
+
+
+def _plan_slopes(pts):
+    """PCHIP node slopes (F per second) for plan points
+    [(sec, tempF)] with strictly increasing times. A
+    two point plan is its own secant. Degenerate spacing
+    reads slope 0 rather than raising: the legacy scalar
+    fallback can carry equal times the stored plan
+    validator would refuse."""
+    n = len(pts)
+    if n < 2:
+        return [0.0] * n
+    h = []
+    d = []
+    for i in range(n - 1):
+        step = float(pts[i + 1][0]) - float(pts[i][0])
+        h.append(step)
+        if step > 0:
+            d.append((float(pts[i + 1][1])
+                      - float(pts[i][1])) / step)
+        else:
+            d.append(0.0)
+    if n == 2:
+        return [d[0], d[0]]
+    m = [0.0] * n
+    for i in range(1, n - 1):
+        if d[i - 1] * d[i] <= 0:
+            m[i] = 0.0
+        else:
+            w1 = 2.0 * h[i] + h[i - 1]
+            w2 = h[i] + 2.0 * h[i - 1]
+            m[i] = (w1 + w2) / (w1 / d[i - 1]
+                                + w2 / d[i])
+
+    def _end(h0, h1, d0, d1):
+        if h0 + h1 <= 0:
+            return d0
+        mm = ((2.0 * h0 + h1) * d0 - h0 * d1) / (h0 + h1)
+        if mm * d0 <= 0:
+            return 0.0
+        if d0 * d1 < 0 and abs(mm) > abs(3.0 * d0):
+            return 3.0 * d0
+        return mm
+
+    m[0] = _end(h[0], h[1], d[0], d[1])
+    m[n - 1] = _end(h[n - 2], h[n - 3], d[n - 2], d[n - 3])
+    return m
+
+
+def _plan_segment(pts, s):
+    """(index, t0, v0, t1, v1) of the plan segment holding
+    second s, or None outside the plan span."""
+    if not pts or s < float(pts[0][0]) \
+            or s > float(pts[-1][0]):
+        return None
     for i in range(len(pts) - 1):
-        t0, v0 = pts[i]
-        t1, v1 = pts[i + 1]
+        t0, v0 = float(pts[i][0]), float(pts[i][1])
+        t1, v1 = float(pts[i + 1][0]), float(pts[i + 1][1])
         if s <= t1:
-            if t1 <= t0:
-                return v1
-            return v0 + (v1 - v0) * (s - t0) / (t1 - t0)
-    return pts[-1][1]
+            return (i, t0, v0, t1, v1)
+    return None
+
+
+def _plan_at(pts, s):
+    """Plan temp at second s on the PCHIP curve. Before
+    the first point and after the last the end temps
+    hold, the shape the linear read always had."""
+    if not pts:
+        return 0.0
+    if s <= float(pts[0][0]):
+        return float(pts[0][1])
+    seg = _plan_segment(pts, s)
+    if seg is None:
+        return float(pts[-1][1])
+    i, t0, v0, t1, v1 = seg
+    if t1 <= t0:
+        return v1
+    m = _plan_slopes(pts)
+    h = t1 - t0
+    u = (s - t0) / h
+    u2 = u * u
+    u3 = u2 * u
+    return ((2.0 * u3 - 3.0 * u2 + 1.0) * v0
+            + (u3 - 2.0 * u2 + u) * h * m[i]
+            + (-2.0 * u3 + 3.0 * u2) * v1
+            + (u3 - u2) * h * m[i + 1])
+
+
+def _plan_ror_at(pts, s):
+    """Plan RoR in F per minute at second s, the PCHIP
+    derivative. Outside the plan span the plan is flat,
+    so the rate is 0."""
+    seg = _plan_segment(pts, s)
+    if seg is None:
+        return 0.0
+    i, t0, v0, t1, v1 = seg
+    if t1 <= t0:
+        return 0.0
+    m = _plan_slopes(pts)
+    h = t1 - t0
+    u = (s - t0) / h
+    deriv = ((6.0 * u * u - 6.0 * u) * v0 / h
+             + (3.0 * u * u - 4.0 * u + 1.0) * m[i]
+             + (-6.0 * u * u + 6.0 * u) * v1 / h
+             + (3.0 * u * u - 2.0 * u) * m[i + 1])
+    return deriv * 60.0
+
+
+def _plan_grid_last(end):
+    """The last grid row the drawn plan carries for a
+    plan ending at second end (HUNT-648, polish
+    round 86): the end rounded UP to the grid step,
+    so the end temp itself is drawn, held to that
+    row. The bucket rounded an end in (600, 614]
+    down to 600, truncating the overlay before the
+    plan ended while _plan_drawn_at read the end
+    temp at 600: the deviation tile sat 1.6 F from
+    the line on screen at the last drawn row, the
+    disagreement HUNT-633 exists to prevent."""
+    step = float(AXIS_GRID_STEP_SEC)
+    return int(math.ceil(float(end) / step) * step)
+
+
+def _plan_drawn_at(pts, s):
+    """Plan temp as DRAWN at second s (HUNT-633):
+    the chart dataset is the 30 second grid, overlay
+    samples land on grid rows, and the chart connects
+    them linearly, so the drawn plan is the chord
+    between exact PCHIP grid samples, not the exact
+    curve. The deviation tile reads this, so tile
+    and drawn corridor can never disagree: on a steep
+    charge dip plan the exact read sat 7.6 F from the
+    drawn line, outside the drawn corridor the bean
+    temp visually sat inside. Past the plan end the
+    end temp holds to the last grid row, the drawn
+    flat extension."""
+    if not pts:
+        return 0.0
+    end = float(pts[-1][0])
+    last = float(_plan_grid_last(end))
+    if s <= 0:
+        return _plan_at(pts, 0.0)
+    if s >= last:
+        return float(pts[-1][1])
+    step = float(AXIS_GRID_STEP_SEC)
+    lo = int(s // step) * step
+    hi = lo + step
+    v_lo = _plan_at(pts, min(float(lo), end))
+    v_hi = _plan_at(pts, min(float(hi), end)) \
+        if hi <= last else float(pts[-1][1])
+    if hi <= lo:
+        return v_lo
+    return v_lo + (v_hi - v_lo) * (s - lo) / (hi - lo)
+
+
+def _plan_drawn_ror_at(pts, s):
+    """Plan RoR as DRAWN at second s (HUNT-764,
+    round 97): build_overlays samples the exact
+    PCHIP derivative on the 30 second grid and
+    the chart connects those samples linearly,
+    so the drawn RoR line is the chord between
+    derivative grid samples, the RoR analogue of
+    _plan_drawn_at. Past the plan end the drawn
+    row reads 0 (the flat extension), so the
+    last chord falls to 0 at the grid row past
+    the end. Signed throughout: a falling plan
+    segment gaps on the chart at the axis floor
+    (HUNT-699) but its rate is real, and fit-to-
+    plan scores it as drawn, not as zero."""
+    if not pts:
+        return 0.0
+    end = float(pts[-1][0])
+    last = float(_plan_grid_last(end))
+    if s <= 0:
+        return _plan_ror_at(pts, 0.0)
+    # HUNT-859: a grid aligned plan end draws
+    # its derivative at the last row
+    # (build_overlays samples s <= end), so
+    # s == last == end reads that derivative,
+    # not the flat extension 0. The chord
+    # below already reads 0 at a last row past
+    # the end; only past the last row is 0
+    # outright. Fit-to-plan scored the end
+    # sample against 0 and broke the drawn
+    # agreement HUNT-764 exists for.
+    if s > last:
+        return 0.0
+    step = float(AXIS_GRID_STEP_SEC)
+    lo = int(s // step) * step
+    hi = lo + step
+    v_lo = _plan_ror_at(pts, float(lo)) \
+        if lo <= end else 0.0
+    v_hi = _plan_ror_at(pts, float(hi)) \
+        if hi <= end else 0.0
+    if hi <= lo:
+        return v_lo
+    return v_lo + (v_hi - v_lo) * (s - lo) / (hi - lo)
 
 
 def build_overlays():
@@ -8585,10 +14790,14 @@ def build_overlays():
     on the current roast's timeline. The background points come from
     the BackgroundCurveJson tag ([seconds, temp] pairs), which
     roastery.batches fills from the batch_series table."""
-    vals = read_members(['StartTime'])
-    start = vals['StartTime']
-    if start is None:
-        return
+    # HUNT-637 (polish round 85): no StartTime gate.
+    # The x values are axis base plus offset, so the
+    # overlays describe the staged plan and ghost at
+    # Idle exactly as during a roast; the old gate
+    # left the previous roast's plan, corridor and
+    # ghost in the datasets after a plan edit at Idle
+    # or a Roast Again templating, and the next
+    # stepper press merged the stale preview back in.
     # The plan is the variable length list from
     # target_plan_points (Tier 3 item 17): the JSON list when
     # one is stored, else the legacy four point tags.
@@ -8597,12 +14806,39 @@ def build_overlays():
     # polish round 1 item 2), the v4.1 axis shared by every
     # chart dataset; StartTime only gates whether a roast
     # timeline exists at all.
+    # HUNT-633: samples on the 30 second chart grid
+    # exactly, so no sample is displaced by the grid
+    # bucket merge (the 15 second samples bucketed
+    # last writer wins, shifting steep segments).
+    # The last row is the end temp held to the grid
+    # row at or past the end (_plan_grid_last,
+    # HUNT-648); plan RoR there is the flat
+    # extension's 0 when that row passes the end.
     rows = []
+    _corridor = plan_corridor_f()
+    _end = float(pts[-1][0])
+    _last = float(_plan_grid_last(_end))
     s = 0.0
-    while s < pts[-1][0]:
-        rows.append([elapsed_date(s), _plan_at(pts, s)])
-        s += 15.0
-    rows.append([elapsed_date(pts[-1][0]), pts[-1][1]])
+    while s <= _last:
+        _pv = _plan_at(pts, min(s, _end))
+        _pr = _plan_ror_at(pts, s) if s <= _end else 0.0
+        # HUNT-699 (round 89): plan RoR sign
+        # visibility. A falling plan segment (the
+        # charge dip) has a true negative rate; the
+        # merge clamped it flat on the RoR axis
+        # floor, reading as zero RoR. Negative
+        # reads null now, an honest gap in the
+        # Target RoR line where the plan falls. The
+        # deviation tile and projection read plan
+        # temps, never this column, so they agree
+        # with the drawn plan exactly as before.
+        if _pr < 0:
+            _pr = None
+        rows.append([elapsed_date(s), _pv,
+                     _pv + _corridor,
+                     _pv - _corridor,
+                     _pr])
+        s += float(AXIS_GRID_STEP_SEC)
     bg_rows = []
     bg_json = system.tag.readBlocking([BACKGROUND_JSON])[0].value
     # HUNT-189: the ghost pairs come from _bg_pairs, so a
@@ -8614,7 +14850,9 @@ def build_overlays():
         bg_rows.append([elapsed_date(t), v])
     system.tag.writeBlocking(
         [TARGET_DS, BACKGROUND_DS],
-        [system.dataset.toDataSet(['t_stamp', 'plan'], rows),
+        [system.dataset.toDataSet(
+             ['t_stamp', 'plan', 'planHi', 'planLo',
+              'planRor'], rows),
          system.dataset.toDataSet(['t_stamp', 'bg'], bg_rows)])
     bg_ror_rows = []
     if bg_rows:
@@ -8665,6 +14903,55 @@ TARGET_PLAN_MAX = 12
 TARGET_PLAN_COLS = ['idx', 'timeSec', 'timeText', 'tempF']
 
 
+def display_toggle_submit(self, tag_path, value,
+                          previous=None, rebuild='curve'):
+    """Settings display and aid toggle edit
+    (HUNT-796, round 99): the checkbox is a read
+    only binding whose onChange lands here, the
+    target_scalar_submit shape. The bidirectional
+    binding wrote the root tag and nothing
+    rebuilt, so at Idle unticking Ghost RoR line
+    or Phase bands left both drawn until the next
+    sample, press or overlay rebuild; mid-roast
+    the next temp tick hid it. The write lands
+    first, then the rebuild reads it: the live
+    curve for display toggles, a playback
+    re-evaluation for aid toggles (a standing
+    countdown of a kind just switched off clears
+    at once instead of at the next temp tick).
+    A load echo carries no previous value and
+    writes nothing (the component default must
+    never stomp the tag); an echo of the stored
+    value only rebuilds."""
+    if not isinstance(value, bool) \
+            or not isinstance(previous, bool):
+        return False
+    try:
+        current = system.tag.readBlocking(
+            [tag_path])[0].value
+    except:
+        current = None
+    if current is not value:
+        system.tag.writeBlocking([tag_path], [value])
+    try:
+        if rebuild == 'aid':
+            vals = read_members(
+                ['State', 'StartTime', 'BeanTempF'])
+            if vals['State'] == 'Roasting' \
+                    and vals['StartTime'] is not None:
+                elapsed = int((
+                    system.date.now().getTime()
+                    - vals['StartTime'].getTime())
+                    / 1000)
+                evaluate_playback(
+                    vals['BeanTempF'], elapsed)
+        else:
+            build_live_curve()
+    except:
+        pass
+    return True
+
+
 def _stored_target_plan():
     """The TargetPlanJson list as [(sec, tempF)] when it
     parses and validates, else None. Distinct from
@@ -8682,10 +14969,9 @@ def _stored_target_plan():
             # HUNT-188: bare except, see _ror_buffer.
             data = None
         if isinstance(data, list):
-            try:
-                pts = [(float(p[0]), float(p[1])) for p in data]
-            except Exception:
-                pts = []
+            # HUNT-662: strict parse, no float()
+            # coercion past the validator.
+            pts = strict_plan_points(data) or []
     if pts and validate_target_plan(pts) is None:
         return pts
     return None
@@ -8702,13 +14988,71 @@ def target_plan_points():
                          'TargetDryEndTempF', 'TargetFCSec',
                          'TargetFCTempF', 'TargetDropSec',
                          'TargetDropTempF'])
-    return [(0.0, float(vals['TargetChargeTempF'] or 0.0)),
-            (float(vals['TargetDryEndSec'] or 0),
-             float(vals['TargetDryEndTempF'] or 0.0)),
-            (float(vals['TargetFCSec'] or 0),
-             float(vals['TargetFCTempF'] or 0.0)),
-            (float(vals['TargetDropSec'] or 0),
-             float(vals['TargetDropTempF'] or 0.0))]
+    pts = [(0.0, vals['TargetChargeTempF']),
+           (vals['TargetDryEndSec'],
+            vals['TargetDryEndTempF']),
+           (vals['TargetFCSec'], vals['TargetFCTempF']),
+           (vals['TargetDropSec'],
+            vals['TargetDropTempF'])]
+    # HUNT-638 (polish round 85): the legacy fallback
+    # validates jointly like every write path. Junk
+    # scalars (a direct tag write of a huge drop
+    # second, a NaN charge temp, out of order times)
+    # reached build_overlays unbounded: a huge end
+    # looped the overlay builder, NaN printed on the
+    # deviation tile, and out of order points
+    # teleported the corridor. An invalid legacy set
+    # reads as the default plan, the junk tag reader
+    # rule; app paths never write such a set.
+    ok = True
+    prev = -1.0
+    clean = []
+    for sec, temp in pts:
+        if not _finite(sec) or not _finite(temp):
+            ok = False
+            break
+        sec, temp = float(sec), float(temp)
+        if sec <= prev or sec > 7200 \
+                or temp < 50.0 or temp > 500.0:
+            ok = False
+            break
+        prev = sec
+        clean.append((sec, temp))
+    if not ok or len(clean) != 4:
+        return [(0.0, 200.0), (240.0, 300.0),
+                (510.0, 385.0), (630.0, 415.0)]
+    return clean
+
+
+def strict_plan_points(raw):
+    """HUNT-662 (round 87): the one strict target
+    plan point parser. A list of exactly two
+    element points, each a plain finite number:
+    no bool (True read as a 1 second point), no
+    numeric string, no extra element ignored. The
+    stored plan reader, set_target_plan, Roast
+    Again and the Artisan import each coerced with
+    float() before validating, defeating the
+    validator's own bool and string checks, while
+    backup restore refused the same shapes. Every
+    reader now parses here first; range and order
+    stay validate_target_plan's job. Returns
+    [(sec, tempF)] or None."""
+    if not isinstance(raw, (list, tuple)):
+        return None
+    pts = []
+    for p in raw:
+        if not isinstance(p, (list, tuple)) \
+                or len(p) != 2 \
+                or isinstance(p[0], bool) \
+                or isinstance(p[1], bool) \
+                or isinstance(p[0], basestring) \
+                or isinstance(p[1], basestring) \
+                or not _finite(p[0]) \
+                or not _finite(p[1]):
+            return None
+        pts.append((float(p[0]), float(p[1])))
+    return pts
 
 
 def validate_target_plan(points):
@@ -8767,7 +15111,12 @@ def set_target_plan(points):
     or None. On success the JSON list is written, the charge
     and drop legacy tags are synced (see the section note), and
     the overlays rebuild so the plan line moves at once."""
-    pts = [(float(t), float(v)) for t, v in points]
+    # HUNT-662: a bool or string point refuses
+    # here instead of coercing into the plan.
+    pts = strict_plan_points(points)
+    if pts is None:
+        return ('Target plan points must be numbers. '
+                'Nothing was saved.')
     err = validate_target_plan(pts)
     if err:
         return err
@@ -9265,13 +15614,21 @@ def update_plan_deviation(temp):
     tile binds that tag. Two dashes outside a roast, the same
     contract the old four point view expression had."""
     vals = read_members(['State', 'StartTime'])
-    if vals['State'] != 'Roasting' or vals['StartTime'] is None:
+    # HUNT-836: an out of band live temp is no
+    # reading; the tile dashes instead of printing
+    # a spike deviation.
+    live = _live_bt(temp)
+    if vals['State'] != 'Roasting' \
+            or vals['StartTime'] is None \
+            or live is None:
         text = '--'
     else:
         elapsed = elapsed_sec(vals['StartTime'])
-        dev = float(temp) - _plan_at(target_plan_points(),
-                                     float(elapsed))
-        text = '%+.1f F' % dev
+        # HUNT-633: deviation against the drawn plan
+        # chord, the line and corridor on screen.
+        dev = live - _plan_drawn_at(
+            target_plan_points(), float(elapsed))
+        text = '%+.1f F' % nz(dev, 1)
     cur = read_members(['PlanDeviationText'])['PlanDeviationText']
     if cur != text:
         write_members([('PlanDeviationText', text)])
@@ -9341,9 +15698,13 @@ def bbp_samples():
         return out
     for r in range(ds.rowCount):
         t = ds.getValueAt(r, 't_offset_sec')
-        v = ds.getValueAt(r, 'bean_temp_f')
-        if t is not None and v is not None:
-            out.append((float(t), float(v)))
+        v = _live_bt(ds.getValueAt(r, 'bean_temp_f'))
+        # HUNT-853: a staged row outside the
+        # house band is a missing sample here
+        # too, the curve_points rule.
+        if t is not None and v is not None \
+                and _finite(t) and float(t) >= 0:
+            out.append((float(t), v))
     out.sort()
     return out
 
@@ -9356,11 +15717,18 @@ def _bbp_start_window():
     # is running now (finalized at its CHARGE) and must
     # survive until its Save Batch, which consumes them
     # (bbp_clear_staged). This window is for the NEXT batch.
-    _bbp_write([('SampleCount', 1),
+    # HUNT-853: the seed sample takes the
+    # house band; a spike or dead probe at
+    # Drop seeds no sample, and the first real
+    # reading starts the window's samples.
+    _seed = _live_bt(temp)
+    _bbp_write([('SampleCount', 1 if _seed else 0),
                 ('DropMs', float(now.getTime())),
                 ('WindowActive', True)])
     ds = empty_bbp_dataset()
-    ds = system.dataset.addRow(ds, [0.0, now, float(temp or 0.0)])
+    if _seed is not None:
+        ds = system.dataset.addRow(
+            ds, [0.0, now, _seed])
     system.tag.writeBlocking([BBP_DS], [ds])
 
 
@@ -9381,6 +15749,11 @@ def _bbp_close_window():
 
 
 def _bbp_capture(temp, now, now_ms):
+    # HUNT-853: the house band at the between
+    # batch door; a spike sample fabricated a
+    # BBP RoR in the thousands.
+    if _live_bt(temp) is None:
+        return
     vals = _bbp_read(['WindowActive', 'DropMs'])
     if not vals['WindowActive'] or not vals['DropMs']:
         return
@@ -9543,6 +15916,1109 @@ def bbp_staged_metrics():
             'ror_out_f_min': float(vals['RorOutFMin'] or 0.0)}
 
 
+# ------------------------------------------------------- math plotter
+# HUNT-864 (round 104): Artisan math plotter equations
+# P1 to P9 (curves.py Plotter tab, canvas.py
+# eval_math_expression). Artisan hands the equation to
+# Python eval with a symbolic dictionary; Roastery
+# parses and walks a whitelist grammar instead, so an
+# equation can never run code. Supported: arithmetic
+# (+ - * / // % **), comparisons, and/or/not, the
+# conditional (a if cond else b), True/False/None, the
+# Artisan math functions (min max sin cos tan pow exp
+# abs acos asin atan log radians degrees sqrt round
+# bit) and constants pi/e, variables t (elapsed sec),
+# Y2 (BT), R2 (BT RoR), B2 (ghost BT), RB2 (ghost
+# RoR), E1/E2 (Fan/Heat level, the Roastery event
+# types), FAN/HEAT aliases, k/o (RoR to temp axis
+# mapping for the fixed 150-460 F and 0-47 F/min
+# axes), P1 to P9 (earlier slot results at the same
+# sample, cascading), F1 to F9 (feedback stack, F1 is
+# the last result computed), event index variables
+# CHARGE DRY FCs FCe SCs SCe DROP COOL and ghost
+# bCHARGE..bCOOL (-1 when unstamped), seconds after
+# event dCHARGE..dCOOL, aTMP/aHUM/aPRE, WEIGHTin,
+# MOISTUREin, TEMPunit (1, Fahrenheit), AUCbase,
+# AUCtarget, AUCvalue, pDRY/pFCs predictions, shifts
+# Y2[-2] / Y2[+1] / R2[] / B2[] / RB2[] / t[] / P1[]
+# (sample index offsets) and indexed access Y2{CHARGE}
+# / Y2{12} / t{..} / b{..} / B2{..} / R2{..}. A
+# leading $ evaluates but does not draw (intermediate
+# results for later slots), a leading # comments the
+# slot out, the Artisan rules. Deviations, named in
+# the editor note: annotate(), beans and {program}
+# blocks are refused by name (the program block is
+# arbitrary code in Artisan); Y1/R1/B1/RB1 and extra
+# devices read missing (single probe, no ET); t is
+# charge-relative elapsed, not recording-relative; a
+# missing variable gaps the point instead of drawing
+# Artisan's -1, unless the whole equation is
+# parenthesized, when missing reads -1 (the Artisan
+# bracket rule); equations cap at 300 characters, the
+# Artisan eval limit; slot colors are fixed and
+# dark-readable instead of Artisan's black default
+# with a color picker (queued). Equations are a
+# standing setting (PlotterEquationsJson root tag,
+# backup carried), not per batch: Artisan keeps them
+# in application settings, never in the .alog.
+
+PLOTTER_MAX_LEN = 300
+PLOTTER_COLORS = ['#f472b6', '#a78bfa', '#34d399',
+                  '#fbbf24', '#38bdf8', '#fb7185',
+                  '#a3e635', '#e879f9', '#facc15']
+_PLOTTER_FUNCS = ('min', 'max', 'sin', 'cos', 'tan',
+                  'pow', 'exp', 'abs', 'acos', 'asin',
+                  'atan', 'log', 'radians', 'degrees',
+                  'sqrt', 'round', 'bit')
+_PLOTTER_EVENTS = ('CHARGE', 'DRY', 'FCs', 'FCe',
+                   'SCs', 'SCe', 'DROP', 'COOL')
+_PLOTTER_VARS = (
+    't', 'b', 'x', 'k', 'o', 'pi', 'e', 'Y1', 'Y2',
+    'R1', 'R2', 'B1', 'B2', 'RB1', 'RB2', 'E1', 'E2',
+    'E3', 'E4', 'FAN', 'HEAT', 'aTMP', 'aHUM',
+    'aPRE', 'WEIGHTin', 'MOISTUREin', 'TEMPunit',
+    'AUCbase', 'AUCtarget', 'AUCvalue', 'pDRY',
+    'pFCs') + _PLOTTER_EVENTS + tuple(
+        'b' + _e for _e in _PLOTTER_EVENTS) + tuple(
+        'd' + _e for _e in _PLOTTER_EVENTS) + tuple(
+        'P%d' % _i for _i in range(1, 10)) + tuple(
+        'F%d' % _i for _i in range(1, 10)) + tuple(
+        'Y%d' % _i for _i in range(3, 20)) + tuple(
+        'B%d' % _i for _i in range(3, 10)) + tuple(
+        'T%d' % _i for _i in range(1, 10))
+
+
+class _PlotterMissing(Exception):
+    pass
+
+
+class _PlotterError(Exception):
+    pass
+
+
+def plotter_clean_equations(raw):
+    """Nine equation strings from a stored value (JSON
+    text, list, or junk): non-strings read empty, each
+    caps at the 300 character Artisan eval limit,
+    NULs drop. Always exactly nine."""
+    data = raw
+    if isinstance(raw, basestring):
+        if not raw.strip():
+            data = []
+        else:
+            try:
+                data = system.util.jsonDecode(raw)
+            except:
+                data = []
+    if not isinstance(data, (list, tuple)):
+        data = []
+    out = []
+    for i in range(9):
+        v = data[i] if i < len(data) else ''
+        if not isinstance(v, basestring):
+            v = ''
+        out.append(v.replace(u'\x00', '')
+                   [:PLOTTER_MAX_LEN])
+    return out
+
+
+def plotter_equations():
+    """The standing P1 to P9 equations from the root
+    tag; a missing tag (a lab built before round 104)
+    reads as nine empty slots, never a fault."""
+    try:
+        raw = system.tag.readBlocking(
+            [PLOTTER_TAG])[0].value
+    except:
+        raw = None
+    return plotter_clean_equations(raw)
+
+
+def _plotter_tokens(text):
+    toks = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch in ' \t\r\n':
+            i += 1
+            continue
+        if ch.isdigit() or (ch == '.' and i + 1 < n
+                            and text[i + 1].isdigit()):
+            j = i
+            seen_dot = False
+            while j < n and (text[j].isdigit()
+                             or text[j] == '.'):
+                if text[j] == '.':
+                    if seen_dot:
+                        break
+                    seen_dot = True
+                j += 1
+            if j < n and text[j] in 'eE':
+                k = j + 1
+                if k < n and text[k] in '+-':
+                    k += 1
+                if k < n and text[k].isdigit():
+                    while k < n and text[k].isdigit():
+                        k += 1
+                    j = k
+            try:
+                toks.append(('num', float(text[i:j])))
+            except Exception:
+                raise _PlotterError(
+                    'bad number %s' % text[i:j])
+            i = j
+            continue
+        if ch.isalpha() or ch == '_':
+            j = i
+            while j < n and (text[j].isalnum()
+                             or text[j] == '_'):
+                j += 1
+            toks.append(('name', text[i:j]))
+            i = j
+            continue
+        two = text[i:i + 2]
+        if two in ('**', '//', '<=', '>=', '==',
+                   '!='):
+            toks.append(('op', two))
+            i += 2
+            continue
+        if ch in '+-*/%<>()[]{},':
+            toks.append(('op', ch))
+            i += 1
+            continue
+        raise _PlotterError(
+            'unexpected character %r' % ch)
+    toks.append(('end', ''))
+    return toks
+
+
+class _PlotterParser(object):
+    """Recursive descent over the whitelist grammar;
+    builds a tuple tree the evaluator walks. No name
+    outside the variable/function sets parses."""
+
+    def __init__(self, text):
+        self.toks = _plotter_tokens(text)
+        self.pos = 0
+
+    def _peek(self):
+        return self.toks[self.pos]
+
+    def _next(self):
+        tok = self.toks[self.pos]
+        self.pos += 1
+        return tok
+
+    def _expect_op(self, op):
+        tok = self._next()
+        if tok != ('op', op):
+            raise _PlotterError(
+                'expected %s, got %s' % (op, tok[1]))
+
+    def parse(self):
+        node = self._cond()
+        if self._peek()[0] != 'end':
+            raise _PlotterError(
+                'trailing %s' % self._peek()[1])
+        return node
+
+    def _cond(self):
+        node = self._or()
+        if self._peek() == ('name', 'if'):
+            self._next()
+            cond = self._or()
+            if self._next() != ('name', 'else'):
+                raise _PlotterError(
+                    'conditional needs else')
+            return ('if', node, cond, self._cond())
+        return node
+
+    def _or(self):
+        node = self._and()
+        while self._peek() == ('name', 'or'):
+            self._next()
+            node = ('or', node, self._and())
+        return node
+
+    def _and(self):
+        node = self._not()
+        while self._peek() == ('name', 'and'):
+            self._next()
+            node = ('and', node, self._not())
+        return node
+
+    def _not(self):
+        if self._peek() == ('name', 'not'):
+            self._next()
+            return ('not', self._not())
+        return self._compare()
+
+    def _compare(self):
+        # HUNT-887 (round 105): chained comparisons
+        # keep Python semantics, the Artisan eval
+        # shape. Left folding read 300<Y2<400 as
+        # (300<Y2)<400, always 1, and 3>2>1 as 0.
+        # A chain node evaluates each operand once,
+        # left to right, short-circuiting like
+        # Python.
+        node = self._add()
+        ops = []
+        nodes = [node]
+        while self._peek()[0] == 'op' and \
+                self._peek()[1] in ('<', '<=', '>',
+                                    '>=', '==',
+                                    '!='):
+            ops.append(self._next()[1])
+            nodes.append(self._add())
+        if not ops:
+            return node
+        if len(ops) == 1:
+            return ('cmp', ops[0], nodes[0], nodes[1])
+        return ('chain', ops, nodes)
+
+    def _add(self):
+        node = self._mul()
+        while self._peek() in (('op', '+'),
+                               ('op', '-')):
+            op = self._next()[1]
+            node = ('bin', op, node, self._mul())
+        return node
+
+    def _mul(self):
+        node = self._unary()
+        while self._peek()[0] == 'op' and \
+                self._peek()[1] in ('*', '/', '//',
+                                    '%'):
+            op = self._next()[1]
+            node = ('bin', op, node, self._unary())
+        return node
+
+    def _unary(self):
+        if self._peek() == ('op', '-'):
+            self._next()
+            return ('neg', self._unary())
+        if self._peek() == ('op', '+'):
+            self._next()
+            return self._unary()
+        return self._power()
+
+    def _power(self):
+        node = self._primary()
+        if self._peek() == ('op', '**'):
+            self._next()
+            node = ('bin', '**', node, self._unary())
+        return node
+
+    def _primary(self):
+        tok = self._next()
+        if tok[0] == 'num':
+            return ('num', tok[1])
+        if tok == ('op', '('):
+            node = self._cond()
+            self._expect_op(')')
+            return node
+        if tok[0] == 'name':
+            name = tok[1]
+            if name in ('True', 'False'):
+                return ('num', 1.0 if name == 'True'
+                        else 0.0)
+            if name == 'None':
+                return ('none',)
+            if name in _PLOTTER_FUNCS:
+                self._expect_op('(')
+                args = []
+                if self._peek() != ('op', ')'):
+                    args.append(self._cond())
+                    while self._peek() == ('op', ','):
+                        self._next()
+                        args.append(self._cond())
+                self._expect_op(')')
+                # HUNT-887: arity refuses by name at
+                # parse time. Extra arguments used to
+                # be silently ignored (sin(1,2) read
+                # sin(1)) and missing ones gapped
+                # every sample behind a draws claim;
+                # Artisan Python raises TypeError.
+                _arity = {
+                    'min': (1, None), 'max': (1, None),
+                    'pow': (2, 2), 'bit': (2, 2),
+                    'log': (1, 2), 'round': (1, 2)}
+                _lo, _hi = _arity.get(name, (1, 1))
+                if len(args) < _lo or (_hi is not None
+                                       and len(args) > _hi):
+                    raise _PlotterError(
+                        '%s() takes %s argument%s, '
+                        'got %d' % (
+                            name,
+                            _lo if _hi == _lo else
+                            ('%d to %d' % (_lo, _hi)
+                             if _hi else
+                             'at least %d' % _lo),
+                            '' if _hi == 1 else 's',
+                            len(args)))
+                return ('call', name, args)
+            if name not in _PLOTTER_VARS:
+                raise _PlotterError(
+                    'unknown name %s' % name)
+            if self._peek() == ('op', '['):
+                self._next()
+                sign = self._next()
+                if sign not in (('op', '+'),
+                                ('op', '-')):
+                    raise _PlotterError(
+                        'shift needs + or -')
+                num = self._next()
+                if num[0] != 'num' or \
+                        num[1] != int(num[1]) or \
+                        num[1] > 999:
+                    raise _PlotterError(
+                        'shift needs a whole number')
+                self._expect_op(']')
+                shift = int(num[1])
+                if sign[1] == '-':
+                    shift = -shift
+                return ('shift', name, shift)
+            if self._peek() == ('op', '{'):
+                self._next()
+                idx = self._cond()
+                self._expect_op('}')
+                return ('index', name, idx)
+            return ('var', name)
+        raise _PlotterError(
+            'unexpected %s' % (tok[1] or 'end'))
+
+
+def _plotter_parse(text):
+    return _PlotterParser(text).parse()
+
+
+def _plotter_names(node, out=None):
+    """(kind, name) for every variable use, kind
+    var, shift or index (HUNT-881/889: b{0} draws
+    ghost times while bare b is unavailable, so the
+    note scan must tell the forms apart)."""
+    if out is None:
+        out = []
+    if isinstance(node, tuple):
+        if node and node[0] in ('var', 'shift',
+                                'index'):
+            out.append((node[0], node[1]))
+        for part in node[1:]:
+            _plotter_names(part, out)
+    elif isinstance(node, list):
+        for part in node:
+            _plotter_names(part, out)
+    return out
+
+
+def plotter_equation_error(text):
+    """Why one equation cannot run, or None. Empty,
+    $ hidden and # commented slots are valid shapes;
+    annotate/beans/program blocks refuse by name."""
+    eq = (text or '').strip()
+    if not eq or eq.startswith('#'):
+        return None
+    if eq.startswith('$'):
+        eq = eq[1:].strip()
+        if not eq:
+            return 'nothing after $'
+        # HUNT-889 (round 105): $# comments a hidden
+        # slot out, the Artisan strip order ($ first,
+        # then #). It used to refuse on the #.
+        if eq.startswith('#'):
+            return None
+    if eq.startswith('annotate('):
+        return 'annotate() is not supported'
+    if eq.startswith('beans'):
+        return 'beans is not supported'
+    if eq.startswith('{'):
+        return ('{program} blocks are not supported '
+                '(no arbitrary code)')
+    try:
+        _plotter_parse(eq)
+    except _PlotterError:
+        import sys as _sys
+        return str(_sys.exc_info()[1])
+    except Exception:
+        return 'does not parse'
+    return None
+
+
+def _plotter_interp(pairs, t):
+    """Ghost value at t, bracketed: None outside the
+    ghost span or across a hole over 120 s, the
+    interp_covered rule."""
+    return interp_covered(pairs, t)
+
+
+def plotter_series(equations, times, bt, ror,
+                   ghost_bt=None, ghost_ror=None,
+                   fan=None, heat=None, events=None,
+                   ghost_events=None, scalars=None):
+    """Evaluate P1 to P9 over aligned sample lists.
+    Returns (drawn, notes): drawn is nine lists of
+    float-or-None aligned to times (hidden, commented
+    and refused slots all None), notes names each
+    slot that could not run or read a missing
+    variable. Pure: no tag reads, so the live curve
+    and the detail grid share one implementation."""
+    import math
+    eqs = plotter_clean_equations(equations)
+    n = len(times)
+    events = events or {}
+    ghost_events = ghost_events or {}
+    scalars = scalars or {}
+    # HUNT-883: ghost pairs dedupe last-wins here
+    # too, so B2/RB2 and b{...} read the same ghost
+    # sample the decode and interp readers do, even
+    # when a caller hands raw pairs.
+    ghost_bt = dedupe_pairs(ghost_bt or [])
+    ghost_ror = dedupe_pairs(ghost_ror or [])
+
+    def _event_index(ev, base_times):
+        out = {}
+        for name in _PLOTTER_EVENTS:
+            t = ev.get(name)
+            if not _finite(t) or not base_times:
+                out[name] = -1
+                continue
+            best = min(
+                range(len(base_times)),
+                key=lambda i: abs(base_times[i]
+                                  - float(t)))
+            out[name] = best
+        return out
+
+    ev_idx = _event_index(events, times)
+    ghost_times = [p[0] for p in ghost_bt]
+    gev_idx = _event_index(ghost_events, ghost_times)
+    results = [[None] * n for _i in range(9)]
+    drawn = [[None] * n for _i in range(9)]
+    notes = []
+    stack = [0.0] * 10
+
+    def _missing(env):
+        if env['paren']:
+            return -1.0
+        raise _PlotterMissing()
+
+    def _var(name, i, env):
+        t = times[i]
+        if name == 't':
+            return float(t)
+        if name == 'Y2':
+            v = bt[i] if i < len(bt) else None
+            return float(v) if _finite(v) \
+                else _missing(env)
+        if name == 'R2':
+            v = ror[i] if i < len(ror) else None
+            return float(v) if _finite(v) \
+                else _missing(env)
+        if name == 'B2':
+            v = _plotter_interp(ghost_bt, t)
+            return float(v) if v is not None \
+                else _missing(env)
+        if name == 'RB2':
+            v = _plotter_interp(ghost_ror, t)
+            return float(v) if v is not None \
+                else _missing(env)
+        if name in ('E1', 'FAN'):
+            v = fan[i] if fan and i < len(fan) \
+                else None
+            return float(v) if _finite(v) \
+                else _missing(env)
+        if name in ('E2', 'HEAT'):
+            v = heat[i] if heat and i < len(heat) \
+                else None
+            return float(v) if _finite(v) \
+                else _missing(env)
+        if name in ('E3', 'E4'):
+            return 0.0
+        if name == 'k':
+            return (460.0 - 150.0) / 47.0
+        if name == 'o':
+            return 150.0
+        if name == 'pi':
+            return math.pi
+        if name == 'e':
+            return math.e
+        if name in _PLOTTER_EVENTS:
+            return float(ev_idx[name])
+        if name[1:] in _PLOTTER_EVENTS and \
+                name[0] == 'b':
+            # HUNT-881: ghost event times are not
+            # wired by either producer. They used to
+            # read the -1 sentinel and draw it flat
+            # with no note; they gap now and the
+            # editor note names them.
+            if name[1:] in ghost_events and \
+                    _finite(ghost_events.get(
+                        name[1:])):
+                return float(gev_idx[name[1:]])
+            return _missing(env)
+        if name[1:] in _PLOTTER_EVENTS and \
+                name[0] == 'd':
+            ev_t = events.get(name[1:])
+            if not _finite(ev_t):
+                return 0.0
+            return max(0.0, float(t) - float(ev_t))
+        if name[0] == 'P' and len(name) == 2:
+            slot = int(name[1]) - 1
+            if slot >= env['slot']:
+                return _missing(env)
+            v = results[slot][i]
+            return float(v) if v is not None \
+                else _missing(env)
+        if name[0] == 'F' and len(name) == 2:
+            return float(stack[-int(name[1])])
+        if name in ('aTMP', 'aHUM', 'aPRE',
+                    'WEIGHTin', 'MOISTUREin'):
+            v = scalars.get(name)
+            return float(v) if _finite(v) else 0.0
+        if name == 'TEMPunit':
+            return 1.0
+        if name in ('AUCbase', 'AUCtarget',
+                    'AUCvalue'):
+            v = scalars.get(name)
+            return float(v) if _finite(v) \
+                else _missing(env)
+        if name in ('pDRY', 'pFCs'):
+            ev_name = 'DRY' if name == 'pDRY' \
+                else 'FCs'
+            if ev_idx[ev_name] >= 0 and \
+                    i >= ev_idx[ev_name]:
+                return 0.0
+            target = scalars.get(
+                'dryTempF' if name == 'pDRY'
+                else 'fcTempF')
+            v = bt[i] if i < len(bt) else None
+            r = ror[i] if i < len(ror) else None
+            if not _finite(target) or not _finite(v) \
+                    or not _finite(r) or float(r) <= 0:
+                return -1.0
+            if float(v) >= float(target):
+                return 0.0
+            return (float(target) - float(v)) / \
+                (float(r) / 60.0)
+        # Y1/R1/B1/RB1, extra devices, tares, x, b:
+        # no such channel on this roaster.
+        return _missing(env)
+
+    def _shifted(name, shift, i, env):
+        j = i + shift
+        if name[0] == 'P' and len(name) == 2:
+            slot = int(name[1]) - 1
+            if slot >= env['slot'] or j < 0 or j >= n:
+                return _missing(env)
+            v = results[slot][j]
+            return float(v) if v is not None \
+                else _missing(env)
+        if j < 0 or j >= n:
+            return _missing(env)
+        return _var(name, j, env)
+
+    def _indexed(name, idx, i, env):
+        if idx is None or not _finite(idx):
+            return _missing(env)
+        j = int(round(float(idx)))
+        if name == 't':
+            return float(times[j]) \
+                if 0 <= j < n else _missing(env)
+        if name == 'b':
+            return float(ghost_times[j]) \
+                if 0 <= j < len(ghost_times) \
+                else _missing(env)
+        if name == 'Y2':
+            v = bt[j] if 0 <= j < len(bt) else None
+            return float(v) if _finite(v) \
+                else _missing(env)
+        if name == 'R2':
+            v = ror[j] if 0 <= j < len(ror) else None
+            return float(v) if _finite(v) \
+                else _missing(env)
+        if name == 'B2':
+            return float(ghost_bt[j][1]) \
+                if 0 <= j < len(ghost_bt) \
+                else _missing(env)
+        if name == 'RB2':
+            return float(ghost_ror[j][1]) \
+                if 0 <= j < len(ghost_ror) \
+                else _missing(env)
+        if name[0] == 'P' and len(name) == 2:
+            slot = int(name[1]) - 1
+            if slot >= env['slot'] or j < 0 or j >= n:
+                return _missing(env)
+            v = results[slot][j]
+            return float(v) if v is not None \
+                else _missing(env)
+        return _missing(env)
+
+    def _call(name, args):
+        vals = [float(a) for a in args]
+        # HUNT-880 (round 105): no call shape may
+        # allocate a giant integer per sample. bit()
+        # shifted 1 by the typed index, so
+        # bit(999999999,1) built a roughly 125 MB
+        # integer at every sample of every live
+        # rebuild. The index caps at 30 (event bit
+        # masks are small; past it the point gaps
+        # and the no-value note names the slot), the
+        # value masks to the bits the result can
+        # test, and round() digits clamp so a huge
+        # ndigits cannot stall the tick either.
+        # pow/** operands are floats, so overflow
+        # errors fast and gaps; no bigint door.
+        if not all(_finite(v) for v in vals):
+            raise _PlotterError('non-finite argument')
+        if name == 'min':
+            return min(vals)
+        if name == 'max':
+            return max(vals)
+        if name == 'abs':
+            return abs(vals[0])
+        if name == 'round':
+            digits = int(vals[1]) if len(vals) > 1 \
+                else 0
+            digits = max(-10, min(10, digits))
+            return float(round(vals[0], digits))
+        if name == 'bit':
+            idx = int(vals[0])
+            if idx < 0 or idx > 30:
+                raise _PlotterError(
+                    'bit index %d out of range '
+                    '0 to 30' % idx)
+            value = int(vals[1]) \
+                if abs(vals[1]) <= 2147483647 \
+                else int(vals[1] % 2147483648.0)
+            return float(min(
+                1, value & (1 << idx)))
+        if name == 'pow':
+            return math.pow(vals[0], vals[1])
+        if name == 'log':
+            return math.log(vals[0], vals[1]) \
+                if len(vals) > 1 else math.log(vals[0])
+        fn = getattr(math, name)
+        return float(fn(vals[0]))
+
+    def _eval(node, i, env):
+        kind = node[0]
+        if kind == 'num':
+            return node[1]
+        if kind == 'none':
+            return None
+        if kind == 'var':
+            return _var(node[1], i, env)
+        if kind == 'shift':
+            return _shifted(node[1], node[2], i, env)
+        if kind == 'index':
+            return _indexed(
+                node[1], _eval(node[2], i, env),
+                i, env)
+        if kind == 'call':
+            return _call(node[1], [
+                _eval(a, i, env) for a in node[2]])
+        if kind == 'neg':
+            return -float(_eval(node[1], i, env))
+        if kind == 'not':
+            return 0.0 if _eval(node[1], i, env) \
+                else 1.0
+        if kind == 'and':
+            left = _eval(node[1], i, env)
+            return _eval(node[2], i, env) \
+                if left else left
+        if kind == 'or':
+            left = _eval(node[1], i, env)
+            return left if left else _eval(
+                node[2], i, env)
+        if kind == 'if':
+            return _eval(node[1], i, env) \
+                if _eval(node[2], i, env) \
+                else _eval(node[3], i, env)
+        if kind in ('cmp', 'chain'):
+            # HUNT-887: one comparison or a Python
+            # chain (300<Y2<400), operands evaluated
+            # once left to right, short-circuiting.
+            if kind == 'cmp':
+                ops = [node[1]]
+                nodes = [node[2], node[3]]
+            else:
+                ops, nodes = node[1], node[2]
+            left = float(_eval(nodes[0], i, env))
+            for op, sub in zip(ops, nodes[1:]):
+                right = float(_eval(sub, i, env))
+                ok = {'<': left < right,
+                      '<=': left <= right,
+                      '>': left > right,
+                      '>=': left >= right,
+                      '==': left == right,
+                      '!=': left != right}[op]
+                if not ok:
+                    return 0.0
+                left = right
+            return 1.0
+        if kind == 'bin':
+            left = float(_eval(node[2], i, env))
+            right = float(_eval(node[3], i, env))
+            op = node[1]
+            if op == '+':
+                return left + right
+            if op == '-':
+                return left - right
+            if op == '*':
+                return left * right
+            if op == '/':
+                return left / right
+            if op == '//':
+                return left // right
+            if op == '%':
+                return left % right
+            return left ** right
+        raise _PlotterError('bad node %s' % kind)
+
+    for slot in range(9):
+        raw = eqs[slot].strip()
+        if not raw or raw.startswith('#'):
+            continue
+        hidden = raw.startswith('$')
+        eq = raw[1:].strip() if hidden else raw
+        # HUNT-889: $# is a hidden comment, no
+        # evaluation, the Artisan strip order.
+        if eq.startswith('#'):
+            continue
+        err = plotter_equation_error(raw)
+        if err:
+            notes.append('P%d: %s' % (slot + 1, err))
+            continue
+        try:
+            tree = _plotter_parse(eq)
+        except Exception:
+            notes.append('P%d: does not parse'
+                         % (slot + 1))
+            continue
+        # HUNT-881 (round 105): every reason a slot
+        # can draw nothing names itself in notes,
+        # and the producers now carry notes to the
+        # editor (plotter_write_state). Before, both
+        # producers discarded notes and the editor
+        # claimed draws over an empty curve for Y1,
+        # AUCvalue, B2 with no ghost, self or later
+        # P references, 1/0, cap refusals and more.
+        slot_notes = []
+        uses = _plotter_names(tree)
+        names = set(nm for _kind, nm in uses)
+        unavailable = sorted(set(
+            nm for kind, nm in uses
+            if (nm in ('Y1', 'R1', 'B1', 'RB1', 'x')
+                or (nm == 'b' and kind != 'index')
+                or (nm[0] in 'YBT' and len(nm) > 1
+                    and nm[1:].isdigit()
+                    and nm not in ('Y2', 'B2')))))
+        if unavailable:
+            slot_notes.append(
+                '%s not available on this roaster '
+                '(single probe)'
+                % ', '.join(unavailable))
+        # HUNT-889: indexed access covers t, b, Y2,
+        # R2, B2, RB2 and P slots only. E1{0}, FAN{0}
+        # and k{0} gapped silently; name the shape.
+        # b{0} is supported and claims nothing false.
+        bad_index = sorted(set(
+            nm for kind, nm in uses
+            if kind == 'index'
+            and nm not in ('t', 'b', 'Y2', 'R2',
+                           'B2', 'RB2')
+            and not (nm[0] == 'P' and len(nm) == 2)))
+        if bad_index:
+            slot_notes.append(
+                '%s indexed access is not supported '
+                '(use t, b, Y2, R2, B2, RB2 or an '
+                'earlier P slot)'
+                % ', '.join(bad_index))
+        later = sorted(set(
+            nm for nm in names
+            if nm[0] == 'P' and len(nm) == 2
+            and nm[1].isdigit()
+            and int(nm[1]) - 1 >= slot))
+        if later:
+            slot_notes.append(
+                '%s is not an earlier slot'
+                % ', '.join(later))
+        if 'B2' in names and not ghost_bt:
+            slot_notes.append(
+                'B2 needs a staged ghost')
+        if 'RB2' in names and not ghost_ror:
+            slot_notes.append(
+                'RB2 needs a staged ghost')
+        if names & set(('E1', 'FAN')) and \
+                not (fan and any(
+                    _finite(v) for v in fan)):
+            slot_notes.append(
+                'E1/FAN has no fan levels here')
+        if names & set(('E2', 'HEAT')) and \
+                not (heat and any(
+                    _finite(v) for v in heat)):
+            slot_notes.append(
+                'E2/HEAT has no heat levels here')
+        for nm in ('AUCvalue', 'AUCbase',
+                   'AUCtarget'):
+            if nm in names and \
+                    not _finite(scalars.get(nm)):
+                slot_notes.append(
+                    '%s is not available here' % nm)
+        ghost_ev = sorted(set(
+            nm for nm in names
+            if nm[0] == 'b'
+            and nm[1:] in _PLOTTER_EVENTS
+            and not _finite(ghost_events.get(
+                nm[1:]))))
+        if ghost_ev:
+            slot_notes.append(
+                '%s ghost event times are not '
+                'wired yet' % ', '.join(ghost_ev))
+        env = {'slot': slot,
+               'paren': eq.startswith('(')
+               and eq.endswith(')')}
+        bad = 0
+        capped = 0
+        nones = 0
+        for i in range(n):
+            try:
+                v = _eval(tree, i, env)
+                if v is None:
+                    nones += 1
+                    v = None
+                elif isinstance(v, bool) \
+                        or not _finite(v) \
+                        or abs(float(v)) > 1000000.0:
+                    capped += 1
+                    v = None
+                else:
+                    v = float(v)
+            except _PlotterMissing:
+                v = None
+            except Exception:
+                v = None
+                bad += 1
+            results[slot][i] = v
+            stack.append(v if v is not None else -1.0)
+            stack.pop(0)
+            if not hidden:
+                drawn[slot][i] = v
+        if capped:
+            slot_notes.append(
+                'values past the 1000000 cap or '
+                'non-finite gap (%d of %d samples)'
+                % (capped, n))
+        any_value = any(v is not None
+                        for v in results[slot])
+        if n and not any_value and not slot_notes:
+            if bad == n:
+                slot_notes.append(
+                    'no value at any sample '
+                    '(check the equation)')
+            elif nones == n:
+                slot_notes.append(
+                    'no value at any sample '
+                    '(None reads missing)')
+            else:
+                slot_notes.append(
+                    'no value at any sample')
+        for note in slot_notes:
+            notes.append('P%d: %s' % (slot + 1, note))
+    return drawn, notes
+
+
+_PLOTTER_STATE_CACHE = {}
+
+
+def plotter_write_state(context, equations, drawn,
+                        notes):
+    """Publish one chart's plotter evaluation state
+    (HUNT-881): the equations evaluated, the notes
+    plotter_series named, and which slots drew at
+    least one point. The editor note and the series
+    visibility transforms read it, so a slot with no
+    points neither claims draws nor shows a legend
+    entry. Written only when it changes, so the
+    live tick does not churn the tag. A missing
+    state tag (a lab built before round 105) costs
+    the note, never the curve."""
+    try:
+        state = {
+            'eq': plotter_clean_equations(equations),
+            'notes': list(notes or []),
+            'drawn': [bool(drawn and slot < len(drawn)
+                           and any(v is not None
+                                   for v in drawn[slot]))
+                      for slot in range(9)]}
+        text = system.util.jsonEncode(state)
+        if _PLOTTER_STATE_CACHE.get(context) == text:
+            return
+        _PLOTTER_STATE_CACHE[context] = text
+        path = (PLOTTER_LIVE_STATE_TAG
+                if context == 'live'
+                else PLOTTER_DETAIL_STATE_TAG)
+        system.tag.writeBlocking([path], [text])
+    except:
+        pass
+
+
+def plotter_read_state(context):
+    """The published evaluation state for one chart,
+    {} when absent or unreadable."""
+    try:
+        path = (PLOTTER_LIVE_STATE_TAG
+                if context == 'live'
+                else PLOTTER_DETAIL_STATE_TAG)
+        raw = system.tag.readBlocking([path])[0].value
+        data = system.util.jsonDecode(raw) \
+            if isinstance(raw, basestring) and raw \
+            else None
+        return data if isinstance(data, dict) else {}
+    except:
+        return {}
+
+
+def plotter_status_text(equations=None, state=None):
+    """One line for the editor card: which slots draw,
+    which hide or comment, and every refusal by name.
+    Reads the standing equations when none pass.
+    HUNT-881: with the detail evaluation state, a
+    slot that drew no points says no line and names
+    its notes instead of claiming draws, and notes
+    on a drawing slot (cap gaps) ride along."""
+    eqs = plotter_equations() if equations is None \
+        else plotter_clean_equations(equations)
+    notes = []
+    drawn = None
+    if isinstance(state, dict) and \
+            plotter_clean_equations(
+                state.get('eq')) == eqs:
+        notes = [n for n in (state.get('notes') or [])
+                 if isinstance(n, basestring)]
+        if isinstance(state.get('drawn'), list) \
+                and len(state['drawn']) == 9:
+            drawn = state['drawn']
+    parts = []
+    for i, raw in enumerate(eqs):
+        eq = raw.strip()
+        if not eq:
+            continue
+        err = plotter_equation_error(raw)
+        slot_notes = [n[len('P%d: ' % (i + 1)):]
+                      for n in notes
+                      if n.startswith('P%d: ' % (i + 1))]
+        if err:
+            parts.append('P%d refused: %s'
+                         % (i + 1, err))
+        elif eq.startswith('#') or \
+                eq.startswith('$#') or \
+                eq.startswith('$ #'):
+            parts.append(
+                'P%d %scommented out' % (
+                    i + 1,
+                    'hidden, ' if eq.startswith('$')
+                    else ''))
+        elif eq.startswith('$'):
+            part = 'P%d hidden' % (i + 1)
+            if slot_notes:
+                part += ' (' + '; '.join(
+                    slot_notes) + ')'
+            parts.append(part)
+        elif drawn is not None and not drawn[i]:
+            part = 'P%d no line' % (i + 1)
+            if slot_notes:
+                part += ': ' + '; '.join(slot_notes)
+            parts.append(part)
+        else:
+            part = 'P%d draws' % (i + 1)
+            if slot_notes:
+                part += ' (' + '; '.join(
+                    slot_notes) + ')'
+            parts.append(part)
+    if not parts:
+        return ('No plotter equations. Type one, '
+                'for example Y2 - B2 or R2 * k + o, '
+                'and press Plot.')
+    return '; '.join(parts) + '.'
+
+
+def plotter_series_visible(raw, slot, context=None):
+    """Chart series visibility transform: a slot with
+    no equation, a comment or a refusal hides its
+    series and legend entry; $ hidden slots evaluate
+    for later slots but never draw. HUNT-881: the
+    binding reads the chart's evaluation state tag,
+    so a slot that drew no points hides like an
+    empty slot. A plain equations value (the pre
+    round 105 shape) keeps the parse-only answer."""
+    if not 1 <= slot <= 9:
+        return False
+    data = raw
+    if isinstance(raw, basestring) and raw.strip() \
+            .startswith('{'):
+        try:
+            data = system.util.jsonDecode(raw)
+        except:
+            data = None
+    if isinstance(data, dict):
+        eqs = plotter_clean_equations(data.get('eq'))
+        eq = eqs[slot - 1].strip()
+        if not eq or eq.startswith('#') \
+                or eq.startswith('$') \
+                or plotter_equation_error(eq) \
+                is not None:
+            return False
+        flags = data.get('drawn')
+        if isinstance(flags, list) \
+                and len(flags) == 9:
+            return bool(flags[slot - 1])
+        return True
+    eqs = plotter_clean_equations(raw)
+    eq = eqs[slot - 1].strip()
+    return bool(eq) and not eq.startswith('#') \
+        and not eq.startswith('$') \
+        and plotter_equation_error(eq) is None
+
+
+def _validate_plotter_text(raw):
+    """The PlotterEquationsJson backup value checked
+    strictly: JSON list of at most nine strings, each
+    at most the 300 character cap, no NUL or unpaired
+    surrogate. Equation syntax is not judged here; a
+    refused equation restores and the editor names
+    it, the alarm guard shape."""
+    # HUNT-886 (round 105): the raw cap sizes for
+    # worst-case JSON escaping (six chars per
+    # character, the \uXXXX shape). At 9 x 308 the
+    # validator refused nine accepted 300 character
+    # quote or backslash equations and the backup
+    # sanitizer silently omitted the whole member.
+    # The decoded per-equation cap below is the
+    # real bound.
+    if not isinstance(raw, basestring) \
+            or len(raw) > 9 * (6 * PLOTTER_MAX_LEN + 8):
+        raise ValueError('the backup settings plotter '
+                         'equations are malformed.')
+    if not raw.strip():
+        return
+    try:
+        data = system.util.jsonDecode(raw)
+    except:
+        raise ValueError('the backup settings plotter '
+                         'equations are not readable '
+                         'JSON.')
+    if not isinstance(data, list) or len(data) > 9 \
+            or _settings_has_nul(data) \
+            or _has_unpaired_surrogate(data) \
+            or any(not isinstance(v, basestring)
+                   or len(v) > PLOTTER_MAX_LEN
+                   for v in data):
+        raise ValueError('the backup settings plotter '
+                         'equations are malformed.')
+
+
 # ---------------------------------------------------------------- forms
 
 def coerce(member, value):
@@ -9575,6 +17051,46 @@ def coerce(member, value):
 PERCENT_FORM_FIELDS = ('MoisturePct', 'RoastedMoisturePct',
                        'AmbientHumidityPct')
 
+# HUNT-873 (round 104): the metadata form's declared
+# ranges, enforced at the library submit doors. The
+# form widgets carry these min/max constraints, but a
+# library level submit (config, Quick Stage, editor)
+# wrote past them: ChargeWeightG 99999, DensityGL
+# 1e308, AmbientTempF -9999, a harvest year of 3000
+# and a color of 9999 all landed. clamp_form_value
+# clamps into the range; the editor drops a changed
+# out of range TargetDropTempF by name instead (its
+# range is a refusal, the HUNT-601 shape), and an
+# unchanged wider stored value (an imported 5000 g
+# charge, under the 100000 g import cap) keeps
+# standing through an unrelated edit. GreensTempF
+# keeps the 700 F physical cap over the form's 140 F
+# widget max (HUNT-772): greens at charge can read
+# near charge temp. A stored 0 is the unset reading
+# and survives a positive minimum.
+FORM_CAPS = {
+    'HarvestYear': (1900.0, 2100.0),
+    'MoisturePct': (0.0, 100.0),
+    'DensityGL': (0.0, 2000.0),
+    'ChargeWeightG': (1.0, 2000.0),
+    'WeightOutG': (0.0, 2000.0),
+    'RoasterSizeKg': (0.0, 100.0),
+    'RoasterHeating': (0.0, 99.0),
+    'VolumeInMl': (0.0, 100000.0),
+    'VolumeOutMl': (0.0, 100000.0),
+    'DefectsWeightG': (0.0, 5000.0),
+    'RoastedDensityGL': (0.0, 2000.0),
+    'BeanSizeMinMm': (0.0, 30.0),
+    'BeanSizeMaxMm': (0.0, 30.0),
+    'WholeColor': (0.0, 150.0),
+    'GroundColor': (0.0, 150.0),
+    'AmbientTempF': (-50.0, 140.0),
+    'AmbientHumidityPct': (0.0, 100.0),
+    'AmbientPressureHPa': (0.0, 2000.0),
+    'RoastedMoisturePct': (0.0, 100.0),
+    'GreensTempF': (-50.0, 700.0),
+}
+
 
 def clamp_form_value(member, value):
     """Numeric guards for form writes (HUNT-146, polish
@@ -9605,8 +17121,24 @@ def clamp_form_value(member, value):
         if member in FORM_FLOATS:
             return 0.0
         return value
-    if member in PERCENT_FORM_FIELDS:
+    if member in FORM_CAPS:
+        # HUNT-873: clamp into the form range, the
+        # 0 unset reading preserved under a positive
+        # minimum (HarvestYear, ChargeWeightG).
+        _lo, _hi = FORM_CAPS[member]
+        if v != 0.0 or _lo <= 0.0:
+            v = max(_lo, min(_hi, v))
+    elif member in PERCENT_FORM_FIELDS:
         v = max(0.0, min(100.0, v))
+    elif member == 'GreensTempF':
+        # HUNT-772 (round 97): greens keeps its
+        # negative allowance (cold storage) but
+        # caps at the 700 F physical band every
+        # other temp read uses. A typo'd 5000
+        # landed on the tag through this form and
+        # poisoned the saved phase table while the
+        # live line read the TP fallback.
+        v = min(700.0, v)
     elif member == 'HarvestYear' or (
             member in FORM_FLOATS and member not in
             ('AmbientTempF', 'GreensTempF')):
@@ -9781,7 +17313,7 @@ def config_submit(self, event):
         bean_changed = bean_identity_key(
             new_bean) != bean_identity_key(current_bean)
         if bean_changed:
-            clear_roast_again_outcome()
+            clear_roast_again_outcome(reset_levels=True)
     # HUNT-585 (polish round 81): no WsUrl mirror here.
     # The SettingsRoaster field writes the member, the
     # source WsUrl and the Address together through
@@ -9949,7 +17481,16 @@ def bean_identity_key(name):
         key = unicodedata.normalize('NFC', key)
     except Exception:
         pass
-    return key
+    # HUNT-647 (polish round 86): internal whitespace
+    # folds too. A double space or a pasted
+    # non-breaking space keyed a different bean from
+    # the single spaced spelling, so charge
+    # guidance and the carry forward missed the
+    # prior roast of the bean on screen. Runs of
+    # whitespace read as one space, the trim rule
+    # carried inside the name; _stock_key and
+    # _filter_fold mirror it.
+    return u' '.join(key.split())
 
 
 def _transition_complete_to_next():
@@ -10150,7 +17691,11 @@ def quick_stage_submit(self, event):
             # the full descriptive clear, and stored
             # the padded name into the saved document.
             v = v.strip()
-        pairs.append((k, clamp_form_value(k, v)))
+        # HUNT-873: the raw value rides beside the
+        # clamped one so the HUNT-441 refusal below
+        # still sees a 99999 g charge the clamp would
+        # quietly turn into 2000 g.
+        pairs.append((k, clamp_form_value(k, v), v))
     if dropped:
         names = [form_label(k) for k in dropped]
         self.view.custom.stageNote = (
@@ -10165,7 +17710,7 @@ def quick_stage_submit(self, event):
     # success toast. The submit enforces the form's
     # declared range itself and refuses by name.
     out_of_range = []
-    for k, v in pairs:
+    for k, _clamped, v in pairs:
         if not _finite(v):
             continue
         if k == 'ChargeWeightG' and float(v) > 2000:
@@ -10173,6 +17718,7 @@ def quick_stage_submit(self, event):
         if k == 'TargetDropTempF' and not (
                 200.0 <= float(v) <= 500.0):
             out_of_range.append(k)
+    pairs = [(k, v) for k, v, _raw in pairs]
     if out_of_range:
         names = [form_label(k) for k in out_of_range]
         self.view.custom.stageNote = (
@@ -10294,7 +17840,7 @@ def quick_stage_submit(self, event):
         # and source delete clears. Without this, the
         # MetaCard paired the new bean with the source
         # batch's outcome line.
-        clear_roast_again_outcome()
+        clear_roast_again_outcome(reset_levels=True)
     try:
         system.perspective.closeDock('quickStage')
     except:
@@ -10330,4 +17876,23 @@ def main_startup(self):
     # Kept as the Roast page startup entry: theme from the
     # ThemeMode tag (polish phase 2 item 7). The old
     # theme_toggle is gone with the TabBar theme button.
+    # HUNT-632 (polish round 85): the HUNT-627 mark
+    # guard lived in page_startup, which RoastPage
+    # never calls (its onStartup is this function), so
+    # a stale analyzer pair stood over a new roast
+    # until the next mark press. Run the same guard
+    # here; theme stays apply_theme only, the HudBar
+    # dock owns chart dark reporting on this page.
+    try:
+        if hasattr(self.view.custom, 'analyzerMarkBatch'):
+            analyzer_mark_batch_guard(
+                self,
+                read_members(['BatchNumber'])['BatchNumber'],
+                epoch=curve_epoch())
+    except:
+        pass
+    # HUNT-640 (polish round 86): default the session
+    # dev zoom prop so the axis bindings read a value
+    # from the first paint.
+    init_dev_zoom(self)
     apply_theme(self)
