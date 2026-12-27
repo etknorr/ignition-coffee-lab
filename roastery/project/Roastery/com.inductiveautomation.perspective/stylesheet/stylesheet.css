@@ -12,7 +12,91 @@
   --roast-radius-interactive: 4px;
   --roast-radius-small: 6px;
   --roast-radius-card: 8px;
+  /* HUNT-704 (round 90 spacing sweep, Eric 2026-12-19:
+     padding between buttons and between sections is
+     severely lacking). The spacing scale, defined once
+     here beside the radius tokens. Roles:
+     space-1 tight internal (stepper minus/value/plus),
+     space-2 button to button and caption to field,
+     space-2b card-internal dense (the designed 10px
+     rhythm, kept), space-3 card-internal rows and
+     field to field, space-4 section to section and
+     card side padding, space-5 page content side
+     padding and scroll padding. Exact-fit surfaces
+     (HUD, dock calc bases, phase segments, tab menu
+     internals) keep their funded literal values. */
+  --roast-space-1: 4px;
+  --roast-space-2: 8px;
+  --roast-space-2b: 10px;
+  --roast-space-3: 12px;
+  --roast-space-4: 16px;
+  --roast-space-5: 20px;
 }
+
+/* HUNT-704: gap restoration. The style class compiler
+   drops gap from style classes (proven live rounds 9
+   and 10; the compare and calculator scopes below were
+   the scoped workarounds), so every designed 8/10/12px
+   gap rendered 0px and buttons and sections touched.
+   These rules restore gap in the advanced stylesheet
+   keyed to the existing class names, so no call site
+   changes: utility classes first, then the composite
+   container classes. Order matters where a container
+   carries both (roast-content with roast-gap-12): the
+   composite rule comes later at equal specificity, so
+   page sections separate by the space-4 section token.
+   HUNT-708: fixed bases that cannot absorb restored
+   gaps were refit (chart cards 1258/1012/630, detail
+   MidRow auto, SegmentCard 376, detail MetaCard 314).
+   HUNT-709: bare sub-section heads (Stock, Schedule,
+   Blend Calculator, Target Plan Designer) carry
+   roast-section-div for a divider and top padding.
+   Deliberately not restored: roast-hud (exact-fit
+   instrument bar, its own !important bands below) and
+   the phase bar segments (percentage widths, contiguous
+   by design, no gap class). */
+.psc-roast-gap-4 { gap: var(--roast-space-1); }
+.psc-roast-gap-8 { gap: var(--roast-space-2); }
+.psc-roast-gap-10 { gap: var(--roast-space-2b); }
+.psc-roast-gap-12 { gap: var(--roast-space-3); }
+.psc-roast-gap-14 { gap: 14px; }
+.psc-roast-gap-16 { gap: var(--roast-space-4); }
+.psc-roast-header { gap: var(--roast-space-2b); }
+.psc-roast-cell { gap: 2px; }
+.psc-roast-section-div { gap: var(--roast-space-2); }
+.psc-roast-scroll { gap: var(--roast-space-4); }
+.psc-roast-content { gap: var(--roast-space-4); }
+.psc-roast-tabbar { gap: var(--roast-space-2); }
+.psc-roast-controldock { gap: var(--roast-space-2); }
+.psc-roast-dock-editor { gap: var(--roast-space-3); }
+/* The prompt strip never had a designed gap: the
+   Dismiss button touched the countdown text. The alarm
+   strip has one child and is unaffected. */
+.psc-roast-banner { gap: var(--roast-space-3); }
+
+/* HUNT-705 (Eric 2026-12-19, BatchDetail screenshot):
+   button label text sat slightly above middle. Root
+   cause: the native button is a flex row with
+   align-items normal and its label lives in an inner
+   centering wrapper; roast-btn min-height 44px with
+   roast-btn-sm padding 6px leaves a 32px content box
+   for a 25px wrapper, and the wrapper top-aligns, so
+   the label measured 2.5px above center. Centering
+   the button's own flex line restores the default
+   middled label on every roast button at once. */
+.psc-roast-btn, .psc-roast-btn-compact {
+  align-items: center; justify-content: center; }
+
+/* HUNT-706: form editor spacing. The ia.input.form
+   editors (BatchEdit, SettingsMetadata) carry empty
+   style dicts; their DOM exposes ia_form classes.
+   Rows already margin 8px and label to input is 8px;
+   bring row rhythm and widget separation onto the
+   tokens (space-3 between rows and widgets, space-2
+   between action buttons). */
+.ia_form .ia_form__row { gap: var(--roast-space-3);
+  margin-bottom: var(--roast-space-3); }
+.ia_form__actions { gap: var(--roast-space-2); }
 
 /* Borders. The style class compiler in this build drops
    border properties from class definitions (proven by the
@@ -391,7 +475,7 @@
    same files serve). Scoped to the compare field only, so no
    other layout moves; restoring gap globally would shift
    exact fit rows elsewhere. */
-.psc-roast-compare-field { gap: 8px; }
+.psc-roast-compare-field { gap: var(--roast-space-2); }
 
 /* ---- polish round 10: calculator gaps (worker A) ----------------
    The Yield and Conversion Calculator card on BatchDetail mixes
@@ -411,9 +495,14 @@
    calculator fields are flexible (grow 1, shrink 1, basis
    150px) inside wrap rows, so the restored gaps only shrink
    the fields, never overflow the card. */
-.psc-roast-calc-row { gap: 12px; }
-.psc-roast-calc-field { gap: 8px; }
-.psc-roast-calc-card { gap: 10px; }
+/* HUNT-704: these scoped rules are now identical to
+   the global restoration above (calc rows and fields
+   also carry roast-gap-12/8, the card roast-gap-10);
+   kept as the semantic record of the calculator
+   rhythm, values tokenized so they cannot drift. */
+.psc-roast-calc-row { gap: var(--roast-space-3); }
+.psc-roast-calc-field { gap: var(--roast-space-2); }
+.psc-roast-calc-card { gap: var(--roast-space-2b); }
 
 
 /* ---- polish round 6: HUD clock clip (HUNT-49) ---------------------
@@ -506,10 +595,13 @@
 @media (max-width: 359.98px) {
   .psc-roast-content { padding-left: 8px !important;
     padding-right: 8px !important; }
-  .psc-roast-card, .psc-roast-card-sm {
+  .psc-roast-card { padding: 14px 8px !important; }
+  .psc-roast-card-sm {
     padding-left: 8px !important;
     padding-right: 8px !important; }
-  .psc-roast-btn-step-lg { flex-basis: 50px !important; } }
+  /* HUNT-707: stepper buttons 46 under 360 fund the
+     restored 4px internal gaps exactly (46+44+46+8). */
+  .psc-roast-btn-step-lg { flex-basis: 46px !important; } }
 
 /* ---- polish round 33: unbroken tokens (HUNT-229, HUNT-230) --
    The wrapping text surfaces had no protection against a

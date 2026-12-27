@@ -19,7 +19,7 @@
 # Import maps the profile onto the standard batch document and
 # series rows through the existing named queries, and keeps
 # everything Roastery has no field for (the ET curve, extra
-# devices, alarms, PID, energy, display colors, computed cache)
+# devices, PID, energy, display colors, computed cache)
 # verbatim in the document's `artisan` subdocument (schema grouped
 # identity / curves / events / display / settings per the format
 # note), so export is lossless. Export rebuilds the .alog dict
@@ -283,11 +283,22 @@ def parse_alog(text):
 
 
 def _proper(v):
-    """Artisan is_proper_temp: -1, 0 and None are missing."""
-    return v is not None and v != -1 and v != 0
+    """Artisan is_proper_temp: -1, 0 and None are missing.
+    HUNT-813 (round 100): a bool is not a temp; True
+    read as a proper 1.0 F sample, so an all-True
+    temp2 imported as a flat 1 F curve."""
+    return not isinstance(v, bool) and v is not None \
+        and v != -1 and v != 0
 
 
 def _num(v, default=0.0):
+    # HUNT-813: a bool is not a number at the
+    # Artisan readers, the house rule everywhere
+    # else; weight [True, True] stored 1.0 g
+    # charge and out, and a bool ChargeWeightG
+    # exported as 1.0.
+    if isinstance(v, bool):
+        return default
     try:
         f = float(v)
     except Exception:
@@ -312,7 +323,11 @@ def _finite_float(v):
     and index conversions use it so one junk entry is
     read as absent instead of raising out of the whole
     conversion, the _num/_to_f philosophy applied to the
-    curve arrays and the event indices."""
+    curve arrays and the event indices. HUNT-813: a
+    bool reads absent; timeindex True shifted the
+    charge index and every event 30 s early."""
+    if isinstance(v, bool):
+        return None
     try:
         f = float(v)
     except Exception:
@@ -396,7 +411,12 @@ def _to_f(v, mode, band=True):
     # non-finite reading is a missing sample.
     if v != v or v in (float('inf'), float('-inf')):
         return None
-    f = v if mode == 'F' else v * 9.0 / 5.0 + 32.0
+    # HUNT-812 (round 100): convert only on an
+    # exact C mode, the Artisan loader rule. An
+    # unknown mode ('K', 'f', True) converted as
+    # Celsius and fabricated the curve; it reads
+    # as the missing-mode F default now.
+    f = v * 9.0 / 5.0 + 32.0 if mode == 'C' else v
     # HUNT-182 (polish round 24): the editor has enforced a
     # 0 to 700 F physical band on event temps since
     # HUNT-129, but the import path never got it, so one
@@ -416,10 +436,11 @@ def _to_f(v, mode, band=True):
 
 
 def _from_f(v, mode):
-    if v is None:
+    if v is None or isinstance(v, bool):
         return None
     v = float(v)
-    return v if mode == 'F' else (v - 32.0) * 5.0 / 9.0
+    # HUNT-812: exact C only, the _to_f rule.
+    return (v - 32.0) * 5.0 / 9.0 if mode == 'C' else v
 
 
 def _pct_from_internal(v):
@@ -445,9 +466,17 @@ def _pct_from_internal(v):
 
 
 def _internal_from_pct(pct):
+    # HUNT-841: the negative branch mirrors
+    # _pct_from_internal (Artisan
+    # events_external_to_internal_value): below
+    # zero the internal value is pct / 10 - 1, so
+    # -50 percent is -6.0, not -4.0, and a
+    # negative percent round trips.
     pct = float(pct)
     if pct == 0:
         return 0.0
+    if pct < 0:
+        return pct / 10.0 - 1.0
     return pct / 10.0 + 1.0
 
 
@@ -529,6 +558,837 @@ def _profile_epoch_ms(p):
     return None, t0
 
 
+# HUNT-800 (round 100): Artisan profile alarms.
+# Artisan stores the alarm table in every profile as
+# parallel arrays (alarmflag, alarmguard,
+# alarmnegguard, alarmtime, alarmoffset, alarmcond,
+# alarmsource, alarmtemperature, alarmaction,
+# alarmbeep, alarmstrings, alarmsetlabel) and can
+# load it back from a profile or a background.
+# profile_alarms converts the representable rows to
+# Roastery definitions for doc['alarms'], the same
+# per-batch store a native save snapshots;
+# alarms_to_profile converts back for export.
+# Rows Roastery cannot represent (an ET or extra
+# device source, a program, button, slider or
+# event action, a COOL guard, both an If Alarm
+# and an If Not Alarm guard on one row (Roastery
+# carries one guard polarity per alarm,
+# HUNT-816), unreadable fields) are
+# skipped by count and reason in the returned note,
+# never silently: the note lands in
+# doc['alarmStoreNote'] and every load door repeats
+# it. The raw arrays still ride verbatim in the
+# artisan settings carry, and export keeps that
+# carry while the stored table still equals its
+# conversion, so an untouched import re-exports
+# losslessly, skipped rows included.
+# HUNT-827: Artisan alarmtime 10 (If Alarm)
+# converts whole as a relative dependent
+# (guardAlarmRel): the value is a delta from the
+# guard trigger reading and a positive offset
+# triggers that many seconds after the guard,
+# whichever comes first, closing the round 100
+# deviation that imported it absolute. Export
+# writes alarmtime 10 back for a resolved
+# positive relative guard; a negative relative
+# guard has no Artisan shape (alarmtime 10
+# requires a positive guard), so it exports its
+# If Not guard with an absolute value and the
+# relative mode is lost on that trip, documented
+# here. HUNT-849: a relative Time source is
+# offset only in Artisan (source -3 ignores
+# cond and temperature there); import encodes
+# the offset as the delta threshold so it
+# fires at guard plus offset, not at the guard
+# tick, export folds the native first fire
+# delay into the offset, and the lossy shapes
+# (a cond or temperature Artisan ignores, a
+# relative Time cond only Roastery reads) are
+# named in the import note and the export
+# toast instead of passing silently. HUNT-828: equal and not equal conditions
+# convert (alarmcond 2 and 3); equal reads within
+# half a unit in Roastery. alarmbeep has no
+# Roastery equivalent
+# and does not convert. A Time source alarm exports
+# as Artisan source None: a >= threshold behind a
+# None or Charge guard folds into the offset
+# (HUNT-819, the later of offset and threshold, so
+# the fire time survives), behind an event guard
+# the absolute threshold has no Artisan shape and
+# the offset alone exports, and a <= threshold
+# exports alarmcond 0 with the threshold in
+# alarmtemperature, which import honors as written
+# (Artisan itself ignores cond and temperature for
+# a None source and reads a plain timer, so the
+# <= shape is a Roastery round-trip encoding, not
+# Artisan semantics). An unresolved guard exports
+# as a positive self guard (HUNT-821): Artisan
+# names guards by row index and the target row is
+# gone, and exporting no guard would turn a
+# never-arming alarm into a firing one, while a
+# self guard never fires in either app and
+# reimports as the sentinel (a negative sentinel
+# loses its polarity on that trip, never-arming
+# either way). Name and message share the one
+# Artisan alarm string (HUNT-823): export writes
+# the message, or the name when the message is
+# empty, so a distinct name does not survive a
+# round trip, an empty message reimports with the
+# name as both, padding strips, and a # in the
+# message truncates on reimport because Artisan
+# reads text after # as a comment (canvas.py
+# alarmstrings), so there is no safe encoding.
+
+_ALARM_TIME_GUARDS = {-1: 'None', 9: 'None', 0: 'Charge',
+                      1: 'Dry End', 2: 'FC Start',
+                      3: 'FC End', 4: 'SC Start',
+                      5: 'SC End', 6: 'Drop', 8: 'TP',
+                      10: 'None'}
+_ALARM_GUARD_TIMES = {'None': 9, 'Charge': 0, 'TP': 8,
+                      'Dry End': 1, 'FC Start': 2,
+                      'FC End': 3, 'SC Start': 4,
+                      'SC End': 5, 'Drop': 6}
+
+
+def _alarm_int(v):
+    f = _finite_float(v)
+    if f is None or isinstance(v, bool):
+        return None
+    return int(f)
+
+
+def _alarm_guard_index(a, i):
+    """One guard array entry as (kind, index)
+    (HUNT-820): kind 'none' for a missing entry or
+    the -1 no-guard mark, 'valid' for an integral
+    row index, 'junk' for anything else written in
+    the slot (a bool, a fraction, a string, a
+    negative other than -1, a container). A junk
+    guard index must never silently wire to a row
+    or read as no guard; the row loads with the
+    never-arming sentinel instead. Other alarm
+    fields keep the documented tolerant coercion
+    (numeric strings and fractions truncate, the
+    _alarm_int read); the guard index is the one
+    field where a coercion invents wiring."""
+    if i >= len(a):
+        return 'none', -1
+    v = a[i]
+    if isinstance(v, bool):
+        return 'junk', -1
+    if isinstance(v, (int, long)):
+        idx = int(v)
+    elif isinstance(v, float) and v == v \
+            and v not in (float('inf'),
+                          float('-inf')) \
+            and v == int(v):
+        idx = int(v)
+    else:
+        return 'junk', -1
+    if idx == -1:
+        return 'none', -1
+    if idx < 0:
+        return 'junk', -1
+    return 'valid', idx
+
+
+def profile_alarms(p):
+    """Artisan profile alarm arrays as Roastery
+    definitions (HUNT-800): (defs_or_None, note,
+    set_label). No alarmflag array reads as no
+    stored alarms; an empty one is a stored empty
+    table. Over the 100 row cap, or a converted
+    table over the aggregate caps, stores nothing
+    and the note names it, never a truncation."""
+    flags = p.get('alarmflag')
+    label = _text(p.get('alarmsetlabel')).strip()[:200]
+    if not isinstance(flags, list):
+        return None, '', label
+    if len(flags) > core.ALARM_MAX:
+        return None, ('The profile carries %d alarms, '
+                      'over the %d limit; none were '
+                      'stored with this batch.'
+                      % (len(flags), core.ALARM_MAX)), label
+    # HUNT-812: an unknown mode reads as F.
+    mode = p.get('mode') if p.get('mode') in ('C', 'F') \
+        else 'F'
+    def arr(key):
+        v = p.get(key)
+        return v if isinstance(v, list) else []
+    guards = arr('alarmguard')
+    negguards = arr('alarmnegguard')
+    times = arr('alarmtime')
+    offsets = arr('alarmoffset')
+    conds = arr('alarmcond')
+    sources = arr('alarmsource')
+    temps = arr('alarmtemperature')
+    actions = arr('alarmaction')
+    strings = arr('alarmstrings')
+    def at(a, i, dflt):
+        return a[i] if i < len(a) else dflt
+    rows = []
+    skipped = {}
+    rel_time_lossy = []
+    def skip(reason):
+        skipped[reason] = skipped.get(reason, 0) + 1
+    for i in range(len(flags)):
+        flag = _alarm_int(flags[i])
+        when = _alarm_int(at(times, i, -1))
+        offset = _alarm_int(at(offsets, i, 0))
+        cond = _alarm_int(at(conds, i, 1))
+        source = _alarm_int(at(sources, i, 1))
+        action = _alarm_int(at(actions, i, 0))
+        temp = _finite_float(at(temps, i, 500.0)) \
+            if i < len(temps) else None
+        pos_kind, pos_idx = _alarm_guard_index(guards, i)
+        neg_kind, neg_idx = _alarm_guard_index(
+            negguards, i)
+        # HUNT-820: a row whose source, time, cond
+        # or action entry is missing (a truncated
+        # parallel array) skips by name. The old
+        # defaults invented a condition: a bare
+        # alarmflag list converted to enabled
+        # BT >= 500 Message alarms nobody wrote.
+        # Guard, negguard, offset and string
+        # entries keep their defaults (no guard,
+        # no offset, no text), which invent no
+        # firing condition. A Time row needs no
+        # temperature entry (HUNT-819): Artisan
+        # ignores alarmtemperature for a None
+        # source, so a missing or junk temperature
+        # there is ignored, not a skip.
+        if i >= len(times) or i >= len(conds) \
+                or i >= len(sources) \
+                or i >= len(actions) \
+                or (source != -3 and i >= len(temps)):
+            skip('missing alarm fields')
+            rows.append(None)
+            continue
+        if flag is None or when is None \
+                or offset is None or cond is None \
+                or source is None or action is None \
+                or (source != -3 and temp is None) \
+                or abs(offset) > 86400:
+            skip('unreadable fields')
+            rows.append(None)
+            continue
+        # HUNT-816: a negative guard converts to
+        # the guard pair plus guardAlarmNeg. A row
+        # carrying both guards has no Roastery
+        # shape (one polarity per alarm) and skips
+        # by name. HUNT-820: a junk guard entry
+        # counts as carried for this rule; one
+        # readable guard plus one junk guard is
+        # still two guards as written.
+        if pos_kind != 'none' and neg_kind != 'none':
+            skip('both an If Alarm and an If Not '
+                 'Alarm guard')
+            rows.append(None)
+            continue
+        if when == 7:
+            skip('a COOL guard')
+            rows.append(None)
+            continue
+        if when not in _ALARM_TIME_GUARDS:
+            skip('an unknown guard event')
+            rows.append(None)
+            continue
+        # HUNT-818: alarmtime 10 (If Alarm) fires
+        # in Artisan only with an If Alarm guard
+        # (canvas.py requires alarmguard != -1
+        # beside alarmtime == 10); with no positive
+        # guard, or only a negative one, the row
+        # never fires there. It must not import as
+        # an ordinary unguarded or negative-only
+        # firing alarm, so it skips by name. A junk
+        # positive guard keeps the row as the
+        # never-arming sentinel below.
+        if when == 10 and pos_kind == 'none':
+            skip('an If Alarm time with no If '
+                 'Alarm guard')
+            rows.append(None)
+            continue
+        # HUNT-828: alarmcond 2 and 3 are equal
+        # and not equal; anything past 3 is an
+        # unknown condition and skips by name.
+        if cond not in (0, 1, 2, 3):
+            skip('an unknown condition')
+            rows.append(None)
+            continue
+        _conds = {0: '<=', 1: '>=', 2: '==', 3: '!='}
+        if source == -3:
+            # Cond 0, 2 and 3 honor with the
+            # threshold in alarmtemperature (the
+            # export shape above); a missing or
+            # junk temperature there reads as the
+            # plain timer, value at the offset.
+            src = 'Time'
+            if when == 10:
+                # HUNT-849: alarmtime 10 with a
+                # Time source is offset only in
+                # Artisan; cond and temperature
+                # are ignored there. The old
+                # import made a relative Time
+                # value 0, whose delta >= 0 fired
+                # at the guard tick instead of
+                # guard plus offset. Encode the
+                # offset as the delta threshold:
+                # both triggers land at guard
+                # plus offset. A cond or a
+                # temperature Artisan ignores is
+                # named in the note.
+                cnd = '>='
+                value = float(offset) \
+                    if offset > 0 else 0.0
+                if cond != 1 or (temp is not None
+                                 and float(temp) != 0.0
+                                 and float(temp)
+                                 != value):
+                    rel_time_lossy.append(i)
+            elif cond == 1:
+                cnd, value = '>=', 0.0
+            else:
+                cnd = _conds[cond]
+                if temp is None:
+                    value = float(offset)
+                    offset = 0
+                else:
+                    value = float(temp)
+        elif source in (-1, 1):
+            src = 'RoR' if source == -1 else 'BT'
+            cnd = _conds[cond]
+            if mode == 'C':
+                # HUNT-827: a relative BT value is
+                # a temperature difference, so it
+                # scales without the 32 degree
+                # offset an absolute temp carries.
+                value = temp * 9.0 / 5.0 + (
+                    32.0 if src == 'BT'
+                    and when != 10 else 0.0)
+            else:
+                value = temp
+        else:
+            skip('an ET or extra device source')
+            rows.append(None)
+            continue
+        if action == 0:
+            act = 'Message'
+        elif action == -1:
+            act = 'Banner'
+        else:
+            skip('a program, button, slider or event '
+                 'action')
+            rows.append(None)
+            continue
+        # HUNT-823: name and message both read the
+        # one Artisan string, cut at the # comment
+        # mark Artisan itself applies; the round
+        # trip loss is documented at the head.
+        text = _text(at(strings, i, '')).split('#')[0].strip()
+        guard_kind = pos_kind if pos_kind != 'none' \
+            else neg_kind
+        guard_idx = pos_idx if pos_kind != 'none' \
+            else neg_idx
+        rows.append({
+            'name': text[:200] or 'Alarm %d' % (i + 1),
+            'enabled': flag != 0,
+            'guard': _ALARM_TIME_GUARDS[when],
+            'offsetSec': offset, 'source': src,
+            'cond': cnd, 'value': float(value),
+            'message': text[:500], 'action': act,
+            '_guardIdx': guard_idx
+            if guard_kind == 'valid' else None,
+            '_guardJunk': guard_kind == 'junk',
+            '_guardNeg': neg_kind != 'none',
+            # HUNT-827: alarmtime 10 is the
+            # relative mode; the HUNT-818 skip
+            # above already refused it without a
+            # positive guard.
+            '_guardRel': when == 10})
+    # HUNT-821: guard cycles among the converted
+    # rows, self guards included (HUNT-817). Every
+    # cycle member loads with the never-arming
+    # sentinel and the note names the cycle; the
+    # old resolve wired one member to the next and
+    # sentinel-ed the last, so status claimed a
+    # present guard was missing, the cycle reason
+    # never appeared, and export plus reimport
+    # made both members armable. A dependent of a
+    # cycle member still keys to that member,
+    # which never triggers, so it never arms.
+    def _edge(i, positive_only=False):
+        row = rows[i]
+        if row is None:
+            return None
+        if positive_only and row['_guardNeg']:
+            return None
+        gi = row['_guardIdx']
+        if gi is None or gi >= len(rows) \
+                or rows[gi] is None:
+            return None
+        return gi
+    # HUNT-830: only a ring of positive edges is a
+    # deadlock. A negative edge breaks the ring
+    # (the If Not dependent can go first), so a
+    # ring through one loads working instead of
+    # sentinel-ing every member; resolve below
+    # keys the positive side of such a ring back
+    # to the negative alarm's base identity, the
+    # one finite spelling of the circular pair,
+    # and the note names the ring.
+    cycle_members = set()
+    neg_ring_members = set()
+    self_guards = set()
+    for i in range(len(rows)):
+        if _edge(i) == i:
+            self_guards.add(i)
+        for positive_only, members in (
+                (True, cycle_members),
+                (False, neg_ring_members)):
+            path = []
+            seen_at = {}
+            j = i
+            while j is not None and j not in seen_at:
+                seen_at[j] = len(path)
+                path.append(j)
+                j = _edge(j, positive_only)
+            if j is not None:
+                for k in path[seen_at[j]:]:
+                    members.add(k)
+    neg_ring_members -= cycle_members
+    neg_ring_members -= self_guards
+    # If Alarm pairs resolve against the converted
+    # target row's identity key, recursively so a
+    # guarded target keys with its own guard aboard.
+    # A guard naming a skipped, missing, junk,
+    # self or cyclic row keeps the dependent with
+    # the junk sentinel: it loads as never-arming
+    # and named, the HUNT-787 unresolved rule,
+    # instead of dropping the row or firing
+    # unguarded. HUNT-817: the seen set seeds with
+    # the row itself, so a self guard can never
+    # recurse into its own half-popped row (the
+    # KeyError that crashed the whole import).
+    done = {}
+    junk_guard_names = []
+    def resolve(i, seen):
+        if i in done:
+            return done[i]
+        row = rows[i]
+        if row is None:
+            done[i] = None
+            return None
+        gi = row.pop('_guardIdx')
+        junk = row.pop('_guardJunk')
+        neg = row.pop('_guardNeg')
+        rel = row.pop('_guardRel')
+        if junk or gi is not None:
+            target = None
+            if not junk and i not in cycle_members \
+                    and gi < len(rows):
+                if gi not in seen:
+                    target = resolve(gi, seen + [i])
+                elif gi != i:
+                    # HUNT-830: closing a ring
+                    # through a negative edge keys
+                    # to the seen row's base
+                    # identity (no guard pair),
+                    # which the evaluator matches
+                    # for an If Not target.
+                    target = dict(
+                        (k, v) for k, v
+                        in rows[gi].items()
+                        if not k.startswith('_guard')
+                        and k not in (
+                            'guardAlarmKey',
+                            'guardAlarmName',
+                            'guardAlarmNeg',
+                            'guardAlarmRel'))
+            if target is not None:
+                # HUNT-802: the digest reference, so
+                # a converted chain stays bounded.
+                row['guardAlarmKey'] = \
+                    core._alarm_guard_ref(target)
+                row['guardAlarmName'] = target['name'][:200]
+            else:
+                row['guardAlarmKey'] = \
+                    core.ALARM_GUARD_JUNK_KEY
+                if junk:
+                    junk_guard_names.append(row['name'])
+                    row['guardAlarmName'] = \
+                        'unreadable guard'
+                else:
+                    ttext = _text(at(strings, gi, '')) \
+                        .split('#')[0].strip() \
+                        if 0 <= gi < len(strings) else ''
+                    row['guardAlarmName'] = (
+                        ttext[:200]
+                        or 'Alarm %d' % (gi + 1))
+            # HUNT-816: polarity rides beside the
+            # pair, sentinel included, so an
+            # unresolved negative guard loads as
+            # never-arming and named, never as a
+            # positive guard or unguarded.
+            if neg:
+                row['guardAlarmNeg'] = True
+            # HUNT-827: relative rides the same
+            # way, sentinel included.
+            if rel:
+                row['guardAlarmRel'] = True
+        done[i] = row
+        return row
+    defs = []
+    for i in range(len(rows)):
+        row = resolve(i, [i])
+        if row is not None:
+            defs.append(row)
+    notes = []
+    if skipped:
+        parts = ['%d with %s' % (n, reason)
+                 for reason, n in sorted(skipped.items())]
+        notes.append(
+            '%d profile alarm%s not stored: %s.'
+            % (sum(skipped.values()),
+               '' if sum(skipped.values()) == 1
+               else 's', ', '.join(parts)))
+    ring = sorted(cycle_members - self_guards)
+    if ring:
+        notes.append(
+            '%d profile alarms guard each other in '
+            'a cycle and load never-arming: %s.'
+            % (len(ring), ', '.join(
+                rows[k]['name'] for k in ring)))
+    neg_ring = sorted(neg_ring_members)
+    if neg_ring:
+        notes.append(
+            '%d profile alarms guard each other in '
+            'a ring through an If Not Alarm guard '
+            'and load with that guard breaking the '
+            'cycle: %s.'
+            % (len(neg_ring), ', '.join(
+                rows[k]['name'] for k in neg_ring)))
+    if self_guards:
+        notes.append(
+            '%d profile alarm%s %s and load%s '
+            'never-arming: %s.'
+            % (len(self_guards),
+               '' if len(self_guards) == 1 else 's',
+               'guards itself'
+               if len(self_guards) == 1
+               else 'guard themselves',
+               's' if len(self_guards) == 1 else '',
+               ', '.join(rows[k]['name']
+                         for k in sorted(self_guards))))
+    if junk_guard_names:
+        notes.append(
+            '%d profile alarm%s ha%s an unreadable '
+            'guard index and load%s never-arming: %s.'
+            % (len(junk_guard_names),
+               '' if len(junk_guard_names) == 1
+               else 's',
+               's' if len(junk_guard_names) == 1
+               else 've',
+               's' if len(junk_guard_names) == 1
+               else '',
+               ', '.join(junk_guard_names)))
+    if rel_time_lossy:
+        notes.append(
+            '%d relative Time profile alarm%s '
+            'carried a condition or temperature '
+            'Artisan ignores; imported as offset '
+            'only: %s.'
+            % (len(rel_time_lossy),
+               '' if len(rel_time_lossy) == 1
+               else 's',
+               ', '.join(
+                   _text(at(strings, k, ''))
+                   .split('#')[0].strip()
+                   or 'Alarm %d' % (k + 1)
+                   for k in rel_time_lossy)))
+    note = ' '.join(notes)
+    refusal = core._alarm_table_backup_refusal(defs)
+    if refusal:
+        # HUNT-822: a whole-table refusal keeps
+        # the skipped-row and cycle reasons beside
+        # it; the refusal alone dropped why the
+        # other rows never converted.
+        whole = ('Profile alarms were not stored '
+                 'with this batch: %s.' % refusal)
+        if note:
+            whole += ' ' + note
+        return None, whole, label
+    return defs, note, label
+
+
+def alarms_to_profile(defs, mode):
+    """Roastery definitions as Artisan alarm arrays
+    (HUNT-800), the profile_alarms inverse for the
+    representable shapes. An If Alarm guard names
+    its target row index; an unresolved guard
+    exports as a positive self guard (HUNT-821),
+    never as no guard, so a never-arming alarm
+    cannot become a firing one on the trip."""
+    import math
+    keys = [core._alarm_key(d) for d in defs]
+    # HUNT-802: a guard names its row in digest or
+    # legacy full form. HUNT-847/850: exact full
+    # identity wins, through one match index.
+    refs = [core._alarm_key_ref(k) for k in keys]
+    _index = core._alarm_match_index(defs, keys, refs)
+    out = {'alarmflag': [], 'alarmguard': [],
+           'alarmnegguard': [], 'alarmtime': [],
+           'alarmoffset': [], 'alarmcond': [],
+           'alarmsource': [], 'alarmtemperature': [],
+           'alarmaction': [], 'alarmbeep': [],
+           'alarmstrings': []}
+    for idx, d in enumerate(defs):
+        out['alarmflag'].append(
+            1 if core._alarm_enabled(d) else 0)
+        guard_key = core._alarm_guard_alarm(d)[0]
+        # HUNT-830: the base form an imported
+        # negative ring carries names its row too.
+        _match = core._alarm_guard_match_indices(
+            guard_key, defs, keys, refs, _index)
+        guard_idx = _match[0] if _match else -1
+        # HUNT-816: a negative guard exports in
+        # alarmnegguard, a positive in alarmguard.
+        # HUNT-821: an unresolved guard of either
+        # polarity exports as a positive self
+        # guard; a negative self guard would not
+        # block in Artisan, and no guard would
+        # fire, so self is the only never-arming
+        # shape both apps read.
+        if guard_key and guard_idx < 0:
+            out['alarmguard'].append(idx)
+            out['alarmnegguard'].append(-1)
+        elif guard_key and core._alarm_guard_rel(d) \
+                and core._alarm_guard_neg(d):
+            # HUNT-871 (round 104): Artisan has no
+            # negative relative shape. The row used
+            # to export its negative guard with the
+            # relative delta as an absolute threshold
+            # (a Celsius delta even converted as an
+            # absolute temp), a different firing
+            # alarm in Artisan, and the note said
+            # nothing. It exports never-arming, the
+            # HUNT-821 unresolved shape, and
+            # alarms_to_profile_note names it.
+            out['alarmguard'].append(idx)
+            out['alarmnegguard'].append(-1)
+        elif core._alarm_guard_neg(d):
+            out['alarmguard'].append(-1)
+            out['alarmnegguard'].append(guard_idx)
+        else:
+            out['alarmguard'].append(guard_idx)
+            out['alarmnegguard'].append(-1)
+        guard = core._text(d.get('guard')) or 'None'
+        # HUNT-827: a resolved positive relative
+        # guard exports alarmtime 10, the Artisan
+        # relative shape. A negative relative or
+        # unresolved guard keeps the event guard
+        # time; the deviation is documented at
+        # the head.
+        _rel_export = bool(
+            guard_key and guard_idx >= 0
+            and core._alarm_guard_rel(d)
+            and not core._alarm_guard_neg(d))
+        out['alarmtime'].append(
+            10 if _rel_export else
+            _ALARM_GUARD_TIMES.get(guard, 9))
+        offset = core._alarm_offset(d) or 0
+        source = core._text(d.get('source')) or 'BT'
+        value = float(d.get('value') or 0.0)
+        _cond_out = {'<=': 0, '>=': 1,
+                     '==': 2, '!=': 3}.get(
+                         d.get('cond'), 1)
+        if source == 'Time':
+            out['alarmsource'].append(-3)
+            if _rel_export:
+                # HUNT-849: Artisan reads a
+                # relative Time row as offset
+                # only, so the offset carries the
+                # native first fire delay: the
+                # earlier of a positive offset and
+                # the delta condition's first hit
+                # (delta starts at 0 and grows).
+                # A native Time >= 120 at offset
+                # 0 exported offset 0 and fired
+                # at the guard in Artisan and on
+                # reimport; a <=, == or != delta
+                # was ignored there outright. The
+                # cond and value still ride the
+                # arrays for the Roastery
+                # reimport read, and
+                # alarms_to_profile_note names
+                # the lossy cond shapes.
+                _cnd = d.get('cond')
+                if _cnd == '<=':
+                    _delay = 0.0 if value >= 0 \
+                        else None
+                elif _cnd == '==':
+                    _delay = max(0.0, value - 0.5) \
+                        if value >= -0.5 else None
+                elif _cnd == '!=':
+                    _delay = 0.0 if abs(value) > 0.5 \
+                        else value + 0.5
+                else:
+                    _delay = max(0.0, value)
+                _cands = []
+                if offset > 0:
+                    _cands.append(float(offset))
+                if _delay is not None:
+                    _cands.append(_delay)
+                offset = int(math.ceil(min(_cands))) \
+                    if _cands else 0
+                out['alarmcond'].append(_cond_out)
+                out['alarmtemperature'].append(value)
+            elif d.get('cond') in ('<=', '==', '!='):
+                # HUNT-819: the <= threshold rides
+                # alarmcond 0 plus alarmtemperature,
+                # the shape import honors; a plain
+                # timer export flipped the meaning.
+                # HUNT-828: == and != ride the same
+                # shape as alarmcond 2 and 3.
+                out['alarmcond'].append(_cond_out)
+                out['alarmtemperature'].append(value)
+            else:
+                out['alarmcond'].append(1)
+                out['alarmtemperature'].append(0.0)
+                if guard in ('None', 'Charge') \
+                        and not _rel_export:
+                    # HUNT-819: the fire time is the
+                    # later of the offset gate and
+                    # the threshold; folding only a
+                    # zero offset exported a 60 s
+                    # gate with a 420 s threshold as
+                    # a 60 s timer.
+                    offset = max(
+                        offset,
+                        int(math.ceil(value)))
+        elif source == 'RoR':
+            out['alarmsource'].append(-1)
+            out['alarmcond'].append(_cond_out)
+            out['alarmtemperature'].append(
+                value * 5.0 / 9.0 if mode == 'C'
+                else value)
+        else:
+            out['alarmsource'].append(1)
+            out['alarmcond'].append(_cond_out)
+            # HUNT-827: a relative BT value is a
+            # difference; it scales to C without
+            # the 32 degree offset. HUNT-871: every
+            # relative row scales as a delta, not
+            # only the exported relative shape; a
+            # negative or unresolved relative delta
+            # converted as an absolute temp.
+            out['alarmtemperature'].append(
+                (value if core._alarm_guard_rel(d)
+                 else value - 32.0) * 5.0 / 9.0
+                if mode == 'C' else value)
+        out['alarmoffset'].append(int(offset))
+        out['alarmaction'].append(
+            0 if d.get('action') == 'Message' else -1)
+        out['alarmbeep'].append(0)
+        # HUNT-823: the one Artisan string carries
+        # the message, or the name when empty; a
+        # distinct name is lost on the trip,
+        # documented at the head.
+        out['alarmstrings'].append(
+            core._text(d.get('message'))
+            or core._text(d.get('name')))
+    return out
+
+
+def alarms_to_profile_note(defs):
+    """The lossy relative export shapes by name,
+    or ''. HUNT-849: Artisan ignores the cond and
+    temperature of a Time source row, so a
+    relative Time <=, == or != delta exports as
+    its first fire delay in the offset and the
+    cond itself does not survive in Artisan.
+    HUNT-871: a negative relative row has no
+    Artisan shape at all and exports never-arming
+    (a positive self guard), and an unresolved
+    relative row the same; the export toast names
+    every one instead of letting the trip pass
+    silently."""
+    names = []
+    dead = []
+    # HUNT-884 (round 105): a native Time >= alarm
+    # behind an event guard exports offset only;
+    # the elapsed threshold past the offset gate
+    # does not survive in Artisan or on reimport
+    # (it fires at guard plus offset instead of
+    # the later of that and the threshold). The
+    # export toast names it, the HUNT-849/871
+    # shape, instead of dropping it silently.
+    timed = []
+    keys = [core._alarm_key(d) for d in defs]
+    refs = [core._alarm_key_ref(k) for k in keys]
+    _index = core._alarm_match_index(defs, keys, refs)
+    for d in defs:
+        if not core._alarm_guard_rel(d):
+            if core._text(d.get('source')) == 'Time' \
+                    and d.get('cond') in (None, '>=') \
+                    and (core._text(d.get('guard'))
+                         or 'None') not in (
+                             'None', 'Charge') \
+                    and core._finite(d.get('value')) \
+                    and float(d.get('value')) > max(
+                        core._alarm_offset(d) or 0, 0):
+                timed.append(
+                    core._text(d.get('name'))
+                    or 'Alarm')
+            continue
+        guard_key = core._alarm_guard_alarm(d)[0]
+        resolved = bool(guard_key) and bool(
+            core._alarm_guard_match_indices(
+                guard_key, defs, keys, refs, _index))
+        if core._alarm_guard_neg(d) or not resolved:
+            dead.append(core._text(d.get('name'))
+                        or 'Alarm')
+        elif core._text(d.get('source')) == 'Time' \
+                and d.get('cond') in ('<=', '==', '!='):
+            names.append(core._text(d.get('name'))
+                         or 'Alarm')
+        elif core._text(d.get('source')) == 'Time' \
+                and d.get('cond') in (None, '>=') \
+                and core._finite(d.get('value')) \
+                and (core._alarm_offset(d) or 0) > 0 \
+                and float(d.get('value')) > (
+                    core._alarm_offset(d) or 0):
+            # HUNT-884: relative Time >= past its
+            # offset gate exports the offset only;
+            # the delta threshold drops the same way.
+            timed.append(core._text(d.get('name'))
+                         or 'Alarm')
+    parts = []
+    if names:
+        parts.append(
+            'Relative Time alarm%s %s exported '
+            'as offset only; Artisan ignores '
+            'their condition.'
+            % ('s' if len(names) > 1 else '',
+               ', '.join(names)))
+    if dead:
+        parts.append(
+            'Relative alarm%s %s exported '
+            'never-arming; Artisan has no shape '
+            'for them.'
+            % ('s' if len(dead) > 1 else '',
+               ', '.join(dead)))
+    if timed:
+        parts.append(
+            'Time alarm%s %s exported at guard '
+            'plus offset only; the elapsed '
+            'threshold does not survive in '
+            'Artisan.'
+            % ('s' if len(timed) > 1 else '',
+               ', '.join(timed)))
+    return ' '.join(parts)
+
+
 # ---------------------------------------------------------------- import
 
 def _classify(p):
@@ -539,7 +1399,8 @@ def _classify(p):
     for k in IDENTITY_KEYS:
         if k in p:
             identity[k] = p[k]
-    curves = {'mode': p.get('mode') or 'F',
+    curves = {'mode': p.get('mode')
+              if p.get('mode') in ('C', 'F') else 'F',
               'timex': _list_or(p.get('timex')),
               'temp1': _list_or(p.get('temp1')),
               'temp2': _list_or(p.get('temp2')),
@@ -595,7 +1456,17 @@ def _weight_g(p, idx):
     if len(w) <= idx:
         return 0.0
     unit = str(w[2]).lower() if len(w) > 2 else 'g'
-    return _num(w[idx]) * GRAMS.get(unit, 1.0)
+    grams = _num(w[idx]) * GRAMS.get(unit, 1.0)
+    # HUNT-854: a conversion that overflows
+    # (1e308 kg) or lands past the house amount
+    # cap is no weight, not inf stored as the
+    # charge weight. The editor and stock caps
+    # are the bound; over it reads unset.
+    if grams != grams or grams in (
+            float('inf'), float('-inf')) \
+            or grams < 0 or grams > 100000.0:
+        return 0.0
+    return grams
 
 
 def _density_from_list(d):
@@ -613,7 +1484,15 @@ def _density_from_list(d):
     # 200000 g/L instead of about 845 g/L.
     liters = vol * VOLUMES.get(vunit, 1.0) / 1000.0
     if amount > 0 and liters > 0:
-        return amount / liters
+        density = amount / liters
+        # HUNT-854: an overflowing or absurd
+        # density is unset, the carry range
+        # bound (0 to 2000 g/L).
+        if density != density or density in (
+                float('inf'), float('-inf')) \
+                or density > 2000.0:
+            return 0.0
+        return density
     return 0.0
 
 
@@ -741,7 +1620,10 @@ def _fan_heat_series(p, timex, t0, mode):
 def profile_to_batch(p, batch_number):
     """Map a parsed Artisan profile to (document, series points,
     insert params) in the standard Roastery batch shapes."""
-    mode = p.get('mode') or 'F'
+    # HUNT-812: an unknown mode reads as F, never
+    # as Celsius.
+    mode = p.get('mode') if p.get('mode') in ('C', 'F') \
+        else 'F'
     # HUNT-209 (polish round 29): the raw curve arrays
     # read through _list_or; a scalar timex raised in
     # the conversion comprehension below and rejected
@@ -845,7 +1727,15 @@ def profile_to_batch(p, batch_number):
         # which compare phases to each other, not to the
         # charge. An event cannot precede the charge; clamp
         # its elapsed time at 0.
-        t = max(0, int(round(float(timex[int(idx)]) - t0)))
+        _elapsed = float(timex[int(idx)]) - t0
+        # HUNT-854: an event past the house
+        # 7200 s cap reads unstamped, the
+        # HUNT-839 rule. A 309 digit cool end
+        # stored verbatim and flooded every
+        # mm:ss print of it.
+        if _elapsed > 7200.0:
+            return None, None
+        t = max(0, int(round(_elapsed)))
         bt = _to_f(temp2[int(idx)] if int(idx) < len(temp2)
                    else None, mode)
         et = _to_f(temp1[int(idx)] if int(idx) < len(temp1)
@@ -884,6 +1774,11 @@ def profile_to_batch(p, batch_number):
                                   p['specialevents'])]
     fan_events, heat_events, level_at, trace = _fan_heat_series(
         p, timex, t0, mode)
+    # HUNT-854: trace stamps take the house cap
+    # too; a slider event at a 309 digit second
+    # stored verbatim.
+    trace = [e for e in trace
+             if 0 <= e['t'] <= 7200]
 
     by_t = {}
     for i in range(len(timex)):
@@ -891,7 +1786,12 @@ def profile_to_batch(p, batch_number):
         bt = _to_f(raw, mode)
         if bt is None:
             continue
-        t = int(round(float(timex[i]) - t0))
+        _elapsed = float(timex[i]) - t0
+        # HUNT-854: samples past the house cap
+        # are not roast samples.
+        if _elapsed < -0.5 or _elapsed > 7200.0:
+            continue
+        t = int(round(_elapsed))
         if t < 0:
             continue
         by_t[t] = {'t': t, 'bt': bt, 'ror': None,
@@ -978,7 +1878,9 @@ def profile_to_batch(p, batch_number):
     meta['RoastTitle'] = _text(p.get('title'))
     meta['RoasterType'] = _text(p.get('roastertype'))
     meta['RoasterSizeKg'] = _num(p.get('roastersize'))
-    meta['RoasterHeating'] = int(_num(p.get('roasterheating')))
+    _heating = _num(p.get('roasterheating'))
+    meta['RoasterHeating'] = int(_heating) \
+        if abs(_heating) <= 2147483647 else 0
     meta['Organization'] = _text(p.get('organization'))
     vol = _list_or(p.get('volume'))
     vol_unit = str(vol[2]).lower() if len(vol) > 2 else 'ml'
@@ -1010,9 +1912,17 @@ def profile_to_batch(p, batch_number):
     meta['AmbientHumidityPct'] = _num(p.get('ambient_humidity'))
     meta['AmbientPressureHPa'] = _num(p.get('ambient_pressure'))
     meta['RoastedMoisturePct'] = _num(p.get('moisture_roasted'))
-    meta['GreensTempF'] = _to_f(p.get('greens_temp'), mode,
-                                band=False) \
-        or 0.0
+    # HUNT-772 (round 97): greens keeps the
+    # negative allowance (band=False, cold
+    # storage) but a reading over the 700 F
+    # physical band is junk, not a greens temp;
+    # it imported verbatim and poisoned the
+    # saved phase table. Over band reads absent.
+    _greens_f = _to_f(p.get('greens_temp'), mode,
+                      band=False)
+    if _greens_f is not None and _greens_f > 700.0:
+        _greens_f = None
+    meta['GreensTempF'] = _greens_f or 0.0
     # HUNT-138 (polish round 19): the provenance fields
     # have no slot in Artisan's profile format; the export
     # carries them in one Roastery key (batch_to_profile)
@@ -1036,7 +1946,11 @@ def profile_to_batch(p, batch_number):
         if _mv:
             meta[_m] = _mv
     if _rm.get('HarvestYear'):
-        meta['HarvestYear'] = int(_num(_rm['HarvestYear']))
+        _year = _num(_rm['HarvestYear'])
+        # HUNT-854: a year outside the carry
+        # range is unset, not a 309 digit int.
+        meta['HarvestYear'] = int(_year) \
+            if 1900 <= _year <= 2100 else 0
     # HUNT-176 (polish round 23): custom event stamps
     # ride in roastery_meta too (batch_to_profile writes
     # them); Artisan has no custom event concept, so a
@@ -1131,6 +2045,46 @@ def profile_to_batch(p, batch_number):
         if isinstance(_nv, (int, float)) \
                 and not isinstance(_nv, bool) and _nv < 0:
             meta[_nf] = 0 if _nf in core.FORM_INTS else 0.0
+    # HUNT-854: the editor clamps join the import
+    # whole. Percent members cap at 100 (a 250
+    # or 1e308 moisture stored verbatim and the
+    # loss math fabricated from it), a non-finite
+    # conversion reads unset, and a finite value
+    # past its physical cap reads unset instead
+    # of inf or a 309 digit print: weights and
+    # volumes at the house amount cap, density
+    # at the carry bound, bean size at the carry
+    # bound, color and pressure at generous
+    # physical bounds, ambient and greens inside
+    # their temperature bands.
+    for _mf in core.FORM_FLOATS + core.FORM_INTS:
+        meta[_mf] = core.clamp_form_value(
+            _mf, meta.get(_mf))
+    for _mf, _cap in (
+            ('ChargeWeightG', 100000.0),
+            ('WeightOutG', 100000.0),
+            ('DefectsWeightG', 100000.0),
+            ('VolumeInMl', 1000000.0),
+            ('VolumeOutMl', 1000000.0),
+            ('DensityGL', 2000.0),
+            ('RoastedDensityGL', 2000.0),
+            ('BeanSizeMinMm', 30.0),
+            ('BeanSizeMaxMm', 30.0),
+            ('WholeColor', 1000.0),
+            ('GroundColor', 1000.0),
+            ('AmbientPressureHPa', 2000.0),
+            ('RoasterSizeKg', 1000.0)):
+        if _num(meta.get(_mf)) > _cap:
+            meta[_mf] = 0.0
+    if not -100.0 <= _num(meta.get('AmbientTempF')) \
+            <= 200.0:
+        meta['AmbientTempF'] = 0.0
+    if _num(meta.get('GreensTempF')) < -100.0:
+        meta['GreensTempF'] = 0.0
+    charge_w = meta['ChargeWeightG']
+    out_w = meta['WeightOutG']
+    loss = (batches._weight_loss(charge_w, out_w)
+            if out_w > 0 and charge_w > 0 else 0.0)
 
     end_ms = None
     if charge_ms is not None:
@@ -1173,29 +2127,19 @@ def profile_to_batch(p, batch_number):
     # and Roast Again reads (target.points). Finite
     # pairs only, the HUNT-218 rule.
     _tpl = _rm.get('targetPoints')
-    _pl = []
-    _pl_ok = isinstance(_tpl, list) and bool(_tpl)
-    for _p in (_tpl if isinstance(_tpl, list) else []):
-        # HUNT-581 (polish round 81): any finite pair
-        # used to restore, and the HUNT-571 sync then
-        # amplified junk into the scalars (a 9999 F
-        # drop, a -300 drop sec, a bool temp stored as
-        # 1.0). A point must be two plain numbers;
-        # one junk point costs the whole plan.
-        if not isinstance(_p, (list, tuple)) \
-                or len(_p) < 2 \
-                or isinstance(_p[0], bool) \
-                or isinstance(_p[1], bool) \
-                or isinstance(_p[0], basestring) \
-                or isinstance(_p[1], basestring):
-            _pl_ok = False
-            continue
-        _pt = _finite_float(_p[0])
-        _pv = _finite_float(_p[1])
-        if _pt is None or _pv is None:
-            _pl_ok = False
-            continue
-        _pl.append([_pt, _pv])
+    # HUNT-581 (polish round 81): any finite pair
+    # used to restore, and the HUNT-571 sync then
+    # amplified junk into the scalars (a 9999 F
+    # drop, a -300 drop sec, a bool temp stored as
+    # 1.0). A point must be two plain numbers;
+    # one junk point costs the whole plan.
+    # HUNT-662 (round 87): the shared strict
+    # parser; an extra element point restores no
+    # longer, matching backup restore.
+    _strict = core.strict_plan_points(_tpl)
+    _pl = [[t, v] for t, v in _strict] \
+        if _strict else []
+    _pl_ok = bool(_pl)
     if _pl_ok and core.validate_target_plan(
             [(q[0], q[1]) for q in _pl]) is not None:
         _pl_ok = False
@@ -1262,8 +2206,9 @@ def profile_to_batch(p, batch_number):
     # int enum, main.py 16808-16826: 0 CHARGE, 1 TP,
     # 2 DE, 3 FCs). The turning point is read off the
     # imported curve the Artisan way (findTPint: the
-    # minimum up to FC Start, the latest tied sample),
-    # the read HUNT-366 makes the live save store too.
+    # minimum up to FC Start capped at Drop, the
+    # latest tied sample), the read HUNT-366 makes
+    # the live save store too.
     # Placement is deliberate: AFTER the phaseAnalysis
     # call above, so the analysis stored at import
     # keeps the bases it has always used (the HUNT-99
@@ -1289,29 +2234,63 @@ def profile_to_batch(p, batch_number):
     _target_c = _num(_comp.get('AUCtarget'), None)
     if _target_c is None:
         _target_c = _num(p.get('AUCtarget'), None)
-    _tp_t = None
-    _tp_v = None
-    _tp_cap = fc_ev['t'] if fc_ev else None
-    for _pt in points:
-        if _tp_cap is not None and _pt['t'] > _tp_cap:
-            break
-        if _tp_v is None or _pt['bt'] <= _tp_v:
-            _tp_t, _tp_v = _pt['t'], _pt['bt']
+    # HUNT-788 (round 99): the import scan capped
+    # only at FC Start, so an .alog with no FC
+    # Start (or FC stamped after Drop) and
+    # recording through cooling stored the last
+    # cooling sample as the turning point, which
+    # then zeroed the stored AUC and poisoned
+    # every TP reader. findTPint caps at both FC
+    # Start and Drop; the shared scan
+    # (batches._scan_tp, the HUNT-789 helper)
+    # takes the earlier cap, like the other
+    # three Roastery TP scans.
+    _tp_caps = [ev['t'] for ev in (fc_ev, drop_ev)
+                if ev]
+    _tp = batches._scan_tp(
+        [(pt['t'], pt['bt']) for pt in points],
+        cap=min(_tp_caps) if _tp_caps else None)
     doc['turningPoint'] = (
-        {'t': _tp_t, 'tempF': _tp_v} if _tp_t is not None
-        else None)
+        {'t': _tp[0], 'tempF': _tp[1]}
+        if _tp is not None else None)
+    _target_f = (_target_c * 9.0 / 5.0
+                 if _target_c is not None else 1152.0)
+    # HUNT-854: an overflowing AUC target or a
+    # base past the bean band stores no inf or
+    # absurd base; the target falls back to the
+    # app default and the base reads absent,
+    # the shared base resolution then applies.
+    if _target_f != _target_f or _target_f in (
+            float('inf'), float('-inf')) \
+            or not 0 <= _target_f <= 100000.0:
+        _target_f = 1152.0
+    _base_f = _to_f(_base_raw, mode, band=False)
+    if _base_f is not None and not (
+            0.0 < _base_f <= 700.0):
+        _base_f = None
     doc['aucDetail'] = {
         'valueFMin': None, 'sinceFcFMin': None,
-        'baseF': _to_f(_base_raw, mode, band=False),
+        'baseF': _base_f,
         'begin': _begin, 'fromEvent': _from_ev,
         # Artisan's AUCtarget is in C-min; the document
         # stores F-min (1152.0 = 640 C-min, the app
         # default), the conversion build_document's tag
         # value already carries.
-        'targetFMin': (_target_c * 9.0 / 5.0
-                       if _target_c is not None else 1152.0)}
+        'targetFMin': _target_f}
     doc['auc'] = batches._doc_auc(
         [(pt['t'], pt['bt']) for pt in points], doc, total)
+    # HUNT-800: the profile alarm table converts
+    # into the per-batch store, skipped rows named
+    # in the note. Importing never loads alarms into
+    # the standing table; BatchDetail Load Alarms
+    # and the ghost door are the explicit loads.
+    _defs, _note, _label = profile_alarms(p)
+    if _defs is not None:
+        doc['alarms'] = _defs
+    if _note:
+        doc['alarmStoreNote'] = _note
+    if _label:
+        doc['alarmSetLabel'] = _label
     params = {
         'batch_number': int(batch_number),
         'roast_start': java.util.Date(long(charge_ms))
@@ -1487,6 +2466,13 @@ def import_profile(p, filename):
         msg += ' (Artisan batch %s)' % _text(src_nr)
     msg += ': %d samples, %s.' % (
         len(points), doc['beanName'] or 'unnamed bean')
+    # HUNT-800: the import note names the stored
+    # alarm table and any skipped profile rows.
+    if isinstance(doc.get('alarms'), list):
+        msg += ' Stored %s with the batch.' % \
+            core._alarm_count_text(len(doc['alarms']))
+    if doc.get('alarmStoreNote'):
+        msg += ' ' + doc['alarmStoreNote']
     return number, msg
 
 
@@ -1509,8 +2495,12 @@ def import_upload(self, event):
             # was page scoped, so not even another page of
             # this session, let alone another session, saw
             # the imported batch without navigating.
-            batches._send_all_sessions(
-                batches.REFRESH_MESSAGE)
+            # HUNT-676 (round 88): through the
+            # broadcast helper, so HistoryEpoch
+            # bumps like every other batch write;
+            # the raw send left open MetaCard
+            # guidance and stock stale.
+            batches._broadcast_refresh()
             toast = ('Imported %s as batch %d'
                      % (f.name or 'file', number), 'success')
         else:
@@ -1561,8 +2551,10 @@ def stage_background_upload(self, event):
         # ghost, derived from the imported per sample levels
         # by the same roastery.core builder the saved batch
         # route uses.
-        levels = [(pt['t'], pt.get('fan'), pt.get('heat'))
-                  for pt in points]
+        # HUNT-745: ghost BT per sample, so the
+        # playback events stage their bt.
+        levels = [(pt['t'], pt.get('fan'), pt.get('heat'),
+                   pt.get('bt')) for pt in points]
         # Phase boundaries for Tier 3 item 16 stage with the
         # ghost, from the imported document events.
         _ev = _dict_or(doc.get('events'))
@@ -1581,11 +2573,27 @@ def stage_background_upload(self, event):
         # set_background no-drop value).
         _drop_t = _finite_float(
             _dict_or(_ev.get('drop')).get('t'))
-        drop_sec = _drop_t if _drop_t is not None else -1.0
-        events = core.build_background_events(levels, drop_sec)
+        # HUNT-840: the house 7200 s cap at the
+        # staging door, the build_background_events
+        # rule; a phantom drop past it staged into
+        # BackgroundDropSec while the events capped.
+        drop_sec = _drop_t if _drop_t is not None \
+            and 0 <= _drop_t <= 7200 else -1.0
+        # HUNT-759 (round 96): the document drop
+        # temp is the Drop bt when the imported
+        # series ends before the drop second.
+        # HUNT-763: a playback cap refusal raises
+        # here and the handler below names it in
+        # the note and toast, staging nothing.
+        events = core.build_background_events(
+            levels, drop_sec,
+            _dict_or(_ev.get('drop')).get('tempF'))
+        # HUNT-682: event temps beside the seconds.
         core.stage_bg_phases(_dict_or(_ev.get('dryEnd')).get('t'),
                              _dict_or(_ev.get('fcStart')).get('t'),
-                             _dict_or(_ev.get('drop')).get('t'))
+                             _dict_or(_ev.get('drop')).get('t'),
+                             _dict_or(_ev.get('dryEnd')).get('tempF'),
+                             _dict_or(_ev.get('fcStart')).get('tempF'))
         system.tag.writeBlocking(
             [core.BACKGROUND_JSON, batches.BACKGROUND_LABEL,
              core.BACKGROUND_DROP_TAG, core.BACKGROUND_EVENTS_TAG],
@@ -1593,6 +2601,10 @@ def stage_background_upload(self, event):
              'File: ' + (f.name or 'profile.alog'),
              drop_sec,
              system.util.jsonEncode(events)])
+        # HUNT-800: the file's stored alarms stage
+        # with its ghost, the batch route rule.
+        core.stage_bg_alarms(doc, 'the background file')
+        core.dash_bg_deviation()
         core.build_overlays()
         note = 'Background staged from %s: %d samples. ' \
             'Nothing was saved to the log.' % (
@@ -1926,6 +2938,13 @@ def _computed_for(profile, timex, temp1, temp2, ti, mode, doc):
         c['coolphasetime'] = times['COOL'] - times['DROP']
     if 'DROP' in times:
         c['totaltime'] = times['DROP']
+    # HUNT-612 (round 83): the export keeps
+    # rescanning the curve for the turning point and
+    # ignores a BatchEdit TP correction stored on
+    # the document. Artisan parity: Artisan computes
+    # TP from the curve on load, so the .alog
+    # computed block must describe the curve Artisan
+    # will read, not the correction.
     # HUNT-81: the turning point scan used to need a Dry End
     # stamp (it scanned charge to the dry index), so a batch
     # with a real dip but no Dry End event exported no TP at
@@ -2091,8 +3110,17 @@ def _computed_for(profile, timex, temp1, temp2, ti, mode, doc):
         dry_temp = float(temp2[dry_idx]) \
             if _proper(temp2[dry_idx]) else None
         greens = 0.0
-        _gf = _num(_dict_or(doc.get('metadata')).get('GreensTempF'))
-        if _gf:
+        # HUNT-772: the computed block takes the
+        # live temp gate (bool absent, 0 to 700 F)
+        # like the saved phase table; a stored
+        # 5000 greens exported an absurd dry RoR
+        # while every other surface read the TP
+        # fallback.
+        _gf_raw = _dict_or(doc.get('metadata')).get(
+            'GreensTempF')
+        _gf = _num(_gf_raw)
+        if _gf and not isinstance(_gf_raw, bool) \
+                and 0 < _gf <= 700.0:
             greens = _from_f(_gf, mode)
         rc1 = rc2 = rc3 = 0.0
         dt1 = dt2 = dt3 = -1.0
@@ -2471,7 +3499,13 @@ def batch_to_profile(batch):
                 # level skips that entry's fan or heat
                 # event, the HUNT-215 rule for times.
                 lvl = _finite_float(entry.get(name))
-                if lvl is None:
+                # HUNT-841: levels are 1 to 9
+                # house-wide; an out of band stored
+                # level exported -12.5 percent or
+                # 1237.5 percent strings. It skips
+                # like an unreadable level instead
+                # of inventing a percent.
+                if lvl is None or not 1 <= lvl <= 9:
                     continue
                 if prev is not None and prev is not entry \
                         and _finite_float(prev.get(name)) == lvl:
@@ -2658,7 +3692,14 @@ def batch_to_profile(batch):
     if _num(meta.get('RoastedMoisturePct')) > 0:
         profile['moisture_roasted'] = _num(
             meta.get('RoastedMoisturePct'))
-    if _num(meta.get('GreensTempF')) != 0:
+    # HUNT-772: an over-band stored greens temp
+    # does not export either; it would re-import
+    # as the same poison. Negative still round
+    # trips (HUNT-157).
+    if _num(meta.get('GreensTempF')) != 0 \
+            and not isinstance(meta.get('GreensTempF'),
+                               bool) \
+            and _num(meta.get('GreensTempF')) <= 700.0:
         profile['greens_temp'] = _from_f(
             meta.get('GreensTempF'), mode)
     _notes = _text(meta.get('Notes'))
@@ -2804,9 +3845,41 @@ def batch_to_profile(batch):
     profile['roastbatchnr'] = int(batch['batchNumber'])
     profile['roastbatchprefix'] = _text(
         identity.get('roastbatchprefix'))
-    _pos = _finite_float(identity.get('roastbatchpos'))
+    _pos_raw = identity.get('roastbatchpos')
+    _pos = None if isinstance(_pos_raw, bool) \
+        else _finite_float(_pos_raw)
+    # HUNT-798 (round 99): only a sane stored
+    # position wins over the derivation. True
+    # exported 1, 0 exported 0, -3 exported -3
+    # and 2.9 exported 2, while the detail
+    # subtitle showed the derived session
+    # position; junk stored values derive like
+    # an absent one. A whole position of at
+    # least 1 still round-trips as stored.
+    if _pos is not None and not (
+            1 <= _pos <= 10000
+            and _pos == int(_pos)):
+        _pos = None
+    # HUNT-778: a native batch has no stored
+    # position and exported as 1st of the day
+    # always; derive the session position from
+    # the log (guarded SelectAll scan), falling
+    # back to the stored identity, then 1.
+    _derived = None
+    if _pos is None:
+        try:
+            _ds = system.db.runNamedQuery(
+                batches.NQ_SELECT_ALL, {})
+            _derived = batches.roast_of_day_pos(
+                batch['batchNumber'],
+                [(_ds.getValueAt(r, 'batch_number'),
+                  _ds.getValueAt(r, 'roast_start'))
+                 for r in range(_ds.rowCount)])
+        except:
+            _derived = None
     profile['roastbatchpos'] = int(_pos) \
-        if _pos is not None else 1
+        if _pos is not None else (
+            _derived if _derived else 1)
     uuid = _text(identity.get('roastUUID'))
     if not uuid:
         uuid = str(java.util.UUID.randomUUID()).replace('-', '')
@@ -2826,6 +3899,33 @@ def batch_to_profile(batch):
         tz = java.util.TimeZone.getDefault()
         profile['roasttzoffset'] = int(tz.getOffset(long(start_ms))
                                        // 1000)
+    # HUNT-800: the batch's stored alarm table
+    # exports as the Artisan alarm arrays. An
+    # imported batch whose stored table still equals
+    # the conversion of its carried raw arrays keeps
+    # the carry verbatim, skipped rows included, so
+    # the round trip stays lossless; a native batch
+    # or a changed table writes the converted
+    # arrays. No stored table leaves any carried
+    # arrays standing, the legacy import shape.
+    _defs = doc.get('alarms')
+    if isinstance(_defs, list) and not \
+            core._alarm_table_backup_refusal(_defs):
+        _carried = dict((k, settings.get(k)) for k in (
+            'alarmflag', 'alarmguard', 'alarmnegguard',
+            'alarmtime', 'alarmoffset', 'alarmcond',
+            'alarmsource', 'alarmtemperature',
+            'alarmaction', 'alarmbeep', 'alarmstrings',
+            'alarmsetlabel'))
+        _conv, _cnote, _clabel = profile_alarms(
+            dict(_carried, mode=mode))
+        if _conv is None or system.util.jsonEncode(
+                _conv) != system.util.jsonEncode(_defs):
+            for _k, _v in alarms_to_profile(
+                    _defs, mode).items():
+                profile[_k] = _v
+            profile['alarmsetlabel'] = _text(
+                doc.get('alarmSetLabel'))[:200]
     profile['computed'] = _computed_for(profile, timex, temp1,
                                         temp2, ti, mode, doc)
 
@@ -2869,5 +3969,20 @@ def export_download(self):
         return
     filename, text = build_alog_text(int(number))
     system.perspective.download(filename, text)
-    core.show_toast(self, 'Batch %d .alog downloaded' % int(number),
-                    'success')
+    # HUNT-849: the lossy relative Time shapes
+    # name themselves on the export toast.
+    _note = ''
+    try:
+        _batch = batches.get_batch(int(number))
+        _defs = (_batch or {}).get('document', {}) \
+            .get('alarms')
+        if isinstance(_defs, list):
+            _note = alarms_to_profile_note(_defs)
+    except:
+        _note = ''
+    core.show_toast(
+        self,
+        'Batch %d .alog downloaded%s'
+        % (int(number),
+           ('. ' + _note) if _note else ''),
+        'success')

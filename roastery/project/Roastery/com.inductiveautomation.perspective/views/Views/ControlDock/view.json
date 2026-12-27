@@ -115,7 +115,7 @@
                   "justify": "center",
                   "alignItems": "center",
                   "style": {
-                    "classes": "roast-gap-8"
+                    "classes": "roast-gap-4"
                   }
                 },
                 "children": [
@@ -144,7 +144,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "58px"
+                      "basis": "54px"
                     }
                   },
                   {
@@ -209,7 +209,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "58px"
+                      "basis": "54px"
                     }
                   }
                 ]
@@ -256,7 +256,7 @@
                   "justify": "center",
                   "alignItems": "center",
                   "style": {
-                    "classes": "roast-gap-8"
+                    "classes": "roast-gap-4"
                   }
                 },
                 "children": [
@@ -285,7 +285,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "58px"
+                      "basis": "54px"
                     }
                   },
                   {
@@ -350,7 +350,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "58px"
+                      "basis": "54px"
                     }
                   }
                 ]

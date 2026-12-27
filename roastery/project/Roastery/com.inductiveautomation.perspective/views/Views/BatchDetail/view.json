@@ -36,11 +36,30 @@
     "blendNote": "",
     "blendsCount": 0,
     "segMode": "x2",
+    "segStart": "dry",
+    "segFitStart": "dry",
+    "segMerge": "std",
+    "segRorDeg": 2,
+    "segSplinePts": 0,
     "segSummary": "",
     "segDs": null,
     "closestText": "",
     "closestNumber": 0,
-    "selBatchNumber": 0
+    "selBatchNumber": 0,
+    "analyzerMarkA": -1,
+    "analyzerMarkB": -1,
+    "analyzerMarkText": "",
+    "analyzerMarkBatch": 0,
+    "plotEq1": "",
+    "plotEq2": "",
+    "plotEq3": "",
+    "plotEq4": "",
+    "plotEq5": "",
+    "plotEq6": "",
+    "plotEq7": "",
+    "plotEq8": "",
+    "plotEq9": "",
+    "plotNote": ""
   },
   "params": {},
   "propConfig": {},
@@ -278,6 +297,39 @@
               {
                 "type": "ia.input.button",
                 "meta": {
+                  "name": "LoadAlarmsButton"
+                },
+                "props": {
+                  "text": "Load Alarms",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-green"
+                  }
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "({view.custom.batchNumber} > 0)"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.core, roastery.batches\n\troastery.batches.load_batch_alarms(self)\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
                   "name": "RoastAgainButton"
                 },
                 "props": {
@@ -303,6 +355,39 @@
                       "type": "script",
                       "config": {
                         "script": "\timport roastery.core, roastery.batches\n\troastery.batches.roast_again(self)\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "PlanFromCurveButton"
+                },
+                "props": {
+                  "text": "Plan from Curve",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-blue"
+                  }
+                },
+                "propConfig": {
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "({view.custom.batchNumber} > 0)"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.core, roastery.batches\n\troastery.batches.plan_from_curve(self)\n"
                       }
                     }
                   }
@@ -551,7 +636,17 @@
                     "colorPalette": [
                       "#3b82f6",
                       "#14b8a6",
-                      "#f59e0b"
+                      "#f59e0b",
+                      "#db2777",
+                      "#f472b6",
+                      "#a78bfa",
+                      "#34d399",
+                      "#fbbf24",
+                      "#38bdf8",
+                      "#fb7185",
+                      "#a3e635",
+                      "#e879f9",
+                      "#facc15"
                     ]
                   },
                   "axisPointer": {
@@ -770,6 +865,721 @@
                       },
                       "smooth": true,
                       "value": "fit",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "start",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 1
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "Phase RoR",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#db2777"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "phaseRor",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": true,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 1
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "Fit RoR",
+                      "line": {
+                        "type": "dashed",
+                        "width": 2,
+                        "color": "#14b8a6"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": true,
+                      "value": "fitRor",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P1",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#f472b6"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot1",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P2",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#a78bfa"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot2",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P3",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#34d399"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot3",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P4",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#fbbf24"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot4",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P5",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#38bdf8"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot5",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P6",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#fb7185"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot6",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P7",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#a3e635"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot7",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P8",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#e879f9"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot8",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P9",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#facc15"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot9",
                       "visible": true
                     }
                   ],
@@ -1001,13 +1811,10 @@
                   },
                   "props.series[0].referenceLines.items": {
                     "binding": {
-                      "type": "tag",
+                      "type": "expr",
                       "config": {
-                        "tagPath": "[default]Roastery/DetailMarksDS",
-                        "mode": "direct",
-                        "bidirectional": false
+                        "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})"
                       },
-                      "bidirectional": false,
                       "transforms": [
                         {
                           "type": "script",
@@ -1169,6 +1976,159 @@
                         }
                       ]
                     }
+                  },
+                  "props.series[5].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 1, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[6].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 2, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[7].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 3, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[8].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 4, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[9].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 5, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[10].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 6, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[11].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 7, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[12].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 8, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[13].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 9, 'detail')\n"
+                        }
+                      ]
+                    }
                   }
                 },
                 "position": {
@@ -1201,7 +2161,17 @@
                     "colorPalette": [
                       "#3b82f6",
                       "#14b8a6",
-                      "#f59e0b"
+                      "#f59e0b",
+                      "#db2777",
+                      "#f472b6",
+                      "#a78bfa",
+                      "#34d399",
+                      "#fbbf24",
+                      "#38bdf8",
+                      "#fb7185",
+                      "#a3e635",
+                      "#e879f9",
+                      "#facc15"
                     ]
                   },
                   "axisPointer": {
@@ -1420,6 +2390,721 @@
                       },
                       "smooth": true,
                       "value": "fit",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "start",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 1
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "Phase RoR",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#db2777"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "phaseRor",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": true,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 1
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "Fit RoR",
+                      "line": {
+                        "type": "dashed",
+                        "width": 2,
+                        "color": "#14b8a6"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": true,
+                      "value": "fitRor",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P1",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#f472b6"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot1",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P2",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#a78bfa"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot2",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P3",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#34d399"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot3",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P4",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#fbbf24"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot4",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P5",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#38bdf8"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot5",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P6",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#fb7185"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot6",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P7",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#a3e635"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot7",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P8",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#e879f9"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot8",
+                      "visible": true
+                    },
+                    {
+                      "advanced": {
+                        "connectNulls": false,
+                        "step": "",
+                        "tooltip": {
+                          "enabled": true,
+                          "formatter": {
+                            "template": "",
+                            "type": "value",
+                            "value": ""
+                          }
+                        },
+                        "yAxis": 0
+                      },
+                      "dataLabels": {
+                        "color": "",
+                        "elementStyle": {},
+                        "fontSize": "",
+                        "format": "{value}",
+                        "position": "top",
+                        "visible": false
+                      },
+                      "label": "P9",
+                      "line": {
+                        "type": "solid",
+                        "width": 2,
+                        "color": "#facc15"
+                      },
+                      "points": {
+                        "fillColor": "",
+                        "outlineColor": "transparent",
+                        "outlineWidth": 0,
+                        "shape": "circle",
+                        "size": 4,
+                        "visible": false
+                      },
+                      "referenceLines": {
+                        "animation": {
+                          "enabled": true,
+                          "entry": {
+                            "delay": 0,
+                            "duration": 1000,
+                            "easing": "cubicOut"
+                          },
+                          "transition": {
+                            "delay": 0,
+                            "duration": 300,
+                            "easing": "cubicOut"
+                          }
+                        },
+                        "endpoints": {
+                          "points": [
+                            {
+                              "shape": "circle",
+                              "size": 4
+                            }
+                          ],
+                          "visible": true
+                        },
+                        "items": []
+                      },
+                      "smooth": false,
+                      "value": "plot9",
                       "visible": true
                     }
                   ],
@@ -1651,13 +3336,10 @@
                   },
                   "props.series[0].referenceLines.items": {
                     "binding": {
-                      "type": "tag",
+                      "type": "expr",
                       "config": {
-                        "tagPath": "[default]Roastery/DetailMarksDS",
-                        "mode": "direct",
-                        "bidirectional": false
+                        "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})"
                       },
-                      "bidirectional": false,
                       "transforms": [
                         {
                           "type": "script",
@@ -1816,6 +3498,159 @@
                         {
                           "type": "script",
                           "code": "\treturn roastery.core.chart_pointer_bg(self, value)\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[5].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 1, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[6].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 2, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[7].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 3, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[8].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 4, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[9].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 5, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[10].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 6, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[11].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 7, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[12].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 8, 'detail')\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[13].visible": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlotterDetailStateJson",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.plotter_series_visible(value, 9, 'detail')\n"
                         }
                       ]
                     }
@@ -2308,19 +4143,174 @@
                       "shrink": 0,
                       "basis": "44px"
                     }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "DetailAnalyzerMarkRow"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "alignItems": "center",
+                      "style": {
+                        "classes": "roast-gap-8"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.input.button",
+                        "meta": {
+                          "name": "DetailAnalyzerMarkA"
+                        },
+                        "props": {
+                          "text": "Set A",
+                          "style": {
+                            "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                          }
+                        },
+                        "events": {
+                          "dom": {
+                            "onClick": {
+                              "scope": "G",
+                              "type": "script",
+                              "config": {
+                                "script": "\timport roastery.batches\n\troastery.batches.detail_analyzer_mark(self, 'A')\n"
+                              }
+                            }
+                          }
+                        },
+                        "children": [],
+                        "position": {
+                          "grow": 1,
+                          "shrink": 1,
+                          "basis": "0px"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({view.custom.analyzerMarkA} >= 0, 'A ' + numberFormat(floor({view.custom.analyzerMarkA} / 60), '00') + ':' + numberFormat({view.custom.analyzerMarkA} % 60, '00'), 'Set A')"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.button",
+                        "meta": {
+                          "name": "DetailAnalyzerMarkB"
+                        },
+                        "props": {
+                          "text": "Set B",
+                          "style": {
+                            "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                          }
+                        },
+                        "events": {
+                          "dom": {
+                            "onClick": {
+                              "scope": "G",
+                              "type": "script",
+                              "config": {
+                                "script": "\timport roastery.batches\n\troastery.batches.detail_analyzer_mark(self, 'B')\n"
+                              }
+                            }
+                          }
+                        },
+                        "children": [],
+                        "position": {
+                          "grow": 1,
+                          "shrink": 1,
+                          "basis": "0px"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({view.custom.analyzerMarkB} >= 0, 'B ' + numberFormat(floor({view.custom.analyzerMarkB} / 60), '00') + ':' + numberFormat({view.custom.analyzerMarkB} % 60, '00'), 'Set B')"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.button",
+                        "meta": {
+                          "name": "DetailAnalyzerMarkClear"
+                        },
+                        "props": {
+                          "text": "Clear",
+                          "style": {
+                            "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                          }
+                        },
+                        "events": {
+                          "dom": {
+                            "onClick": {
+                              "scope": "G",
+                              "type": "script",
+                              "config": {
+                                "script": "\timport roastery.batches\n\troastery.batches.detail_analyzer_mark(self, 'clear')\n"
+                              }
+                            }
+                          }
+                        },
+                        "children": [],
+                        "position": {
+                          "grow": 1,
+                          "shrink": 1,
+                          "basis": "0px"
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "36px"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DetailAnalyzerMarkText"
+                    },
+                    "props": {
+                      "text": "",
+                      "style": {
+                        "classes": "roast-stats-line"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.analyzerMarkText"
+                          }
+                        }
+                      }
+                    },
+                    "children": [],
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "20px"
+                    }
                   }
                 ],
                 "position": {
                   "grow": 0,
                   "shrink": 0,
-                  "basis": "112px"
+                  "basis": "184px"
                 }
               }
             ],
             "position": {
               "grow": 0,
               "shrink": 0,
-              "basis": "538px"
+              "basis": "630px"
             }
           },
           {
@@ -3885,7 +5875,7 @@
             "position": {
               "grow": 0,
               "shrink": 0,
-              "basis": "820px"
+              "basis": "auto"
             }
           },
           {
@@ -3902,7 +5892,7 @@
             "position": {
               "grow": 0,
               "shrink": 0,
-              "basis": "340px"
+              "basis": "auto"
             },
             "children": [
               {
@@ -3936,7 +5926,7 @@
                 "position": {
                   "grow": 0,
                   "shrink": 0,
-                  "basis": "36px"
+                  "basis": "44px"
                 },
                 "children": [
                   {
@@ -3948,6 +5938,22 @@
                       "text": "ln",
                       "style": {
                         "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segMode"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('ln', value)\n"
+                            }
+                          ]
+                        }
                       }
                     },
                     "events": {
@@ -3970,12 +5976,72 @@
                   {
                     "type": "ia.input.button",
                     "meta": {
+                      "name": "SegX1Button"
+                    },
+                    "props": {
+                      "text": "x1",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segMode"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('x1', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, 'x1')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
                       "name": "SegX2Button"
                     },
                     "props": {
                       "text": "x2",
                       "style": {
                         "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segMode"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('x2', value)\n"
+                            }
+                          ]
+                        }
                       }
                     },
                     "events": {
@@ -4006,6 +6072,22 @@
                         "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                       }
                     },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segMode"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('x3', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
                     "events": {
                       "dom": {
                         "onClick": {
@@ -4013,6 +6095,113 @@
                           "type": "script",
                           "config": {
                             "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, 'x3')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegX4Button"
+                    },
+                    "props": {
+                      "text": "x4",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segMode"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('x4', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, 'x4')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "SegmentButtons2"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegSplineButton"
+                    },
+                    "props": {
+                      "text": "Spline",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segMode"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('spline', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, 'spline')\n"
                           }
                         }
                       }
@@ -4034,6 +6223,22 @@
                         "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                       }
                     },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segMode"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('ghost', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
                     "events": {
                       "dom": {
                         "onClick": {
@@ -4041,6 +6246,1159 @@
                           "type": "script",
                           "config": {
                             "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, 'ghost')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegPlanButton"
+                    },
+                    "props": {
+                      "text": "Plan",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segMode"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('plan', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, 'plan')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegRorButton"
+                    },
+                    "props": {
+                      "text": "RoR",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segMode"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('ror', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, 'ror')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "SegmentFitStartButtons"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "SegmentFitStartButtonsCaption"
+                    },
+                    "props": {
+                      "text": "Fit",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "40px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegFitDryButton"
+                    },
+                    "props": {
+                      "text": "Dry",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segFitStart"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('dry', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, None, 'dry')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegFitFcButton"
+                    },
+                    "props": {
+                      "text": "FC-120",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segFitStart"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('fc120', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, None, 'fc120')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegFitCustomButton"
+                    },
+                    "props": {
+                      "text": "+180s",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segFitStart"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('custom', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, None, 'custom')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "SegmentStartButtons"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "SegmentStartButtonsCaption"
+                    },
+                    "props": {
+                      "text": "Start",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "40px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegStartDryButton"
+                    },
+                    "props": {
+                      "text": "Dry",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segStart"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('dry', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, 'dry')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegStartFcButton"
+                    },
+                    "props": {
+                      "text": "FC-120",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segStart"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('fc120', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, 'fc120')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegStartCustomButton"
+                    },
+                    "props": {
+                      "text": "+180s",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segStart"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('custom', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, 'custom')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "SegmentMergeButtons"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "SegmentMergeButtonsCaption"
+                    },
+                    "props": {
+                      "text": "Merge",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "40px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegMergeFineButton"
+                    },
+                    "props": {
+                      "text": "Fine",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segMerge"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('fine', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, 'fine')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegMergeStdButton"
+                    },
+                    "props": {
+                      "text": "Std",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segMerge"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('std', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, 'std')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegMergeCoarseButton"
+                    },
+                    "props": {
+                      "text": "Coarse",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segMerge"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('coarse', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, 'coarse')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegMergeOffButton"
+                    },
+                    "props": {
+                      "text": "Off",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segMerge"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes('off', value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, 'off')\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "SegmentRorDegButtons"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "SegmentRorDegButtonsCaption"
+                    },
+                    "props": {
+                      "text": "RoR",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "40px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegRorDeg1Button"
+                    },
+                    "props": {
+                      "text": "x1",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segRorDeg"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes(1, value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, None, None, 1)\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegRorDeg2Button"
+                    },
+                    "props": {
+                      "text": "x2",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segRorDeg"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes(2, value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, None, None, 2)\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegRorDeg3Button"
+                    },
+                    "props": {
+                      "text": "x3",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segRorDeg"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes(3, value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, None, None, 3)\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegRorDeg4Button"
+                    },
+                    "props": {
+                      "text": "x4",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segRorDeg"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes(4, value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, None, None, 4)\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "SegmentSplineButtons"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "SegmentSplineButtonsCaption"
+                    },
+                    "props": {
+                      "text": "Spline",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "52px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegSplineAutoButton"
+                    },
+                    "props": {
+                      "text": "Auto",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segSplinePts"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes(0, value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, None, None, None, 0)\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegSpline6Button"
+                    },
+                    "props": {
+                      "text": "6",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segSplinePts"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes(6, value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, None, None, None, 6)\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegSpline8Button"
+                    },
+                    "props": {
+                      "text": "8",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segSplinePts"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes(8, value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, None, None, None, 8)\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegSpline10Button"
+                    },
+                    "props": {
+                      "text": "10",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segSplinePts"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes(10, value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, None, None, None, 10)\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegSpline12Button"
+                    },
+                    "props": {
+                      "text": "12",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segSplinePts"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes(12, value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, None, None, None, 12)\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "SegSpline14Button"
+                    },
+                    "props": {
+                      "text": "14",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "propConfig": {
+                      "props.style.classes": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segSplinePts"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.batches.seg_button_classes(14, value)\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.segment_fit_select(self, None, None, None, None, None, 14)\n"
                           }
                         }
                       }
@@ -4067,7 +7425,7 @@
                 "position": {
                   "grow": 0,
                   "shrink": 0,
-                  "basis": "32px"
+                  "basis": "auto"
                 },
                 "propConfig": {
                   "props.text": {
@@ -4233,6 +7591,791 @@
           {
             "type": "ia.container.flex",
             "meta": {
+              "name": "PlotterCard"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-card roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "PlotterHead"
+                },
+                "props": {
+                  "text": "Math Plotter",
+                  "style": {
+                    "classes": "roast-section-title"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "20px"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "PlotterDesc"
+                },
+                "props": {
+                  "text": "Artisan P1 to P9 equations over Y2 (BT), R2 (RoR), B2 (ghost), t and earlier slots. $ hides a slot, # comments it out. A slot with no line names why below.",
+                  "style": {
+                    "classes": "roast-note"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PlotEq1Row"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PlotEq1Cap"
+                    },
+                    "props": {
+                      "text": "P1",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "36px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.text-field",
+                    "meta": {
+                      "name": "PlotEq1In"
+                    },
+                    "props": {
+                      "text": "",
+                      "placeholder": "Y2 - B2",
+                      "deferUpdates": true,
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.plotEq1"
+                          }
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\tself.view.custom.plotEq1 = currentValue.value\n"
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PlotEq2Row"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PlotEq2Cap"
+                    },
+                    "props": {
+                      "text": "P2",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "36px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.text-field",
+                    "meta": {
+                      "name": "PlotEq2In"
+                    },
+                    "props": {
+                      "text": "",
+                      "placeholder": "",
+                      "deferUpdates": true,
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.plotEq2"
+                          }
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\tself.view.custom.plotEq2 = currentValue.value\n"
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PlotEq3Row"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PlotEq3Cap"
+                    },
+                    "props": {
+                      "text": "P3",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "36px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.text-field",
+                    "meta": {
+                      "name": "PlotEq3In"
+                    },
+                    "props": {
+                      "text": "",
+                      "placeholder": "",
+                      "deferUpdates": true,
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.plotEq3"
+                          }
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\tself.view.custom.plotEq3 = currentValue.value\n"
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PlotEq4Row"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PlotEq4Cap"
+                    },
+                    "props": {
+                      "text": "P4",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "36px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.text-field",
+                    "meta": {
+                      "name": "PlotEq4In"
+                    },
+                    "props": {
+                      "text": "",
+                      "placeholder": "",
+                      "deferUpdates": true,
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.plotEq4"
+                          }
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\tself.view.custom.plotEq4 = currentValue.value\n"
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PlotEq5Row"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PlotEq5Cap"
+                    },
+                    "props": {
+                      "text": "P5",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "36px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.text-field",
+                    "meta": {
+                      "name": "PlotEq5In"
+                    },
+                    "props": {
+                      "text": "",
+                      "placeholder": "",
+                      "deferUpdates": true,
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.plotEq5"
+                          }
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\tself.view.custom.plotEq5 = currentValue.value\n"
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PlotEq6Row"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PlotEq6Cap"
+                    },
+                    "props": {
+                      "text": "P6",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "36px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.text-field",
+                    "meta": {
+                      "name": "PlotEq6In"
+                    },
+                    "props": {
+                      "text": "",
+                      "placeholder": "",
+                      "deferUpdates": true,
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.plotEq6"
+                          }
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\tself.view.custom.plotEq6 = currentValue.value\n"
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PlotEq7Row"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PlotEq7Cap"
+                    },
+                    "props": {
+                      "text": "P7",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "36px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.text-field",
+                    "meta": {
+                      "name": "PlotEq7In"
+                    },
+                    "props": {
+                      "text": "",
+                      "placeholder": "",
+                      "deferUpdates": true,
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.plotEq7"
+                          }
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\tself.view.custom.plotEq7 = currentValue.value\n"
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PlotEq8Row"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PlotEq8Cap"
+                    },
+                    "props": {
+                      "text": "P8",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "36px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.text-field",
+                    "meta": {
+                      "name": "PlotEq8In"
+                    },
+                    "props": {
+                      "text": "",
+                      "placeholder": "",
+                      "deferUpdates": true,
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.plotEq8"
+                          }
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\tself.view.custom.plotEq8 = currentValue.value\n"
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PlotEq9Row"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PlotEq9Cap"
+                    },
+                    "props": {
+                      "text": "P9",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "36px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.text-field",
+                    "meta": {
+                      "name": "PlotEq9In"
+                    },
+                    "props": {
+                      "text": "",
+                      "placeholder": "",
+                      "deferUpdates": true,
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.plotEq9"
+                          }
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\tself.view.custom.plotEq9 = currentValue.value\n"
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PlotterButtons"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "PlotterPlotButton"
+                    },
+                    "props": {
+                      "text": "Plot",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-blue"
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.plotter_submit(self)\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "PlotterClearButton"
+                    },
+                    "props": {
+                      "text": "Clear",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.batches\n\troastery.batches.plotter_submit(self, clear=True)\n"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "44px"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "PlotterNote"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-note"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.plotNote"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
               "name": "MetaCard"
             },
             "props": {
@@ -4308,7 +8451,7 @@
             "position": {
               "grow": 0,
               "shrink": 0,
-              "basis": "300px"
+              "basis": "314px"
             }
           },
           {
@@ -5255,7 +9398,7 @@
                 "props": {
                   "text": "Blend Calculator",
                   "style": {
-                    "classes": "roast-section-title"
+                    "classes": "roast-section-title roast-section-div"
                   }
                 }
               },

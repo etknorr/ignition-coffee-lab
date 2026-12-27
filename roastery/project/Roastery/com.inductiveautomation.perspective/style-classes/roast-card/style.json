@@ -4,7 +4,7 @@
       "backgroundColor": "var(--container)",
       "borderRadius": "var(--roast-radius-card)",
       "boxShadow": "var(--boxShadow2)",
-      "padding": "16px"
+      "padding": "18px var(--roast-space-4)"
     }
   }
 }

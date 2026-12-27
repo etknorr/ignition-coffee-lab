@@ -2,7 +2,7 @@
   "base": {
     "style": {
       "backgroundColor": "var(--containerRoot)",
-      "padding": "20px",
+      "padding": "var(--roast-space-5)",
       "gap": "16px",
       "overflowY": "auto"
     }

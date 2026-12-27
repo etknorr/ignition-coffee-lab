@@ -38,7 +38,7 @@
           "name": "AucSectionDesc"
         },
         "props": {
-          "text": "Area under the curve, Artisan style: the integral of bean temp above the base temp from the begin event, in F min (Artisan works in C min; its 640 C min default target equals 1152 F min here). The guide projects when the target is reached at the current rate of rise and shows in the Roast summary.",
+          "text": "Area under the curve, Artisan style: the integral of bean temp above the base temp from the begin event, in F min (Artisan works in C min; its 640 C min default target equals 1152 F min here). The guide projects when the target is reached at the current rate of rise and shows in the Roast summary. With Target from ghost AUC on, the guide target is the staged ghost AUC instead of the typed target. With LCD delta on, the Roast page AUC tile instead reads the live AUC minus the ghost AUC at the same elapsed second, signed; with no ghost staged it reads dashes.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -359,6 +359,120 @@
                       "type": "tag",
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/AucGuideEnabled",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "200px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "AucGhostTargetField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AucGhostTargetFieldCap"
+                },
+                "props": {
+                  "text": "Target from ghost AUC",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.checkbox",
+                "meta": {
+                  "name": "AucGhostTargetCheck"
+                },
+                "props": {
+                  "selected": false,
+                  "text": "",
+                  "style": {
+                    "classes": "roast-checkbox"
+                  }
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/AucTargetFromBg",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "220px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "AucDeltaField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AucDeltaFieldCap"
+                },
+                "props": {
+                  "text": "LCD delta vs ghost",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.checkbox",
+                "meta": {
+                  "name": "AucDeltaCheck"
+                },
+                "props": {
+                  "selected": false,
+                  "text": "",
+                  "style": {
+                    "classes": "roast-checkbox"
+                  }
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/AucLcdDelta",
                         "mode": "direct",
                         "bidirectional": true
                       },

@@ -10,6 +10,18 @@
     "cmpC": 0,
     "compareDs": null,
     "compareCaption": "Pick up to three batches and press Compare.",
+    "compareMetricsDs": null,
+    "cmpShowA": true,
+    "cmpShowB": true,
+    "cmpShowC": true,
+    "cmpOffA": 0,
+    "cmpOffB": 0,
+    "cmpOffC": 0,
+    "cmpFocus": "",
+    "cmpShowMarks": false,
+    "cmpMarksA": [],
+    "cmpMarksB": [],
+    "cmpMarksC": [],
     "showAllCols": false,
     "compareRefLines": [],
     "stockDs": null,
@@ -177,7 +189,7 @@
               "header": {
                 "title": "Degree"
               },
-              "width": 84
+              "width": 88
             },
             {
               "field": "id",
@@ -1359,6 +1371,10 @@
                       "label": "CHARGE"
                     },
                     {
+                      "value": "tp",
+                      "label": "TP"
+                    },
+                    {
                       "value": "dryEnd",
                       "label": "DRY"
                     },
@@ -1455,6 +1471,688 @@
             }
           }
         }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CompareVisRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-8"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CmpShowAButton"
+            },
+            "props": {
+              "text": "Show A",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpShowA"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_slot_classes(value)\n"
+                    }
+                  ]
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.toggle_compare_slot(self, 'A')\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "88px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CmpShowBButton"
+            },
+            "props": {
+              "text": "Show B",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpShowB"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_slot_classes(value)\n"
+                    }
+                  ]
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.toggle_compare_slot(self, 'B')\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "88px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CmpShowCButton"
+            },
+            "props": {
+              "text": "Show C",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpShowC"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_slot_classes(value)\n"
+                    }
+                  ]
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.toggle_compare_slot(self, 'C')\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "88px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CompareFocusRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-8"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CmpFocusAButton"
+            },
+            "props": {
+              "text": "Focus A",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_focus_classes('A', value)\n"
+                    }
+                  ]
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.focus_compare_slot(self, 'A')\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "88px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CmpFocusBButton"
+            },
+            "props": {
+              "text": "Focus B",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_focus_classes('B', value)\n"
+                    }
+                  ]
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.focus_compare_slot(self, 'B')\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "88px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CmpFocusCButton"
+            },
+            "props": {
+              "text": "Focus C",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_focus_classes('C', value)\n"
+                    }
+                  ]
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.focus_compare_slot(self, 'C')\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "88px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CmpMarksButton"
+            },
+            "props": {
+              "text": "Events",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpShowMarks"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_slot_classes(value)\n"
+                    }
+                  ]
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.toggle_compare_marks(self)\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "88px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CompareOffsetRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-8"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "CompareOffsetCap"
+            },
+            "props": {
+              "text": "BT offset",
+              "style": {
+                "classes": "roast-form-caption"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "64px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CmpOffAGroup"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "CmpOffAMinusButton"
+                },
+                "props": {
+                  "text": "A -",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-ghost roast-btn-nowrap"
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.batches\n\troastery.batches.step_compare_offset(self, 'A', -1)\n"
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 1,
+                  "basis": "52px"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CmpOffAVal"
+                },
+                "props": {
+                  "text": "A 0F",
+                  "style": {
+                    "classes": "roast-note"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "'A ' + if({view.custom.cmpOffA} > 0, '+', '') + toString({view.custom.cmpOffA}) + 'F'"
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 1,
+                  "basis": "52px"
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "CmpOffAPlusButton"
+                },
+                "props": {
+                  "text": "A +",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-ghost roast-btn-nowrap"
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.batches\n\troastery.batches.step_compare_offset(self, 'A', 1)\n"
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 1,
+                  "basis": "52px"
+                }
+              }
+            ],
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "172px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CmpOffBGroup"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "CmpOffBMinusButton"
+                },
+                "props": {
+                  "text": "B -",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-ghost roast-btn-nowrap"
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.batches\n\troastery.batches.step_compare_offset(self, 'B', -1)\n"
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 1,
+                  "basis": "52px"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CmpOffBVal"
+                },
+                "props": {
+                  "text": "B 0F",
+                  "style": {
+                    "classes": "roast-note"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "'B ' + if({view.custom.cmpOffB} > 0, '+', '') + toString({view.custom.cmpOffB}) + 'F'"
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 1,
+                  "basis": "52px"
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "CmpOffBPlusButton"
+                },
+                "props": {
+                  "text": "B +",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-ghost roast-btn-nowrap"
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.batches\n\troastery.batches.step_compare_offset(self, 'B', 1)\n"
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 1,
+                  "basis": "52px"
+                }
+              }
+            ],
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "172px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CmpOffCGroup"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "CmpOffCMinusButton"
+                },
+                "props": {
+                  "text": "C -",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-ghost roast-btn-nowrap"
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.batches\n\troastery.batches.step_compare_offset(self, 'C', -1)\n"
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 1,
+                  "basis": "52px"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CmpOffCVal"
+                },
+                "props": {
+                  "text": "C 0F",
+                  "style": {
+                    "classes": "roast-note"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "'C ' + if({view.custom.cmpOffC} > 0, '+', '') + toString({view.custom.cmpOffC}) + 'F'"
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 1,
+                  "basis": "52px"
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "CmpOffCPlusButton"
+                },
+                "props": {
+                  "text": "C +",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-ghost roast-btn-nowrap"
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.batches\n\troastery.batches.step_compare_offset(self, 'C', 1)\n"
+                      }
+                    }
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 1,
+                  "basis": "52px"
+                }
+              }
+            ],
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "172px"
+            }
+          }
+        ]
       },
       {
         "type": "ia.container.flex",
@@ -2031,8 +2729,8 @@
                     "width": null,
                     "gap": 2
                   },
-                  "max": 460,
-                  "min": 150,
+                  "max": 490,
+                  "min": 120,
                   "ticks": {
                     "displayInside": false,
                     "majorSplit": 6,
@@ -2288,6 +2986,198 @@
                   "type": "property",
                   "config": {
                     "path": "view.custom.compareRefLines"
+                  }
+                }
+              },
+              "props.series[0].line.width": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_width('A', 'bt', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[0].line.color": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_color('A', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[1].line.width": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_width('A', 'ror', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[1].line.color": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_color('A', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[2].line.width": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_width('B', 'bt', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[2].line.color": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_color('B', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[3].line.width": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_width('B', 'ror', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[3].line.color": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_color('B', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[4].line.width": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_width('C', 'bt', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[4].line.color": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_color('C', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[5].line.width": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_width('C', 'ror', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[5].line.color": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_color('C', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[1].referenceLines.items": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpMarksA"
+                  }
+                }
+              },
+              "props.series[3].referenceLines.items": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpMarksB"
+                  }
+                }
+              },
+              "props.series[5].referenceLines.items": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpMarksC"
                   }
                 }
               }
@@ -2864,8 +3754,8 @@
                     "width": null,
                     "gap": 2
                   },
-                  "max": 460,
-                  "min": 150,
+                  "max": 490,
+                  "min": 120,
                   "ticks": {
                     "displayInside": false,
                     "majorSplit": 6,
@@ -3123,6 +4013,198 @@
                     "path": "view.custom.compareRefLines"
                   }
                 }
+              },
+              "props.series[0].line.width": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_width('A', 'bt', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[0].line.color": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_color('A', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[1].line.width": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_width('A', 'ror', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[1].line.color": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_color('A', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[2].line.width": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_width('B', 'bt', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[2].line.color": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_color('B', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[3].line.width": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_width('B', 'ror', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[3].line.color": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_color('B', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[4].line.width": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_width('C', 'bt', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[4].line.color": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_color('C', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[5].line.width": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_width('C', 'ror', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[5].line.color": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpFocus"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_series_color('C', value)\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[1].referenceLines.items": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpMarksA"
+                  }
+                }
+              },
+              "props.series[3].referenceLines.items": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpMarksB"
+                  }
+                }
+              },
+              "props.series[5].referenceLines.items": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpMarksC"
+                  }
+                }
               }
             },
             "position": {
@@ -3139,6 +4221,83 @@
         }
       },
       {
+        "type": "ia.display.table",
+        "meta": {
+          "name": "CompareMetricsTable"
+        },
+        "props": {
+          "data": [],
+          "columns": [
+            {
+              "field": "metric",
+              "header": {
+                "title": "Metric"
+              },
+              "width": 72
+            },
+            {
+              "field": "a",
+              "header": {
+                "title": "A"
+              },
+              "width": 68
+            },
+            {
+              "field": "b",
+              "header": {
+                "title": "B"
+              },
+              "width": 68
+            },
+            {
+              "field": "c",
+              "header": {
+                "title": "C"
+              },
+              "width": 68
+            }
+          ],
+          "pager": {
+            "enabled": false
+          },
+          "rows": {
+            "height": 28
+          },
+          "header": {
+            "height": 28,
+            "style": {
+              "classes": "roast-table-header"
+            }
+          },
+          "style": {
+            "classes": "roast-table-sm"
+          }
+        },
+        "propConfig": {
+          "props.data": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.compareMetricsDs"
+              }
+            }
+          },
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if(isNull({view.custom.compareMetricsDs}), 'roast-table-sm roast-hidden', 'roast-table-sm')"
+              }
+            }
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 1,
+          "basis": "448px"
+        }
+      },
+      {
         "type": "ia.display.label",
         "meta": {
           "name": "StockHead"
@@ -3146,7 +4305,7 @@
         "props": {
           "text": "Green Bean Stock",
           "style": {
-            "classes": "roast-section-title"
+            "classes": "roast-section-title roast-section-div"
           }
         }
       },
@@ -3478,7 +4637,7 @@
         "props": {
           "text": "Roast Schedule",
           "style": {
-            "classes": "roast-section-title"
+            "classes": "roast-section-title roast-section-div"
           }
         }
       },

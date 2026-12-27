@@ -4,6 +4,9 @@
     "alarmCount": 0,
     "alarmIdx": 0,
     "alarmNote": "",
+    "alarmSetsLabel": "",
+    "alarmSetNote": "",
+    "alarmGuardLabel": "",
     "showAllCols": false
   },
   "params": {},
@@ -55,7 +58,7 @@
           "name": "AlarmSectionDesc"
         },
         "props": {
-          "text": "Alarm definitions, Artisan style: an alarm arms after its guard event plus the offset, then watches the bean temp, the rate of rise, or the elapsed time. Banner alarms show on the Roast page while the condition holds; Message alarms latch until the next charge. Definitions live in one tag and are evaluated by the library on every temp change.",
+          "text": "Alarm definitions, Artisan style: an alarm arms after its guard event plus the offset, then watches the bean temp, the rate of rise, or the elapsed time. An If Alarm guard adds one more gate: the alarm also waits until the picked alarm has triggered this roast, or with If Not ticked it arms only while that alarm has not triggered, and the offset still counts from the guard event, not from that trigger. Tick Relative and the value is a change from the guard trigger reading, with a positive offset triggering that many seconds after the guard, whichever comes first. Banner alarms show on the Roast page while the condition holds; Message alarms latch until the next charge. Definitions live in one tag and are evaluated by the library on every temp change. Each saved batch stores the table it ran under; Load Ghost Alarms loads the staged ghost batch stored table whole, and BatchDetail Load Alarms does the same for the viewed batch.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -96,6 +99,13 @@
                 "title": "Guard"
               },
               "width": 74
+            },
+            {
+              "field": "guardAlarm",
+              "header": {
+                "title": "If Alarm"
+              },
+              "width": 120
             },
             {
               "field": "offsetSec",
@@ -347,6 +357,13 @@
                   "width": 74
                 },
                 {
+                  "field": "guardAlarm",
+                  "header": {
+                    "title": "If Alarm"
+                  },
+                  "width": 120
+                },
+                {
                   "field": "offsetSec",
                   "header": {
                     "title": "Offset (s)"
@@ -550,6 +567,358 @@
                     {
                       "value": 11,
                       "label": "Alarm 12"
+                    },
+                    {
+                      "value": 12,
+                      "label": "Alarm 13"
+                    },
+                    {
+                      "value": 13,
+                      "label": "Alarm 14"
+                    },
+                    {
+                      "value": 14,
+                      "label": "Alarm 15"
+                    },
+                    {
+                      "value": 15,
+                      "label": "Alarm 16"
+                    },
+                    {
+                      "value": 16,
+                      "label": "Alarm 17"
+                    },
+                    {
+                      "value": 17,
+                      "label": "Alarm 18"
+                    },
+                    {
+                      "value": 18,
+                      "label": "Alarm 19"
+                    },
+                    {
+                      "value": 19,
+                      "label": "Alarm 20"
+                    },
+                    {
+                      "value": 20,
+                      "label": "Alarm 21"
+                    },
+                    {
+                      "value": 21,
+                      "label": "Alarm 22"
+                    },
+                    {
+                      "value": 22,
+                      "label": "Alarm 23"
+                    },
+                    {
+                      "value": 23,
+                      "label": "Alarm 24"
+                    },
+                    {
+                      "value": 24,
+                      "label": "Alarm 25"
+                    },
+                    {
+                      "value": 25,
+                      "label": "Alarm 26"
+                    },
+                    {
+                      "value": 26,
+                      "label": "Alarm 27"
+                    },
+                    {
+                      "value": 27,
+                      "label": "Alarm 28"
+                    },
+                    {
+                      "value": 28,
+                      "label": "Alarm 29"
+                    },
+                    {
+                      "value": 29,
+                      "label": "Alarm 30"
+                    },
+                    {
+                      "value": 30,
+                      "label": "Alarm 31"
+                    },
+                    {
+                      "value": 31,
+                      "label": "Alarm 32"
+                    },
+                    {
+                      "value": 32,
+                      "label": "Alarm 33"
+                    },
+                    {
+                      "value": 33,
+                      "label": "Alarm 34"
+                    },
+                    {
+                      "value": 34,
+                      "label": "Alarm 35"
+                    },
+                    {
+                      "value": 35,
+                      "label": "Alarm 36"
+                    },
+                    {
+                      "value": 36,
+                      "label": "Alarm 37"
+                    },
+                    {
+                      "value": 37,
+                      "label": "Alarm 38"
+                    },
+                    {
+                      "value": 38,
+                      "label": "Alarm 39"
+                    },
+                    {
+                      "value": 39,
+                      "label": "Alarm 40"
+                    },
+                    {
+                      "value": 40,
+                      "label": "Alarm 41"
+                    },
+                    {
+                      "value": 41,
+                      "label": "Alarm 42"
+                    },
+                    {
+                      "value": 42,
+                      "label": "Alarm 43"
+                    },
+                    {
+                      "value": 43,
+                      "label": "Alarm 44"
+                    },
+                    {
+                      "value": 44,
+                      "label": "Alarm 45"
+                    },
+                    {
+                      "value": 45,
+                      "label": "Alarm 46"
+                    },
+                    {
+                      "value": 46,
+                      "label": "Alarm 47"
+                    },
+                    {
+                      "value": 47,
+                      "label": "Alarm 48"
+                    },
+                    {
+                      "value": 48,
+                      "label": "Alarm 49"
+                    },
+                    {
+                      "value": 49,
+                      "label": "Alarm 50"
+                    },
+                    {
+                      "value": 50,
+                      "label": "Alarm 51"
+                    },
+                    {
+                      "value": 51,
+                      "label": "Alarm 52"
+                    },
+                    {
+                      "value": 52,
+                      "label": "Alarm 53"
+                    },
+                    {
+                      "value": 53,
+                      "label": "Alarm 54"
+                    },
+                    {
+                      "value": 54,
+                      "label": "Alarm 55"
+                    },
+                    {
+                      "value": 55,
+                      "label": "Alarm 56"
+                    },
+                    {
+                      "value": 56,
+                      "label": "Alarm 57"
+                    },
+                    {
+                      "value": 57,
+                      "label": "Alarm 58"
+                    },
+                    {
+                      "value": 58,
+                      "label": "Alarm 59"
+                    },
+                    {
+                      "value": 59,
+                      "label": "Alarm 60"
+                    },
+                    {
+                      "value": 60,
+                      "label": "Alarm 61"
+                    },
+                    {
+                      "value": 61,
+                      "label": "Alarm 62"
+                    },
+                    {
+                      "value": 62,
+                      "label": "Alarm 63"
+                    },
+                    {
+                      "value": 63,
+                      "label": "Alarm 64"
+                    },
+                    {
+                      "value": 64,
+                      "label": "Alarm 65"
+                    },
+                    {
+                      "value": 65,
+                      "label": "Alarm 66"
+                    },
+                    {
+                      "value": 66,
+                      "label": "Alarm 67"
+                    },
+                    {
+                      "value": 67,
+                      "label": "Alarm 68"
+                    },
+                    {
+                      "value": 68,
+                      "label": "Alarm 69"
+                    },
+                    {
+                      "value": 69,
+                      "label": "Alarm 70"
+                    },
+                    {
+                      "value": 70,
+                      "label": "Alarm 71"
+                    },
+                    {
+                      "value": 71,
+                      "label": "Alarm 72"
+                    },
+                    {
+                      "value": 72,
+                      "label": "Alarm 73"
+                    },
+                    {
+                      "value": 73,
+                      "label": "Alarm 74"
+                    },
+                    {
+                      "value": 74,
+                      "label": "Alarm 75"
+                    },
+                    {
+                      "value": 75,
+                      "label": "Alarm 76"
+                    },
+                    {
+                      "value": 76,
+                      "label": "Alarm 77"
+                    },
+                    {
+                      "value": 77,
+                      "label": "Alarm 78"
+                    },
+                    {
+                      "value": 78,
+                      "label": "Alarm 79"
+                    },
+                    {
+                      "value": 79,
+                      "label": "Alarm 80"
+                    },
+                    {
+                      "value": 80,
+                      "label": "Alarm 81"
+                    },
+                    {
+                      "value": 81,
+                      "label": "Alarm 82"
+                    },
+                    {
+                      "value": 82,
+                      "label": "Alarm 83"
+                    },
+                    {
+                      "value": 83,
+                      "label": "Alarm 84"
+                    },
+                    {
+                      "value": 84,
+                      "label": "Alarm 85"
+                    },
+                    {
+                      "value": 85,
+                      "label": "Alarm 86"
+                    },
+                    {
+                      "value": 86,
+                      "label": "Alarm 87"
+                    },
+                    {
+                      "value": 87,
+                      "label": "Alarm 88"
+                    },
+                    {
+                      "value": 88,
+                      "label": "Alarm 89"
+                    },
+                    {
+                      "value": 89,
+                      "label": "Alarm 90"
+                    },
+                    {
+                      "value": 90,
+                      "label": "Alarm 91"
+                    },
+                    {
+                      "value": 91,
+                      "label": "Alarm 92"
+                    },
+                    {
+                      "value": 92,
+                      "label": "Alarm 93"
+                    },
+                    {
+                      "value": 93,
+                      "label": "Alarm 94"
+                    },
+                    {
+                      "value": 94,
+                      "label": "Alarm 95"
+                    },
+                    {
+                      "value": 95,
+                      "label": "Alarm 96"
+                    },
+                    {
+                      "value": 96,
+                      "label": "Alarm 97"
+                    },
+                    {
+                      "value": 97,
+                      "label": "Alarm 98"
+                    },
+                    {
+                      "value": 98,
+                      "label": "Alarm 99"
+                    },
+                    {
+                      "value": 99,
+                      "label": "Alarm 100"
                     }
                   ],
                   "value": 0,
@@ -1081,6 +1450,14 @@
                     {
                       "value": "<=",
                       "label": "<="
+                    },
+                    {
+                      "value": "==",
+                      "label": "=="
+                    },
+                    {
+                      "value": "!=",
+                      "label": "!="
                     }
                   ],
                   "value": ">=",
@@ -1140,7 +1517,7 @@
                 },
                 "props": {
                   "value": 0,
-                  "format": "0",
+                  "format": "0.0",
                   "style": {
                     "classes": "roast-input"
                   }
@@ -1230,6 +1607,628 @@
               "grow": 1,
               "shrink": 1,
               "basis": "130px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "AlEdRow3"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "AlGuardAlarmField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AlGuardAlarmFieldCap"
+                },
+                "props": {
+                  "text": "If Alarm guard",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.dropdown",
+                "meta": {
+                  "name": "AlGuardAlarmDrop"
+                },
+                "props": {
+                  "options": [
+                    {
+                      "value": -1,
+                      "label": "No alarm guard"
+                    },
+                    {
+                      "value": -2,
+                      "label": "Keep unresolved guard"
+                    },
+                    {
+                      "value": 0,
+                      "label": "Alarm 1"
+                    },
+                    {
+                      "value": 1,
+                      "label": "Alarm 2"
+                    },
+                    {
+                      "value": 2,
+                      "label": "Alarm 3"
+                    },
+                    {
+                      "value": 3,
+                      "label": "Alarm 4"
+                    },
+                    {
+                      "value": 4,
+                      "label": "Alarm 5"
+                    },
+                    {
+                      "value": 5,
+                      "label": "Alarm 6"
+                    },
+                    {
+                      "value": 6,
+                      "label": "Alarm 7"
+                    },
+                    {
+                      "value": 7,
+                      "label": "Alarm 8"
+                    },
+                    {
+                      "value": 8,
+                      "label": "Alarm 9"
+                    },
+                    {
+                      "value": 9,
+                      "label": "Alarm 10"
+                    },
+                    {
+                      "value": 10,
+                      "label": "Alarm 11"
+                    },
+                    {
+                      "value": 11,
+                      "label": "Alarm 12"
+                    },
+                    {
+                      "value": 12,
+                      "label": "Alarm 13"
+                    },
+                    {
+                      "value": 13,
+                      "label": "Alarm 14"
+                    },
+                    {
+                      "value": 14,
+                      "label": "Alarm 15"
+                    },
+                    {
+                      "value": 15,
+                      "label": "Alarm 16"
+                    },
+                    {
+                      "value": 16,
+                      "label": "Alarm 17"
+                    },
+                    {
+                      "value": 17,
+                      "label": "Alarm 18"
+                    },
+                    {
+                      "value": 18,
+                      "label": "Alarm 19"
+                    },
+                    {
+                      "value": 19,
+                      "label": "Alarm 20"
+                    },
+                    {
+                      "value": 20,
+                      "label": "Alarm 21"
+                    },
+                    {
+                      "value": 21,
+                      "label": "Alarm 22"
+                    },
+                    {
+                      "value": 22,
+                      "label": "Alarm 23"
+                    },
+                    {
+                      "value": 23,
+                      "label": "Alarm 24"
+                    },
+                    {
+                      "value": 24,
+                      "label": "Alarm 25"
+                    },
+                    {
+                      "value": 25,
+                      "label": "Alarm 26"
+                    },
+                    {
+                      "value": 26,
+                      "label": "Alarm 27"
+                    },
+                    {
+                      "value": 27,
+                      "label": "Alarm 28"
+                    },
+                    {
+                      "value": 28,
+                      "label": "Alarm 29"
+                    },
+                    {
+                      "value": 29,
+                      "label": "Alarm 30"
+                    },
+                    {
+                      "value": 30,
+                      "label": "Alarm 31"
+                    },
+                    {
+                      "value": 31,
+                      "label": "Alarm 32"
+                    },
+                    {
+                      "value": 32,
+                      "label": "Alarm 33"
+                    },
+                    {
+                      "value": 33,
+                      "label": "Alarm 34"
+                    },
+                    {
+                      "value": 34,
+                      "label": "Alarm 35"
+                    },
+                    {
+                      "value": 35,
+                      "label": "Alarm 36"
+                    },
+                    {
+                      "value": 36,
+                      "label": "Alarm 37"
+                    },
+                    {
+                      "value": 37,
+                      "label": "Alarm 38"
+                    },
+                    {
+                      "value": 38,
+                      "label": "Alarm 39"
+                    },
+                    {
+                      "value": 39,
+                      "label": "Alarm 40"
+                    },
+                    {
+                      "value": 40,
+                      "label": "Alarm 41"
+                    },
+                    {
+                      "value": 41,
+                      "label": "Alarm 42"
+                    },
+                    {
+                      "value": 42,
+                      "label": "Alarm 43"
+                    },
+                    {
+                      "value": 43,
+                      "label": "Alarm 44"
+                    },
+                    {
+                      "value": 44,
+                      "label": "Alarm 45"
+                    },
+                    {
+                      "value": 45,
+                      "label": "Alarm 46"
+                    },
+                    {
+                      "value": 46,
+                      "label": "Alarm 47"
+                    },
+                    {
+                      "value": 47,
+                      "label": "Alarm 48"
+                    },
+                    {
+                      "value": 48,
+                      "label": "Alarm 49"
+                    },
+                    {
+                      "value": 49,
+                      "label": "Alarm 50"
+                    },
+                    {
+                      "value": 50,
+                      "label": "Alarm 51"
+                    },
+                    {
+                      "value": 51,
+                      "label": "Alarm 52"
+                    },
+                    {
+                      "value": 52,
+                      "label": "Alarm 53"
+                    },
+                    {
+                      "value": 53,
+                      "label": "Alarm 54"
+                    },
+                    {
+                      "value": 54,
+                      "label": "Alarm 55"
+                    },
+                    {
+                      "value": 55,
+                      "label": "Alarm 56"
+                    },
+                    {
+                      "value": 56,
+                      "label": "Alarm 57"
+                    },
+                    {
+                      "value": 57,
+                      "label": "Alarm 58"
+                    },
+                    {
+                      "value": 58,
+                      "label": "Alarm 59"
+                    },
+                    {
+                      "value": 59,
+                      "label": "Alarm 60"
+                    },
+                    {
+                      "value": 60,
+                      "label": "Alarm 61"
+                    },
+                    {
+                      "value": 61,
+                      "label": "Alarm 62"
+                    },
+                    {
+                      "value": 62,
+                      "label": "Alarm 63"
+                    },
+                    {
+                      "value": 63,
+                      "label": "Alarm 64"
+                    },
+                    {
+                      "value": 64,
+                      "label": "Alarm 65"
+                    },
+                    {
+                      "value": 65,
+                      "label": "Alarm 66"
+                    },
+                    {
+                      "value": 66,
+                      "label": "Alarm 67"
+                    },
+                    {
+                      "value": 67,
+                      "label": "Alarm 68"
+                    },
+                    {
+                      "value": 68,
+                      "label": "Alarm 69"
+                    },
+                    {
+                      "value": 69,
+                      "label": "Alarm 70"
+                    },
+                    {
+                      "value": 70,
+                      "label": "Alarm 71"
+                    },
+                    {
+                      "value": 71,
+                      "label": "Alarm 72"
+                    },
+                    {
+                      "value": 72,
+                      "label": "Alarm 73"
+                    },
+                    {
+                      "value": 73,
+                      "label": "Alarm 74"
+                    },
+                    {
+                      "value": 74,
+                      "label": "Alarm 75"
+                    },
+                    {
+                      "value": 75,
+                      "label": "Alarm 76"
+                    },
+                    {
+                      "value": 76,
+                      "label": "Alarm 77"
+                    },
+                    {
+                      "value": 77,
+                      "label": "Alarm 78"
+                    },
+                    {
+                      "value": 78,
+                      "label": "Alarm 79"
+                    },
+                    {
+                      "value": 79,
+                      "label": "Alarm 80"
+                    },
+                    {
+                      "value": 80,
+                      "label": "Alarm 81"
+                    },
+                    {
+                      "value": 81,
+                      "label": "Alarm 82"
+                    },
+                    {
+                      "value": 82,
+                      "label": "Alarm 83"
+                    },
+                    {
+                      "value": 83,
+                      "label": "Alarm 84"
+                    },
+                    {
+                      "value": 84,
+                      "label": "Alarm 85"
+                    },
+                    {
+                      "value": 85,
+                      "label": "Alarm 86"
+                    },
+                    {
+                      "value": 86,
+                      "label": "Alarm 87"
+                    },
+                    {
+                      "value": 87,
+                      "label": "Alarm 88"
+                    },
+                    {
+                      "value": 88,
+                      "label": "Alarm 89"
+                    },
+                    {
+                      "value": 89,
+                      "label": "Alarm 90"
+                    },
+                    {
+                      "value": 90,
+                      "label": "Alarm 91"
+                    },
+                    {
+                      "value": 91,
+                      "label": "Alarm 92"
+                    },
+                    {
+                      "value": 92,
+                      "label": "Alarm 93"
+                    },
+                    {
+                      "value": 93,
+                      "label": "Alarm 94"
+                    },
+                    {
+                      "value": 94,
+                      "label": "Alarm 95"
+                    },
+                    {
+                      "value": 95,
+                      "label": "Alarm 96"
+                    },
+                    {
+                      "value": 96,
+                      "label": "Alarm 97"
+                    },
+                    {
+                      "value": 97,
+                      "label": "Alarm 98"
+                    },
+                    {
+                      "value": 98,
+                      "label": "Alarm 99"
+                    },
+                    {
+                      "value": 99,
+                      "label": "Alarm 100"
+                    }
+                  ],
+                  "value": -1,
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/AlarmEditor/GuardAlarmIdx",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "220px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "AlGuardNegField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AlGuardNegFieldCap"
+                },
+                "props": {
+                  "text": "If Not",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.checkbox",
+                "meta": {
+                  "name": "AlGuardNegCheck"
+                },
+                "props": {
+                  "selected": false,
+                  "text": "",
+                  "style": {
+                    "classes": "roast-checkbox"
+                  }
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/AlarmEditor/GuardAlarmNeg",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "80px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "AlGuardRelField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AlGuardRelFieldCap"
+                },
+                "props": {
+                  "text": "Relative",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.checkbox",
+                "meta": {
+                  "name": "AlGuardRelCheck"
+                },
+                "props": {
+                  "selected": false,
+                  "text": "",
+                  "style": {
+                    "classes": "roast-checkbox"
+                  }
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/AlarmEditor/GuardAlarmRel",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "90px"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "AlGuardAlarmLabel"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "roast-note"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "220px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.alarmGuardLabel"
+                  }
+                }
+              }
             }
           }
         ]
@@ -1339,6 +2338,263 @@
                   "type": "property",
                   "config": {
                     "path": "view.custom.alarmNote"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "AlSetRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "flex-end",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "AlSetNameField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AlSetNameFieldCap"
+                },
+                "props": {
+                  "text": "Alarm set name",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.text-field",
+                "meta": {
+                  "name": "AlSetNameIn"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/AlarmEditor/SetName",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "200px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlSetSaveButton"
+            },
+            "props": {
+              "text": "Save Set",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_set_save(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlSetLoadButton"
+            },
+            "props": {
+              "text": "Load Set",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-green"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_set_load(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlSetDeleteButton"
+            },
+            "props": {
+              "text": "Delete Set",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_set_delete(self)\n"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "AlGhostRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlGhostButton"
+            },
+            "props": {
+              "text": "Alarms from Ghost",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarms_from_ghost(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlGhostLoadButton"
+            },
+            "props": {
+              "text": "Load Ghost Alarms",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-green"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarms_load_from_ghost(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "AlSetsLabel"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "roast-note"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.alarmSetsLabel"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "AlSetNoteLabel"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "roast-note-success"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.alarmSetNote"
                   }
                 }
               }

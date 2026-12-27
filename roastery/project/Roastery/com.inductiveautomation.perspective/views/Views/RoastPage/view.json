@@ -8,7 +8,12 @@
     "bgNote": "",
     "promptText": "",
     "alarmMessageText": "",
-    "alarmMessageSeq": 0
+    "alarmMessageSeq": 0,
+    "analyzerMarkA": -1,
+    "analyzerMarkB": -1,
+    "analyzerMarkText": "",
+    "analyzerMarkBatch": 0,
+    "analyzerMarkEpoch": -1
   },
   "params": {},
   "propConfig": {
@@ -626,7 +631,7 @@
                 "props": {
                   "direction": "column",
                   "style": {
-                    "classes": "roast-gap-12"
+                    "classes": "roast-gap-16"
                   }
                 },
                 "children": [
@@ -707,6 +712,101 @@
                         }
                       },
                       {
+                        "type": "ia.container.flex",
+                        "meta": {
+                          "name": "DevZoomRow"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "justify": "space-between",
+                          "alignItems": "center"
+                        },
+                        "children": [
+                          {
+                            "type": "ia.display.label",
+                            "meta": {
+                              "name": "DevZoomCap"
+                            },
+                            "props": {
+                              "text": "CHART WINDOW",
+                              "style": {
+                                "classes": "roast-caption"
+                              }
+                            },
+                            "children": [],
+                            "position": {
+                              "grow": 0,
+                              "shrink": 0,
+                              "basis": "auto"
+                            }
+                          },
+                          {
+                            "type": "ia.input.button",
+                            "meta": {
+                              "name": "DevZoomButton"
+                            },
+                            "props": {
+                              "text": "Dev zoom: Off",
+                              "style": {
+                                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                              }
+                            },
+                            "propConfig": {
+                              "props.text": {
+                                "binding": {
+                                  "type": "property",
+                                  "config": {
+                                    "path": "session.custom.devZoom"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.dev_zoom_button_text(self, value)\n"
+                                    }
+                                  ]
+                                }
+                              },
+                              "props.style.classes": {
+                                "binding": {
+                                  "type": "property",
+                                  "config": {
+                                    "path": "session.custom.devZoom"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.dev_zoom_button_classes(self, value)\n"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "events": {
+                              "dom": {
+                                "onClick": {
+                                  "scope": "G",
+                                  "type": "script",
+                                  "config": {
+                                    "script": "\timport roastery.core\n\troastery.core.toggle_dev_zoom(self)\n"
+                                  }
+                                }
+                              }
+                            },
+                            "children": [],
+                            "position": {
+                              "grow": 0,
+                              "shrink": 0,
+                              "basis": "132px"
+                            }
+                          }
+                        ],
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "36px"
+                        }
+                      },
+                      {
                         "type": "ia.canvas-charts.line",
                         "meta": {
                           "name": "RoastChart"
@@ -737,7 +837,21 @@
                               "#94a3b8",
                               "#3b82f6",
                               "#14b8a6",
-                              "#f59e0b"
+                              "#f59e0b",
+                              "#94a3b8",
+                              "#cbd5e1",
+                              "#cbd5e1",
+                              "#db2777",
+                              "#f59e0b",
+                              "#f472b6",
+                              "#a78bfa",
+                              "#34d399",
+                              "#fbbf24",
+                              "#38bdf8",
+                              "#fb7185",
+                              "#a3e635",
+                              "#e879f9",
+                              "#facc15"
                             ]
                           },
                           "axisPointer": {
@@ -1246,7 +1360,7 @@
                                 },
                                 "items": []
                               },
-                              "smooth": true,
+                              "smooth": false,
                               "value": "plan",
                               "visible": true
                             },
@@ -1451,6 +1565,916 @@
                               },
                               "smooth": true,
                               "value": "proj",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": true,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 1
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "Target RoR",
+                              "line": {
+                                "type": "dashed",
+                                "width": 1,
+                                "color": "#94a3b8"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "planRor",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": true,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 0
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "Corridor +5",
+                              "line": {
+                                "type": "dotted",
+                                "width": 1,
+                                "color": "#cbd5e1"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "planHi",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": true,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 0
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "Corridor -5",
+                              "line": {
+                                "type": "dotted",
+                                "width": 1,
+                                "color": "#cbd5e1"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "planLo",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": false,
+                                "step": "start",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 1
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "Phase RoR",
+                              "line": {
+                                "type": "solid",
+                                "width": 2,
+                                "color": "#db2777"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "phaseRor",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": false,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 1
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "RoR Proj",
+                              "line": {
+                                "type": "dashed",
+                                "width": 2,
+                                "color": "#f59e0b"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "rorProj",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": false,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 0
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "P1",
+                              "line": {
+                                "type": "solid",
+                                "width": 2,
+                                "color": "#f472b6"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "plot1",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": false,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 0
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "P2",
+                              "line": {
+                                "type": "solid",
+                                "width": 2,
+                                "color": "#a78bfa"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "plot2",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": false,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 0
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "P3",
+                              "line": {
+                                "type": "solid",
+                                "width": 2,
+                                "color": "#34d399"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "plot3",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": false,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 0
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "P4",
+                              "line": {
+                                "type": "solid",
+                                "width": 2,
+                                "color": "#fbbf24"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "plot4",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": false,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 0
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "P5",
+                              "line": {
+                                "type": "solid",
+                                "width": 2,
+                                "color": "#38bdf8"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "plot5",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": false,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 0
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "P6",
+                              "line": {
+                                "type": "solid",
+                                "width": 2,
+                                "color": "#fb7185"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "plot6",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": false,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 0
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "P7",
+                              "line": {
+                                "type": "solid",
+                                "width": 2,
+                                "color": "#a3e635"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "plot7",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": false,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 0
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "P8",
+                              "line": {
+                                "type": "solid",
+                                "width": 2,
+                                "color": "#e879f9"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "plot8",
+                              "visible": true
+                            },
+                            {
+                              "advanced": {
+                                "connectNulls": false,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 0
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "P9",
+                              "line": {
+                                "type": "solid",
+                                "width": 2,
+                                "color": "#facc15"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": false
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "plot9",
                               "visible": true
                             }
                           ],
@@ -1682,13 +2706,10 @@
                           },
                           "props.series[7].referenceLines.items": {
                             "binding": {
-                              "type": "tag",
+                              "type": "expr",
                               "config": {
-                                "tagPath": "[default]Roastery/EventMarksDS",
-                                "mode": "direct",
-                                "bidirectional": false
+                                "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)"
                               },
-                              "bidirectional": false,
                               "transforms": [
                                 {
                                   "type": "script",
@@ -2013,6 +3034,187 @@
                                 }
                               ]
                             }
+                          },
+                          "props.xAxis.min": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({session.custom.devZoom}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting', 0, 0) + if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetFCSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetDropSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DispAxisFormat} = 'mm:ss', 0, 0) + len({[default]Roastery/LiveCurveDS}) + if({[default]Roastery/CurrentBatch/BeanTempF} >= 0, 0, 0)"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.dev_zoom_axis(self, 'min', value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.xAxis.max": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({session.custom.devZoom}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting', 0, 0) + if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetFCSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetDropSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DispAxisFormat} = 'mm:ss', 0, 0) + len({[default]Roastery/LiveCurveDS}) + if({[default]Roastery/CurrentBatch/BeanTempF} >= 0, 0, 0)"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.dev_zoom_axis(self, 'max', value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.series[15].visible": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.plotter_series_visible(value, 1, 'live')\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.series[16].visible": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.plotter_series_visible(value, 2, 'live')\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.series[17].visible": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.plotter_series_visible(value, 3, 'live')\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.series[18].visible": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.plotter_series_visible(value, 4, 'live')\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.series[19].visible": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.plotter_series_visible(value, 5, 'live')\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.series[20].visible": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.plotter_series_visible(value, 6, 'live')\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.series[21].visible": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.plotter_series_visible(value, 7, 'live')\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.series[22].visible": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.plotter_series_visible(value, 8, 'live')\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.series[23].visible": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.plotter_series_visible(value, 9, 'live')\n"
+                                }
+                              ]
+                            }
                           }
                         },
                         "position": {
@@ -2082,6 +3284,37 @@
                             }
                           }
                         }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "PhaseGainLine"
+                        },
+                        "props": {
+                          "text": "Dry -- \u00b7 Mai -- \u00b7 Dev --",
+                          "style": {
+                            "classes": "roast-stats-line"
+                          }
+                        },
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "20px"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/PhaseGainLineText",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false
+                            }
+                          }
+                        },
+                        "children": []
                       },
                       {
                         "type": "ia.container.flex",
@@ -2520,12 +3753,649 @@
                               "shrink": 0,
                               "basis": "44px"
                             }
+                          },
+                          {
+                            "type": "ia.container.flex",
+                            "meta": {
+                              "name": "AnalyzerMarkRow"
+                            },
+                            "props": {
+                              "direction": "row",
+                              "alignItems": "center",
+                              "style": {
+                                "classes": "roast-gap-8"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "ia.input.button",
+                                "meta": {
+                                  "name": "AnalyzerMarkA"
+                                },
+                                "props": {
+                                  "text": "Set A",
+                                  "style": {
+                                    "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                                  }
+                                },
+                                "events": {
+                                  "dom": {
+                                    "onClick": {
+                                      "scope": "G",
+                                      "type": "script",
+                                      "config": {
+                                        "script": "\timport roastery.core\n\troastery.core.analyzer_mark(self, 'A')\n"
+                                      }
+                                    }
+                                  }
+                                },
+                                "children": [],
+                                "position": {
+                                  "grow": 1,
+                                  "shrink": 1,
+                                  "basis": "0px"
+                                },
+                                "propConfig": {
+                                  "props.text": {
+                                    "binding": {
+                                      "type": "expr",
+                                      "config": {
+                                        "expression": "{view.custom.analyzerMarkA} + {[default]Roastery/CurrentBatch/BatchNumber} + {[default]Roastery/CurveEpoch}"
+                                      },
+                                      "transforms": [
+                                        {
+                                          "type": "script",
+                                          "code": "\treturn roastery.core.analyzer_mark_button_text(self, 'A')\n"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "type": "ia.input.button",
+                                "meta": {
+                                  "name": "AnalyzerMarkB"
+                                },
+                                "props": {
+                                  "text": "Set B",
+                                  "style": {
+                                    "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                                  }
+                                },
+                                "events": {
+                                  "dom": {
+                                    "onClick": {
+                                      "scope": "G",
+                                      "type": "script",
+                                      "config": {
+                                        "script": "\timport roastery.core\n\troastery.core.analyzer_mark(self, 'B')\n"
+                                      }
+                                    }
+                                  }
+                                },
+                                "children": [],
+                                "position": {
+                                  "grow": 1,
+                                  "shrink": 1,
+                                  "basis": "0px"
+                                },
+                                "propConfig": {
+                                  "props.text": {
+                                    "binding": {
+                                      "type": "expr",
+                                      "config": {
+                                        "expression": "{view.custom.analyzerMarkB} + {[default]Roastery/CurrentBatch/BatchNumber} + {[default]Roastery/CurveEpoch}"
+                                      },
+                                      "transforms": [
+                                        {
+                                          "type": "script",
+                                          "code": "\treturn roastery.core.analyzer_mark_button_text(self, 'B')\n"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "type": "ia.input.button",
+                                "meta": {
+                                  "name": "AnalyzerMarkClear"
+                                },
+                                "props": {
+                                  "text": "Clear",
+                                  "style": {
+                                    "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                                  }
+                                },
+                                "events": {
+                                  "dom": {
+                                    "onClick": {
+                                      "scope": "G",
+                                      "type": "script",
+                                      "config": {
+                                        "script": "\timport roastery.core\n\troastery.core.analyzer_mark(self, 'clear')\n"
+                                      }
+                                    }
+                                  }
+                                },
+                                "children": [],
+                                "position": {
+                                  "grow": 1,
+                                  "shrink": 1,
+                                  "basis": "0px"
+                                }
+                              }
+                            ],
+                            "position": {
+                              "grow": 0,
+                              "shrink": 0,
+                              "basis": "36px"
+                            }
+                          },
+                          {
+                            "type": "ia.display.label",
+                            "meta": {
+                              "name": "AnalyzerMarkText"
+                            },
+                            "props": {
+                              "text": "",
+                              "style": {
+                                "classes": "roast-stats-line"
+                              }
+                            },
+                            "propConfig": {
+                              "props.text": {
+                                "binding": {
+                                  "type": "expr",
+                                  "config": {
+                                    "expression": "if({view.custom.analyzerMarkText} = '', 0, 0) + {[default]Roastery/CurrentBatch/BatchNumber} + {[default]Roastery/CurveEpoch}"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.analyzer_mark_line_text(self)\n"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "children": [],
+                            "position": {
+                              "grow": 0,
+                              "shrink": 0,
+                              "basis": "20px"
+                            }
                           }
                         ],
                         "position": {
                           "grow": 0,
                           "shrink": 0,
-                          "basis": "112px"
+                          "basis": "184px"
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "BgDeltaCaption"
+                        },
+                        "props": {
+                          "text": "Ghost Delta (F)",
+                          "style": {
+                            "classes": "roast-caption"
+                          }
+                        },
+                        "children": [],
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "16px"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({[default]Roastery/BackgroundLabel} = '', 'Ghost Delta (F): no ghost', 'Ghost Delta (F)')"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.container.flex",
+                        "meta": {
+                          "name": "BgDeltaWrap"
+                        },
+                        "props": {
+                          "direction": "row"
+                        },
+                        "children": [
+                          {
+                            "type": "ia.canvas-charts.line",
+                            "meta": {
+                              "name": "BgDeltaChart"
+                            },
+                            "props": {
+                              "appearance": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "duration": 900,
+                                    "easing": "cubicOut",
+                                    "delay": 0
+                                  },
+                                  "transition": {
+                                    "duration": 300,
+                                    "easing": "cubicOut",
+                                    "delay": 0
+                                  }
+                                },
+                                "backgroundColor": "",
+                                "colorPalette": [
+                                  "#64748b"
+                                ]
+                              },
+                              "axisPointer": {
+                                "enabled": true,
+                                "label": {
+                                  "backgroundColor": "",
+                                  "color": "",
+                                  "elementStyle": {},
+                                  "fontSize": "",
+                                  "visible": false
+                                },
+                                "type": "line"
+                              },
+                              "data": [],
+                              "legend": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": 12,
+                                "interactive": true,
+                                "orientation": "horizontal",
+                                "position": "bottom",
+                                "visible": false
+                              },
+                              "liveData": false,
+                              "series": [
+                                {
+                                  "advanced": {
+                                    "connectNulls": false,
+                                    "step": "",
+                                    "tooltip": {
+                                      "enabled": true,
+                                      "formatter": {
+                                        "template": "",
+                                        "type": "value",
+                                        "value": ""
+                                      }
+                                    },
+                                    "yAxis": 0
+                                  },
+                                  "dataLabels": {
+                                    "color": "",
+                                    "elementStyle": {},
+                                    "fontSize": "",
+                                    "format": "{value}",
+                                    "position": "top",
+                                    "visible": false
+                                  },
+                                  "label": "Ghost Delta",
+                                  "line": {
+                                    "type": "solid",
+                                    "width": 2,
+                                    "color": "#64748b"
+                                  },
+                                  "points": {
+                                    "fillColor": "",
+                                    "outlineColor": "transparent",
+                                    "outlineWidth": 0,
+                                    "shape": "circle",
+                                    "size": 4,
+                                    "visible": true
+                                  },
+                                  "referenceLines": {
+                                    "animation": {
+                                      "enabled": true,
+                                      "entry": {
+                                        "delay": 0,
+                                        "duration": 1000,
+                                        "easing": "cubicOut"
+                                      },
+                                      "transition": {
+                                        "delay": 0,
+                                        "duration": 300,
+                                        "easing": "cubicOut"
+                                      }
+                                    },
+                                    "endpoints": {
+                                      "points": [
+                                        {
+                                          "shape": "circle",
+                                          "size": 4
+                                        }
+                                      ],
+                                      "visible": true
+                                    },
+                                    "items": []
+                                  },
+                                  "smooth": false,
+                                  "value": "bgDelta",
+                                  "visible": true
+                                }
+                              ],
+                              "stackGroups": [],
+                              "title": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "gap": 5,
+                                "position": "top-left",
+                                "subtitle": {
+                                  "color": "",
+                                  "elementStyle": {},
+                                  "fontSize": "",
+                                  "text": ""
+                                },
+                                "text": "",
+                                "visible": false
+                              },
+                              "tooltip": {
+                                "enabled": true,
+                                "formatter": {
+                                  "template": "",
+                                  "type": "value",
+                                  "value": "{value}"
+                                },
+                                "trigger": "axis"
+                              },
+                              "visualMap": {
+                                "dimension": "y",
+                                "enabled": false,
+                                "legend": {
+                                  "color": "",
+                                  "elementStyle": {},
+                                  "fontSize": "",
+                                  "interactive": true,
+                                  "orientation": "horizontal",
+                                  "position": "bottom",
+                                  "visible": true
+                                },
+                                "outOfRange": {},
+                                "pieces": []
+                              },
+                              "xAxis": {
+                                "advanced": {
+                                  "axisPointer": {
+                                    "enabled": "auto",
+                                    "label": {
+                                      "backgroundColor": "",
+                                      "color": "",
+                                      "elementStyle": {},
+                                      "fontSize": "",
+                                      "visible": "auto"
+                                    },
+                                    "type": "auto"
+                                  }
+                                },
+                                "axisLine": {
+                                  "color": "",
+                                  "visible": true,
+                                  "width": 1
+                                },
+                                "boundaryGap": false,
+                                "field": "t_label",
+                                "gridLines": {
+                                  "color": "",
+                                  "visible": false,
+                                  "width": 1
+                                },
+                                "labels": {
+                                  "color": "",
+                                  "elementStyle": {},
+                                  "fontSize": "",
+                                  "overflow": "none",
+                                  "position": "bottom",
+                                  "rotation": 0,
+                                  "visible": false
+                                },
+                                "max": "auto",
+                                "min": "auto",
+                                "position": "bottom",
+                                "title": {
+                                  "color": "",
+                                  "elementStyle": {},
+                                  "fontSize": "",
+                                  "gap": 15,
+                                  "position": "middle",
+                                  "rotation": 0,
+                                  "text": "",
+                                  "visible": false
+                                },
+                                "type": "category",
+                                "visible": true
+                              },
+                              "yAxis": [
+                                {
+                                  "advanced": {
+                                    "axisPointer": {
+                                      "enabled": "auto",
+                                      "label": {
+                                        "backgroundColor": "",
+                                        "color": "",
+                                        "elementStyle": {},
+                                        "fontSize": "",
+                                        "visible": "auto"
+                                      },
+                                      "type": "auto"
+                                    }
+                                  },
+                                  "axisLine": {
+                                    "visible": true
+                                  },
+                                  "boundaryGap": true,
+                                  "gridLines": {
+                                    "visible": true,
+                                    "color": "",
+                                    "width": 1
+                                  },
+                                  "labels": {
+                                    "color": "",
+                                    "elementStyle": {},
+                                    "fontSize": "",
+                                    "overflow": "none",
+                                    "rotation": -90,
+                                    "visible": true,
+                                    "width": null,
+                                    "gap": 2
+                                  },
+                                  "max": 20,
+                                  "min": -20,
+                                  "ticks": {
+                                    "displayInside": false,
+                                    "majorSplit": 4,
+                                    "minorSplit": 0,
+                                    "visible": true
+                                  },
+                                  "title": {
+                                    "color": "",
+                                    "elementStyle": {},
+                                    "fontSize": 11,
+                                    "gap": 6,
+                                    "position": "middle",
+                                    "rotation": -90,
+                                    "text": "Delta (F)",
+                                    "visible": true
+                                  },
+                                  "visible": true
+                                }
+                              ],
+                              "zoom": {
+                                "axis": "x",
+                                "backgroundColor": "",
+                                "enabled": false,
+                                "height": 30,
+                                "type": "slider",
+                                "width": 30,
+                                "xPosition": "bottom",
+                                "yPosition": "right"
+                              },
+                              "style": {
+                                "classes": "roast-chart"
+                              }
+                            },
+                            "propConfig": {
+                              "props.data": {
+                                "binding": {
+                                  "type": "tag",
+                                  "config": {
+                                    "tagPath": "[default]Roastery/LiveCurveDS",
+                                    "mode": "direct",
+                                    "bidirectional": false
+                                  },
+                                  "bidirectional": false
+                                }
+                              },
+                              "props.xAxis.labels.color": {
+                                "binding": {
+                                  "type": "property",
+                                  "config": {
+                                    "path": "session.custom.chartDark"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                                    }
+                                  ]
+                                }
+                              },
+                              "props.xAxis.advanced.axisPointer.label.color": {
+                                "binding": {
+                                  "type": "property",
+                                  "config": {
+                                    "path": "session.custom.chartDark"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                                    }
+                                  ]
+                                }
+                              },
+                              "props.yAxis[0].labels.color": {
+                                "binding": {
+                                  "type": "property",
+                                  "config": {
+                                    "path": "session.custom.chartDark"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                                    }
+                                  ]
+                                }
+                              },
+                              "props.yAxis[0].title.color": {
+                                "binding": {
+                                  "type": "property",
+                                  "config": {
+                                    "path": "session.custom.chartDark"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                                    }
+                                  ]
+                                }
+                              },
+                              "props.yAxis[0].advanced.axisPointer.label.color": {
+                                "binding": {
+                                  "type": "property",
+                                  "config": {
+                                    "path": "session.custom.chartDark"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                                    }
+                                  ]
+                                }
+                              },
+                              "props.xAxis.advanced.axisPointer.label.backgroundColor": {
+                                "binding": {
+                                  "type": "property",
+                                  "config": {
+                                    "path": "session.custom.chartDark"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.chart_pointer_bg(self, value)\n"
+                                    }
+                                  ]
+                                }
+                              },
+                              "props.yAxis[0].advanced.axisPointer.label.backgroundColor": {
+                                "binding": {
+                                  "type": "property",
+                                  "config": {
+                                    "path": "session.custom.chartDark"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.chart_pointer_bg(self, value)\n"
+                                    }
+                                  ]
+                                }
+                              },
+                              "props.xAxis.min": {
+                                "binding": {
+                                  "type": "expr",
+                                  "config": {
+                                    "expression": "if({session.custom.devZoom}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting', 0, 0) + if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetFCSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetDropSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DispAxisFormat} = 'mm:ss', 0, 0) + len({[default]Roastery/LiveCurveDS}) + if({[default]Roastery/CurrentBatch/BeanTempF} >= 0, 0, 0)"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.dev_zoom_axis(self, 'min', value)\n"
+                                    }
+                                  ]
+                                }
+                              },
+                              "props.xAxis.max": {
+                                "binding": {
+                                  "type": "expr",
+                                  "config": {
+                                    "expression": "if({session.custom.devZoom}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting', 0, 0) + if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetFCSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetDropSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DispAxisFormat} = 'mm:ss', 0, 0) + len({[default]Roastery/LiveCurveDS}) + if({[default]Roastery/CurrentBatch/BeanTempF} >= 0, 0, 0)"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.dev_zoom_axis(self, 'max', value)\n"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "position": {
+                              "grow": 1,
+                              "shrink": 1,
+                              "basis": "0px"
+                            },
+                            "children": []
+                          }
+                        ],
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "250px"
                         }
                       },
                       {
@@ -3004,6 +4874,34 @@
                                     }
                                   ]
                                 }
+                              },
+                              "props.xAxis.min": {
+                                "binding": {
+                                  "type": "expr",
+                                  "config": {
+                                    "expression": "if({session.custom.devZoom}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting', 0, 0) + if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetFCSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetDropSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DispAxisFormat} = 'mm:ss', 0, 0) + len({[default]Roastery/LiveCurveDS}) + if({[default]Roastery/CurrentBatch/BeanTempF} >= 0, 0, 0)"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.dev_zoom_axis(self, 'min', value)\n"
+                                    }
+                                  ]
+                                }
+                              },
+                              "props.xAxis.max": {
+                                "binding": {
+                                  "type": "expr",
+                                  "config": {
+                                    "expression": "if({session.custom.devZoom}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting', 0, 0) + if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetFCSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetDropSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DispAxisFormat} = 'mm:ss', 0, 0) + len({[default]Roastery/LiveCurveDS}) + if({[default]Roastery/CurrentBatch/BeanTempF} >= 0, 0, 0)"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.dev_zoom_axis(self, 'max', value)\n"
+                                    }
+                                  ]
+                                }
                               }
                             },
                             "position": {
@@ -3024,7 +4922,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "776px"
+                      "basis": "1258px"
                     }
                   },
                   {
@@ -3384,22 +5282,20 @@
                           "basis": "148px"
                         },
                         "propConfig": {
+                          "props.params.title": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({[default]Roastery/AucLcdDelta}, 'AUC delta', 'AUC')"
+                              }
+                            }
+                          },
                           "props.params.valueText": {
                             "binding": {
-                              "type": "tag",
+                              "type": "expr",
                               "config": {
-                                "tagPath": "[default]Roastery/CurrentBatch/AucLiveFMin",
-                                "mode": "direct",
-                                "bidirectional": false
-                              },
-                              "bidirectional": false,
-                              "transforms": [
-                                {
-                                  "type": "format",
-                                  "formatType": "numeric",
-                                  "formatValue": "0"
-                                }
-                              ]
+                                "expression": "if({[default]Roastery/AucLcdDelta}, {[default]Roastery/AucDeltaText}, numberFormat({[default]Roastery/CurrentBatch/AucLiveFMin}, '0'))"
+                              }
                             }
                           }
                         },
@@ -3461,7 +5357,7 @@
                 "props": {
                   "direction": "column",
                   "style": {
-                    "classes": "roast-gap-12"
+                    "classes": "roast-gap-16"
                   }
                 },
                 "children": [
@@ -3822,6 +5718,101 @@
                     }
                   },
                   {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "DevZoomRow"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "justify": "space-between",
+                      "alignItems": "center"
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "DevZoomCap"
+                        },
+                        "props": {
+                          "text": "CHART WINDOW",
+                          "style": {
+                            "classes": "roast-caption"
+                          }
+                        },
+                        "children": [],
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      },
+                      {
+                        "type": "ia.input.button",
+                        "meta": {
+                          "name": "DevZoomButton"
+                        },
+                        "props": {
+                          "text": "Dev zoom: Off",
+                          "style": {
+                            "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "session.custom.devZoom"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.dev_zoom_button_text(self, value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.style.classes": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "session.custom.devZoom"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.dev_zoom_button_classes(self, value)\n"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "events": {
+                          "dom": {
+                            "onClick": {
+                              "scope": "G",
+                              "type": "script",
+                              "config": {
+                                "script": "\timport roastery.core\n\troastery.core.toggle_dev_zoom(self)\n"
+                              }
+                            }
+                          }
+                        },
+                        "children": [],
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "132px"
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "36px"
+                    }
+                  },
+                  {
                     "type": "ia.canvas-charts.line",
                     "meta": {
                       "name": "RoastChart"
@@ -3852,7 +5843,21 @@
                           "#94a3b8",
                           "#3b82f6",
                           "#14b8a6",
-                          "#f59e0b"
+                          "#f59e0b",
+                          "#94a3b8",
+                          "#cbd5e1",
+                          "#cbd5e1",
+                          "#db2777",
+                          "#f59e0b",
+                          "#f472b6",
+                          "#a78bfa",
+                          "#34d399",
+                          "#fbbf24",
+                          "#38bdf8",
+                          "#fb7185",
+                          "#a3e635",
+                          "#e879f9",
+                          "#facc15"
                         ]
                       },
                       "axisPointer": {
@@ -4361,7 +6366,7 @@
                             },
                             "items": []
                           },
-                          "smooth": true,
+                          "smooth": false,
                           "value": "plan",
                           "visible": true
                         },
@@ -4566,6 +6571,916 @@
                           },
                           "smooth": true,
                           "value": "proj",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": true,
+                            "step": "",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 1
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "Target RoR",
+                          "line": {
+                            "type": "dashed",
+                            "width": 1,
+                            "color": "#94a3b8"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "planRor",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": true,
+                            "step": "",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 0
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "Corridor +5",
+                          "line": {
+                            "type": "dotted",
+                            "width": 1,
+                            "color": "#cbd5e1"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "planHi",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": true,
+                            "step": "",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 0
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "Corridor -5",
+                          "line": {
+                            "type": "dotted",
+                            "width": 1,
+                            "color": "#cbd5e1"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "planLo",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": false,
+                            "step": "start",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 1
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "Phase RoR",
+                          "line": {
+                            "type": "solid",
+                            "width": 2,
+                            "color": "#db2777"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "phaseRor",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": false,
+                            "step": "",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 1
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "RoR Proj",
+                          "line": {
+                            "type": "dashed",
+                            "width": 2,
+                            "color": "#f59e0b"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "rorProj",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": false,
+                            "step": "",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 0
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "P1",
+                          "line": {
+                            "type": "solid",
+                            "width": 2,
+                            "color": "#f472b6"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "plot1",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": false,
+                            "step": "",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 0
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "P2",
+                          "line": {
+                            "type": "solid",
+                            "width": 2,
+                            "color": "#a78bfa"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "plot2",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": false,
+                            "step": "",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 0
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "P3",
+                          "line": {
+                            "type": "solid",
+                            "width": 2,
+                            "color": "#34d399"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "plot3",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": false,
+                            "step": "",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 0
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "P4",
+                          "line": {
+                            "type": "solid",
+                            "width": 2,
+                            "color": "#fbbf24"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "plot4",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": false,
+                            "step": "",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 0
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "P5",
+                          "line": {
+                            "type": "solid",
+                            "width": 2,
+                            "color": "#38bdf8"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "plot5",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": false,
+                            "step": "",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 0
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "P6",
+                          "line": {
+                            "type": "solid",
+                            "width": 2,
+                            "color": "#fb7185"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "plot6",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": false,
+                            "step": "",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 0
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "P7",
+                          "line": {
+                            "type": "solid",
+                            "width": 2,
+                            "color": "#a3e635"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "plot7",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": false,
+                            "step": "",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 0
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "P8",
+                          "line": {
+                            "type": "solid",
+                            "width": 2,
+                            "color": "#e879f9"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "plot8",
+                          "visible": true
+                        },
+                        {
+                          "advanced": {
+                            "connectNulls": false,
+                            "step": "",
+                            "tooltip": {
+                              "enabled": true,
+                              "formatter": {
+                                "template": "",
+                                "type": "value",
+                                "value": ""
+                              }
+                            },
+                            "yAxis": 0
+                          },
+                          "dataLabels": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "format": "{value}",
+                            "position": "top",
+                            "visible": false
+                          },
+                          "label": "P9",
+                          "line": {
+                            "type": "solid",
+                            "width": 2,
+                            "color": "#facc15"
+                          },
+                          "points": {
+                            "fillColor": "",
+                            "outlineColor": "transparent",
+                            "outlineWidth": 0,
+                            "shape": "circle",
+                            "size": 4,
+                            "visible": false
+                          },
+                          "referenceLines": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "delay": 0,
+                                "duration": 1000,
+                                "easing": "cubicOut"
+                              },
+                              "transition": {
+                                "delay": 0,
+                                "duration": 300,
+                                "easing": "cubicOut"
+                              }
+                            },
+                            "endpoints": {
+                              "points": [
+                                {
+                                  "shape": "circle",
+                                  "size": 4
+                                }
+                              ],
+                              "visible": true
+                            },
+                            "items": []
+                          },
+                          "smooth": false,
+                          "value": "plot9",
                           "visible": true
                         }
                       ],
@@ -4797,13 +7712,10 @@
                       },
                       "props.series[7].referenceLines.items": {
                         "binding": {
-                          "type": "tag",
+                          "type": "expr",
                           "config": {
-                            "tagPath": "[default]Roastery/EventMarksDS",
-                            "mode": "direct",
-                            "bidirectional": false
+                            "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)"
                           },
-                          "bidirectional": false,
                           "transforms": [
                             {
                               "type": "script",
@@ -5128,6 +8040,187 @@
                             }
                           ]
                         }
+                      },
+                      "props.xAxis.min": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({session.custom.devZoom}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting', 0, 0) + if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetFCSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetDropSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DispAxisFormat} = 'mm:ss', 0, 0) + len({[default]Roastery/LiveCurveDS}) + if({[default]Roastery/CurrentBatch/BeanTempF} >= 0, 0, 0)"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.core.dev_zoom_axis(self, 'min', value)\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.xAxis.max": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({session.custom.devZoom}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting', 0, 0) + if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetFCSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetDropSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DispAxisFormat} = 'mm:ss', 0, 0) + len({[default]Roastery/LiveCurveDS}) + if({[default]Roastery/CurrentBatch/BeanTempF} >= 0, 0, 0)"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.core.dev_zoom_axis(self, 'max', value)\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.series[15].visible": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.core.plotter_series_visible(value, 1, 'live')\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.series[16].visible": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.core.plotter_series_visible(value, 2, 'live')\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.series[17].visible": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.core.plotter_series_visible(value, 3, 'live')\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.series[18].visible": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.core.plotter_series_visible(value, 4, 'live')\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.series[19].visible": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.core.plotter_series_visible(value, 5, 'live')\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.series[20].visible": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.core.plotter_series_visible(value, 6, 'live')\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.series[21].visible": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.core.plotter_series_visible(value, 7, 'live')\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.series[22].visible": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.core.plotter_series_visible(value, 8, 'live')\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.series[23].visible": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/PlotterLiveStateJson",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\treturn roastery.core.plotter_series_visible(value, 9, 'live')\n"
+                            }
+                          ]
+                        }
                       }
                     },
                     "position": {
@@ -5197,6 +8290,37 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PhaseGainLine"
+                    },
+                    "props": {
+                      "text": "Dry -- \u00b7 Mai -- \u00b7 Dev --",
+                      "style": {
+                        "classes": "roast-stats-line"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "20px"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/PhaseGainLineText",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false
+                        }
+                      }
+                    },
+                    "children": []
                   },
                   {
                     "type": "ia.container.flex",
@@ -5635,19 +8759,656 @@
                           "shrink": 0,
                           "basis": "44px"
                         }
+                      },
+                      {
+                        "type": "ia.container.flex",
+                        "meta": {
+                          "name": "AnalyzerMarkRow"
+                        },
+                        "props": {
+                          "direction": "row",
+                          "alignItems": "center",
+                          "style": {
+                            "classes": "roast-gap-8"
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "ia.input.button",
+                            "meta": {
+                              "name": "AnalyzerMarkA"
+                            },
+                            "props": {
+                              "text": "Set A",
+                              "style": {
+                                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                              }
+                            },
+                            "events": {
+                              "dom": {
+                                "onClick": {
+                                  "scope": "G",
+                                  "type": "script",
+                                  "config": {
+                                    "script": "\timport roastery.core\n\troastery.core.analyzer_mark(self, 'A')\n"
+                                  }
+                                }
+                              }
+                            },
+                            "children": [],
+                            "position": {
+                              "grow": 1,
+                              "shrink": 1,
+                              "basis": "0px"
+                            },
+                            "propConfig": {
+                              "props.text": {
+                                "binding": {
+                                  "type": "expr",
+                                  "config": {
+                                    "expression": "{view.custom.analyzerMarkA} + {[default]Roastery/CurrentBatch/BatchNumber} + {[default]Roastery/CurveEpoch}"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.analyzer_mark_button_text(self, 'A')\n"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "type": "ia.input.button",
+                            "meta": {
+                              "name": "AnalyzerMarkB"
+                            },
+                            "props": {
+                              "text": "Set B",
+                              "style": {
+                                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                              }
+                            },
+                            "events": {
+                              "dom": {
+                                "onClick": {
+                                  "scope": "G",
+                                  "type": "script",
+                                  "config": {
+                                    "script": "\timport roastery.core\n\troastery.core.analyzer_mark(self, 'B')\n"
+                                  }
+                                }
+                              }
+                            },
+                            "children": [],
+                            "position": {
+                              "grow": 1,
+                              "shrink": 1,
+                              "basis": "0px"
+                            },
+                            "propConfig": {
+                              "props.text": {
+                                "binding": {
+                                  "type": "expr",
+                                  "config": {
+                                    "expression": "{view.custom.analyzerMarkB} + {[default]Roastery/CurrentBatch/BatchNumber} + {[default]Roastery/CurveEpoch}"
+                                  },
+                                  "transforms": [
+                                    {
+                                      "type": "script",
+                                      "code": "\treturn roastery.core.analyzer_mark_button_text(self, 'B')\n"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "type": "ia.input.button",
+                            "meta": {
+                              "name": "AnalyzerMarkClear"
+                            },
+                            "props": {
+                              "text": "Clear",
+                              "style": {
+                                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                              }
+                            },
+                            "events": {
+                              "dom": {
+                                "onClick": {
+                                  "scope": "G",
+                                  "type": "script",
+                                  "config": {
+                                    "script": "\timport roastery.core\n\troastery.core.analyzer_mark(self, 'clear')\n"
+                                  }
+                                }
+                              }
+                            },
+                            "children": [],
+                            "position": {
+                              "grow": 1,
+                              "shrink": 1,
+                              "basis": "0px"
+                            }
+                          }
+                        ],
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "36px"
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "AnalyzerMarkText"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "roast-stats-line"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({view.custom.analyzerMarkText} = '', 0, 0) + {[default]Roastery/CurrentBatch/BatchNumber} + {[default]Roastery/CurveEpoch}"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.analyzer_mark_line_text(self)\n"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "children": [],
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "20px"
+                        }
                       }
                     ],
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "112px"
+                      "basis": "184px"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "BgDeltaCaption"
+                    },
+                    "props": {
+                      "text": "Ghost Delta (F)",
+                      "style": {
+                        "classes": "roast-caption"
+                      }
+                    },
+                    "children": [],
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "16px"
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({[default]Roastery/BackgroundLabel} = '', 'Ghost Delta (F): no ghost', 'Ghost Delta (F)')"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "BgDeltaWrap"
+                    },
+                    "props": {
+                      "direction": "row"
+                    },
+                    "children": [
+                      {
+                        "type": "ia.canvas-charts.line",
+                        "meta": {
+                          "name": "BgDeltaChart"
+                        },
+                        "props": {
+                          "appearance": {
+                            "animation": {
+                              "enabled": true,
+                              "entry": {
+                                "duration": 900,
+                                "easing": "cubicOut",
+                                "delay": 0
+                              },
+                              "transition": {
+                                "duration": 300,
+                                "easing": "cubicOut",
+                                "delay": 0
+                              }
+                            },
+                            "backgroundColor": "",
+                            "colorPalette": [
+                              "#64748b"
+                            ]
+                          },
+                          "axisPointer": {
+                            "enabled": true,
+                            "label": {
+                              "backgroundColor": "",
+                              "color": "",
+                              "elementStyle": {},
+                              "fontSize": "",
+                              "visible": false
+                            },
+                            "type": "line"
+                          },
+                          "data": [],
+                          "legend": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": 12,
+                            "interactive": true,
+                            "orientation": "horizontal",
+                            "position": "bottom",
+                            "visible": false
+                          },
+                          "liveData": false,
+                          "series": [
+                            {
+                              "advanced": {
+                                "connectNulls": false,
+                                "step": "",
+                                "tooltip": {
+                                  "enabled": true,
+                                  "formatter": {
+                                    "template": "",
+                                    "type": "value",
+                                    "value": ""
+                                  }
+                                },
+                                "yAxis": 0
+                              },
+                              "dataLabels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": "",
+                                "format": "{value}",
+                                "position": "top",
+                                "visible": false
+                              },
+                              "label": "Ghost Delta",
+                              "line": {
+                                "type": "solid",
+                                "width": 2,
+                                "color": "#64748b"
+                              },
+                              "points": {
+                                "fillColor": "",
+                                "outlineColor": "transparent",
+                                "outlineWidth": 0,
+                                "shape": "circle",
+                                "size": 4,
+                                "visible": true
+                              },
+                              "referenceLines": {
+                                "animation": {
+                                  "enabled": true,
+                                  "entry": {
+                                    "delay": 0,
+                                    "duration": 1000,
+                                    "easing": "cubicOut"
+                                  },
+                                  "transition": {
+                                    "delay": 0,
+                                    "duration": 300,
+                                    "easing": "cubicOut"
+                                  }
+                                },
+                                "endpoints": {
+                                  "points": [
+                                    {
+                                      "shape": "circle",
+                                      "size": 4
+                                    }
+                                  ],
+                                  "visible": true
+                                },
+                                "items": []
+                              },
+                              "smooth": false,
+                              "value": "bgDelta",
+                              "visible": true
+                            }
+                          ],
+                          "stackGroups": [],
+                          "title": {
+                            "color": "",
+                            "elementStyle": {},
+                            "fontSize": "",
+                            "gap": 5,
+                            "position": "top-left",
+                            "subtitle": {
+                              "color": "",
+                              "elementStyle": {},
+                              "fontSize": "",
+                              "text": ""
+                            },
+                            "text": "",
+                            "visible": false
+                          },
+                          "tooltip": {
+                            "enabled": true,
+                            "formatter": {
+                              "template": "",
+                              "type": "value",
+                              "value": "{value}"
+                            },
+                            "trigger": "axis"
+                          },
+                          "visualMap": {
+                            "dimension": "y",
+                            "enabled": false,
+                            "legend": {
+                              "color": "",
+                              "elementStyle": {},
+                              "fontSize": "",
+                              "interactive": true,
+                              "orientation": "horizontal",
+                              "position": "bottom",
+                              "visible": true
+                            },
+                            "outOfRange": {},
+                            "pieces": []
+                          },
+                          "xAxis": {
+                            "advanced": {
+                              "axisPointer": {
+                                "enabled": "auto",
+                                "label": {
+                                  "backgroundColor": "",
+                                  "color": "",
+                                  "elementStyle": {},
+                                  "fontSize": "",
+                                  "visible": "auto"
+                                },
+                                "type": "auto"
+                              }
+                            },
+                            "axisLine": {
+                              "color": "",
+                              "visible": true,
+                              "width": 1
+                            },
+                            "boundaryGap": false,
+                            "field": "t_label",
+                            "gridLines": {
+                              "color": "",
+                              "visible": false,
+                              "width": 1
+                            },
+                            "labels": {
+                              "color": "",
+                              "elementStyle": {},
+                              "fontSize": "",
+                              "overflow": "none",
+                              "position": "bottom",
+                              "rotation": 35,
+                              "visible": false
+                            },
+                            "max": "auto",
+                            "min": "auto",
+                            "position": "bottom",
+                            "title": {
+                              "color": "",
+                              "elementStyle": {},
+                              "fontSize": "",
+                              "gap": 15,
+                              "position": "middle",
+                              "rotation": 0,
+                              "text": "",
+                              "visible": false
+                            },
+                            "type": "category",
+                            "visible": true
+                          },
+                          "yAxis": [
+                            {
+                              "advanced": {
+                                "axisPointer": {
+                                  "enabled": "auto",
+                                  "label": {
+                                    "backgroundColor": "",
+                                    "color": "",
+                                    "elementStyle": {},
+                                    "fontSize": "",
+                                    "visible": "auto"
+                                  },
+                                  "type": "auto"
+                                }
+                              },
+                              "axisLine": {
+                                "visible": true
+                              },
+                              "boundaryGap": true,
+                              "gridLines": {
+                                "visible": true,
+                                "color": "",
+                                "width": 1
+                              },
+                              "labels": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": 11,
+                                "overflow": "none",
+                                "rotation": -90,
+                                "visible": true,
+                                "width": null,
+                                "gap": 2
+                              },
+                              "max": 20,
+                              "min": -20,
+                              "ticks": {
+                                "displayInside": false,
+                                "majorSplit": 4,
+                                "minorSplit": 0,
+                                "visible": true
+                              },
+                              "title": {
+                                "color": "",
+                                "elementStyle": {},
+                                "fontSize": 11,
+                                "gap": 6,
+                                "position": "middle",
+                                "rotation": -90,
+                                "text": "Delta (F)",
+                                "visible": true
+                              },
+                              "visible": true
+                            }
+                          ],
+                          "zoom": {
+                            "axis": "x",
+                            "backgroundColor": "",
+                            "enabled": false,
+                            "height": 30,
+                            "type": "slider",
+                            "width": 30,
+                            "xPosition": "bottom",
+                            "yPosition": "right"
+                          },
+                          "style": {
+                            "classes": "roast-chart"
+                          }
+                        },
+                        "propConfig": {
+                          "props.data": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/LiveCurveDS",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false
+                            }
+                          },
+                          "props.xAxis.labels.color": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "session.custom.chartDark"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.xAxis.advanced.axisPointer.label.color": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "session.custom.chartDark"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.yAxis[0].labels.color": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "session.custom.chartDark"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.yAxis[0].title.color": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "session.custom.chartDark"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.yAxis[0].advanced.axisPointer.label.color": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "session.custom.chartDark"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.xAxis.advanced.axisPointer.label.backgroundColor": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "session.custom.chartDark"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.chart_pointer_bg(self, value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.yAxis[0].advanced.axisPointer.label.backgroundColor": {
+                            "binding": {
+                              "type": "property",
+                              "config": {
+                                "path": "session.custom.chartDark"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.chart_pointer_bg(self, value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.xAxis.min": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({session.custom.devZoom}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting', 0, 0) + if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetFCSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetDropSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DispAxisFormat} = 'mm:ss', 0, 0) + len({[default]Roastery/LiveCurveDS}) + if({[default]Roastery/CurrentBatch/BeanTempF} >= 0, 0, 0)"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.dev_zoom_axis(self, 'min', value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.xAxis.max": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({session.custom.devZoom}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting', 0, 0) + if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetFCSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetDropSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DispAxisFormat} = 'mm:ss', 0, 0) + len({[default]Roastery/LiveCurveDS}) + if({[default]Roastery/CurrentBatch/BeanTempF} >= 0, 0, 0)"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.dev_zoom_axis(self, 'max', value)\n"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        "position": {
+                          "grow": 1,
+                          "shrink": 1,
+                          "basis": "0px"
+                        },
+                        "children": []
+                      }
+                    ],
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "250px"
                     }
                   }
                 ],
                 "position": {
                   "grow": 0,
                   "shrink": 0,
-                  "basis": "546px"
+                  "basis": "1012px"
                 }
               },
               {
@@ -6312,6 +10073,34 @@
                                 {
                                   "type": "script",
                                   "code": "\treturn roastery.core.chart_pointer_bg(self, value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.xAxis.min": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({session.custom.devZoom}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting', 0, 0) + if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetFCSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetDropSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DispAxisFormat} = 'mm:ss', 0, 0) + len({[default]Roastery/LiveCurveDS}) + if({[default]Roastery/CurrentBatch/BeanTempF} >= 0, 0, 0)"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.dev_zoom_axis(self, 'min', value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.xAxis.max": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "if({session.custom.devZoom}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting', 0, 0) + if({[default]Roastery/CurrentBatch/FirstCrackStartElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DropElapsedSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetFCSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/TargetDropSec} >= 0, 0, 0) + if({[default]Roastery/CurrentBatch/DispAxisFormat} = 'mm:ss', 0, 0) + len({[default]Roastery/LiveCurveDS}) + if({[default]Roastery/CurrentBatch/BeanTempF} >= 0, 0, 0)"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\treturn roastery.core.dev_zoom_axis(self, 'max', value)\n"
                                 }
                               ]
                             }

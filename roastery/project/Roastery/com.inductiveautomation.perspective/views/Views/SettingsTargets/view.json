@@ -788,6 +788,138 @@
         ]
       },
       {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CorridorRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "CorridorCap"
+            },
+            "props": {
+              "text": "Plan corridor (F)",
+              "style": {
+                "classes": "roast-caption"
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CorridorMinusButton"
+            },
+            "props": {
+              "text": "-",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "48px"
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.corridor_step(-1)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "CorridorVal"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "roast-value"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "52px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/PlanCorridorF",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.corridor_label_text(value)\n"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CorridorPlusButton"
+            },
+            "props": {
+              "text": "+",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "48px"
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.corridor_step(1)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "CorridorNote"
+            },
+            "props": {
+              "text": "Half width of the band around the target plan line, 1 to 15 F.",
+              "style": {
+                "classes": "roast-note-sm"
+              }
+            }
+          }
+        ]
+      },
+      {
         "type": "ia.display.label",
         "meta": {
           "name": "DesignerHead"
@@ -795,7 +927,7 @@
         "props": {
           "text": "Target Plan Designer",
           "style": {
-            "classes": "roast-section-title"
+            "classes": "roast-section-title roast-section-div"
           }
         }
       },

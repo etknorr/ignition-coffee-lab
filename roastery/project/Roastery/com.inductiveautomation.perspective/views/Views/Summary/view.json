@@ -1047,6 +1047,61 @@
       {
         "type": "ia.container.flex",
         "meta": {
+          "name": "BgRorDev"
+        },
+        "props": {
+          "direction": "row",
+          "justify": "space-between",
+          "alignItems": "baseline",
+          "style": {
+            "classes": "roast-gap-10"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "BgRorDevCap"
+            },
+            "props": {
+              "text": "RoR deviation vs background",
+              "style": {
+                "classes": "roast-caption"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "BgRorDevVal"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "roast-value-right"
+              }
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/BgRorDeviationText}"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
           "name": "Auc"
         },
         "props": {

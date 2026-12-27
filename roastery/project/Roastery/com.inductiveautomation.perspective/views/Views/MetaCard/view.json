@@ -959,7 +959,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "{[default]Roastery/CurrentBatch/BeanName} + '|' + {[default]Roastery/CurrentBatch/ChargeWeightG}"
+                        "expression": "{[default]Roastery/CurrentBatch/BeanName} + '|' + {[default]Roastery/CurrentBatch/ChargeWeightG} + '|' + {[default]Roastery/HistoryEpoch}"
                       },
                       "transforms": [
                         {
@@ -1057,6 +1057,80 @@
             }
           }
         }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Row8"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "GuidePair"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GuideCap"
+                },
+                "props": {
+                  "text": "Guide",
+                  "style": {
+                    "classes": "roast-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "V80"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/CurrentBatch/BeanName} + '|' + {[default]Roastery/CurrentBatch/BatchNumber} + '|' + {[default]Roastery/CurrentBatch/TargetPlanJson} + '|' + {[default]Roastery/CurrentBatch/TargetChargeTempF} + '|' + {[default]Roastery/CurrentBatch/TargetDryEndSec} + '|' + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + '|' + {[default]Roastery/CurrentBatch/TargetFCSec} + '|' + {[default]Roastery/CurrentBatch/TargetFCTempF} + '|' + {[default]Roastery/CurrentBatch/TargetDropSec} + '|' + {[default]Roastery/CurrentBatch/TargetDropTempF} + '|' + {[default]Roastery/HistoryEpoch}"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\timport roastery.batches\n\treturn roastery.batches.charge_guide_text()\n"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "128px"
+            }
+          }
+        ]
       },
       {
         "type": "ia.display.label",
