@@ -241,10 +241,79 @@ def _utf8_repair(data):
     return data
 
 
+def _alog_literal(node, depth=0):
+    """One AST node read as a literal value, or
+    ValueError (HUNT-897, round 106). The
+    whitelist is the shapes Artisan writes:
+    dict, list, tuple, set, string, number,
+    True, False, None, and the inf and nan
+    names repr(float) writes, with a unary
+    sign on a number. Attribute access, calls,
+    arithmetic and every other expression
+    refuse: the old eval fallback executed
+    them, so a crafted .alog ran code in the
+    gateway. Depth caps nesting."""
+    if depth > 100:
+        raise ValueError('nested too deep')
+    if isinstance(node, ast.Dict):
+        out = {}
+        for _k, _v in zip(node.keys, node.values):
+            if _k is None:
+                raise ValueError('dict unpacking')
+            out[_alog_literal(_k, depth + 1)] = \
+                _alog_literal(_v, depth + 1)
+        return out
+    if isinstance(node, ast.List):
+        return [_alog_literal(_e, depth + 1)
+                for _e in node.elts]
+    if isinstance(node, ast.Tuple):
+        return tuple(_alog_literal(_e, depth + 1)
+                     for _e in node.elts)
+    # Jython ast has no Set attribute; the node
+    # type name is the check.
+    if type(node).__name__ == 'Set':
+        return set(_alog_literal(_e, depth + 1)
+                   for _e in node.elts)
+    if isinstance(node, ast.Str):
+        return node.s
+    if isinstance(node, ast.Num):
+        return node.n
+    if type(node).__name__ == 'NameConstant':
+        if node.value in (True, False, None):
+            return node.value
+        raise ValueError('name constant')
+    if isinstance(node, ast.Name):
+        if node.id == 'True':
+            return True
+        if node.id == 'False':
+            return False
+        if node.id == 'None':
+            return None
+        if node.id == 'inf':
+            return float('inf')
+        if node.id == 'nan':
+            return float('nan')
+        raise ValueError('name %s' % node.id)
+    if isinstance(node, ast.UnaryOp) \
+            and isinstance(node.op,
+                           (ast.USub, ast.UAdd)):
+        _v = _alog_literal(node.operand, depth + 1)
+        if isinstance(_v, bool) \
+                or not isinstance(
+                    _v, (int, long, float)):
+            raise ValueError('signed non-number')
+        return -_v if isinstance(
+            node.op, ast.USub) else _v
+    raise ValueError('non-literal expression')
+
+
 def parse_alog(text):
     """Parse .alog text exactly as Artisan's loader does: the
     first character must be '{' and the body must evaluate as a
-    Python literal dict (ast.literal_eval)."""
+    Python literal dict. HUNT-897: literal_eval when it
+    succeeds, the _alog_literal whitelist otherwise (it
+    also reads the inf and nan names literal_eval
+    refuses); never eval."""
     if text is None:
         raise ValueError('Empty file.')
     stripped = text.strip()
@@ -255,11 +324,14 @@ def parse_alog(text):
     try:
         data = ast.literal_eval(stripped)
     except Exception:
-        # Older Jython ast builds lack literal_eval; a builtins
-        # free eval of a literal is the same operation.
-        data = eval(stripped, {'__builtins__': {},
-                               'True': True, 'False': False,
-                               'None': None})
+        try:
+            _tree = ast.parse(stripped, mode='eval')
+            data = _alog_literal(_tree.body)
+        except Exception:
+            raise ValueError(
+                'Not an Artisan .alog file: the '
+                'content is not a literal profile '
+                'dict.')
     # HUNT-170 (polish round 23): Jython's parser reads
     # every string literal in the file as a byte string,
     # encoding any non-ASCII character in it (the real
@@ -2057,9 +2129,35 @@ def profile_to_batch(p, batch_number):
     # bound, color and pressure at generous
     # physical bounds, ambient and greens inside
     # their temperature bands.
+    # HUNT-898 (round 106): import caps govern
+    # import, editor caps govern the editor.
+    # The editor clamp ran first here, so a
+    # 5000 g charge under the 100000 g import
+    # cap clamped to the 2000 g form cap and
+    # the loss fabricated to zero. Import
+    # sanitation keeps the non-finite, percent
+    # and int rules and leaves magnitudes to
+    # the import cap table below.
     for _mf in core.FORM_FLOATS + core.FORM_INTS:
-        meta[_mf] = core.clamp_form_value(
-            _mf, meta.get(_mf))
+        _mv = meta.get(_mf)
+        if isinstance(_mv, bool) \
+                or not core._finite(_mv):
+            meta[_mf] = 0 if _mf in core.FORM_INTS \
+                else 0.0
+            continue
+        _mv = float(_mv)
+        if _mf in core.PERCENT_FORM_FIELDS:
+            _mv = max(0.0, min(100.0, _mv))
+        elif _mf == 'HarvestYear':
+            _mv = _mv if 1900 <= _mv <= 2100 else 0.0
+        elif _mf == 'GreensTempF':
+            _mv = min(700.0, _mv)
+        elif _mf != 'AmbientTempF' and _mv < 0.0:
+            _mv = 0.0
+        if _mf in core.FORM_INTS:
+            _mv = int(max(-2147483648.0,
+                          min(2147483647.0, _mv)))
+        meta[_mf] = _mv
     for _mf, _cap in (
             ('ChargeWeightG', 100000.0),
             ('WeightOutG', 100000.0),

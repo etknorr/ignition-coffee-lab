@@ -74,6 +74,22 @@ SCHEDULE_TARGET_MAX_G = 100000.0
 # Editors and the backup plan accepted 1e308 g,
 # which then flooded notes through _g_label.
 STOCK_BLEND_MAX_G = 100000.0
+# HUNT-901 (round 106): backup bundle bounds.
+# Sized far past any app written log (series
+# seconds cap at the 7200 s roast, names and
+# notes far past the editors) so a backup the
+# app writes always restores; the sanitize
+# pass truncates legacy oversize with a note,
+# and a foreign bundle past a bound refuses
+# whole by name in the plan.
+BACKUP_BATCHES_MAX = 50000
+BACKUP_SERIES_MAX = 10000
+BACKUP_STOCK_MAX = 5000
+BACKUP_BLENDS_MAX = 5000
+BACKUP_SCHEDULE_MAX = 5000
+BACKUP_NAME_MAX = 500
+BACKUP_NOTES_MAX = 20000
+BACKUP_TEXT_MAX = 134217728
 # One SR800 batch of green coffee, the unit the stock
 # card counts remaining stock in (about 200 g batches).
 STOCK_BATCH_G = 200.0
@@ -329,7 +345,13 @@ def _fc_start_present(doc):
     if doc.get('seededFromRoastLog'):
         return True
     t = _event_t(_dict_or(doc.get('events')), 'fcStart')
-    return core._finite(t) and float(t) >= 0
+    # HUNT-900 (round 106): the metrics door.
+    # A bool, string, sub-second or past-cap
+    # stamp read present here while the FC
+    # Start cell dashed it, so Dev and DTR
+    # printed beside a dashed event.
+    f = _strict_num(t, 0.0, 7200.0)
+    return f is not None and not 0.0 < f < 0.5
 
 
 def _dry_end_present(doc):
@@ -349,7 +371,8 @@ def _dry_end_present(doc):
     if doc.get('seededFromRoastLog'):
         return True
     t = _event_t(_dict_or(doc.get('events')), 'dryEnd')
-    return core._finite(t) and float(t) >= 0
+    f = _strict_num(t, 0.0, 7200.0)
+    return f is not None and not 0.0 < f < 0.5
 
 
 def _stored_tp(doc, fc_t=None, drop_t=None):
@@ -6780,6 +6803,21 @@ def _metric_num(v):
     return not isinstance(v, bool) and core._finite(v)
 
 
+def _strict_num(v, lo, hi):
+    """A stored measurement inside [lo, hi], or
+    None (HUNT-899, round 106): the metric door
+    plus string rejection and a sane range. A
+    bool, a numeric string, a container or an
+    astronomical stored figure is junk, not a
+    measurement, on every print surface."""
+    if isinstance(v, bool) \
+            or isinstance(v, basestring) \
+            or not core._finite(v):
+        return None
+    f = float(v)
+    return f if lo <= f <= hi else None
+
+
 def _metric_event(doc, key):
     """One stamped event as 'm:ss temp', '--' when the
     event or its time does not read (HUNT-716). Junk
@@ -6800,13 +6838,20 @@ def _metric_event(doc, key):
     # times dash, the HUNT-724 rule; 0.4 s printed
     # a fabricated 0:00. Charge at exactly 0 is
     # the one honest zero.
-    if not _metric_num(t) or not 0 <= float(t) <= 7200 \
+    # HUNT-900: string stamps dash with the
+    # present gates; the cell and Dev/DTR
+    # read one door.
+    if isinstance(t, basestring) \
+            or not _metric_num(t) \
+            or not 0 <= float(t) <= 7200 \
             or (0 < float(t) < 0.5):
         return '--'
     t = int(float(t))
     stamp = '%d:%02d' % (t // 60, t % 60)
     temp = e.get('tempF')
-    if _metric_num(temp) and 0.5 <= float(temp) <= 700:
+    if not isinstance(temp, basestring) \
+            and _metric_num(temp) \
+            and 0.5 <= float(temp) <= 700:
         return '%s %.0f' % (stamp, float(temp))
     return stamp
 
@@ -8543,6 +8588,33 @@ def stage_detail(batch_number):
         if isinstance(e, dict) and core._finite(e.get('t')) \
                 and float(e['t']) >= 0:
             evs.append((float(e['t']), lbl))
+    # HUNT-890: the detail chart annotates like
+    # the live chart. Custom stamps and shown
+    # Fan and Heat trace entries carry their kind
+    # label and style; at the shipped defaults
+    # this draws exactly the old detail chart.
+    _anno = dict((kind, core.anno_settings(kind))
+                 for kind in core.ANNO_KINDS)
+    _fc_e = events.get('fcStart')
+    _fc = float(_fc_e['t']) if isinstance(
+        _fc_e, dict) and core._finite(
+            _fc_e.get('t')) \
+        and float(_fc_e['t']) >= 0 else None
+    _need_points = _anno['Fan']['show'] \
+        or _anno['Heat']['show'] or (
+            _anno['Custom']['template'].strip()
+            and ('R2' in _anno['Custom']['template']
+                 .upper()
+                 or 'ROR' in _anno['Custom']
+                 ['template'].upper()))
+    _points, _rors = [], []
+    if _need_points:
+        try:
+            _points, _rors = _detail_points()
+        except:
+            _points, _rors = [], []
+    _ror_samples = [(p[0], r) for p, r in
+                    zip(_points, _rors)]
     _custom = events.get('custom')
     if isinstance(_custom, list):
         for c in _custom:
@@ -8553,9 +8625,59 @@ def stage_detail(batch_number):
                 # reads through _text, the HUNT-224 rule
                 # for this member; str() printed a
                 # container name's Python repr.
+                _nm = (_text(c.get('name')).strip()
+                       or 'CUSTOM')
+                _ctx = {'kind': 'Custom',
+                        'value': None,
+                        'descr': _nm,
+                        'bt': c.get('tempF'),
+                        'ror': core._anno_ror_at(
+                            _ror_samples, c['t']),
+                        't': float(c['t']),
+                        'fc': _fc}
                 evs.append((float(c['t']),
-                            (_text(c.get('name')).strip()
-                                or 'CUSTOM').upper()))
+                            core.anno_label(
+                                'Custom',
+                                _anno['Custom'], _ctx),
+                            core.anno_style(
+                                'Custom',
+                                _anno['Custom'],
+                                None)))
+    _trace = doc.get('fanHeatTrace')
+    if isinstance(_trace, list) and (
+            _anno['Fan']['show']
+            or _anno['Heat']['show']):
+        for _e in _trace:
+            if not isinstance(_e, dict):
+                continue
+            _kind = _e.get('label')
+            if _kind not in ('Fan', 'Heat') \
+                    or not _anno[_kind]['show'] \
+                    or not core._finite(_e.get('t')) \
+                    or float(_e['t']) < 0:
+                continue
+            _level = _e.get(_kind.lower())
+            _bt = None
+            for _p in _points:
+                if float(_p[0]) <= float(_e['t']):
+                    _bt = _p[1]
+                else:
+                    break
+            _ctx = {'kind': _kind,
+                    'value': _level,
+                    'descr': core.anno_default_label(
+                        _kind, _level, ''),
+                    'bt': _bt,
+                    'ror': core._anno_ror_at(
+                        _ror_samples, _e['t']),
+                    't': float(_e['t']), 'fc': _fc}
+            evs.append((float(_e['t']),
+                        core.anno_label(
+                            _kind, _anno[_kind],
+                            _ctx),
+                        core.anno_style(
+                            _kind, _anno[_kind],
+                            None)))
     system.tag.writeBlocking(
         [DETAIL_DS, DETAIL_MARKS],
         [system.dataset.toDataSet(
@@ -8781,8 +8903,8 @@ def _detail_reference_lines(gap_fn, self=None, plot_px=None):
     if span is None:
         _tv = doc.get('totalSec')
         end_sec = int(float(_tv)) if core._finite(_tv) else 0
-        for _t, _lbl in evs:
-            end_sec = max(end_sec, int(_t))
+        for _ev in evs:
+            end_sec = max(end_sec, int(_ev[0]))
         span = _detail_span(end_sec)
     _target = _dict_or(doc.get('target'))
     return core._ref_items(evs, top_gap=gap_fn(span),
@@ -8906,14 +9028,20 @@ def loss_yield_density(meta):
     meta = _dict_or(meta)
     out = {}
 
-    def _f(key):
+    def _f(key, hi=None):
         v = meta.get(key)
         # HUNT-799 (round 99): a bool weight is not
         # 1 g; True charge weight fabricated a
         # 15 percent loss off a gram never
         # recorded, the backup plan strictness
-        # family.
-        if isinstance(v, bool):
+        # family. HUNT-902 (round 106): string
+        # and container junk, negative amounts
+        # and astronomical magnitudes read
+        # absent too. Negative defects inflated
+        # yield to 135 percent, and 1e308
+        # inputs stored inf yield and density.
+        if isinstance(v, bool) \
+                or isinstance(v, basestring):
             return 0.0
         try:
             f = float(v) if v is not None else 0.0
@@ -8928,13 +9056,15 @@ def loss_yield_density(meta):
         # input, like an unparseable one.
         if f != f or f in (float('inf'), float('-inf')):
             return 0.0
+        if f < 0.0 or (hi is not None and f > hi):
+            return 0.0
         return f
 
-    win = _f('ChargeWeightG')
-    wout = _f('WeightOutG')
-    defects = _f('DefectsWeightG')
-    vin = _f('VolumeInMl')
-    vout = _f('VolumeOutMl')
+    win = _f('ChargeWeightG', 100000.0)
+    wout = _f('WeightOutG', 100000.0)
+    defects = _f('DefectsWeightG', 100000.0)
+    vin = _f('VolumeInMl', 1000000.0)
+    vout = _f('VolumeOutMl', 1000000.0)
     # HUNT-146 (polish round 20): the moisture percents
     # are read clamped to 0..100, so a document written
     # before the form caps (or imported with an out of
@@ -8951,7 +9081,10 @@ def loss_yield_density(meta):
             out['defectsLossPct'] = dl
     if vin > 0 and vout > 0:
         vg = _volume_increase(vin, vout)
-        if vg > 0:
+        # HUNT-902: a near zero volume in
+        # fabricated a 1e20 percent gain; the
+        # print cap is the store cap.
+        if 0 < vg <= 1000.0:
             out['volumeGainPct'] = vg
     if gmoist > 0 and rmoist > 0:
         # HUNT-73: both losses are Artisan dialog shapes, not
@@ -8986,14 +9119,26 @@ def loss_yield_density(meta):
         res = wout - defects
         if res > 0:
             out['totalYieldG'] = res
-            out['totalYieldPct'] = res * 100.0 / win
+            # HUNT-902: yield sane by construction
+            # now (defects never negative, res no
+            # larger than the charge); the cap
+            # keeps the stored figure honest if
+            # the inputs ever change shape.
+            out['totalYieldPct'] = min(
+                100.0, res * 100.0 / win)
             tl = _weight_loss(win, res)
             if tl > 0:
                 out['totalLossPct'] = tl
+    # HUNT-902: density stores only inside the
+    # form band; a near zero volume stored inf.
     if win > 0 and vin > 0:
-        out['greenDensityGL'] = win * 1000.0 / vin
+        _gd = win * 1000.0 / vin
+        if core._finite(_gd) and _gd <= 2000.0:
+            out['greenDensityGL'] = _gd
     if wout > 0 and vout > 0:
-        out['roastedDensityGL'] = wout * 1000.0 / vout
+        _rd = wout * 1000.0 / vout
+        if core._finite(_rd) and _rd <= 2000.0:
+            out['roastedDensityGL'] = _rd
     return out
 
 
@@ -10377,40 +10522,46 @@ def detail_startup(self):
     # _text like the title and tables (HUNT-228); a container
     # stored here printed its Python repr in the header.
     self.view.custom.dSeedNote = _text(doc.get('seedNote'))
-    _tv = doc.get('totalSec')
-    self.view.custom.dTotal = _mmss(
-        float(_tv) if core._finite(_tv) else None)
+    # HUNT-899: the detail tiles take the same
+    # strict caps as the outcome line; the
+    # bare finite gate printed astronomical
+    # and bool stored figures as measured.
+    _tv = _strict_num(doc.get('totalSec'),
+                      0.0, 7200.0)
+    self.view.custom.dTotal = _mmss(_tv)
     _fc_present = _fc_start_present(doc)
     _dry_present = _dry_end_present(doc)
     # HUNT-679 (round 88): negative zero printers
     # route through core.nz at print precision,
     # the HUNT-665 pattern, on the detail and HTML
     # DTR, loss, yield, AUC and similarity cells.
-    self.view.custom.dDtr = ('%.1f%%' % core.nz(phases['dtrPct'], 1)
+    _dtr = _strict_num(phases.get('dtrPct'),
+                       0.0, 100.0)
+    self.view.custom.dDtr = ('%.1f%%' % core.nz(_dtr, 1)
                              if _fc_present
-                             and core._finite(phases.get('dtrPct'))
+                             and _dtr is not None
                              else '--')
     dt = doc.get('dropTempF')
     # HUNT-837: a stored out of band drop temp
     # dashes instead of printing 5000 F.
     self.view.custom.dDropTemp = ('%.0f F' % float(dt)) \
         if core._live_bt(dt) is not None else '--'
-    loss = doc.get('weightLossPct')
+    loss = _strict_num(doc.get('weightLossPct'),
+                       0.0, 100.0)
     self.view.custom.dLoss = ('%.1f%%' % core.nz(loss, 1)) \
-        if core._finite(loss) else '--'
-    auc = doc.get('auc')
+        if loss is not None else '--'
+    auc = _strict_num(doc.get('auc'), 0.0, 100000.0)
     # HUNT-376 (polish round 53): one decimal, matching
     # the CSV header and the live Summary readout; the
     # whole number here read 1 for a batch whose export
     # says 1.2.
     self.view.custom.dAuc = ('%.1f' % core.nz(auc, 1)) \
-        if core._finite(auc) else '--'
+        if auc is not None else '--'
     # HUNT-234 (polish round 34): through _text, as above; a
     # non-string source reads as the '--' missing marker.
     self.view.custom.dSource = _text(doc.get('source')) \
         or '--'
-    _tot = float(doc['totalSec']) \
-        if core._finite(doc.get('totalSec')) else 0.0
+    _tot = _tv if _tv is not None else 0.0
     # HUNT-504 and HUNT-508 (polish round 73): the
     # display durations gate on the stamps, beside the
     # HUNT-498 FC Start gate. No Dry End and no FC
@@ -10419,8 +10570,10 @@ def detail_startup(self):
     # Start stamped: Dry and Mai are absent and Dev is
     # real. The stored splits are unchanged.
     def _stored_sec(key):
-        v = phases.get(key)
-        return float(v) if core._finite(v) else None
+        v = _strict_num(phases.get(key), 0.0, 7200.0)
+        if v is not None and _tot > 0 and v > _tot:
+            return None
+        return v
     if _dry_present:
         _disp = [_stored_sec('dryingSec'),
                  _stored_sec('maillardSec'),
@@ -10458,7 +10611,7 @@ def detail_startup(self):
         # have reads --:--, matching its -- share, never 0:00.
         # HUNT-205: a stored value that does not read as a
         # finite number is the same missing case.
-        if not core._finite(sec):
+        if _strict_num(sec, 0.0, 7200.0) is None:
             return '--:--'
         sec = int(max(0, float(sec)))
         return '%d:%02d' % (sec // 60, sec % 60)
@@ -10470,9 +10623,8 @@ def detail_startup(self):
                        _share(1, _disp[1])),
         'Dev %s %s' % (_ms(_disp[2]),
                        _share(2, _disp[2])),
-        'DTR %s' % (('%.0f%%' % core.nz(phases['dtrPct'], 0))
-                    if _fc_present
-                    and core._finite(phases.get('dtrPct'))
+        'DTR %s' % (('%.0f%%' % core.nz(_dtr, 0))
+                    if _fc_present and _dtr is not None
                     else '--')])
     pts = []
     try:
@@ -10518,21 +10670,26 @@ def detail_startup(self):
     cool = extra.get('coolSec')
     self.view.custom.dCool = _mmss(cool)         if cool is not None else '--'
     lossd = _dict_or(doc.get('loss')) or loss_yield_density(meta)
-    def _pct(key):
-        v = lossd.get(key)
-        return ('%.1f%%' % core.nz(v, 1)) if core._finite(v) else '--'
+    def _pct(key, hi=100.0):
+        v = _strict_num(lossd.get(key), 0.0, hi)
+        return ('%.1f%%' % core.nz(v, 1)) \
+            if v is not None else '--'
     def _dens(key):
-        v = lossd.get(key)
-        return ('%.0f g/L' % float(v)) if core._finite(v) else '--'
+        v = _strict_num(lossd.get(key), 0.0, 2000.0)
+        return ('%.0f g/L' % v) \
+            if v is not None else '--'
     self.view.custom.dDefectsLoss = _pct('defectsLossPct')
     self.view.custom.dTotalLoss = _pct('totalLossPct')
-    self.view.custom.dVolumeGain = _pct('volumeGainPct')
+    self.view.custom.dVolumeGain = _pct(
+        'volumeGainPct', 1000.0)
     self.view.custom.dMoistureLoss = _pct('moistureLossPct')
     self.view.custom.dOrganicLoss = _pct('organicLossPct')
     self.view.custom.dGreenDensity = _dens('greenDensityGL')
     self.view.custom.dRoastedDensity = _dens('roastedDensityGL')
-    yld = lossd.get('totalYieldPct')
-    self.view.custom.dYield = ('%.1f%%' % core.nz(yld, 1))         if core._finite(yld) else '--'
+    yld = _strict_num(lossd.get('totalYieldPct'),
+                      0.0, 100.0)
+    self.view.custom.dYield = ('%.1f%%' % core.nz(yld, 1)) \
+        if yld is not None else '--'
     # BT similarity against the currently staged ghost
     # (Tier 2 item 10b), when the ghost carries a drop time.
     sim = None
@@ -11412,7 +11569,12 @@ def segment_analysis(doc, points, rors, mode='x2',
     if fit_start_choice not in ('dry', 'fc120',
                                 'custom'):
         fit_start_choice = 'dry'
-    if merge not in SEG_MERGE_PRESETS:
+    # HUNT-904 (round 106): container junk
+    # normalizes like mode; a list or dict
+    # merge raised TypeError on the dict
+    # membership test (unhashable).
+    if not isinstance(merge, basestring) \
+            or merge not in SEG_MERGE_PRESETS:
         merge = 'std'
     # HUNT-845 (round 103): the RoR fit degree,
     # Artisan polyfitdeg 1 to 4 on the delta axis
@@ -12763,44 +12925,61 @@ def roast_again_outcome_text(doc):
     phases = _dict_or(doc.get('phases'))
     meta = _dict_or(doc.get('metadata'))
     parts = []
-    total = doc.get('totalSec')
+    # HUNT-899 (round 106): metric-door caps
+    # on every stored figure this line prints.
+    # A bool total, a 135 percent DTR, negative
+    # or astronomical splits and a 1e308 loss
+    # printed as measured fact; bool and
+    # string junk and out of range values now
+    # omit their segment, shares included.
+    total = _strict_num(doc.get('totalSec'),
+                        0.0, 7200.0)
     drop_temp = doc.get('dropTempF')
-    if core._finite(total) \
+    if total is not None and total > 0 \
             and core._live_bt(drop_temp) is not None:
         parts.append('dropped %.0f F at %s'
                      % (float(drop_temp), _mmss(total)))
-    dry = phases.get('dryingSec')
-    mai = phases.get('maillardSec')
-    dev = phases.get('developmentSec')
-    if core._finite(total) and float(total) > 0 \
-            and core._finite(dry) and core._finite(mai) \
-            and core._finite(dev):
+    dry = _strict_num(phases.get('dryingSec'),
+                      0.0, 7200.0)
+    mai = _strict_num(phases.get('maillardSec'),
+                      0.0, 7200.0)
+    dev = _strict_num(phases.get('developmentSec'),
+                      0.0, 7200.0)
+    if total is not None and total > 0 \
+            and dry is not None and mai is not None \
+            and dev is not None \
+            and dry <= total and mai <= total \
+            and dev <= total:
         # HUNT-504 and HUNT-508 (polish round 73): the
         # shares gate on the stamps like detail_startup.
         # No Dry End and no FC Start reads 100/--/--;
         # no Dry End with FC Start reads --/--/Dev.
         if _dry_end_present(doc):
-            _disp = [float(dry), float(mai),
-                     float(dev)
+            _disp = [dry, mai,
+                     dev
                      if _fc_start_present(doc) else None]
         elif _fc_start_present(doc):
-            _disp = [None, None, float(dev)]
+            _disp = [None, None, dev]
         else:
-            _disp = [float(total), None, None]
+            _disp = [total, None, None]
         shares = core.shares_100(
             [d if d is not None else 0.0 for d in _disp],
-            float(total))
+            total)
         _cells = [('--' if _disp[i] is None
                    or shares[i] is None
+                   or not 0 <= shares[i] <= 100
                    else '%d' % shares[i])
                   for i in range(3)]
         if any(c != '--' for c in _cells):
             parts.append('Dry/Mai/Dev %s' % '/'.join(_cells))
-    dtr = phases.get('dtrPct')
-    if _fc_start_present(doc) and core._finite(dtr):
+    dtr = _strict_num(phases.get('dtrPct'),
+                      0.0, 100.0)
+    if _fc_start_present(doc) and dtr is not None:
         parts.append('DTR %.1f%%' % core.nz(dtr, 1))
-    loss = doc.get('weightLossPct')
-    wout = meta.get('WeightOutG')
+    loss = _strict_num(doc.get('weightLossPct'),
+                       0.0, 100.0)
+    wout = _strict_num(meta.get('WeightOutG'),
+                       0.0, 100000.0)
     # A positive stored loss is part of the gate, not
     # just a present weight out: batch 1048 stores
     # weightLossPct 0.0 with WeightOutG equal to its
@@ -12808,12 +12987,11 @@ def roast_again_outcome_text(doc):
     # the first cut of this gate printed 'loss 0.0%'
     # for it, a measured-looking zero for an unmeasured
     # roast (the r61 suite caught it).
-    if core._finite(loss) and float(loss) > 0 \
-            and core._finite(wout) \
-            and float(wout) > 0:
-        parts.append('loss %.1f%%' % float(loss))
-    auc = doc.get('auc')
-    if core._finite(auc) and float(auc) > 0:
+    if loss is not None and loss > 0 \
+            and wout is not None and wout > 0:
+        parts.append('loss %.1f%%' % loss)
+    auc = _strict_num(doc.get('auc'), 0.0, 100000.0)
+    if auc is not None and auc > 0:
         parts.append('AUC %.1f' % core.nz(auc, 1))
     # HUNT-442 (polish round 62): join with a unicode
     # separator. chr(183) in a byte string puts a raw
@@ -14495,6 +14673,22 @@ def _sanitize_backup_bundle(bundle):
             return [_clean(item) for item in v]
         return v
     bundle = _clean(bundle)
+    # HUNT-901: counts and text lengths bound
+    # on write, each truncation named, so the
+    # file restores under the plan caps.
+    for _key, _cap in (('batches', BACKUP_BATCHES_MAX),
+                       ('beanStock', BACKUP_STOCK_MAX),
+                       ('blendRecipes',
+                        BACKUP_BLENDS_MAX),
+                       ('roastSchedule',
+                        BACKUP_SCHEDULE_MAX)):
+        _rows = bundle.get(_key)
+        if isinstance(_rows, list) \
+                and len(_rows) > _cap:
+            bundle[_key] = _rows[:_cap]
+            notes.append(
+                '%s truncated to %d rows'
+                % (_key, _cap))
     def _num(v):
         if isinstance(v, bool) \
                 or not core._finite(v):
@@ -14531,8 +14725,42 @@ def _sanitize_backup_bundle(bundle):
             notes.append(
                 'batch %s drop temp outside the '
                 'readable band dropped' % number)
+        if isinstance(entry.get('beanName'),
+                      basestring) \
+                and len(entry['beanName']) \
+                > BACKUP_NAME_MAX:
+            entry['beanName'] = \
+                entry['beanName'][:BACKUP_NAME_MAX]
+            notes.append(
+                'batch %s bean name truncated'
+                % number)
         doc = entry.get('document')
         if isinstance(doc, dict):
+            for _nk, _cap in (
+                    ('beanName', BACKUP_NAME_MAX),
+                    ('notes', BACKUP_NOTES_MAX)):
+                if isinstance(doc.get(_nk),
+                              basestring) \
+                        and len(doc[_nk]) > _cap:
+                    doc[_nk] = doc[_nk][:_cap]
+                    notes.append(
+                        'batch %s %s truncated'
+                        % (number, _nk))
+            _meta = doc.get('metadata')
+            if isinstance(_meta, dict):
+                for _nk, _cap in (
+                        ('BeanName',
+                         BACKUP_NAME_MAX),
+                        ('Notes', BACKUP_NOTES_MAX),
+                        ('CuppingNotes',
+                         BACKUP_NOTES_MAX)):
+                    if isinstance(_meta.get(_nk),
+                                  basestring) \
+                            and len(_meta[_nk]) > _cap:
+                        _meta[_nk] = _meta[_nk][:_cap]
+                        notes.append(
+                            'batch %s %s truncated'
+                            % (number, _nk))
             if 'alarms' in doc and (
                     not isinstance(doc.get('alarms'),
                                    list)
@@ -14604,6 +14832,11 @@ def _sanitize_backup_bundle(bundle):
                 'row%s dropped'
                 % (number, dropped,
                    '' if dropped == 1 else 's'))
+        if len(rows) > BACKUP_SERIES_MAX:
+            rows = rows[:BACKUP_SERIES_MAX]
+            notes.append(
+                'batch %s series truncated to %d rows'
+                % (number, BACKUP_SERIES_MAX))
         entry['series'] = rows
     stock = []
     for row in bundle.get('beanStock') or []:
@@ -14621,6 +14854,10 @@ def _sanitize_backup_bundle(bundle):
             notes.append(
                 'stock for %s clamped to the '
                 'amount cap' % name)
+        if len(name) > BACKUP_NAME_MAX:
+            name = name[:BACKUP_NAME_MAX]
+            notes.append('a stock bean name '
+                         'truncated')
         stock.append({'beanName': name,
                       'stockG': clamped})
     bundle['beanStock'] = stock
@@ -14632,6 +14869,10 @@ def _sanitize_backup_bundle(bundle):
             notes.append('a blend recipe with no '
                          'name dropped')
             continue
+        if len(name) > BACKUP_NAME_MAX:
+            name = name[:BACKUP_NAME_MAX]
+            notes.append('a blend recipe name '
+                         'truncated')
         item = {'recipe': name}
         total = _num(row.get('total'))
         clamped = _clamp(total or 0.0, 0.0,
@@ -14670,9 +14911,17 @@ def _sanitize_backup_bundle(bundle):
             notes.append(
                 'schedule target for %s clamped '
                 'to the amount cap' % bean)
+        if len(bean) > BACKUP_NAME_MAX:
+            bean = bean[:BACKUP_NAME_MAX]
+            notes.append('a schedule bean name '
+                         'truncated')
+        _note = _text(row.get('note'))
+        if len(_note) > BACKUP_NOTES_MAX:
+            _note = _note[:BACKUP_NOTES_MAX]
+            notes.append('a schedule note truncated')
         schedule.append({'beanName': bean,
                          'targetG': clamped,
-                         'note': _text(row.get('note'))})
+                         'note': _note})
     bundle['roastSchedule'] = schedule
     if notes:
         # One line per kind of change, first
@@ -14807,6 +15056,19 @@ def _plan_backup(bundle):
         if not isinstance(bundle.get(key), list):
             raise ValueError('the backup is missing its %s '
                              'list.' % key)
+    # HUNT-901: bundle counts bounded with a
+    # named refusal, before any per row work.
+    for _key, _cap in (('batches', BACKUP_BATCHES_MAX),
+                       ('beanStock', BACKUP_STOCK_MAX),
+                       ('blendRecipes',
+                        BACKUP_BLENDS_MAX),
+                       ('roastSchedule',
+                        BACKUP_SCHEDULE_MAX)):
+        if len(bundle[_key]) > _cap:
+            raise ValueError(
+                'the backup %s list has %d rows, '
+                'over the %d row limit.'
+                % (_key, len(bundle[_key]), _cap))
     # HUNT-458 (polish round 65): a NUL character anywhere
     # in the bundle (a document string, a bean, stock,
     # blend or schedule name, the settings) is a value
@@ -14891,6 +15153,37 @@ def _plan_backup(bundle):
         if not isinstance(series, list):
             raise ValueError('batch %d in the backup has '
                              'no series list.' % number)
+        if len(series) > BACKUP_SERIES_MAX:
+            raise ValueError(
+                'batch %d in the backup has %d '
+                'series rows, over the %d row '
+                'limit.' % (number, len(series),
+                            BACKUP_SERIES_MAX))
+        # HUNT-901: bean name and notes lengths
+        # bounded by name.
+        for _nk, _cap, _where in (
+                ('beanName', BACKUP_NAME_MAX, entry),
+                ('beanName', BACKUP_NAME_MAX, doc),
+                ('notes', BACKUP_NOTES_MAX, doc)):
+            _nv = _where.get(_nk)
+            if isinstance(_nv, basestring) \
+                    and len(_nv) > _cap:
+                raise ValueError(
+                    'batch %d in the backup has a '
+                    '%s over the %d character '
+                    'limit.' % (number, _nk, _cap))
+        _meta = _dict_or(doc.get('metadata'))
+        for _nk, _cap in (
+                ('BeanName', BACKUP_NAME_MAX),
+                ('Notes', BACKUP_NOTES_MAX),
+                ('CuppingNotes', BACKUP_NOTES_MAX)):
+            _nv = _meta.get(_nk)
+            if isinstance(_nv, basestring) \
+                    and len(_nv) > _cap:
+                raise ValueError(
+                    'batch %d in the backup has a '
+                    '%s over the %d character '
+                    'limit.' % (number, _nk, _cap))
         rows = []
         for row in series:
             if not isinstance(row, dict) \
@@ -15059,6 +15352,11 @@ def _plan_backup(bundle):
             raise ValueError('a bean stock entry in the '
                              'backup is malformed.')
         name = _text(row.get('beanName'))
+        if len(name) > BACKUP_NAME_MAX:
+            raise ValueError(
+                'a bean stock entry in the backup '
+                'has a bean name over the %d '
+                'character limit.' % BACKUP_NAME_MAX)
         grams = _real_num(row.get('stockG'))
         # HUNT-455 (polish round 64): the stock editor's
         # range rule joins the plan (stock_editor_set
@@ -15078,6 +15376,11 @@ def _plan_backup(bundle):
             raise ValueError('a blend recipe entry in the '
                              'backup is malformed.')
         name = _text(row.get('recipe'))
+        if len(name) > BACKUP_NAME_MAX:
+            raise ValueError(
+                'a blend recipe entry in the '
+                'backup has a name over the %d '
+                'character limit.' % BACKUP_NAME_MAX)
         if not name.strip():
             raise ValueError('a blend recipe entry in the '
                              'backup has no name.')
@@ -15111,6 +15414,13 @@ def _plan_backup(bundle):
             raise ValueError('a schedule entry in the '
                              'backup is malformed.')
         bean = _text(row.get('beanName'))
+        if len(bean) > BACKUP_NAME_MAX \
+                or len(_text(row.get('note'))) \
+                > BACKUP_NOTES_MAX:
+            raise ValueError(
+                'a schedule entry in the backup '
+                'has a name or note over the '
+                'character limit.')
         target = _real_num(row.get('targetG'))
         # HUNT-455 (polish round 64): the schedule
         # editor's range joins the plan (schedule_editor_
@@ -15164,6 +15474,14 @@ def restore_backup_text(text):
     settingsApplied, settingsSkipped (HUNT-461: how many
     allowlisted settings the bundle carried and whether
     they landed or were held back for a live roast)."""
+    # HUNT-901: the upload text itself is
+    # bounded before decode, the restore
+    # upload path cap.
+    if not isinstance(text, basestring) \
+            or len(text) > BACKUP_TEXT_MAX:
+        raise ValueError(
+            'the backup file is over the %d '
+            'character limit.' % BACKUP_TEXT_MAX)
     try:
         bundle = system.util.jsonDecode(text)
     except:
@@ -15573,6 +15891,10 @@ def restore_stage_upload(self, event):
         # the bytes as UTF-8 into a unicode string, never
         # a byte string, so non-ASCII bean names survive.
         text = unicode(java.lang.String(raw, 'UTF-8'))
+        if len(text) > BACKUP_TEXT_MAX:
+            raise ValueError(
+                'the backup file is over the %d '
+                'character limit.' % BACKUP_TEXT_MAX)
         self.view.custom.backupText = text
         self.view.custom.backupName = f.name or 'file'
         note = ('Backup file %s staged. Press Restore '

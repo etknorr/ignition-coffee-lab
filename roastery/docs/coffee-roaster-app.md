@@ -27018,3 +27018,193 @@ deferred list. Settled skips unchanged: auto
 CHARGE and DROP, cupping, Extraction Yield,
 Plus cloud, PID and second probe. Next HUNT
 number is HUNT-890.
+
+## Round 106: event annotation templates
+(2026-12-26)
+
+HUNT-890 event annotation format templates and
+marker styling, the Artisan
+specialeventannotations plus Evalue styling shape
+(canvas.py parseSpecialeventannotation, foreground,
+background and preview branches read in full).
+Roastery special events are Fan presses, Heat
+presses and custom stamps, one kind each: template,
+visibility, color, line width and opacity on 15
+new root tags (FanAnno, HeatAnno, CustomAnno each
+Template, Show, Color, Width, Opacity), all riding
+the whole-log backup as root specials with strict
+validation. Template cap 120 characters, no NUL
+or control characters; color, width and opacity
+are choice sets; junk in a file refuses whole and
+stored junk is omitted from the app backup.
+Defaults preserve the shipped chart exactly: empty
+template reads FAN 6, HEAT 6 or the custom name
+upper case; Fan and Heat start hidden because
+their presses drew no marker line before; Custom
+starts shown in the theme marker amber at width
+1.5, opacity 0.9. Shown Fan and Heat presses draw
+reference lines from EventsLog stepper rows live
+and fanHeatTrace on detail; custom stamps annotate
+on both. Reference items carry per-item style;
+hidden labels keep their line and consume no
+clearance slot. Rendered labels cap at 32
+characters and still pass clearance and right-edge
+rules, so crowded labels drop instead of
+overlapping. Annotation tags join every reference
+line trigger, so Settings edits redraw at once and
+nothing moves during a roast except values and
+chart. Syntax: {value} {BT} {RoR} {time} {DTR}
+{descr} {type} plus Artisan ~E ~Y2 ~R2
+~dCHARGE_ms ~dFCs_ms ~preFCs_ms ~DTR ~descr
+~type, conditional sections (single quotes pre-FC,
+double quotes post-FC, backticks inside 90 s
+before FC), nominal maps {7High|5Mid} and safe
+math suffixes with no eval. ET fields read dashes,
+named in Settings, never fabricated; custom
+{value} reads dashes; unknown fields stay literal
+so typos show in the preview. Editor in Settings
+Display, Event Annotations section: show checkbox,
+template field refusing junk with a toast and no
+write, color, width and opacity dropdowns,
+per-kind preview at plug values, Reset annotations
+native button. Deviations, deliberate: one Custom
+kind for all four unnamed slots, descr
+distinguishes stamps; no per-kind marker shape,
+canvas reference lines have no per-line endpoint
+shape, width and opacity are the thickness and
+alpha mapping; default Fan blue and Heat green
+are darkened Artisan hues so 11 px labels read on
+both themes; ghost annotations not drawn because
+ghost event markers do not exist in Roastery.
+Rename BT and ET labels or axis
+customization stays queued unnumbered: axis titles are
+literal across 12 chart builder sites plus literal
+views, legend and tiles must agree, and ET does
+not exist on the single probe.
+
+Fixer HUNT-891 to 904, hunter defects A1 to A6
+and B D1 to D8, all reproduced first.
+HUNT-891 the widened ramp window was blocked by
+an earlier event beyond its own lead, aid-off,
+dismissed and Drop blockers included; a later
+time-ramp inside only the widened lookahead window
+now shows, due order unchanged, and a BT-triggered
+beyond-lead event still blocks all later
+countdowns under HUNT-745. HUNT-892 AUC delta
+requires ghost coverage over the full begin to
+elapsed span under the 120 s bracket rule; middle
+holes, begin in a hole, late ghost start and
+single-point ghosts dash. HUNT-893 AUC delta
+dashes on ghost restage, post-drop readout dashing
+and backup restore of AucBegin or base, ending the
+stale tile at Complete and Idle. HUNT-894 BT-mode
+fallback events ramp by time with lookahead;
+behavior kept, Settings copy and comment now say
+so. HUNT-895 same-second collapse back to the
+original level drops the no-change event.
+HUNT-896 ramp dismiss matches kind plus
+destination level, so a stale line cannot silence
+a restaged event. HUNT-897 parse_alog no longer
+evals: literal_eval first, then an AST whitelist
+for literal shapes including inf and nan;
+attribute, call and arithmetic expressions in an
+imported profile refuse whole. HUNT-898 import
+caps govern import and editor caps govern the
+editor; a 5000 g charge keeps and loss reads
+14 percent instead of a fabricated zero.
+HUNT-899 stored phase figures take a strict metric
+door with bool and string rejection and caps on
+the outcome line, detail tiles, stats and shares.
+HUNT-900 FC and Dry present gates use the strict
+door, so Dev and DTR dash beside a dashed event.
+HUNT-901 backup TargetPlanJson raw cap and bundle
+bounds with named refusals (batches, series, stock,
+blends, schedule, name and notes lengths, restore
+text size), sanitize on write so app backups
+restore. HUNT-902 loss, yield and density reject
+negative, bool, string and astronomical inputs;
+yield caps at 100, no inf. HUNT-903 coerce refuses
+bool and container junk instead of fabricating
+values. HUNT-904 segment merge container junk
+normalizes like mode instead of raising.
+Battery found and fixed two annotation
+regressions in round: stage_detail passed a bare
+self to anno_style, and marks_dataset unpacked
+annotated 3-tuples as pairs.
+
+Suite verify_r106_freshhunt.py, 42 checks: static
+guards and scratch build byte-identical zero
+exclusions, annotation defaults, templates,
+conditionals, nominal maps, math, junk refusal,
+backup carry and refusal, live labels and
+clearance, every HUNT-891 to 904 hunter input,
+real alog fixture parse, Settings UI at 360 dark
+and 320 light with spacing measured live and
+button labels centered within 1px, lab restore
+verified. Screenshots in ignition-lab/r106-shots,
+dark first. Named queries stay 24, style classes
+101, dataset columns unchanged (LiveCurveDS 30,
+DetailDS 17), UDT untouched, 15 new root tags.
+Builder copy synced to ignition-lab; deployed with
+a project scan. Full battery 143 of 143 green,
+UDT diff zero differences (RoastBatch 208,
+RoasterSource 7): 126 first pass, 17 casualties
+rerun green in canonical order from the restored
+seeded baseline across five VM replacements and
+trial windows. Pin moves to new correct behavior,
+shadows synced, none weakened: r10 extraction
+namespace gains basestring and long for the
+HUNT-899 door, r29 summary and detail pins move
+to the strict metric door and string DTR and AUC
+dash live. Lab clean at close: gateway RUNNING,
+7 batches 1042 to 1048, 101 series, 0 events,
+stock, blends and schedule empty, PressSlots
+empty, custom slots unnamed, defaults restored
+including 15 annotation tags at defaults, ramp
+off, lookahead 0, AucLcdDelta off,
+PlotterEquationsJson and AlarmSetsJson empty,
+PlaybackTriggerMode Time, Idle on 1042.
+
+Ranked future queue: axis customization and
+rename BT and ET labels first, then calculator
+volume and weight units, volume calculator from
+unit weight (Artisan roast_properties.py:82),
+editable custom analysis and fit offset seconds,
+customizable summary statistics selection, BT and
+RoR symbolic functions (BTfunction and
+DeltaBTfunction channel transforms, honesty design
+needed wherever raw BT is claimed), alarm file
+import and export (.alrm JSON plus load alarms
+from an .alog), ghost event variables bCHARGE to
+bCOOL wiring for both plotter producers, mixed
+playback trigger replayType 3, playback per-kind
+due-prompt enable with editable warning lead, AUC
+Show Area shading, comparator curve-kind
+visibility plus BBP metrics rows, ghost display
+options, designer plan spline degree curviness,
+plotter color picker, fit equation string
+(Artisan fit2str, main.py:4921), polyfit axis
+choice RoR vs BT (curves.py), Rate of Change
+calculator (calculator.py:247), charge timer
+countdown (canvas.py:5661, check BBP overlap),
+alarm all on, all off and insert at row
+(alarms.py:424), LCD decimal places toggle
+(curves.py:2478), slow cooling timer warning
+(canvas.py:5659), CSV profile import
+(util.py:1413), mark TP toggle (canvas.py:8303),
+interpolation overlay (linear, cubic and nearest
+exact BT interpolation as a drawn overlay,
+distinct from segment spline regression), phase
+LCD cycling (check coverage first), long-equation
+caching only if a real lag is measured, energy
+estimate held (needs wattage calibration), curve
+image HTML below bar.
+Eric's-call unchanged: HUNT-53/327, HUNT-761,
+profile transposer and ghost align-to-event,
+segment sign-run semantics, segment choice
+persistence, manual nudge, beep and wake lock,
+two-step delete, undo delete, plus standing
+deferred list. Settled skips unchanged: auto
+CHARGE and DROP, cupping, Extraction Yield,
+Plus cloud, PID and second probe. Next HUNT
+number is HUNT-905.

@@ -1813,7 +1813,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})"
+                        "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS}) + len({[default]Roastery/FanAnnoTemplate}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + len({[default]Roastery/FanAnnoColor}) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + len({[default]Roastery/HeatAnnoTemplate}) + if({[default]Roastery/HeatAnnoShow}, 1, 0) + len({[default]Roastery/HeatAnnoColor}) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + len({[default]Roastery/CustomAnnoTemplate}) + if({[default]Roastery/CustomAnnoShow}, 1, 0) + len({[default]Roastery/CustomAnnoColor}) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity}"
                       },
                       "transforms": [
                         {
@@ -3338,7 +3338,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})"
+                        "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS}) + len({[default]Roastery/FanAnnoTemplate}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + len({[default]Roastery/FanAnnoColor}) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + len({[default]Roastery/HeatAnnoTemplate}) + if({[default]Roastery/HeatAnnoShow}, 1, 0) + len({[default]Roastery/HeatAnnoColor}) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + len({[default]Roastery/CustomAnnoTemplate}) + if({[default]Roastery/CustomAnnoShow}, 1, 0) + len({[default]Roastery/CustomAnnoColor}) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity}"
                       },
                       "transforms": [
                         {
