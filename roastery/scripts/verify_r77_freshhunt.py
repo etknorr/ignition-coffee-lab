@@ -901,10 +901,20 @@ undo1 = rc.unstamp_last_event(mk())
 undo2 = rc.unstamp_last_event(mk())
 state = rc.read_members(['State'])['State']
 toasts = []
+# HUNT-685 (round 88 finisher): the capture patch
+# must restore in a finally. The library module is
+# shared in gateway scope, so leaving the lambda
+# installed silently killed every later toast in
+# every session (r81 carry-forward and r4hunt_b
+# import failure checks) until a library reload.
+_orig_toast = rc.show_toast
 rc.show_toast = lambda self, msg, kind='info': \\
     toasts.append(msg)
-armed = rc.arm_abort_roast(mk())
-done = rc.confirm_abort_roast(mk())
+try:
+    armed = rc.arm_abort_roast(mk())
+    done = rc.confirm_abort_roast(mk())
+finally:
+    rc.show_toast = _orig_toast
 RESULT = {'undo1': undo1, 'undo2': undo2,
           'state': state, 'done': done,
           'toasts': toasts,

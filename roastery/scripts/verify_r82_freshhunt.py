@@ -647,7 +647,7 @@ RESULT={'r':[r1,r2],'note':n1,'name':w1,
 
 def feature_checks():
     # synthetic saved batches for segment/closest/detail
-    def curve_doc(number, bean, offset):
+    def curve_doc(number, bean, offset, start='now()'):
         doc = meta_doc(number, bean, {'Origin': 'X'},
                        events={
                            'charge': {'t': 0,
@@ -659,16 +659,22 @@ def feature_checks():
                            'drop': {'t': 630,
                                     'tempF': 415}})
         doc['totalSec'] = 630
-        insert_doc(number, bean, doc)
+        insert_doc(number, bean, doc, start=start)
         for t in range(0, 631, 10):
             bt = 200 + 0.34 * t + offset
             P.psql("INSERT INTO batch_series "
                    "(batch_number,t_offset_sec,"
                    "bean_temp_f) VALUES (%d,%d,%.2f)"
                    % (number, t, bt))
-    curve_doc(8891, 'R82 Seg', 0)
-    curve_doc(8892, 'R82 Seg', 2)
-    curve_doc(8893, 'R82 Seg', 30)
+    # HUNT-614 (round 83 pin): closest prior reads
+    # prior batches only, so the candidates date
+    # before the viewed batch.
+    curve_doc(8891, 'R82 Seg', 0,
+              start="'2026-12-10 10:00:00'")
+    curve_doc(8892, 'R82 Seg', 2,
+              start="'2026-12-01 10:00:00'")
+    curve_doc(8893, 'R82 Seg', 30,
+              start="'2026-12-02 10:00:00'")
     out = probe(FAKE + """
 doc=rb.get_batch(8891)['document']
 pts=[(float(t),200.0+0.34*t) for t in range(0,631,10)]
@@ -798,7 +804,7 @@ RESULT=1
                ('ln', 'x2', 'x3', 'Ghost')]
         check('HUNT-607 UI %s: segment buttons and '
               'summary render' % shot,
-              len(seg) == 4
+              len(seg) == 6  # HUNT-845 RoR degree row adds x2 x3
               and 'SEGMENT ANALYSIS' in body.upper()
               and 'RMSE BT' in body
               and 'Closest prior' in body,

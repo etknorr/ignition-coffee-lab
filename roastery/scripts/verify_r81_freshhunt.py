@@ -490,9 +490,11 @@ def static_checks():
               batches, '_sync_doc_target_drop')
           and '_targetDropDropped' in batches)
     check('HUNT-581 pin: import gates targetPoints '
-          'through validate_target_plan, bools rejected',
-          'validate_target_plan' in artisan
-          and "isinstance(_p[0], bool)" in artisan
+          'through strict_plan_points and '
+          'validate_target_plan, bools rejected',
+          'core.strict_plan_points(_tpl)' in artisan
+          and 'validate_target_plan' in artisan
+          and 'isinstance(p[0], bool)' in core
           and "doc['target']['chargeTempF'] = _pl[0][1]"
               in artisan)
     check('HUNT-582 pin: restore reconciles every '
@@ -935,7 +937,7 @@ RESULT = {'meta': doc['metadata'].get('TargetDropTempF'),
           'drops field by name, doc self-agrees',
           float(out['meta']) == 415
           and out['target']['points'][-1] == [630.0, 415.0]
-          and 'Target drop temp kept' in out['note'], out)
+          and 'Target drop temp (F) kept' in out['note'], out)
     # HUNT-581 import gate.
     out = probe(FAKE + """
 import roastery.artisan as ra

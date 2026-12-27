@@ -888,10 +888,12 @@ def ui_checks(browser):
         # HUNT-483 (round 69): UndoRow splits into two
         # fixed halves, Undo Stamp and the Abort slot,
         # so the Undo box is 189x49 at 360px and stays
-        # put across stamps.
-        check('HUNT-449 UI: the Undo box stays 189x49 '
+        # put across stamps. HUNT-704 (round 90): the
+        # restored 8px UndoRow gap comes out of the
+        # two halves, 189 to 185.
+        check('HUNT-449 UI: the Undo box stays 185x49 '
               'at 360px', box is not None
-              and abs(box['width'] - 189) < 1.5
+              and abs(box['width'] - 185) < 1.5
               and abs(box['height'] - 49) < 1.5, box)
     finally:
         ctx.close()

@@ -763,6 +763,12 @@ system.tag.writeBlocking(
 rc.write_members([('ActiveSource', 'WebSocket'),
                   ('SimSeeking', True),
                   ('BeanTempF', 350.0)])
+# Round 84: BeanTempF is an expression over the
+# active source; on slower images it settles after
+# the stamp reads it, and the check compares the
+# stamp against the settled value. Wait for settle.
+import time as _time
+_time.sleep(2)
 rc.stamp_event('DryEnd', 'Dry End')
 RESULT = rc.read_members(['DryEndTempF', 'BeanTempF',
                           'ActiveSource'])

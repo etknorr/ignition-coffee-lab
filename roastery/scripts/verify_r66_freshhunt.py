@@ -427,7 +427,8 @@ def static_checks():
           and 'isinstance(p[1], basestring)' in core)
     check('HUNT-467 pin: AlarmDefsJson capped, '
           'unknown-key echo capped at 40',
-          'len(raw) > 32768' in core
+          'len(raw) > ALARM_DEFS_TEXT_MAX' in core
+          and 'ALARM_DEFS_TEXT_MAX = 32768' in core
           and "u''.join(echo)[:40]" in core)
     check('HUNT-468 pin: the plan walks the bundle '
           'for unpaired surrogates',

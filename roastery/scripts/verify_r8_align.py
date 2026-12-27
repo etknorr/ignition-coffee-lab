@@ -553,10 +553,9 @@ def main():
               and nc['nrows'] == fc['nrows'],
               (nc['nrows'], fc['nrows']))
         nco = data['nocurve_only']
-        check('nocurve only: pick line plus the 1050 note',
-              'Pick at least one batch to compare.'
-              in nco['caption']
-              and 'Batch 1050 has no curve data.' in nco['caption']
+        check('nocurve only: metrics-only 1050 caption '
+              '(HUNT-726)',
+              'Metrics only: no curve data for Batch 1050.' in nco['caption']
               and nco['nrows'] == 0,
               nco['caption'])
         psql('DELETE FROM batches WHERE batch_number = 1050')

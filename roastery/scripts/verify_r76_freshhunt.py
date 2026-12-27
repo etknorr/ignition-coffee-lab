@@ -938,9 +938,11 @@ RESULT = {'aucDry': rb._doc_auc(pts, doc, 600),
           'aucTp': rb._doc_auc(pts, doc2, 600),
           'compare': rb._compare_events(doc)}
 """)
+    # HUNT-612: negative TP reads absent, so TP-begin
+    # AUC scans the curve minimum (1275.0 here).
     check('HUNT-529: negative stamps read unstamped in '
           'doc AUC and compare events',
-          out['aucDry'] == 0.0 and out['aucTp'] == 0.0
+          out['aucDry'] == 0.0 and out['aucTp'] == 1275.0
           and out['compare']['dryEnd'] is None
           and out['compare']['fcStart'] is None
           and out['compare']['drop'] == 600.0, out)
