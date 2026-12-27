@@ -287,8 +287,9 @@ def static_checks():
           'fields and the evaluator skips on None',
           'def _alarm_choice(a, key, default, allowed):'
           in core
-          and 'if src is None or cond is None '
-              'or action is None:' in core)
+          and 'if src is None or cond is None'
+              in core
+          and 'or action is None:' in core)
     check('HUNT-403: _alarm_offset coerces through float '
           'and is shared by evaluator, table, and editor',
           'def _alarm_offset(a):' in core
@@ -308,15 +309,19 @@ def static_checks():
     check('HUNT-406: background_events returns time order',
           'return sorted([e for e in evs' in core
           and 'def _tkey(e):' in core)
-    pb = fn_body(core, 'evaluate_playback')
+    pb = fn_body(core, '_playback_event_read')
     check('HUNT-407: playback skips negative times and '
           'non-integral levels',
-          'or et < 0 or et > elapsed:' in pb
-          and 'or lf != int(lf):' in pb)
+          'or et < 0 or et > 7200:' in pb
+          and 'or lf != int(lf):' in pb
+          and 'read = _playback_event_read(e)'
+              in fn_body(core, 'evaluate_playback'))
     check('HUNT-408: the playback off switch clears a '
           'showing prompt and keeps the fired set',
-          'if not vals[\'PlaybackEnabled\']:' in pb
-          and "('PlaybackText', '')," in pb)
+          'if not vals[\'PlaybackEnabled\']:' in
+              fn_body(core, 'evaluate_playback')
+          and "('PlaybackText', '')," in
+              fn_body(core, 'evaluate_playback'))
     sg = fn_body(core, 'evaluate_suggestions')
     check('HUNT-408: a suggestion kind switched off '
           'clears its showing suggestion',
@@ -326,8 +331,10 @@ def static_checks():
     check('HUNT-409: the FC suggestion requires FC End '
           'unstamped',
           "'FirstCrackEndElapsedSec'," in sg
-          and "(vals['FirstCrackEndElapsedSec'] or -1) < 0"
-          in sg)
+          and ("vals['FirstCrackEndElapsedSec'] "
+               "is None" in sg
+               or "vals['FirstCrackEndElapsedSec'] < 0"
+               in sg))
     check('HUNT-410: suggestion targets must be positive '
           'and finite',
           '_finite(dry_tgt) and float(dry_tgt) > 0' in sg
@@ -868,10 +875,11 @@ def playback_checks():
           isinstance(v, dict)
           and v['text'] == 'Background: Heat 3', v)
     v = r.get('string_level')
-    check("HUNT-407: a string level '5' still coerces "
-          'and prompts (control)',
+    check("HUNT-680: a string level '5' skips "
+          '(strict read, no coercion)',
           isinstance(v, dict)
-          and v['text'] == 'Background: Fan 5', v)
+          and v['text'] == ''
+          and v['active'] is False, v)
     v = r.get('disable_clears')
     check('HUNT-408: setup prompt is showing',
           isinstance(v, dict)

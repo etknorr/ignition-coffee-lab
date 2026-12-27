@@ -338,6 +338,32 @@ def static_checks():
                         and isinstance(m.func, ast.Attribute) \
                         and m.func.attr == 'loads':
                     rp_lit = json.loads(m.args[0].value)
+    # HUNT-712 (round 91): strip the post-processed
+    # RoR Proj series and palette entry (see r43).
+    import copy as _copy
+    rp = _copy.deepcopy(rp)
+    def _strip(node):
+        if isinstance(node, dict):
+            if node.get('meta', {}).get('name') == 'RoastChart':
+                node['props']['series'] = [
+                    x for x in node['props']['series']
+                    if x.get('value') != 'rorProj'
+                    and not str(x.get('value'))
+                    .startswith('plot')]
+                _ap = node['props'].get('appearance') or {}
+                pal = _ap.get('colorPalette')
+                if pal and len(pal) == 24:
+                    _ap['colorPalette'] = pal[:14]
+                _pc = node.get('propConfig') or {}
+                for _k in list(_pc):
+                    if '.visible' in _k:
+                        del _pc[_k]
+            for v in node.values():
+                _strip(v)
+        elif isinstance(node, list):
+            for v in node:
+                _strip(v)
+    _strip(rp)
     check('builder literal reproduces roast_page_view',
           rp_lit == rp)
     artisan_tags = src(REPO + '/roastery/scripts'
@@ -380,8 +406,12 @@ def static_checks():
                                            ast.Attribute) \
                             and m.func.attr == 'loads':
                         lit = json.loads(m.args[0].value)
+        _doc = views[view]
+        if fname == 'roast_page_view':
+            _doc = _copy.deepcopy(_doc)
+            _strip(_doc)
         check('builder literal reproduces %s' % fname,
-              lit == views[view])
+              lit == _doc)
     for rel in ('ignition/script-python/roastery/batches'
                 '/code.py',
                 'com.inductiveautomation.perspective'
@@ -692,12 +722,15 @@ def live_checks():
         P.psql('TRUNCATE bean_stock')
         P.psql('TRUNCATE blend_recipes')
     r = run_snippet('overflow291', SNIPPET_OVERFLOW291)
-    check('HUNT-291: a huge set stores, and the '
-          'overflowing add reports instead of faulting',
-          r.get('set_note_ok') is True
-          and (r.get('add_note') or '').startswith(
-              'Add failed:')
-          and '1e+308' in (r.get('after_add') or '')
+    # Round 102 (HUNT-842): the 100000 g house cap
+    # refuses the huge set and add up front, so no
+    # overflowing balance can be stored at all.
+    check('HUNT-291: a huge set and add refuse at '
+          'the house cap instead of faulting',
+          r.get('set_note_ok') is False
+          and 'at most 100000' in (r.get('add_note')
+                                   or '')
+          and r.get('after_add') == '[]'
           and r.get('after_delete') == '[]', r)
     P.psql("INSERT INTO bean_stock (bean_name, stock_g) "
            "VALUES ('Kaffee STRASSE', 500)")

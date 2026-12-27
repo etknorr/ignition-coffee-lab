@@ -127,7 +127,8 @@ def static_checks():
               % tag,
               '_drop_t = _finite_float(' in text
               and 'drop_sec = _drop_t if _drop_t is not '
-              'None else -1.0' in text
+              'None' in text
+              and '0 <= _drop_t <= 7200' in text
               and 'HUNT-252' in text)
         check('HUNT-252: the totalSec drop read is gone '
               'from the upload route (%s)' % tag,
@@ -162,7 +163,8 @@ def static_checks():
               in text and 'HUNT-255' in text)
         check('HUNT-255: the latch stores keys, not '
               'positions (%s)' % tag,
-              'fired.append(key)' in text
+              'fired.append(keys[i])' in text
+              and 'keys[i] in fired' in text
               and '_alarm_key(a) in fired' in text
               and 'fired.append(_playback_key(e))' in text)
         check('HUNT-255: the positional latch reads are '

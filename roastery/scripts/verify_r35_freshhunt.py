@@ -227,7 +227,7 @@ def static_checks():
               "float('-inf')):" in text and 'HUNT-243' in text)
         check('HUNT-243: the Batch header entry reads '
               'through _scalar_or (%s)' % tag,
-              "('Batch', _scalar_or(doc.get('batchNumber')))"
+              "('Batch', batch['batchNumber'])"  # HUNT-860 row number
               in text)
         check('HUNT-244: the summary title and h1 format '
               'the row number (%s)' % tag,
@@ -609,7 +609,7 @@ def live_checks():
         check('HUNT-243: the CSV Batch entry prints no '
               'repr for a container batchNumber',
               v is not None and "['x']" not in v
-              and '# Batch' not in v, r)
+              and '# Batch,9945' in v, r)  # HUNT-860 row number
         v = _ok(r, 'summ_batchnum_junk')
         check('HUNT-244: the summary title and h1 print '
               'the row number for a container batchNumber',

@@ -400,16 +400,38 @@ def live_checks():
         return [(c['name'], c['type']) for c in v['columns']]
 
     live = cols('[default]Roastery/LiveCurveDS')
-    check('HUNT-354: LiveCurveDS has the 15 library '
+    # HUNT-864 (round 104): plot1 to plot9, 30 cols.
+    check('HUNT-354: LiveCurveDS has the 30 library '
           'columns', [n for n, _t in live] == [
               't_stamp', 't_label', 't_sec', 'bean', 'ror',
               'fan', 'heat', 'bg', 'bgRor', 'plan', 'proj',
-              'bandDry', 'bandMai', 'bandDev', 'bandCool'],
+              'bandDry', 'bandMai', 'bandDev', 'bandCool',
+              'planHi', 'planLo', 'planRor', 'bgDelta',
+              'phaseRor', 'rorProj',
+              'plot1', 'plot2', 'plot3', 'plot4',
+              'plot5', 'plot6', 'plot7', 'plot8',
+              'plot9'],
           live)
     det = cols('[default]Roastery/DetailDS')
-    check('HUNT-354: DetailDS has the five library '
-          'columns', [n for n, _t in det] == [
-              't_stamp', 't_label', 't_sec', 'bt', 'ror'],
+    # HUNT-607 (round 82) added the fit column when a
+    # segment fit is staged; either exact shape is the
+    # library shape, depending on suite order.
+    check('HUNT-354: DetailDS has the library '
+          'columns', [n for n, _t in det] in (
+              ['t_stamp', 't_label', 't_sec', 'bt', 'ror'],
+              ['t_stamp', 't_label', 't_sec', 'bt', 'ror',
+               'fit'],
+              ['t_stamp', 't_label', 't_sec', 'bt', 'ror',
+               'fit', 'phaseRor'],
+              # HUNT-793 (round 99) added fitRor when
+              # the segment fit is staged.
+              ['t_stamp', 't_label', 't_sec', 'bt', 'ror',
+               'fit', 'phaseRor', 'fitRor'],
+              # HUNT-864 (round 104) plot columns.
+              ['t_stamp', 't_label', 't_sec', 'bt', 'ror',
+               'fit', 'phaseRor', 'fitRor', 'plot1',
+               'plot2', 'plot3', 'plot4', 'plot5',
+               'plot6', 'plot7', 'plot8', 'plot9']),
           det)
     ev = dict(cols('[default]Roastery/EventsLog'))
     check('HUNT-354: EventsLog fan/heat are Integer',

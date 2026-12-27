@@ -323,7 +323,7 @@ def static_checks():
           and '@media (max-width:480px)' in sumb
           and 'min-width:320px' not in sumb)
 
-    pb = fn_body(core, 'evaluate_playback')
+    pb = fn_body(core, '_playback_event_read')
     check('HUNT-417: evaluate_playback reads the raw '
           'time and skips a missing or boolean one',
           '_raw_t = e.get(\'t\')' in pb
@@ -331,7 +331,7 @@ def static_checks():
           and "et = float(e.get('t') or 0)" not in pb)
     check('HUNT-412 (kept): playback still validates '
           'kind and level range',
-          "elif kind not in ('Fan', 'Heat'):" in pb
+          "if kind not in ('Fan', 'Heat'):" in pb
           and 'if lvl < 1 or lvl > 9:' in pb)
 
     srows = fn_body(batches, 'stock_rows')

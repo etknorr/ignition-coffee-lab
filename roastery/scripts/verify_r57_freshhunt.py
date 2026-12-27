@@ -214,7 +214,7 @@ def probe(cmd, timeout=60):
 def static_checks():
     core = src(CORE)
     builder = src(BUILDER)
-    pb = fn_body(core, 'evaluate_playback')
+    pb = fn_body(core, '_playback_event_read')
 
     check('HUNT-412: the kind reads through _text before '
           'any branch',
@@ -222,28 +222,31 @@ def static_checks():
           and "if kind == 'Drop':" in pb)
     check('HUNT-412: kinds other than Fan/Heat/Drop skip '
           'the event',
-          "elif kind not in ('Fan', 'Heat'):" in pb)
+          "if kind not in ('Fan', 'Heat'):" in pb)
     check('HUNT-412: a boolean level skips (float(True) '
           'used to prompt Fan 1)',
-          'if isinstance(raw_level, bool):' in pb
+          'isinstance(raw_level, bool)' in pb
+          and 'isinstance(raw_level, basestring)' in pb
           and 'lf = float(raw_level)' in pb)
     check('HUNT-412: the level must sit in the SR800 '
           'range 1 to 9',
           'if lvl < 1 or lvl > 9:' in pb)
-    check('HUNT-407 (kept): fractional levels still skip '
-          'and string levels still coerce',
-          'or lf != int(lf):' in pb)
+    check('HUNT-407/680: fractional and string levels '
+          'still skip (strict read)',
+          'or lf != int(lf):' in pb
+          and 'isinstance(raw_level, basestring)' in pb)
     check('HUNT-406 (kept): background_events returns '
           'time order',
           'return sorted([e for e in evs' in core
           and 'def _tkey(e):' in core)
     check('builder: build_background_events only ever '
           'generates Fan, Heat and Drop kinds',
-          "events.append({'t': float(t), 'kind': 'Fan',"
+          "ev = {'t': float(t), 'kind': 'Fan',"
           in core
-          and "events.append({'t': float(t), 'kind': 'Heat',"
+          and "ev = {'t': float(t), 'kind': 'Heat',"
           in core
-          and "'kind': 'Drop'," in core)
+          and "ev = {'t': drop_t, 'kind': 'Drop',"
+          in core)
 
     m = re.search(r"CORE_CODE = r'''(.*?)'''", builder,
                   re.S)
@@ -465,9 +468,10 @@ def playback_checks():
           r.get('text') == 'Background: Fan 5'
           and r.get('active') is True, r)
     r = out.get('string_level') or {}
-    check('HUNT-407 live (kept): string level 5 still '
-          'fires as Fan 5',
-          r.get('text') == 'Background: Fan 5', r)
+    check('HUNT-680 live: string level 5 prompts '
+          'nothing (strict read)',
+          _no_prompt(out.get('string_level')),
+          out.get('string_level'))
     r = out.get('heat_bounds') or {}
     check('HUNT-412 live: boundary levels 9 and 1 still '
           'fire',

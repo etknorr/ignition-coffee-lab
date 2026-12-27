@@ -159,7 +159,7 @@ def static_checks():
               and 'HUNT-257' in text)
         check('HUNT-258: the curve_auc base reads through '
               'a finite coercion (%s)' % tag,
-              '_base = _fin(charge_temp_f)' in text
+              'base = _band(charge_temp_f)' in text  # HUNT-855
               and 'HUNT-258' in text)
         check('HUNT-258: the raw base read is gone (%s)'
               % tag,

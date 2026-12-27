@@ -169,7 +169,8 @@ def static_checks():
               'kind through _text (%s)' % tag,
               "kind = _text(e.get('kind'))" in text
               and "'Background: %s %d' % (kind, lvl)" in text
-              and 'HUNT-251' in text)
+              and 'def _playback_event_read(e):' in text
+              and 'read = _playback_event_read(e)' in text)
     for tag, text in (('batches', b), ('builder', bd)):
         check('HUNT-249: the detail title reads the '
               'batch number through _scalar_or (%s)' % tag,
@@ -189,8 +190,10 @@ def static_checks():
               'gated (%s)' % tag,
               "_text(\n        identity.get("
               "'roastbatchprefix'))" in text
-              and "_pos = _finite_float(identity.get("
-              "'roastbatchpos'))" in text
+              and "_pos_raw = identity.get("
+              "'roastbatchpos')" in text
+              and "_finite_float(_pos_raw)" in text
+              and 'HUNT-798' in text
               and "uuid = _text(identity.get('roastUUID'))"
               in text)
         check('HUNT-248: the provenance passes the '
@@ -576,11 +579,14 @@ def live_checks():
               and pt.get('title') == "'Ethiopia Guji'"
               and pt.get('beans') == "'Ethiopia Guji'",
               r)
+        # HUNT-778: no stored position derives
+        # from the log session chain (this batch
+        # is 2nd), not a fabricated default 1.
         check('HUNT-248: a container prefix exports as '
-              'empty and a string position as the '
-              'default 1', pt is not None
+              'empty and a string position derives '
+              'from the log', pt is not None
               and pt.get('prefix') == "''"
-              and pt.get('pos') == '1', r)
+              and pt.get('pos') == '2', r)
         _uuid = (pt or {}).get('uuid') or ''
         check('HUNT-248: a container UUID falls back '
               'to a generated one', pt is not None

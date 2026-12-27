@@ -226,7 +226,7 @@ def static_checks():
           'refresh, and the import broadcast reaches '
           'every session',
           '_send_all_sessions(DETAIL_REFRESH_MESSAGE)' in b
-          and 'batches._send_all_sessions(' in a
+          and 'batches._broadcast_refresh()' in a
           and "scope='page')" not in a)
     seg = b.split('def confirm_delete')[1].split('\ndef ')[0]
     check('HUNT-388: confirm_delete broadcasts the '

@@ -505,8 +505,10 @@ def live_checks():
             r['fc_event'], 30.00)
     _approx('HUNT-361: a document with no aucDetail keeps '
             'the legacy curve_auc', r['legacy'], 3.33, 0.1)
-    check('HUNT-361: an unresolved TP begin saves 0.0',
-          r['no_tp'] == 0.0, r['no_tp'])
+    # HUNT-612: TP begin with no stored TP scans the
+    # curve minimum like phase analysis, not 0.0.
+    _approx('HUNT-612: an unresolved TP begin scans '
+            'the curve', r['no_tp'], 902.0, 0.1)
     check('HUNT-368: _g_label prints a large magnitude '
           'exactly', r['g_big'] == '123456789.123', r['g_big'])
     check('HUNT-368: _g_label plain values unchanged',

@@ -344,7 +344,7 @@ def static_checks():
           and "pairs.append(('HarvestYear', 0))" in qs)
     check('HUNT-439 pin: Quick Stage clears the Roast '
           'Again staging on a bean change',
-          'clear_roast_again_outcome()' in qs)
+          'clear_roast_again_outcome(reset_levels=True)' in qs)
     check('HUNT-440 pin: the staged bean name is '
           'stripped in the submit',
           "v = v.strip()" in qs)

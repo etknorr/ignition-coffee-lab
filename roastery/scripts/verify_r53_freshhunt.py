@@ -235,16 +235,19 @@ def static_checks():
           'toggle, delete and roast',
           b.count('schedSelDone') >= 4)
     check('HUNT-376: detail AUC tile prints one decimal',
-          "self.view.custom.dAuc = ('%.1f' % float(auc))" in b)
+          "self.view.custom.dAuc = ('%.1f' % core.nz(auc, 1))" in b)
     check('HUNT-376: HTML summary AUC row and header '
           'carry the unit at one decimal',
-          "('AUC (F min)', ('%.1f' % float(doc['auc']))" in b
+          "('AUC (F min)', ('%.1f' % core.nz(doc['auc'], 1))" in b
           and '<th>AUC (F min)</th>' in b)
     check('HUNT-376: HTML max bean temp is whole degrees',
           "('Max bean temp', ('%.0f F' % max_bt)" in b)
+    # Round 102 (HUNT-837): the CSV drop temp reads
+    # through the house band before formatting.
     check('HUNT-376: CSV header drop temp is whole '
-          'degrees', "('Drop temp F', _fmt_num("
-          "doc.get('dropTempF'), 0))" in b)
+          'degrees', "('Drop temp F', _fmt_num(" in b
+          and "core._live_bt(doc.get('dropTempF'))"
+          in b)
     check('HUNT-377: refresh paths publish the table '
           'counts',
           'self.view.custom.stockCount =' in b

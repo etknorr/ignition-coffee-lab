@@ -312,7 +312,7 @@ def static_checks():
           'before the writes and clears the Roast Again '
           'staging on a change',
           "current_bean = read_members(['BeanName'])"
-          in cfg and 'clear_roast_again_outcome()' in cfg
+          in cfg and 'clear_roast_again_outcome(reset_levels=True)' in cfg
           and 'bean_changed' in cfg)
     summ = src(VIEWS + '/Summary/view.json')
     check('HUNT-445 pin: the Summary Total loss and '

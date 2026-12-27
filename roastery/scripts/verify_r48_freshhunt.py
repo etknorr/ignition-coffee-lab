@@ -764,10 +764,13 @@ def live_checks():
           'latch',
           pr['sug_behind_pb'] is True
           and pr['dry_latch'] is False, pr)
+    # HUNT-670 (round 88): dismiss clears only
+    # playback; the suggestion stands presented
+    # and consumes its latch at presentation.
     check('HUNT-318: after the shared Dismiss the '
           'suggestion presents again and consumes '
           'its latch',
-          pr['after_dismiss'] == [False, False]
+          pr['after_dismiss'] == [False, True]
           and pr['sug_presented'] is True
           and pr['dry_latch2'] is True
           and pr['sug_kind'] == 'DryEnd', pr)

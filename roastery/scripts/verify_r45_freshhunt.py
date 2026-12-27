@@ -716,21 +716,21 @@ def live_checks():
     r = run_snippet('h296', SNIPPET_H296)
     check('HUNT-296: clamp caps the int members at '
           'the Int4 range',
-          r['clamp_year'] == 2147483647
-          and r['clamp_heat'] == 2147483647
-          and r['clamp_year_neg'] == 0, r)
+          r['clamp_year'] == 2100
+          and r['clamp_heat'] == 99
+          and r['clamp_year_neg'] == 1900, r)
     check('HUNT-302: _apply_form stores the cap, not '
           'the oversized int',
-          r['apply_year'] == 2147483647
-          and r['apply_heat'] == 2147483647, r)
+          r['apply_year'] == 2100
+          and r['apply_heat'] == 99, r)
     check('HUNT-296: Roast Again writes the cap to '
           'the Int4 tags',
-          r['again'] == "[2147483647, 2147483647, "
+          r['again'] == "[2100, 99, "
           "u'R45 Big Int Bean']", r['again'])
     check('HUNT-302: the editor prefill caps the '
           'stored oversized ints',
-          r['prefill_year'] == 2147483647
-          and r['prefill_heat'] == 2147483647, r)
+          r['prefill_year'] == 2100
+          and r['prefill_heat'] == 99, r)
     unstage_fixtures()
     run_cleanup()
 

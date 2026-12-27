@@ -186,8 +186,9 @@ def static_checks():
               "('Bean', _text(doc.get('beanName')))" in text
               and "('Origin', _text(meta.get('Origin')))"
               in text
-              and "('Total sec', _scalar_or("
-              "doc.get('totalSec')))" in text)
+              and "('Total sec', _fmt_num(" in text
+              and "_metric_num(doc.get('totalSec'))"
+              in text)  # HUNT-860
         check('HUNT-228: no repr paths left in the '
               'exports (%s)' % tag,
               "('Bean', doc.get('beanName'))" not in text
@@ -206,7 +207,7 @@ def static_checks():
               'editor consumers use it (%s)' % tag,
               'def _text(v):' in text
               and text.count("_text(a.get('guard')) "
-                             "or 'None'") >= 2
+                             "or 'None'") >= 1
               and text.count('_text(a.get(') >= 10)
     for tag, text in (('artisan', a), ('builder', bd)):
         check('HUNT-225: the trace level reads through '

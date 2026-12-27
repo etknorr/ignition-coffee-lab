@@ -242,7 +242,7 @@ def wait_pill(pg, want, timeout=35):
 def static_checks():
     core = src(CORE)
     check('HUNT-343: core gates dead readings out of the '
-          'recorded paths', 'live = temp > 0' in core
+          'recorded paths', 'live = _live_bt(temp) is not None' in core  # HUNT-853 band
           and core.count('HUNT-343') >= 2)
     check('HUNT-343: core clears RateOfRiseF when no '
           'derivation is possible',

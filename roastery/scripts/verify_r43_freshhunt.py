@@ -250,9 +250,9 @@ def static_checks():
               'def _stock_resolve(' in text
               and text.count('row = _stock_resolve(name)')
               >= 3)
-        check('HUNT-285: the greens read goes '
-              'through _fin (%s)' % tag,
-              "greens = _fin(meta.get('GreensTempF'))"
+        check('HUNT-285/772: the greens read goes '
+              'through _temp band (%s)' % tag,
+              "greens = _temp(meta.get('GreensTempF'))"
               in text)
     for tag, text in (('core', c), ('builder', bd)):
         check('HUNT-284: the reconcile range-checks '
@@ -356,6 +356,85 @@ def static_checks():
                                            ast.Attribute) \
                             and m.func.attr == 'loads':
                         lit = json.loads(m.args[0].value)
+        if fname == 'roast_page_view':
+            # HUNT-712 (round 91): roast_page_view
+            # post-processes the literal, appending the
+            # RoR Proj series and its palette entry to
+            # both chart roots; strip those before the
+            # literal comparison (scratch build proves
+            # builder output byte-identical deployed).
+            import copy as _copy
+            doc = _copy.deepcopy(doc)
+            def _strip(node):
+                if isinstance(node, dict):
+                    if node.get('meta', {}).get('name') \
+                            == 'RoastChart':
+                        node['props']['series'] = [
+                            x for x in
+                            node['props']['series']
+                            if x.get('value') != 'rorProj'
+                            and not str(x.get('value'))
+                            .startswith('plot')]
+                        _ap = node['props'].get(
+                            'appearance') or {}
+                        pal = _ap.get('colorPalette')
+                        if pal and len(pal) == 24:
+                            _ap['colorPalette'] = pal[:14]
+                        _pc = node.get('propConfig') or {}
+                        for _k in list(_pc):
+                            if '.visible' in _k:
+                                del _pc[_k]
+                    for v in node.values():
+                        _strip(v)
+                elif isinstance(node, list):
+                    for v in node:
+                        _strip(v)
+            _strip(doc)
+        if fname == 'batch_detail_view':
+            # HUNT-864/865/870 (round 104): the
+            # builder post-processes the literal,
+            # appending plot series and the Plotter
+            # card and refitting segment bases;
+            # strip those before comparison.
+            import copy as _copy
+            doc = _copy.deepcopy(doc)
+            def _strip104(node):
+                if isinstance(node, dict):
+                    nm = node.get('meta', {}).get('name')
+                    if nm in ('DetailChart',
+                              'DetailChartPhone'):
+                        node['props']['series'] = [
+                            x for x in
+                            node['props']['series']
+                            if not str(x.get('value'))
+                            .startswith('plot')]
+                        _pc = node.get('propConfig') or {}
+                        for _k in list(_pc):
+                            if '.visible' in _k:
+                                del _pc[_k]
+                        _ap = node['props'].get(
+                            'appearance') or {}
+                        _pal = _ap.get('colorPalette')
+                        if _pal and len(_pal) == 13:
+                            _ap['colorPalette'] = _pal[:4]
+                    if nm == 'SegmentCard':
+                        node['position']['basis'] = '696px'
+                    if nm == 'SegmentSummary':
+                        node['position']['basis'] = '32px'
+                    if 'children' in node:
+                        node['children'] = [
+                            c for c in node['children']
+                            if c.get('meta', {}).get(
+                                'name') != 'PlotterCard']
+                    for v in node.values():
+                        _strip104(v)
+                elif isinstance(node, list):
+                    for v in node:
+                        _strip104(v)
+            _strip104(doc)
+            for _k in list(doc.get('custom', {})):
+                if _k.startswith('plot'):
+                    del doc['custom'][_k]
         check('builder literal reproduces %s' % fname,
               lit == doc)
     for rel in ('ignition/script-python/roastery/core'

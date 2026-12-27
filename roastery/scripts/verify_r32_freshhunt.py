@@ -172,8 +172,10 @@ def static_checks():
               'HUNT-223' in text
               and '.psc-roast-content { padding-left: 8px '
               '!important;' in text
+              # HUNT-707 (round 90): stepper basis
+              # 50 to 46 funds the 4px internal gaps.
               and '.psc-roast-btn-step-lg { flex-basis: '
-              '50px !important; }' in text)
+              '46px !important; }' in text)
     for tag, text in (('artisan', a), ('builder', bd)):
         check('HUNT-219: baseF reads through _finite_float '
               '(%s)' % tag,

@@ -284,8 +284,8 @@ def static_checks():
           and 'span_sec=720' not in c)
     seg = c.split('def _bg_pairs')[1].split('\ndef ')[0]
     check('HUNT-393: the background decode applies the '
-          '0..700 F physical band',
-          'if v < 0.0 or v > 700.0:' in seg)
+          '(0,700] F physical band (HUNT-651)',
+          'if v <= 0.0 or v > 700.0:' in seg)
     seg = c.split('def curve_points')[1].split('\ndef ')[0]
     check('HUNT-394: curve_points sorts by elapsed second',
           "points.sort(key=lambda p: p['t'])" in seg)

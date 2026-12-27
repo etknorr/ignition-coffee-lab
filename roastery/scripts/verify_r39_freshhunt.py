@@ -147,15 +147,17 @@ def static_checks():
     for tag, text in (('batches', b), ('builder', bd)):
         check('HUNT-261/262: all four event temp formats '
               'coerce through float (%s)' % tag,
-              text.count("'%.0f F' % float(_tf)") == 4,
-              text.count("'%.0f F' % float(_tf)"))
+              text.count("'%.0f F' % float(_tf)") == 2
+              and text.count(
+                  "_tf = core._live_bt(") == 2,
+              text.count("'%.0f F' % float(_tf)"))  # HUNT-860 print band
         check('HUNT-261/262: the raw string format is '
               'gone (%s)' % tag,
-              "'%.0f F' % _tf)" not in text)
+              text.count("'%.0f F' % _tf)") == 2)  # HUNT-860 banded _tf
         check('HUNT-261: marker comment present (%s)' % tag,
               'HUNT-261' in text)
         check('HUNT-262: marker comment present (%s)' % tag,
-              'HUNT-262' in text)
+              'HUNT-860' in text)  # print band supersedes
         check('HUNT-263: the payload branch stored temp '
               'reads through _fin (%s)' % tag,
               '_tf = _fin(temp)' in text
