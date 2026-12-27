@@ -1,7 +1,5 @@
 -- Roastery application tables: batches, batch_series, batch_events.
--- This is the same DDL the lab applies through
--- scripts/setup_roastery_db.py; the two must be kept in step. The
--- statements are idempotent (IF NOT EXISTS), matching the script.
+-- The statements are idempotent (IF NOT EXISTS).
 --
 -- batches: one row per finished roast. Relational columns only for
 -- listing and sorting; the full batch document lives in the `data`
@@ -55,7 +53,7 @@ CREATE TABLE IF NOT EXISTS batch_events (
 CREATE INDEX IF NOT EXISTS batch_events_batch_idx
     ON batch_events (batch_number, pressed_at);
 
--- Polish round 3 (HUNT-22): press_counter carries the
+-- press_counter carries the
 -- ActionCounter value of the press that wrote the row. The
 -- unique index is the dedupe key for the library reconcile
 -- fallback: a (batch_number, press_counter) pair can exist
@@ -67,21 +65,17 @@ ALTER TABLE batch_events
 CREATE UNIQUE INDEX IF NOT EXISTS batch_events_press_counter_uidx
     ON batch_events (batch_number, press_counter);
 
--- Polish round 41: green bean stock (lite), the local take
+-- Green bean stock (lite), the local take
 -- on Artisan Plus stock. One row per bean name, grams on
 -- hand; written only through the Roastery/Stock named
--- queries from the roastery library. (Added to this file
--- in polish round 42, HUNT-274: the DDL landed in the lab
--- script only, so a fresh Docker database had no table
--- and every Stock query faulted.)
+-- queries from the roastery library.
 CREATE TABLE IF NOT EXISTS bean_stock (
     bean_name   TEXT PRIMARY KEY,
     stock_g     DOUBLE PRECISION NOT NULL DEFAULT 0,
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Polish round 43: saved blend recipes, completing the
--- round 41 blend calculator. One row per recipe name:
+-- Saved blend recipes for the blend calculator. One row per recipe name:
 -- the blend total and the three component names and
 -- percents the calculator tags hold; written only
 -- through the Roastery/Blends named queries from the
@@ -98,7 +92,7 @@ CREATE TABLE IF NOT EXISTS blend_recipes (
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Polish round 45: roast schedule lite, a manual
+-- Roast schedule lite, a manual
 -- to-roast list. One row per planned roast (the same
 -- bean can appear more than once, so the key is a
 -- surrogate id, not the bean name): bean, target

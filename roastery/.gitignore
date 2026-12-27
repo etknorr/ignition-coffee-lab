@@ -1,14 +1,10 @@
-# API tokens and secrets, never commit these
-apitoken*.txt
+# Environment and secrets
 .env
 
-# Logs
-*.log
-
-# Python
-__pycache__/
-*.pyc
-
-# Gateway data from a local Ignition install
-gateway*/
-data/
+# Written by the gateway at runtime
+**/.resources/
+**/projects/conversion-report.txt
+**/config/resources/core/ignition/images/
+**/config/resources/core/ignition/quickstart/
+**/config/resources/core/ignition/tag-definition/System/
+**/config/resources/core/ignition/tag-type-definition/System/

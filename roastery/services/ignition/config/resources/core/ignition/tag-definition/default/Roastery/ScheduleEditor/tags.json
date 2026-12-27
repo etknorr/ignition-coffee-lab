@@ -1,0 +1,23 @@
+[
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "name": "Bean",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "name": "Note",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "name": "TargetG",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  }
+]

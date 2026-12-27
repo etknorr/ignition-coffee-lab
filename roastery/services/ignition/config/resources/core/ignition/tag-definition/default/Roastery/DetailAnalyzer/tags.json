@@ -1,0 +1,79 @@
+[
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "name": "BgF",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "--",
+    "name": "BgText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "name": "BtF",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "--",
+    "name": "BtText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "name": "DevF",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "--",
+    "name": "DevText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "name": "HasBg",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "name": "RorF",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "--",
+    "name": "RorText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Int4",
+    "defaultValue": -1,
+    "name": "Sec",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "--:--",
+    "name": "TimeText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  }
+]

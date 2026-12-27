@@ -1,0 +1,20 @@
+{
+  "scope": "A",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "notes.json"
+  ],
+  "attributes": {
+    "lastModification": {
+      "actor": "default",
+      "timestamp": "2026-12-27T09:07:34Z"
+    },
+    "ignorePunctuation": false,
+    "caseInsensitive": false,
+    "lastModificationSignature": "f497d7aa32dfa844fb0b336f200bd215c61f7933041a3558b08bc54b943c9439",
+    "ignoreWhitespace": false,
+    "ignoreTags": false
+  }
+}

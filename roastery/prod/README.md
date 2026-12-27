@@ -27,7 +27,7 @@ Deliberate differences, each also commented in the manifests:
 
 ## How configuration reaches the gateway in this mode
 
-There are no bind mounts in Kubernetes. Three channels, matching how
+There are no bind mounts in Kubernetes. Two channels, matching how
 the homelab already works:
 
 1. **Gateway state lives on the PVC.** First boot commissions the
@@ -37,18 +37,16 @@ the homelab already works:
    ignition README describes for its gateway.
 2. **Projects and gateway config come from git.** The homelab answer
    is stoker-operator (knorrlabs/stoker-operator), which syncs
-   gateway configuration from a Git repository. Point it at this
-   repo: `roastery/project/` for the project and
-   `services/ignition/config/resources/` for the configuration resources
-   (historian, database connection, devices in the lab). Seeding by
-   hand is the fallback: apply `services/ignition/config/exports/` through
-   the gateway REST API, then run the repo's tag setup scripts.
-3. **Tags and the UDT come from the setup scripts.**
-   `roastery/scripts/setup_roastery_v4_tags.py` run against
-   the gateway API creates the `RoastBatch` UDT and instance,
-   exactly as in the lab and in local mode (run
-   `setup_maker_stack.py` first; it creates the RoasterSim
-   device, the `db` connection and the `db` historian).
+   gateway configuration from a Git repository. Point it at
+   `roastery/services/ignition/projects/` for the project and at
+   `core` and `prod` under
+   `roastery/services/ignition/config/resources/` for the gateway
+   configuration. Tags and UDTs are part of `core`, so there is
+   nothing else to run.
+
+`core` carries the open gateway permissions and the admin user from
+project-template. Add a `security-properties` and a `user-source`
+resource to the `prod` collection before exposing this gateway.
 
 ## Secrets
 
@@ -59,17 +57,17 @@ from OpenBao through the existing `openbao` ClusterSecretStore:
 - `homelab/roastery-db` (password): Postgres password.
 
 One wart to know about: the gateway's database connection references
-the password as a gateway level secret named `roastery-db-password`
-(the Ignition secret provider pattern Eric's template uses). A human
-creates that gateway secret with the same value on first setup;
+the password as a gateway level secret named `db-password`
+(the Ignition secret provider pattern Eric's template uses). The
+committed value is the dev password, so a human updates that gateway
+secret to match on first setup;
 nothing syncs it from OpenBao automatically in this draft.
 
-## Simulator devices stay in the lab
+## The simulator stays in dev
 
-`RoasterSim` exists so the lab has a bean temperature feed. In prod
-the SR800 feed arrives from the Pico W monitor over WebSocket, and
-the simulator resources should not be synced. `NorthPlantSim` is
-ChartLab's lab device and likewise stays behind.
+`RoasterSim` gives the dev stack a bean temperature feed. It lives in
+the `dev` collection, so prod never loads it. In prod the SR800 feed
+arrives from the Pico W monitor.
 
 ## The alternative worth deciding
 

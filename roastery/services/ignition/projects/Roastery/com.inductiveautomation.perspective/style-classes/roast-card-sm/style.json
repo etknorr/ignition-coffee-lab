@@ -1,0 +1,26 @@
+{
+  "base": {
+    "style": {
+      "backgroundColor": "var(--container)",
+      "borderRadius": "8px",
+      "boxShadow": "var(--boxShadow2)",
+      "padding": "12px 16px",
+      "overflow": "hidden",
+      "borderStyle": "solid",
+      "borderWidth": "1px",
+      "borderColor": "var(--border)"
+    }
+  },
+  "variants": [
+    {
+      "media": {
+        "feature": "maxWidth",
+        "value": "359px"
+      },
+      "style": {
+        "paddingLeft": "8px",
+        "paddingRight": "8px"
+      }
+    }
+  ]
+}

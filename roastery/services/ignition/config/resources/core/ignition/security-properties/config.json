@@ -1,0 +1,55 @@
+{
+  "accessPermissions": {
+    "securityLevels": [],
+    "type": "AnyOf"
+  },
+  "advisorApiPermissions": {
+    "securityLevels": [],
+    "type": "AllOf"
+  },
+  "allowDesignerSSO": false,
+  "allowUserAdmin": false,
+  "designerAuthStrategy": "CLASSIC",
+  "designerAuthTokenInactivityTimeout": 10,
+  "designerAuthTokenTimeToLive": 0,
+  "designerPermissions": {
+    "securityLevels": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "name": "Administrator"
+              }
+            ],
+            "name": "Roles"
+          }
+        ],
+        "name": "Authenticated"
+      }
+    ],
+    "type": "AnyOf"
+  },
+  "designerRoleName": "Administrator",
+  "forceIdpAuth": true,
+  "gatewayAuditProfile": "",
+  "readPermissions": {
+    "securityLevels": [],
+    "type": "AnyOf"
+  },
+  "systemAuthProfile": "default",
+  "systemIdentityProviders": [
+    {
+      "name": "default"
+    }
+  ],
+  "unauthenticatedSystemIdentityProvider": {
+    "name": "default"
+  },
+  "userInactivityTimeout": 10,
+  "writePermissions": {
+    "securityLevels": [],
+    "type": "AnyOf"
+  }
+}

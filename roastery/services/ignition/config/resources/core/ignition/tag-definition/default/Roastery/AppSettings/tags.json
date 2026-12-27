@@ -1,0 +1,18 @@
+[
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "True only when the Embr Periscope module is installed and running on the gateway. roastery.core.show_toast no-ops while this is False, so a gateway without the module behaves exactly as before. Set True by hand after the module is verified on the gateway Modules page; never set by the app.",
+    "name": "PeriscopeAvailable",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "System",
+    "documentation": "Roastery theme choice: System (follows the device via the roastsystem theme), Light or Dark. Written from Views/AppSettings through roastery.core.set_theme_mode.",
+    "name": "ThemeMode",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  }
+]

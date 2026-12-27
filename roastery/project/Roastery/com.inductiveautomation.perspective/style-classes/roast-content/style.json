@@ -1,8 +1,0 @@
-{
-  "base": {
-    "style": {
-      "padding": "var(--roast-space-4) var(--roast-space-5)",
-      "gap": "12px"
-    }
-  }
-}

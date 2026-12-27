@@ -1,0 +1,177 @@
+[
+  {
+    "dataType": "Float8",
+    "expression": "if({[.]ChargeG} > 0, min(100, max(0, ({[.]ChargeG} - {[.]OutG}) * 100.0 / {[.]ChargeG})), 0)",
+    "name": "ActualLossPct",
+    "tagType": "AtomicTag",
+    "valueSource": "expr"
+  },
+  {
+    "dataType": "Float8",
+    "expression": "if({[.]BlendTotalG} > 0, {[.]BlendTotalG} * max(0, min(100, {[.]BlendPct1})) / 100.0, 0)",
+    "name": "BlendG1",
+    "tagType": "AtomicTag",
+    "valueSource": "expr"
+  },
+  {
+    "dataType": "Float8",
+    "expression": "if({[.]BlendTotalG} > 0, {[.]BlendTotalG} * max(0, min(100, {[.]BlendPct2})) / 100.0, 0)",
+    "name": "BlendG2",
+    "tagType": "AtomicTag",
+    "valueSource": "expr"
+  },
+  {
+    "dataType": "Float8",
+    "expression": "if({[.]BlendTotalG} > 0, {[.]BlendTotalG} * max(0, min(100, {[.]BlendPct3})) / 100.0, 0)",
+    "name": "BlendG3",
+    "tagType": "AtomicTag",
+    "valueSource": "expr"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "name": "BlendName1",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "name": "BlendName2",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "name": "BlendName3",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 50.0,
+    "name": "BlendPct1",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 50.0,
+    "name": "BlendPct2",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "name": "BlendPct3",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "expression": "{[.]BlendPct1} + {[.]BlendPct2} + {[.]BlendPct3}",
+    "name": "BlendPctSum",
+    "tagType": "AtomicTag",
+    "valueSource": "expr"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 200.0,
+    "name": "BlendTotalG",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 200.0,
+    "name": "ChargeG",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 200.0,
+    "name": "ConvG",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "expression": "{[.]ConvOzIn} * 28.349523125",
+    "name": "ConvGOut",
+    "tagType": "AtomicTag",
+    "valueSource": "expr"
+  },
+  {
+    "dataType": "Float8",
+    "expression": "{[.]ConvG} / 28.349523125",
+    "name": "ConvOz",
+    "tagType": "AtomicTag",
+    "valueSource": "expr"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 7.0,
+    "name": "ConvOzIn",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "expression": "if({[.]ChargeG} > 0, {[.]ChargeG} * (1 - max(0, min(100, {[.]LossPct})) / 100.0), 0)",
+    "name": "ExpectedOutG",
+    "tagType": "AtomicTag",
+    "valueSource": "expr"
+  },
+  {
+    "dataType": "Float8",
+    "expression": "{[.]ExpectedOutG} / 28.349523125",
+    "name": "ExpectedOutOz",
+    "tagType": "AtomicTag",
+    "valueSource": "expr"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 15.0,
+    "name": "LossPct",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 170.0,
+    "name": "OutG",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "expression": "({[.]TempF} - 32) * 5.0 / 9.0",
+    "name": "TempC",
+    "tagType": "AtomicTag",
+    "valueSource": "expr"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 200.0,
+    "name": "TempCIn",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 415.0,
+    "name": "TempF",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "expression": "{[.]TempCIn} * 9.0 / 5.0 + 32",
+    "name": "TempFOut",
+    "tagType": "AtomicTag",
+    "valueSource": "expr"
+  }
+]

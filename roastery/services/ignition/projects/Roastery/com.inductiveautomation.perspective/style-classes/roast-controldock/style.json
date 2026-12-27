@@ -1,0 +1,12 @@
+{
+  "base": {
+    "style": {
+      "backgroundColor": "var(--container)",
+      "padding": "8px 10px",
+      "boxShadow": "0 -4px 12px rgba(0,0,0,0.12)",
+      "borderTopStyle": "solid",
+      "borderTopWidth": "1px",
+      "borderTopColor": "var(--border)"
+    }
+  }
+}

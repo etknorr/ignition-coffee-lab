@@ -12,8 +12,6 @@ follows the convention documented in etknorr/project-template.
 
 `01-roastery-schema.sql` creates the `db` database the gateway's
 `db` connection points at. `02-roastery-app-tables.sql` creates
-the application tables (batches, batch_series, batch_events) with
-the same DDL the lab applies through
-`scripts/setup_roastery_db.py`; keep the two in step. The SQL
+the application tables the project's named queries use. The SQL
 historian creates its own tables on first connection, so there
 is no historian table script here.

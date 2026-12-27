@@ -1,0 +1,24 @@
+{
+  "base": {
+    "style": {
+      "fontSize": "12px",
+      "fontWeight": "700",
+      "color": "#ffffff",
+      "padding": "4px 8px",
+      "borderRadius": "999px",
+      "textAlign": "center"
+    }
+  },
+  "variants": [
+    {
+      "media": {
+        "feature": "maxWidth",
+        "value": "359px"
+      },
+      "style": {
+        "fontSize": "11px",
+        "padding": "4px 6px"
+      }
+    }
+  ]
+}

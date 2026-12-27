@@ -1,0 +1,11 @@
+{
+  "base": {
+    "style": {
+      "fontSize": "12px",
+      "padding": "10px 4px",
+      "whiteSpace": "nowrap",
+      "overflow": "hidden",
+      "textOverflow": "ellipsis"
+    }
+  }
+}

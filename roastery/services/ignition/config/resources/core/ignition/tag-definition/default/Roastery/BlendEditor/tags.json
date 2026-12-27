@@ -1,0 +1,9 @@
+[
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "name": "Name",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  }
+]

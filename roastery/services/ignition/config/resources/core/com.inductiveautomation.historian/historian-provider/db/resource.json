@@ -1,6 +1,6 @@
 {
   "scope": "A",
-  "description": "SQL historian backed by the Postgres database connection. The prod historian; see gateway/config/INVENTORY.md for how it relates to CoreHistorian.",
+  "description": "SQL historian backed by the Postgres database connection.",
   "version": 1,
   "restricted": false,
   "overridable": true,

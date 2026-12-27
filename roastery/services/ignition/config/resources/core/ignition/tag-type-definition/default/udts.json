@@ -1,0 +1,1710 @@
+[
+  {
+    "name": "RoastBatch",
+    "tagType": "UdtType",
+    "tags": [
+      {
+        "dataType": "String",
+        "documentation": "Scratch: indexes of Message alarms already latched this roast (JSON list).",
+        "name": "_AlarmFiredJson",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Scratch: Dry End already suggested this roast.",
+        "name": "_DrySuggested",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Scratch: FC Start already suggested this roast.",
+        "name": "_FcSuggested",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Scratch: indexes of ghost playback events already prompted this roast (JSON list).",
+        "name": "_PlaybackFiredJson",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Live RoR scratch buffer (JSON): recent bean temp samples and raw RoR values for roastery.core.",
+        "name": "_RoRLiveJson",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int8",
+        "name": "_RoRPrevMs",
+        "tagType": "AtomicTag",
+        "value": 0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "_RoRPrevTempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "_TpMinElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Scratch: running bean temp minimum since charge.",
+        "name": "_TpMinTempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int8",
+        "documentation": "Monotonically increasing press counter. Every control button press increments it (roastery.core.record_press); a SQLBridge group triggers on its change.",
+        "name": "ActionCounter",
+        "tagType": "AtomicTag",
+        "value": 0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Which Sources instance drives BeanTempF: Simulated, WebSocket or Mqtt.",
+        "name": "ActiveSource",
+        "tagType": "AtomicTag",
+        "value": "Simulated",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "AlarmActive",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Alarm definitions (JSON list) evaluated by roastery.core.evaluate_alarms. Fields: name, enabled, guard (None, Charge, TP, Dry End, FC Start, FC End, SC Start, SC End, Drop), offsetSec, source (BT, RoR, Time), cond (>= or <=), value, message, action (Banner or Message).",
+        "name": "AlarmDefsJson",
+        "tagType": "AtomicTag",
+        "value": "[{\"name\": \"High bean temp\", \"enabled\": true, \"guard\": \"None\", \"offsetSec\": 0, \"source\": \"BT\", \"cond\": \">=\", \"value\": 430, \"message\": \"Bean temperature high\", \"action\": \"Banner\"}, {\"name\": \"Drop approaching\", \"enabled\": true, \"guard\": \"None\", \"offsetSec\": 0, \"source\": \"BT\", \"cond\": \">=\", \"value\": 410, \"message\": \"Drop approaching\", \"action\": \"Banner\"}, {\"name\": \"First crack watch\", \"enabled\": true, \"guard\": \"Charge\", \"offsetSec\": 420, \"source\": \"Time\", \"cond\": \">=\", \"value\": 420, \"message\": \"First crack watch: listen for cracks\", \"action\": \"Message\"}]",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "AlarmDropDeltaF",
+        "tagType": "AtomicTag",
+        "value": 5.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "AlarmDropEnabled",
+        "tagType": "AtomicTag",
+        "value": true,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "AlarmFCWatchEnabled",
+        "tagType": "AtomicTag",
+        "value": true,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "AlarmFCWindowSec",
+        "tagType": "AtomicTag",
+        "value": 90,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "AlarmHighTempEnabled",
+        "tagType": "AtomicTag",
+        "value": true,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "AlarmHighTempF",
+        "tagType": "AtomicTag",
+        "value": 430.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "AlarmHighTempMsg",
+        "tagType": "AtomicTag",
+        "value": "Bean temperature high",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Latch sequence counter, incremented by roastery.core.evaluate_alarms on every new Message latch batch. The Roast page watches this counter (not the message text) to fire its toast, so two latches carrying identical message text still toast once each.",
+        "name": "AlarmMessageSeq",
+        "tagType": "AtomicTag",
+        "value": 0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "The most recently latched Message alarm text, written by roastery.core.evaluate_alarms only when a Message alarm newly latches. The Roast page binds a custom prop to it and toasts the new value once per latch through Periscope.",
+        "name": "AlarmMessageText",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Current alarm banner text, written by roastery.core.evaluate_alarms.",
+        "name": "AlarmText",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "Altitude",
+        "tagType": "AtomicTag",
+        "value": "2000 to 2200 masl",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "AmbientHumidityPct",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "AmbientPressureHPa",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "AmbientTempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "AnalyzerBgF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "AnalyzerBgText",
+        "tagType": "AtomicTag",
+        "value": "--",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "AnalyzerBtF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "AnalyzerBtText",
+        "tagType": "AtomicTag",
+        "value": "--",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "AnalyzerDevF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "AnalyzerDevText",
+        "tagType": "AtomicTag",
+        "value": "--",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "AnalyzerHasBg",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "AnalyzerRorF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "AnalyzerRorText",
+        "tagType": "AtomicTag",
+        "value": "--",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Analyzer selected elapsed seconds on the live chart; -1 follows the latest sample.",
+        "name": "AnalyzerSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "AnalyzerTimeText",
+        "tagType": "AtomicTag",
+        "value": "--:--",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Artisan AUCbaseFlag: take the base from the bean temp at the begin event instead of AucBaseTempF.",
+        "name": "AucBaseFromEvent",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "AUC base temperature (Artisan AUCbase, default 212 F).",
+        "name": "AucBaseTempF",
+        "tagType": "AtomicTag",
+        "value": 212.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "AUC begin event: Charge, TP, Dry End or FC Start (Artisan AUCbegin, default TP).",
+        "name": "AucBegin",
+        "tagType": "AtomicTag",
+        "value": "TP",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Predicted elapsed seconds when the AUC target is reached; -1 when no prediction applies.",
+        "name": "AucGuideElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Artisan AUCguideFlag: predict when the target AUC is reached at the current RoR.",
+        "name": "AucGuideEnabled",
+        "tagType": "AtomicTag",
+        "value": true,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Live AUC from the begin event, F min.",
+        "name": "AucLiveFMin",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Live AUC accumulated since FC Start, F min.",
+        "name": "AucSinceFcFMin",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "AUC target in F min (Artisan AUCtarget 640 is in C min; Roastery works in F throughout).",
+        "name": "AucTargetFMin",
+        "tagType": "AtomicTag",
+        "value": 1152.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "BatchNumber",
+        "tagType": "AtomicTag",
+        "value": 1042,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "BeanName",
+        "tagType": "AtomicTag",
+        "value": "Ethiopia Guji",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "BeanSizeMaxMm",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "BeanSizeMinMm",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Canonical bean temp: the BeanTempF of the source named by ActiveSource. History on the SQL historian (db). Its valueChanged script calls roastery.core.on_bean_temp for RoR derivation and curve sampling.",
+        "eventScripts": [
+          {
+            "eventid": "valueChanged",
+            "script": "\timport roastery.core\n\troastery.core.on_bean_temp(tagPath, currentValue, initialChange)\n"
+          }
+        ],
+        "expression": "if({[.]ActiveSource} = 'WebSocket', {[.]Sources/WebSocket/BeanTempF}, if({[.]ActiveSource} = 'Mqtt', {[.]Sources/Mqtt/BeanTempF}, {[.]Sources/Simulated/BeanTempF}))",
+        "historyEnabled": true,
+        "historyProvider": "db",
+        "historySampleRate": 2,
+        "historySampleRateUnits": "SEC",
+        "name": "BeanTempF",
+        "sampleMode": "Periodic",
+        "tagType": "AtomicTag",
+        "valueSource": "expr"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Live BT minus the staged background BT at the same elapsed time, written by roastery.core.update_bg_deviation.",
+        "name": "BgDeviationText",
+        "tagType": "AtomicTag",
+        "value": "--",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Staged ghost drop, elapsed seconds.",
+        "name": "BgPhaseDropSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Staged ghost dry end, elapsed seconds since its charge; -1 when no ghost phases are staged. Written by both ghost routes through roastery.core.stage_bg_phases and cleared with the ghost.",
+        "name": "BgPhaseDrySec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Staged ghost FC start, elapsed seconds.",
+        "name": "BgPhaseFcSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "ChargeTempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "DateTime",
+        "name": "ChargeTime",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Green coffee charged, grams (SR800 home scale).",
+        "name": "ChargeWeightG",
+        "tagType": "AtomicTag",
+        "value": 200.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Color reading system (for example Agtron).",
+        "name": "ColorSystem",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Compare alignment event, after Artisan 5.0.0 alignEvent. Stored keys: charge, dryEnd, fcStart, fcEnd, scStart, scEnd, drop (Artisan labels CHARGE, DRY, FCs, FCe, SCs, SCe, DROP). roastery.batches.build_compare shifts every compared curve so the chosen event lands on the same 30 s grid step, slot A as the reference; a batch missing the event falls back to its charge. Bound in Settings Display and on the Log compare row, one tag for both.",
+        "name": "CompareAlignEvent",
+        "tagType": "AtomicTag",
+        "value": "charge",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "CuppingNotes",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "CustomEvent1ElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Whether this custom event can be stamped (dock list and the library stamp guard both honor it).",
+        "name": "CustomEvent1Enabled",
+        "tagType": "AtomicTag",
+        "value": true,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "CustomEvent1Kind",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "CustomEvent1Name",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "CustomEvent1TempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "DateTime",
+        "name": "CustomEvent1Time",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "CustomEvent2ElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Whether this custom event can be stamped (dock list and the library stamp guard both honor it).",
+        "name": "CustomEvent2Enabled",
+        "tagType": "AtomicTag",
+        "value": true,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "CustomEvent2Kind",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "CustomEvent2Name",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "CustomEvent2TempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "DateTime",
+        "name": "CustomEvent2Time",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "CustomEvent3ElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Whether this custom event can be stamped (dock list and the library stamp guard both honor it).",
+        "name": "CustomEvent3Enabled",
+        "tagType": "AtomicTag",
+        "value": true,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "CustomEvent3Kind",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "CustomEvent3Name",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "CustomEvent3TempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "DateTime",
+        "name": "CustomEvent3Time",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "CustomEvent4ElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Whether this custom event can be stamped (dock list and the library stamp guard both honor it).",
+        "name": "CustomEvent4Enabled",
+        "tagType": "AtomicTag",
+        "value": true,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "CustomEvent4Kind",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "CustomEvent4Name",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "CustomEvent4TempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "DateTime",
+        "name": "CustomEvent4Time",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "DefectDarkCut",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "DefectDivots",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "DefectDrops",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "DefectHeavyFC",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "DefectLightCut",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "DefectLowFC",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "DefectOily",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "DefectScorching",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Defects picked out, grams.",
+        "name": "DefectsWeightG",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "DefectTipping",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "DefectUneven",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "DensityGL",
+        "tagType": "AtomicTag",
+        "value": 680.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Time axis label format on every roast chart, m:ss (Artisan style) or mm:ss. The charts run on a category axis whose names roastery.core.axis_label formats from this member, so the labels are true elapsed in any browser timezone.",
+        "name": "DispAxisFormat",
+        "tagType": "AtomicTag",
+        "value": "m:ss",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Bean temp line style (solid, dashed or dotted).",
+        "name": "DispBtStyle",
+        "tagType": "AtomicTag",
+        "value": "solid",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Bean temp line width on the live chart (Settings Display; binds onto the canvas series line width).",
+        "name": "DispBtWidth",
+        "tagType": "AtomicTag",
+        "value": 3,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Ghost line style.",
+        "name": "DispGhostStyle",
+        "tagType": "AtomicTag",
+        "value": "solid",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Ghost (background) line width, applies to the ghost BT and ghost RoR series.",
+        "name": "DispGhostWidth",
+        "tagType": "AtomicTag",
+        "value": 2,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Display only smoothing level for the BT line in LiveCurveDS (0 off, 1 to 5). Stored temps and RoR are never smoothed.",
+        "name": "DisplaySmoothing",
+        "tagType": "AtomicTag",
+        "value": 0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Event marker size (the reference line endpoint size on the bean series).",
+        "name": "DispMarkerSize",
+        "tagType": "AtomicTag",
+        "value": 4,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Fill under the RoR curve on the live chart (series area opacity 0.22 when on).",
+        "name": "DispRorFill",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Rate of rise line style.",
+        "name": "DispRorStyle",
+        "tagType": "AtomicTag",
+        "value": "solid",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Rate of rise line width.",
+        "name": "DispRorWidth",
+        "tagType": "AtomicTag",
+        "value": 2,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "The phase aware dock set as a JSON list of descriptors, written by roastery.core.update_dock_actions; the dock views bind it instead of calling scripts.",
+        "name": "DockActionsJson",
+        "tagType": "AtomicTag",
+        "value": "[]",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "DropElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "DropTempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "DateTime",
+        "name": "DropTime",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "DryEndElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "DryEndTempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "DateTime",
+        "name": "DryEndTime",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Phase bar target: development time ratio, percent.",
+        "name": "DTRTargetPct",
+        "tagType": "AtomicTag",
+        "value": 20.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "SR800 fan level, 1 to 9.",
+        "name": "FanLevel",
+        "tagType": "AtomicTag",
+        "value": 5,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "Farm",
+        "tagType": "AtomicTag",
+        "value": "Buku Abel",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "FirstCrackEndElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "FirstCrackEndTempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "DateTime",
+        "name": "FirstCrackEndTime",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "FirstCrackStartElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "FirstCrackStartTempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "DateTime",
+        "name": "FirstCrackStartTime",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "GreensTempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Ground bean color reading.",
+        "name": "GroundColor",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "HarvestYear",
+        "tagType": "AtomicTag",
+        "value": 2025,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "SR800 heat level, 1 to 9.",
+        "name": "HeatLevel",
+        "tagType": "AtomicTag",
+        "value": 5,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Name of the last control action pressed.",
+        "name": "LastAction",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "DateTime",
+        "documentation": "Wall clock time of the last press.",
+        "name": "LastActionAt",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Batch number at the last press, stamped by roastery.core.record_press. The PressEvents group reads this instead of the live BatchNumber, so a press is recorded against the batch it belonged to even when the batch number changes before the group executes.",
+        "name": "LastActionBatchNumber",
+        "tagType": "AtomicTag",
+        "value": 1042,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Seconds since charge at the last press.",
+        "name": "LastActionElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "DateTime",
+        "documentation": "When BeanTempF last changed (roastery.core.on_bean_temp). The Roast page source pill reads it for the STALE state: a live roast whose feed has not changed in 15 s is not CONNECTED, however plausible its last value looks.",
+        "name": "LastTempTime",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Roaster mode: Off, Roast, Cool.",
+        "name": "Mode",
+        "tagType": "AtomicTag",
+        "value": "Off",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "MoisturePct",
+        "tagType": "AtomicTag",
+        "value": 10.5,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "Notes",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "OperatorName",
+        "tagType": "AtomicTag",
+        "value": "Eric",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "Organization",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "Origin",
+        "tagType": "AtomicTag",
+        "value": "Guji, Ethiopia",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "The phase bar Development segment share; see PhaseDrySharePct.",
+        "name": "PhaseDevSharePct",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Phase bar target: development phase duration, seconds.",
+        "name": "PhaseDevTargetSec",
+        "tagType": "AtomicTag",
+        "value": 150,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "The phase bar Drying segment share after Drop, computed by roastery.core.phase_share_pcts from the same clamped splits and shares_100 as the stats line, so the bar and the line always agree and the three shares sum to 100. -1 when the phase has no duration; the bar then falls back to its raw share.",
+        "name": "PhaseDrySharePct",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Phase bar target: drying phase duration, seconds.",
+        "name": "PhaseDryTargetSec",
+        "tagType": "AtomicTag",
+        "value": 270,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "When on, the phase bar and the chart phase bands follow the staged ghost phase boundaries (BgPhase tags) instead of the saved phase targets. Saved targets are never overwritten by this option.",
+        "name": "PhaseFromBg",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Current roast phase, written by roastery.core.update_phase_label from State plus the stamped events in roast order.",
+        "name": "PhaseLabel",
+        "tagType": "AtomicTag",
+        "value": "Pre-charge",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Phase bar target: maillard phase duration, seconds.",
+        "name": "PhaseMaillardTargetSec",
+        "tagType": "AtomicTag",
+        "value": 210,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "The phase bar Maillard segment share; see PhaseDrySharePct.",
+        "name": "PhaseMaiSharePct",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Live BT minus the target plan at the elapsed seconds, published by roastery.core.update_plan_deviation for the deviation tile. Two dashes outside a roast.",
+        "name": "PlanDeviationText",
+        "tagType": "AtomicTag",
+        "value": "--",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "PlaybackActive",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Background playback prompts on. Prompts only; Fan and Heat stay manual.",
+        "name": "PlaybackEnabled",
+        "tagType": "AtomicTag",
+        "value": true,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Beep with playback prompts. Stored setting; Perspective has no clean client beep API in this build, so prompts are visual only.",
+        "name": "PlaybackSound",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Current background playback prompt, written by roastery.core.evaluate_playback.",
+        "name": "PlaybackText",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Who writes batch_events rows: Library (named query) or Group (SQLBridge transaction group). Default is Group.",
+        "name": "PressCaptureMode",
+        "tagType": "AtomicTag",
+        "value": "Group",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "Process",
+        "tagType": "AtomicTag",
+        "value": "Washed",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Show the BT projection series on the live chart (roastery.core.projection_points).",
+        "name": "ProjectionEnabled",
+        "tagType": "AtomicTag",
+        "value": true,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Projection mode: Linear (current RoR) or Quadratic (linear RoR trend, after five minutes elapsed).",
+        "name": "ProjectionMode",
+        "tagType": "AtomicTag",
+        "value": "Linear",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "HUD RoR reading under the Artisan display convention, written by roastery.core.update_ror_display. The RateOfRiseF tag always keeps the true computed value.",
+        "name": "RateOfRiseDisplayText",
+        "tagType": "AtomicTag",
+        "value": "--",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Derived from BeanTempF by roastery.core.on_bean_temp using the Artisan RoR parameterization (delta span, curve filter, delta filter tags). The same library calculation produces the live value, the saved batch RoR and ghost RoR. No RoR probe on an SR800.",
+        "historyEnabled": true,
+        "historyProvider": "db",
+        "historySampleRate": 2,
+        "historySampleRateUnits": "SEC",
+        "name": "RateOfRiseF",
+        "sampleMode": "Periodic",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "Region",
+        "tagType": "AtomicTag",
+        "value": "Guji Zone",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Roasted density, grams per litre.",
+        "name": "RoastedDensityGL",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "RoastedMoisturePct",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Artisan roasterheating code (0 is electric).",
+        "name": "RoasterHeating",
+        "tagType": "AtomicTag",
+        "value": 0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "RoasterSizeKg",
+        "tagType": "AtomicTag",
+        "value": 0.25,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "RoasterType",
+        "tagType": "AtomicTag",
+        "value": "FreshRoast SR800",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "RoastLevel",
+        "tagType": "AtomicTag",
+        "value": "City+",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "RoastTitle",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Artisan RoRlimit: offline RoR above this is dropped.",
+        "name": "RoRClipHighF",
+        "tagType": "AtomicTag",
+        "value": 81.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Artisan RoRlimitm: offline RoR below this is dropped.",
+        "name": "RoRClipLowF",
+        "tagType": "AtomicTag",
+        "value": -18.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Artisan curvefilter (UI value 0 to 5, default 1): bean temp smoothing before differentiation. Internal window is 2x+1 with linear decay weights.",
+        "name": "RoRCurveFilter",
+        "tagType": "AtomicTag",
+        "value": 1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Artisan deltafilter (UI value 0 to 40, default 3): RoR smoothing after differentiation. Internal value 2x+1; decay weights run to round(internal/2).",
+        "name": "RoRDeltaFilter",
+        "tagType": "AtomicTag",
+        "value": 3,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Artisan DeltaSpan: seconds of bean temp history one RoR value spans. Artisan default 20, UI range 0 to 30.",
+        "name": "RoRDeltaSpanSec",
+        "tagType": "AtomicTag",
+        "value": 20,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Artisan optimalSmoothing (needs polyfit): Hanning smoothing offline, Savitzky-Golay derivative for RoR.",
+        "name": "RoROptimalSmoothing",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Artisan polyfitRoRcalc: least squares slope over the delta span instead of the two point difference.",
+        "name": "RoRPolyfit",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "DEPRECATED in v4: the v3 EMA time constant. RoR is now computed with the Artisan parameterization below; this member is kept only so old references do not break.",
+        "name": "RoRSmoothingSec",
+        "tagType": "AtomicTag",
+        "value": 30,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Artisan filterDropOuts (Smooth Spikes, default on): median filter k=5 on temps and k=3 on RoR in the offline recompute path (saved batches, ghosts).",
+        "name": "RoRSmoothSpikes",
+        "tagType": "AtomicTag",
+        "value": true,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "SecondCrackEndElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "SecondCrackEndTempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "DateTime",
+        "name": "SecondCrackEndTime",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "SecondCrackStartElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "SecondCrackStartTempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "DateTime",
+        "name": "SecondCrackStartTime",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Who writes batch_series rows: Library (CurveSamples at save) or Group (transaction group, live).",
+        "name": "SeriesCaptureMode",
+        "tagType": "AtomicTag",
+        "value": "Library",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "True while roastery.core.sim_seek_cooling fast forwards the simulator program after a Drop. While set, the BeanTempF change pipeline stays muted (the ticks are fast forward artifacts, and their render flood is the window in which dock clicks were lost). Read with a staleness expiry, so an interrupted seek can never mute the pipeline for good.",
+        "name": "SimSeeking",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "The program second the cooling seek is fast forwarding to, or -1 when no seek is armed. Written by roastery.core.sim_seek_cooling (the starter) and consumed by sim_seek_advance on each BeanTempF change, so the seek never blocks a press handler.",
+        "name": "SimSeekTargetSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "name": "Sources",
+        "tagType": "Folder",
+        "tags": [
+          {
+            "name": "Mqtt",
+            "tagType": "UdtInstance",
+            "tags": [
+              {
+                "name": "Address",
+                "tagType": "AtomicTag",
+                "value": "mqtt://localhost:1883 roastery/sr800/temp"
+              },
+              {
+                "name": "BrokerUrl",
+                "tagType": "AtomicTag",
+                "value": "mqtt://localhost:1883"
+              },
+              {
+                "name": "Kind",
+                "tagType": "AtomicTag",
+                "value": "MQTT"
+              },
+              {
+                "name": "Topic",
+                "tagType": "AtomicTag",
+                "value": "roastery/sr800/temp"
+              }
+            ],
+            "typeId": "RoasterSource"
+          },
+          {
+            "name": "Simulated",
+            "tagType": "UdtInstance",
+            "tags": [
+              {
+                "name": "Address",
+                "tagType": "AtomicTag",
+                "value": "[RoasterSim]BeanTemp"
+              },
+              {
+                "name": "BeanTempF",
+                "opcItemPath": "[RoasterSim]BeanTemp",
+                "opcServer": "Ignition OPC UA Server",
+                "tagType": "AtomicTag",
+                "valueSource": "opc"
+              },
+              {
+                "name": "Connected",
+                "tagType": "AtomicTag",
+                "value": true
+              },
+              {
+                "name": "Kind",
+                "tagType": "AtomicTag",
+                "value": "Simulated"
+              }
+            ],
+            "typeId": "RoasterSource"
+          },
+          {
+            "name": "WebSocket",
+            "tagType": "UdtInstance",
+            "tags": [
+              {
+                "name": "Address",
+                "tagType": "AtomicTag",
+                "value": "ws://sr800.local:8080"
+              },
+              {
+                "name": "Kind",
+                "tagType": "AtomicTag",
+                "value": "WebSocket"
+              },
+              {
+                "name": "WsUrl",
+                "tagType": "AtomicTag",
+                "value": "ws://sr800.local:8080"
+              }
+            ],
+            "typeId": "RoasterSource"
+          }
+        ]
+      },
+      {
+        "dataType": "DateTime",
+        "name": "StartTime",
+        "tagType": "AtomicTag",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Idle, Roasting, Dropped, Cooling, Complete.",
+        "name": "State",
+        "tagType": "AtomicTag",
+        "value": "Idle",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "The Roast page stats line, written by roastery.core.update_stats_line; durations and percentages always describe the same phases.",
+        "name": "StatsLineText",
+        "tagType": "AtomicTag",
+        "value": "Dry --:-- -- \u00b7 Mai --:-- -- \u00b7 Dev --:-- -- \u00b7 DTR --",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Suggest Dry End when BT crosses TargetDryEndTempF. Suggestion only.",
+        "name": "SuggestDryEndEnabled",
+        "tagType": "AtomicTag",
+        "value": true,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Suggest FC Start when BT crosses TargetFCTempF. Suggestion only.",
+        "name": "SuggestFcEnabled",
+        "tagType": "AtomicTag",
+        "value": true,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "name": "SuggestionActive",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Which event the live suggestion names: DryEnd or FCStart.",
+        "name": "SuggestionKind",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Current auto event suggestion, written by roastery.core.evaluate_suggestions.",
+        "name": "SuggestionText",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "TargetChargeTempF",
+        "tagType": "AtomicTag",
+        "value": 200.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "TargetDropSec",
+        "tagType": "AtomicTag",
+        "value": 630,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "TargetDropTempF",
+        "tagType": "AtomicTag",
+        "value": 415.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "TargetDryEndSec",
+        "tagType": "AtomicTag",
+        "value": 240,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "TargetDryEndTempF",
+        "tagType": "AtomicTag",
+        "value": 300.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "name": "TargetFCSec",
+        "tagType": "AtomicTag",
+        "value": 510,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "TargetFCTempF",
+        "tagType": "AtomicTag",
+        "value": 385.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "The target plan as a JSON list of [sec, tempF] pairs, written by the Settings Targets designer through roastery.core.set_target_plan. Empty means the plan is the legacy four points above (the default list). The plan line and the deviation tile read it through roastery.core.target_plan_points.",
+        "name": "TargetPlanJson",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Int4",
+        "documentation": "Live turning point: seconds since charge of the bean temp minimum after charge, once the curve has risen clear of it. -1 until detected.",
+        "name": "TurningPointElapsedSec",
+        "tagType": "AtomicTag",
+        "value": -1,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "name": "TurningPointTempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "name": "Variety",
+        "tagType": "AtomicTag",
+        "value": "Heirloom",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Green volume in, millilitres.",
+        "name": "VolumeInMl",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Roasted volume out, millilitres.",
+        "name": "VolumeOutMl",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Roasted weight out, grams. Its valueChanged script calls roastery.core.on_weight_out, which clamps a negative reading to 0: the Summary card field binds bidirectionally and a direct binding has no clamp of its own.",
+        "eventScripts": [
+          {
+            "eventid": "valueChanged",
+            "script": "\timport roastery.core\n\troastery.core.on_weight_out(tagPath, currentValue, initialChange)\n"
+          }
+        ],
+        "name": "WeightOutG",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "Whole bean color reading.",
+        "name": "WholeColor",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "SR800 WebSocket endpoint (placeholder). Mirrored into Sources/WebSocket/WsUrl by the config form submit.",
+        "name": "WsUrl",
+        "tagType": "AtomicTag",
+        "value": "ws://sr800.local:8080",
+        "valueSource": "memory"
+      }
+    ]
+  },
+  {
+    "name": "RoasterSource",
+    "tagType": "UdtType",
+    "tags": [
+      {
+        "dataType": "String",
+        "documentation": "Human readable address summary.",
+        "name": "Address",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Float8",
+        "documentation": "This transport's live bean temp output. The canonical CurrentBatch/BeanTempF expression reads the instance named by ActiveSource.",
+        "name": "BeanTempF",
+        "tagType": "AtomicTag",
+        "value": 0.0,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "MQTT broker URL (MQTT source).",
+        "name": "BrokerUrl",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "Boolean",
+        "documentation": "Transport liveness, set by whatever populates the source.",
+        "name": "Connected",
+        "tagType": "AtomicTag",
+        "value": false,
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "Transport kind: Simulated, WebSocket or MQTT.",
+        "name": "Kind",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "MQTT topic (MQTT source).",
+        "name": "Topic",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      },
+      {
+        "dataType": "String",
+        "documentation": "WebSocket endpoint (WebSocket source).",
+        "name": "WsUrl",
+        "tagType": "AtomicTag",
+        "value": "",
+        "valueSource": "memory"
+      }
+    ]
+  }
+]
