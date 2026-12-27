@@ -1046,6 +1046,57 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
         doc='Signed live minus ghost AUC text, '
             'written by roastery.core.'
             'update_live_auc; per-roast state.'),
+    # HUNT-890 (round 106): event annotation
+    # templates and marker styling per kind.
+    # Defaults preserve the shipped chart: empty
+    # templates, Fan and Heat hidden, Custom
+    # shown, default color, 1.5 width, 0.9
+    # opacity. Read by roastery.core.anno_settings.
+    mem('FanAnnoTemplate', 'String', '',
+        doc='Fan annotation template; empty '
+            'reads the shipped label.'),
+    mem('FanAnnoShow', 'Boolean', False,
+        doc='Show fan annotation markers.'
+            ),
+    mem('FanAnnoColor', 'String', 'default',
+        doc='Fan annotation color choice.'
+            ),
+    mem('FanAnnoWidth', 'Float8', 1.5,
+        doc='Fan annotation line width.'
+            ),
+    mem('FanAnnoOpacity', 'Float8', 0.9,
+        doc='Fan annotation line opacity.'
+            ),
+    mem('HeatAnnoTemplate', 'String', '',
+        doc='Heat annotation template; empty '
+            'reads the shipped label.'),
+    mem('HeatAnnoShow', 'Boolean', False,
+        doc='Show heat annotation markers.'
+            ),
+    mem('HeatAnnoColor', 'String', 'default',
+        doc='Heat annotation color choice.'
+            ),
+    mem('HeatAnnoWidth', 'Float8', 1.5,
+        doc='Heat annotation line width.'
+            ),
+    mem('HeatAnnoOpacity', 'Float8', 0.9,
+        doc='Heat annotation line opacity.'
+            ),
+    mem('CustomAnnoTemplate', 'String', '',
+        doc='Custom annotation template; empty '
+            'reads the shipped label.'),
+    mem('CustomAnnoShow', 'Boolean', True,
+        doc='Show custom annotation markers.'
+            ),
+    mem('CustomAnnoColor', 'String', 'default',
+        doc='Custom annotation color choice.'
+            ),
+    mem('CustomAnnoWidth', 'Float8', 1.5,
+        doc='Custom annotation line width.'
+            ),
+    mem('CustomAnnoOpacity', 'Float8', 0.9,
+        doc='Custom annotation line opacity.'
+            ),
     mem('EditorCreateMode', 'Boolean', False,
         doc='Slide over editor mode: True creates a manual batch.'),
     mem('DetailDocJson', 'String', '',

@@ -526,6 +526,42 @@ PLAYBACK_RAMP_TAGS = {
     'Heat': '[default]Roastery/PlaybackRampHeat'}
 PLAYBACK_RAMP_LOOKAHEAD_TAG = (
     '[default]Roastery/PlaybackRampLookaheadSec')
+# HUNT-890 (round 106): event annotation format
+# templates and marker styling (Artisan
+# specialeventannotations, specialeventanno-
+# visibilities, EvalueColor, Evaluelinethickness
+# and Evaluealpha, canvas.py parseSpecialevent-
+# annotation). Roastery's special events are the
+# Fan and Heat stepper presses and the custom
+# event stamps, so one template, visibility,
+# color, line width and opacity per kind, on
+# root memory tags for the UDT reason. Defaults
+# preserve the shipped chart exactly: empty
+# templates read the current labels, Fan and
+# Heat annotations start hidden (their presses
+# drew no marker line before), Custom labels
+# start shown in the theme marker amber at the
+# shipped 1.5 width and 0.9 opacity. All fifteen
+# ride the settings backup as root specials.
+ANNO_KINDS = ('Fan', 'Heat', 'Custom')
+ANNO_TEMPLATE_MAX = 120
+ANNO_LABEL_MAX = 32
+ANNO_COLORS = ('default', '#d97706', '#0284c7',
+               '#16a34a', '#9333ea', '#dc2626',
+               '#0d9488', '#db2777')
+ANNO_WIDTHS = (1.0, 1.5, 2.0, 3.0)
+ANNO_OPACITIES = (0.4, 0.6, 0.9, 1.0)
+ANNO_DEFAULT_SHOW = {'Fan': False, 'Heat': False,
+                     'Custom': True}
+ANNO_DEFAULT_COLOR = {'Fan': '#0284c7',
+                      'Heat': '#16a34a'}
+ANNO_TAGS = dict(
+    (kind, dict(
+        (field, '[default]Roastery/%sAnno%s'
+         % (kind, field))
+        for field in ('Template', 'Show', 'Color',
+                      'Width', 'Opacity')))
+    for kind in ANNO_KINDS)
 NQ_EVENTS_INSERT = 'Roastery/Events/InsertPress'
 NQ_EVENTS_SELECT_BY_COUNTER = 'Roastery/Events/SelectByCounter'
 NQ_EVENTS_SELECT_BY_BATCH = 'Roastery/Events/SelectByBatch'
@@ -3433,13 +3469,39 @@ def auc_delta_text(auc, begin_sec, base, elapsed):
     with an interpolated endpoint, the live
     Drop clip shape. Pure over background_points
     and interp_covered."""
-    if begin_sec is None or elapsed is None:
+    # HUNT-892 (round 106): coverage over the
+    # whole integral span begin..elapsed under
+    # the 120 s bracket rule. Only the elapsed
+    # second was checked, so a ghost hole in
+    # the middle, a begin inside a hole, or a
+    # ghost starting after the begin second
+    # compared integrals over different spans
+    # and printed a fabricated delta. A hole
+    # entirely before begin is fine.
+    if begin_sec is None or elapsed is None \
+            or isinstance(begin_sec, bool) \
+            or isinstance(elapsed, bool) \
+            or isinstance(begin_sec, basestring) \
+            or isinstance(elapsed, basestring) \
+            or not _finite(begin_sec) \
+            or not _finite(elapsed) \
+            or not _finite(auc) or not _finite(base) \
+            or float(elapsed) < float(begin_sec):
         return '--'
     ghost = background_points()
     if not ghost:
         return '--'
-    if interp_covered(ghost, float(elapsed)) is None:
+    if interp_covered(ghost, float(begin_sec)) is None \
+            or interp_covered(ghost,
+                              float(elapsed)) is None:
         return '--'
+    for _i in range(len(ghost) - 1):
+        _t0 = ghost[_i][0]
+        _t1 = ghost[_i + 1][0]
+        if _t1 > float(begin_sec) \
+                and _t0 < float(elapsed) \
+                and _t1 - _t0 > 120.0:
+            return '--'
     clipped = []
     for t, v in ghost:
         if t <= elapsed:
@@ -7207,6 +7269,24 @@ SETTINGS_BACKUP_SPEC += [
     # routed to PLOTTER_TAG, the AlarmSetsJson shape.
     ('PlotterEquationsJson', 'plotter', None, None),
 ]
+# HUNT-890: annotation settings per kind, root
+# tag specials routed through ROOT_SETTING_TAGS
+# below. Templates validate through
+# anno_template_error (cap, no NUL or control
+# characters); colors, widths and opacities are
+# choice sets, so a file value outside them
+# refuses whole.
+for _kind in ANNO_KINDS:
+    SETTINGS_BACKUP_SPEC += [
+        (_kind + 'AnnoTemplate', 'annotemplate',
+         None, ANNO_TEMPLATE_MAX),
+        (_kind + 'AnnoShow', 'bool', None, None),
+        (_kind + 'AnnoColor', 'choice',
+         ANNO_COLORS, None),
+        (_kind + 'AnnoWidth', 'choice',
+         ANNO_WIDTHS, None),
+        (_kind + 'AnnoOpacity', 'choice',
+         ANNO_OPACITIES, None)]
 
 # HUNT-701: the root tag specials in one map, so
 # backup_settings and apply_backup_settings route
@@ -7230,6 +7310,11 @@ ROOT_SETTING_TAGS = {
     'AucLcdDelta': AUC_LCD_DELTA_TAG,
     'PlotterEquationsJson': PLOTTER_TAG,
 }
+for _kind in ANNO_KINDS:
+    for _field in ('Template', 'Show', 'Color',
+                   'Width', 'Opacity'):
+        ROOT_SETTING_TAGS[_kind + 'Anno' + _field] = \
+            ANNO_TAGS[_kind][_field]
 
 
 def _has_unpaired_surrogate(value):
@@ -7324,6 +7409,14 @@ def _sanitize_backup_value(kind, lo, hi, v):
             return (False, None)
         return (True, _clean_backup_text(
             _clean_backup_text(v)[:hi]))
+    if kind == 'annotemplate':
+        # HUNT-890: a stored template the editor
+        # would refuse is omitted, so the app's
+        # own backup always restores.
+        if not isinstance(v, basestring) \
+                or anno_template_error(v) is not None:
+            return (False, None)
+        return (True, v)
     if kind in ('alarmdefs', 'targetplan',
                 'alarmsets', 'plotter'):
         if not isinstance(v, basestring) \
@@ -7607,7 +7700,15 @@ def _validate_target_plan_text(raw):
     the designer's own validator (HUNT-461): empty means
     the legacy four points, anything else must decode to
     a point list validate_target_plan accepts."""
-    if not isinstance(raw, basestring):
+    # HUNT-901 (round 106): the whole text is
+    # capped like the alarm and plotter texts.
+    # Twelve points encode in a few hundred
+    # characters; a two megabyte whitespace
+    # padded plan rode into the tag. The
+    # sanitizer omits an oversize stored plan,
+    # so the app backup still restores.
+    if not isinstance(raw, basestring) \
+            or len(raw) > TARGET_PLAN_TEXT_MAX:
         raise ValueError('the backup settings target plan '
                          'is malformed.')
     if not raw.strip():
@@ -7739,6 +7840,11 @@ def validate_backup_settings(settings):
             pairs.append((member, v))
         elif kind == 'plotter':
             _validate_plotter_text(v)
+            pairs.append((member, v))
+        elif kind == 'annotemplate':
+            # HUNT-890: strict, the editor rule.
+            if anno_template_error(v) is not None:
+                raise bad
             pairs.append((member, v))
     # HUNT-599 (polish round 82): the target family
     # validates as a set, merged with the standing
@@ -7921,6 +8027,14 @@ def apply_backup_settings(pairs):
                     write_members(
                         [(_m, _want[_m]) for _m in _want
                          if _m in _restored])
+    # HUNT-893: a restored AucBegin or base
+    # changes what the standing delta means;
+    # dash it, the next live tick recomputes
+    # under the restored definition.
+    if any(_m in _restored for _m in
+           ('AucBegin', 'AucBaseTempF',
+            'AucBaseFromEvent')):
+        _write_auc_delta('--')
     for refresh in (evaluate_alarms, build_overlays,
                     update_dock_actions, update_phase_label,
                     update_stats_line):
@@ -8668,7 +8782,11 @@ def marks_dataset(evs):
     and the axis formats them mm:ss."""
     idx = dict((c, i + 1) for i, c in enumerate(MARK_COLS[1:]))
     rows = []
-    for e, lbl in sorted(evs):
+    for _ev in sorted(evs):
+        # HUNT-890: annotated events carry a third
+        # style member; the marks record reads the
+        # second and label only.
+        e, lbl = _ev[0], _ev[1]
         col = _MARK_COL_FOR.get(lbl, 'notes')
         ts = elapsed_date(e)
         top = [ts] + [None] * (len(MARK_COLS) - 1)
@@ -8680,18 +8798,49 @@ def marks_dataset(evs):
     return system.dataset.toDataSet(MARK_COLS, rows)
 
 
-def _live_events():
+def _live_events(annotate=False, self=None):
     """The current roast's stamped events as (elapsed sec,
     label) pairs, charge first: the single source both marker
     representations read (the EventMarksDS dataset and the
-    canvas charts' reference lines)."""
+    canvas charts' reference lines). HUNT-890: with
+    annotate set (the chart wrappers only, never the
+    marks dataset record), custom stamps carry their
+    annotation label and style as a third tuple member
+    and shown Fan and Heat presses join from the
+    EventsLog stepper rows with theirs. At the shipped
+    defaults the annotated list draws exactly the old
+    chart: Fan and Heat hidden, custom labels the
+    upper case names in the theme amber."""
     members = ['StartTime', 'State', 'TurningPointElapsedSec']
     for stem, _lbl in MARK_EVENTS[1:]:
         members.append(stem + 'ElapsedSec')
     for i in (1, 2, 3, 4):
         members += ['CustomEvent%dElapsedSec' % i,
                     'CustomEvent%dName' % i]
+        if annotate:
+            members.append('CustomEvent%dTempF' % i)
     vals = read_members(members)
+    anno = {}
+    ror_samples = []
+    if annotate:
+        for kind in ANNO_KINDS:
+            anno[kind] = anno_settings(kind)
+        if anno['Fan']['show'] or anno['Heat']['show'] \
+                or anno['Custom']['template'].strip():
+            try:
+                ds = system.tag.readBlocking(
+                    [CURVE_SAMPLES])[0].value
+                if ds is not None:
+                    for r in range(ds.rowCount):
+                        ror_samples.append((
+                            ds.getValueAt(
+                                r, 't_offset_sec'),
+                            ds.getValueAt(
+                                r, 'rate_of_rise_f')))
+            except:
+                ror_samples = []
+    fc = vals.get('FirstCrackStartElapsedSec')
+    fc = fc if fc is not None and fc >= 0 else None
     evs = []
     if vals['StartTime'] is not None and vals['State'] != 'Idle':
         evs = [(0, 'CHARGE')]
@@ -8720,7 +8869,58 @@ def _live_events():
                 # detail chart already applies.
                 nm = _text(vals['CustomEvent%dName' % i])
                 nm = nm.strip() or 'CUSTOM'
-                evs.append((int(e), nm.upper()))
+                if annotate:
+                    ctx = {'kind': 'Custom',
+                           'value': None,
+                           'descr': nm,
+                           'bt': vals[
+                               'CustomEvent%dTempF'
+                               % i],
+                           'ror': _anno_ror_at(
+                               ror_samples, e),
+                           't': int(e), 'fc': fc}
+                    evs.append((int(e), anno_label(
+                        'Custom', anno['Custom'], ctx),
+                        anno_style('Custom',
+                                   anno['Custom'],
+                                   self)))
+                else:
+                    evs.append((int(e), nm.upper()))
+        if annotate and (anno['Fan']['show']
+                         or anno['Heat']['show']):
+            try:
+                log = system.tag.readBlocking(
+                    [EVENTS_LOG])[0].value
+            except:
+                log = None
+            if log is not None:
+                for r in range(log.rowCount):
+                    if log.getValueAt(r, 'kind') \
+                            != 'stepper':
+                        continue
+                    kind = log.getValueAt(r, 'label')
+                    if kind not in ('Fan', 'Heat') \
+                            or not anno[kind]['show']:
+                        continue
+                    t = log.getValueAt(
+                        r, 'elapsedSec')
+                    if not _finite(t) or float(t) < 0:
+                        continue
+                    level = log.getValueAt(
+                        r, kind.lower())
+                    ctx = {'kind': kind,
+                           'value': level,
+                           'descr': anno_default_label(
+                               kind, level, ''),
+                           'bt': log.getValueAt(
+                               r, 'tempF'),
+                           'ror': _anno_ror_at(
+                               ror_samples, t),
+                           't': float(t), 'fc': fc}
+                    evs.append((float(t), anno_label(
+                        kind, anno[kind], ctx),
+                        anno_style(kind, anno[kind],
+                                   self)))
     return evs
 
 
@@ -8732,6 +8932,481 @@ def build_marks():
     event_reference_lines instead."""
     ds = marks_dataset(_live_events())
     system.tag.writeBlocking([MARKS_DS], [ds])
+
+
+# ------------------------------------------- event annotations
+# HUNT-890 (round 106): Artisan special event
+# annotations in Roastery shape. Artisan keeps
+# one format string and one visibility per event
+# type E1..E4 plus a color, marker, line
+# thickness and alpha per type (canvas.py
+# specialeventannotations and friends), parsed
+# by parseSpecialeventannotation for the
+# foreground, background and preview branches.
+# Roastery has three special event kinds: Fan
+# presses, Heat presses and custom stamps. The
+# template syntax keeps Artisan's ~fields, its
+# conditional sections (single quotes before FC
+# start, double quotes after, backticks inside
+# 90 s before) and its nominal value maps
+# ({7High|5Mid}), and adds {placeholder} aliases
+# ({value}, {BT}, {RoR}, {time}, {DTR}) because
+# they read plainer in a phone text field. The
+# single SR800 probe has no ET, so ~Y1, ~R1,
+# {ET} and {ETRoR} read '--', named in Settings,
+# never fabricated. Math suffixes (~E*10) are
+# computed directly, never evaluated. An empty
+# template is the shipped label, so the default
+# chart is byte for byte the old one. Rendered
+# labels cap at ANNO_LABEL_MAX characters and
+# still pass the _ref_items clearance rule, so
+# a long template drops crowded labels instead
+# of printing overlapping text at 320 px.
+
+def anno_template_error(text):
+    """Why a template refuses, or None when it
+    stands: text, at most ANNO_TEMPLATE_MAX
+    characters, no NUL, control character or
+    unpaired surrogate. The editor, the backup
+    validator and the reader share this rule."""
+    if not isinstance(text, basestring):
+        return 'the template is not text'
+    if len(text) > ANNO_TEMPLATE_MAX:
+        return ('the template is longer than %d '
+                'characters' % ANNO_TEMPLATE_MAX)
+    for i in range(len(text)):
+        try:
+            code = ord(text[i])
+        except Exception:
+            return 'the template has an invalid character'
+        if code == 0 or code < 32 or code == 127 \
+                or 0xD800 <= code <= 0xDFFF:
+            return 'the template has an invalid character'
+    return None
+
+
+def anno_settings(kind):
+    """One kind's annotation settings, sanitized:
+    a junk template reads empty (the shipped
+    label), Fan and Heat show only on an exact
+    True while Custom hides only on an exact
+    False (the defaults either way), and color,
+    width and opacity outside their choice sets
+    read the defaults."""
+    out = {'template': '',
+           'show': ANNO_DEFAULT_SHOW.get(kind, False),
+           'color': 'default', 'width': 1.5,
+           'opacity': 0.9}
+    tags = ANNO_TAGS.get(kind)
+    if not tags:
+        return out
+    try:
+        vals = system.tag.readBlocking(
+            [tags[f] for f in ('Template', 'Show',
+                               'Color', 'Width',
+                               'Opacity')])
+        raw = dict((f, vals[i].value) for i, f in
+                   enumerate(('Template', 'Show',
+                              'Color', 'Width',
+                              'Opacity')))
+    except:
+        return out
+    if anno_template_error(raw['Template']) is None:
+        out['template'] = raw['Template']
+    if kind == 'Custom':
+        out['show'] = raw['Show'] is not False
+    else:
+        out['show'] = raw['Show'] is True
+    if raw['Color'] in ANNO_COLORS:
+        out['color'] = raw['Color']
+    for field, choices in (('width', ANNO_WIDTHS),
+                           ('opacity',
+                            ANNO_OPACITIES)):
+        v = raw[field.capitalize()]
+        if not isinstance(v, bool) \
+                and _finite(v):
+            for opt in choices:
+                if float(v) == opt:
+                    out[field] = opt
+    return out
+
+
+def anno_style(kind, settings, self=None):
+    """The _ref_items style for one kind: the
+    chosen literal hex, or the kind default
+    (darkened Artisan blue for Fan, green for
+    Heat, the theme marker amber for Custom so
+    the shipped custom label is unchanged), the
+    line width, the opacity, and whether the
+    label may print at all."""
+    color = settings['color']
+    if color == 'default':
+        color = ANNO_DEFAULT_COLOR.get(
+            kind) or mark_color(self)
+    return {'color': color,
+            'width': settings['width'],
+            'opacity': settings['opacity'],
+            'label_visible': settings['show']}
+
+
+def _anno_num(v, places=1):
+    """A template number: trimmed decimal, '--'
+    for a missing or non-finite value."""
+    if isinstance(v, bool) or not _finite(v):
+        return '--'
+    text = ('%%.%df' % places) % float(v)
+    if '.' in text:
+        text = text.rstrip('0').rstrip('.')
+    return text if text not in ('', '-0') else '0'
+
+
+def _anno_mmss(sec):
+    """Elapsed seconds as m:ss, '*' when the
+    anchor event is not stamped (Artisan's
+    missing mark for the FC relative fields)."""
+    if isinstance(sec, bool) or not _finite(sec):
+        return '*'
+    sec = int(round(float(sec)))
+    sign = '-' if sec < 0 else ''
+    sec = abs(sec)
+    return '%s%d:%02d' % (sign, sec / 60, sec % 60)
+
+
+def _anno_fields(ctx):
+    """The substitution table for one event, as
+    (text fields, numeric fields). ctx carries
+    kind, value, descr, bt, ror, t and fc (the
+    FC start second or None). ET fields are
+    '--': one probe, nothing invented."""
+    t = ctx.get('t')
+    fc = ctx.get('fc')
+    have_t = _finite(t) and not isinstance(t, bool)
+    have_fc = _finite(fc) \
+        and not isinstance(fc, bool)
+    post = have_t and have_fc and float(t) > float(fc)
+    dtr = 0.0
+    if post and float(t) > 0:
+        dtr = 100.0 * (float(t) - float(fc)) \
+            / float(t)
+    dfcs = (float(t) - float(fc)) \
+        if have_t and have_fc else None
+    prefcs = (float(fc) - float(t)) \
+        if have_t and have_fc \
+        and float(t) < float(fc) else None
+    value = ctx.get('value')
+    bt = ctx.get('bt')
+    ror = ctx.get('ror')
+    deg = u'\u00b0'
+    text = {
+        'E': _anno_num(value, 0),
+        'Y1': '--',
+        'Y2': _anno_num(bt, 0),
+        'DESCR': _text(ctx.get('descr')),
+        'TYPE': _text(ctx.get('kind')),
+        'SLDRUNIT': '',
+        'DCHARGE_MS': _anno_mmss(t),
+        'DFCS_MS': _anno_mmss(dfcs),
+        'DCHARGE': _anno_num(t, 0),
+        'DFCS': _anno_num(dfcs, 0)
+            if dfcs is not None else '*',
+        'PREFCS_MS': _anno_mmss(prefcs),
+        'PREFCS': _anno_num(prefcs, 0)
+            if prefcs is not None else '*',
+        'DTR': _anno_num(dtr, 1),
+        'MODE': 'F',
+        'DEGMODE': deg + 'F',
+        'DEGMIN': deg + 'F/min',
+        'DEG': deg,
+        'R1DEGMIN': '--',
+        'R2DEGMIN': (_anno_num(ror, 1) + deg
+                     + 'F/min')
+            if _finite(ror) else '--',
+        'R1': '--',
+        'R2': _anno_num(ror, 1),
+        'SQUOT': "'",
+        'QUOT': '"',
+        'VALUE': _anno_num(value, 0),
+        'BT': _anno_num(bt, 0),
+        'ET': '--',
+        'ROR': _anno_num(ror, 1),
+        'ETROR': '--',
+        'TIME': _anno_mmss(t),
+        'SEC': _anno_num(t, 0),
+        'NAME': _text(ctx.get('descr')),
+    }
+    numeric = {'E': value, 'VALUE': value,
+               'Y2': bt, 'BT': bt, 'R2': ror,
+               'ROR': ror, 'DCHARGE': t,
+               'SEC': t, 'DFCS': dfcs,
+               'PREFCS': prefcs, 'DTR': dtr}
+    return text, numeric, post, have_t, have_fc
+
+
+def render_anno(template, ctx):
+    """One event label from a template (pure).
+    Conditional sections, nominal maps,
+    {placeholder} and ~field substitutions with
+    optional math suffixes, in Artisan's order.
+    Unknown fields stay literal so a typo shows
+    in the Settings preview instead of vanishing.
+    The result strips and caps at ANNO_LABEL_MAX
+    characters with a two dot tail."""
+    if not isinstance(template, basestring):
+        return ''
+    text, numeric, post, have_t, have_fc = \
+        _anno_fields(ctx)
+    t = ctx.get('t')
+    fc = ctx.get('fc')
+    fcs_window = have_t and have_fc and not post \
+        and float(fc) - float(t) < 90
+    out = template.replace('\n', '').replace(
+        '\r', '')
+    # Conditional sections, Artisan delimiters.
+    kept = []
+    i = 0
+    while i < len(out):
+        ch = out[i]
+        if ch in ('\'', '"', '`'):
+            j = out.find(ch, i + 1)
+            if j > i:
+                show = (not post if ch == '\''
+                        else post if ch == '"'
+                        else fcs_window)
+                if show:
+                    kept.append(out[i + 1:j])
+                i = j + 1
+                continue
+        kept.append(ch)
+        i += 1
+    out = u''.join(kept)
+    # Nominal maps and {placeholder} aliases.
+    kept = []
+    i = 0
+    while i < len(out):
+        if out[i] == '{':
+            j = out.find('}', i + 1)
+            if j > i:
+                inner = out[i + 1:j]
+                name = inner.strip().upper()
+                if name in text and '|' not in inner:
+                    kept.append(text[name])
+                    i = j + 1
+                    continue
+                entries = inner.split('|')
+                nominal = []
+                ok = len(entries) > 0
+                for entry in entries:
+                    k = 0
+                    while k < len(entry) \
+                            and entry[k].isdigit():
+                        k += 1
+                    if k == 0 or k == len(entry):
+                        ok = False
+                        break
+                    nominal.append(
+                        (entry[:k], entry[k:]))
+                if ok:
+                    repl = ''
+                    for num, word in nominal:
+                        if num == text['E']:
+                            repl = word
+                            break
+                    kept.append(repl)
+                    i = j + 1
+                    continue
+        kept.append(out[i])
+        i += 1
+    out = u''.join(kept)
+    # ~fields, longest name first so ~R2degmin
+    # wins over ~R2, with an optional math suffix
+    # on numeric fields (Artisan ~E*10).
+    names = sorted(text.keys(),
+                   key=lambda n: -len(n))
+    kept = []
+    i = 0
+    while i < len(out):
+        if out[i] == '~':
+            hit = None
+            for name in names:
+                seg = out[i + 1:i + 1 + len(name)]
+                if seg.upper() == name:
+                    hit = name
+                    break
+            if hit is not None:
+                j = i + 1 + len(hit)
+                repl = text[hit]
+                if hit in numeric and j < len(out) \
+                        and out[j] in '/*+-':
+                    k = j + 1
+                    seen_digit = False
+                    seen_dot = False
+                    while k < len(out) and (
+                            out[k].isdigit()
+                            or (out[k] == '.'
+                                and not seen_dot)):
+                        seen_digit = seen_digit \
+                            or out[k].isdigit()
+                        seen_dot = seen_dot \
+                            or out[k] == '.'
+                        k += 1
+                    if seen_digit:
+                        base = numeric[hit]
+                        operand = float(out[j + 1:k])
+                        if isinstance(base, bool) \
+                                or not _finite(base) \
+                                or (out[j] == '/'
+                                    and operand == 0):
+                            repl = '--'
+                        else:
+                            if out[j] == '*':
+                                val = float(base) \
+                                    * operand
+                            elif out[j] == '/':
+                                val = float(base) \
+                                    / operand
+                            elif out[j] == '+':
+                                val = float(base) \
+                                    + operand
+                            else:
+                                val = float(base) \
+                                    - operand
+                            repl = _anno_num(val, 1)
+                        j = k
+                kept.append(repl)
+                i = j
+                continue
+        kept.append(out[i])
+        i += 1
+    out = u''.join(kept).strip()
+    if len(out) > ANNO_LABEL_MAX:
+        out = out[:ANNO_LABEL_MAX - 2] + '..'
+    return out
+
+
+def anno_default_label(kind, value, descr):
+    """The shipped label for one special event:
+    FAN 6, HEAT 6, or the custom name upper
+    case with the CUSTOM fallback."""
+    if kind in ('Fan', 'Heat'):
+        return ('%s %s' % (kind.upper(),
+                           _anno_num(value, 0)))
+    return (_text(descr).strip() or 'CUSTOM').upper()
+
+
+def anno_label(kind, settings, ctx):
+    """The label one event prints: the rendered
+    template, or the shipped label when the
+    template is empty. A template that renders
+    empty prints nothing (the line stays)."""
+    if not settings['template'].strip():
+        return anno_default_label(
+            kind, ctx.get('value'),
+            ctx.get('descr'))
+    return render_anno(settings['template'], ctx)
+
+
+def anno_preview(kind, template=None):
+    """The Settings preview label (Artisan's
+    preview branch): plug values at 5:40, BT
+    340 F, RoR 33.4, just past FC start, so
+    conditional sections and DTR read the way
+    they will mid roast."""
+    if template is None:
+        template = anno_settings(kind)['template']
+    ctx = {'kind': kind,
+           'value': {'Fan': 7, 'Heat': 6}.get(kind),
+           'descr': 'Custom' if kind == 'Custom'
+                    else '%s %d' % (
+                        kind,
+                        {'Fan': 7, 'Heat': 6}[kind]),
+           'bt': 340.0, 'ror': 33.4, 't': 340,
+           'fc': 299}
+    if not isinstance(template, basestring) \
+            or not template.strip():
+        return anno_default_label(
+            kind, ctx['value'], ctx['descr'])
+    if anno_template_error(template) is not None:
+        return '(template refused)'
+    return render_anno(template, ctx) or '(blank)'
+
+
+def anno_preview_text(kind, value=None):
+    """Binding transform for the Settings preview
+    labels; value is the raw template tag."""
+    return 'Preview: ' + anno_preview(kind, value)
+
+
+def anno_template_submit(self, kind, value):
+    """Settings template edit (HUNT-890): the
+    fields bind read only and edits land here,
+    the custom_name_submit shape. A refused
+    template toasts, names itself on the section
+    note and writes nothing, so the field
+    reverts to the standing template."""
+    text = value if isinstance(
+        value, basestring) else ''
+    err = anno_template_error(text)
+    if kind not in ANNO_KINDS or err is not None:
+        msg = ('%s annotation template refused: '
+               '%s. Nothing changed.'
+               % (kind, err or 'unknown kind'))
+        try:
+            self.view.custom.annoNote = msg
+        except:
+            pass
+        show_toast(self, msg, 'warning')
+        return False
+    try:
+        system.tag.writeBlocking(
+            [ANNO_TAGS[kind]['Template']], [text])
+    except:
+        return False
+    try:
+        self.view.custom.annoNote = ''
+    except:
+        pass
+    return True
+
+
+def anno_reset(self):
+    """Reset annotations button: every kind back
+    to the shipped defaults in one write."""
+    paths = []
+    values = []
+    for kind in ANNO_KINDS:
+        tags = ANNO_TAGS[kind]
+        paths += [tags['Template'], tags['Show'],
+                  tags['Color'], tags['Width'],
+                  tags['Opacity']]
+        values += ['', ANNO_DEFAULT_SHOW[kind],
+                   'default', 1.5, 0.9]
+    try:
+        system.tag.writeBlocking(paths, values)
+    except:
+        return False
+    try:
+        self.view.custom.annoNote = ''
+    except:
+        pass
+    show_toast(self, 'Event annotations reset to '
+               'the shipped defaults.', 'success')
+    return True
+
+
+def _anno_ror_at(samples, t):
+    """RoR at an event second from (sec, ror)
+    samples: the newest sample at or before the
+    event, else the first sample, else None."""
+    best = None
+    for sec, ror in samples or []:
+        if _finite(sec) and _finite(ror):
+            if float(sec) <= float(t):
+                best = float(ror)
+            elif best is None:
+                return float(ror)
+            else:
+                break
+    return best
 
 
 # Marker band label geometry (HUNT-123, polish round 17):
@@ -8836,7 +9511,12 @@ def _ref_items(evs, top_gap=55.0, mid_gap=45.0, mid_top_gap=45.0,
     secs = []
     last_top = None
     last_lbl = None
-    for sec, lbl in sorted(evs, key=lambda e: float(e[0])):
+    for _ev in sorted(evs, key=lambda e: float(e[0])):
+        sec, lbl = _ev[0], _ev[1]
+        # HUNT-890: an annotated event carries its
+        # kind style as a third member; plain pairs
+        # keep the shipped amber, width and opacity.
+        _style = _ev[2] if len(_ev) > 2 else None
         sec = float(grid_bucket(sec, grid_step))
         need = float(top_gap)
         if last_top is not None and top_gap:
@@ -8845,6 +9525,12 @@ def _ref_items(evs, top_gap=55.0, mid_gap=45.0, mid_top_gap=45.0,
             need = max(need, width * float(top_gap)
                        / REF_LABEL_PX_PER_SEC)
         vis = last_top is None or sec - last_top >= need
+        if _style is not None and (
+                not _style.get('label_visible', True)
+                or not lbl):
+            # A hidden annotation label keeps its
+            # line and consumes no clearance slot.
+            vis = False
         if vis and span_sec and plot_px:
             half = len(lbl) * REF_LABEL_PX_PER_CHAR / 2.0
             room = (float(span_sec) - sec) * float(plot_px) \
@@ -8855,14 +9541,20 @@ def _ref_items(evs, top_gap=55.0, mid_gap=45.0, mid_top_gap=45.0,
             last_top = sec
             last_lbl = lbl
         secs.append(sec)
+        _color = (_style or {}).get('color') \
+            or color or '#f59e0b'
         items.append({
             'value': axis_label(sec),
             'orientation': 'vertical',
             'label': {'visible': vis, 'position': 'end',
-                      'text': lbl, 'color': color or '#f59e0b',
+                      'text': lbl, 'color': _color,
                       'fontSize': 11, 'elementStyle': {}},
-            'line': {'color': color or '#f59e0b', 'width': 1.5,
-                     'type': 'dashed', 'opacity': 0.9}})
+            'line': {'color': _color,
+                     'width': (_style or {}).get(
+                         'width', 1.5),
+                     'type': 'dashed',
+                     'opacity': (_style or {}).get(
+                         'opacity', 0.9)}})
     if line_gap is not None:
         kept = []
         for sec, item in zip(secs, items):
@@ -8897,8 +9589,8 @@ def _live_chart_span(evs):
     ds = system.tag.readBlocking([LIVE_DS])[0].value
     if ds is not None and ds.rowCount > 0:
         span = (ds.rowCount - 1) * AXIS_GRID_STEP_SEC
-    for sec, _lbl in evs:
-        b = grid_bucket(sec)
+    for _ev in evs:
+        b = grid_bucket(_ev[0])
         if b > span:
             span = b
     return span if span > 0 else 720
@@ -8963,9 +9655,10 @@ def analyzer_mark_items(self=None, evs=None, top_gap=55.0):
     # line stays, the delta text still names it), and
     # coincident marks draw one A/B label.
     _ev_buckets = []
-    for _t, _lbl in (evs or []):
+    for _ev in (evs or []):
         try:
-            _ev_buckets.append(float(grid_bucket(_t)))
+            _ev_buckets.append(
+                float(grid_bucket(_ev[0])))
         except Exception:
             pass
     _clear = max(30.0, float(top_gap or 55.0) * 0.55)
@@ -9096,7 +9789,7 @@ def event_reference_lines(self=None):
     scales with it past the 720 s calibration point, so
     the pixel clearance the 55 s gap bought at twelve
     minutes is the clearance it keeps at thirty."""
-    evs = _live_events()
+    evs = _live_events(annotate=True, self=self)
     span = _live_chart_span(evs)
     vals = read_members(['TargetDryEndTempF',
                          'TargetFCTempF',
@@ -9125,7 +9818,7 @@ def event_reference_lines_compact(self=None):
     phase line, so nothing is lost. HUNT-392: the span is
     the chart's real span and the gap scales with it past
     720 s, as on the desktop variant."""
-    evs = _live_events()
+    evs = _live_events(annotate=True, self=self)
     span = _live_chart_span(evs)
     vals = read_members(['TargetDryEndTempF',
                          'TargetFCTempF',
@@ -9673,6 +10366,11 @@ def dash_bg_deviation():
     dashed; staging did not."""
     write_members([('BgDeviationText', '--')])
     _write_bg_ror_deviation('--')
+    # HUNT-893 (round 106): the AUC delta is a
+    # ghost readout too; restaging at Idle or
+    # Complete left the previous ghost delta
+    # standing beside the dashed deviations.
+    _write_auc_delta('--')
 
 
 def _write_bg_ror_deviation(text):
@@ -9738,6 +10436,16 @@ def _dash_post_drop_readouts():
         cur = '--'
     if cur != '--':
         _write_bg_ror_deviation('--')
+    # HUNT-893: the delta dashes with the rest
+    # at Complete and Idle, writing only when
+    # a stale value stands.
+    try:
+        _delta = system.tag.readBlocking(
+            [AUC_DELTA_TEXT_TAG])[0].value
+    except:
+        _delta = '--'
+    if _delta != '--':
+        _write_auc_delta('--')
 
 
 def update_bg_deviation(temp, elapsed, ror=None):
@@ -10062,7 +10770,19 @@ def build_background_events(rows, drop_sec,
         else:
             _seen[_key] = len(_collapsed)
             _collapsed.append(ev)
-    events = _collapsed
+    # HUNT-895 (round 106): a same second
+    # collapse back to the original level
+    # (Fan 4 to 6 to 4 in one second) staged
+    # a no-change event, level equal to from,
+    # which counted down and prompted for a
+    # change that never lands. Drop it; the
+    # previous level tracking already holds
+    # the original level, so the next real
+    # change anchors and froms correctly.
+    events = [ev for ev in _collapsed
+              if ev.get('level') is None
+              or ev.get('from') is None
+              or ev['level'] != ev['from']]
     events.sort(key=lambda e: e['t'])
     # HUNT-763: refuse the flood whole, the
     # alarm cap refusal shape; the staging
@@ -10315,7 +11035,12 @@ def playback_aid_enabled(kind):
 # BT mode interpolates over ghost BT between the
 # segment anchors at the live BT; the lookahead
 # is seconds and does not map to degrees, so it
-# does not apply there, which Settings states.
+# does not apply to a BT triggered event. An
+# event falling back to time in BT mode (before
+# the turning point, or no recorded ghost temp,
+# the HUNT-745 rule) ramps by time with the
+# lookahead like a By time event (HUNT-894);
+# Settings states both halves.
 PLAYBACK_RAMP_LOOKAHEAD_MAX = 60
 
 
@@ -10554,6 +11279,14 @@ def evaluate_playback(temp, elapsed):
     # would be a false statement, so it shows
     # nothing until its turn.
     blocked = False
+    # HUNT-891 (round 106): an earlier event
+    # beyond its own lead no longer ends the
+    # scan. It blocks due prompts (ghost
+    # order, HUNT-745) and ordinary countdowns,
+    # but a later ramp inside its widened
+    # lookahead window still shows its glide.
+    beyond_block = False
+    beyond_bt_block = False
     # HUNT-878: ramp segment anchors, the previous
     # readable event per kind (fired or not: the
     # segment runs from the last ghost change of
@@ -10659,15 +11392,25 @@ def evaluate_playback(temp, elapsed):
             return
         # The earliest unfired event is still ahead.
         if beyond:
-            # Nothing later counts down ahead of it:
-            # prompts keep ghost order. A stale
-            # countdown comes down (a restaged
-            # ghost moved the event out, or the
-            # mode switched under it).
-            if countdown:
-                write_members([('PlaybackText', ''),
-                               ('PlaybackActive', False)])
-            return
+            # HUNT-891: keep scanning for a later
+            # ramp in its widened window. This
+            # event still blocks every due prompt
+            # and ordinary countdown behind it,
+            # aid off and dismissed included,
+            # because the beyond check runs
+            # before the aid check. A stale
+            # countdown comes down at the end of
+            # the scan when nothing shows.
+            blocked = True
+            beyond_block = True
+            if by_bt:
+                # A BT triggered event beyond its
+                # degree lead keeps the strict
+                # HUNT-745 order whole: no later
+                # countdown of any kind shows
+                # ahead of it.
+                beyond_bt_block = True
+            continue
         aid_key = 'aid:' + _playback_key(e)
         # HUNT-780: a kind with its aid toggle off
         # reads exactly like an aid-dismissed
@@ -10689,6 +11432,18 @@ def evaluate_playback(temp, elapsed):
             # run in ghost order above, and a later
             # already-due BT event blocks behind it
             # (HUNT-745).
+            blocked = True
+            continue
+        if beyond_bt_block or (beyond_block and not (
+                ramp_target is not None
+                and not by_bt
+                and left > PLAYBACK_AID_LEAD_SEC)):
+            # HUNT-891: only the widened part of
+            # a time ramp window shows past an
+            # earlier beyond-lead event. A BT
+            # countdown, a plain step warning or
+            # a ramp already inside the normal
+            # lead keeps ghost order and waits.
             blocked = True
             continue
         # HUNT-669 (round 88): the aid key is
@@ -10998,18 +11753,26 @@ def dismiss_prompt():
                 vals['_PlaybackFiredJson'], events,
                 _playback_key)
             what = showing.split(': ', 1)[-1]
-            # HUNT-878: a ramp line names its kind
-            # and a moving target, not a fixed
-            # level, so it identifies the counting
-            # event by kind alone: the earliest
-            # unfired event of that kind whose aid
-            # is not already dismissed is the one
-            # counting down, the twin argument the
-            # step parse already relies on.
+            # HUNT-896 (round 106): a ramp line
+            # names its kind, moving target and
+            # destination level ('Fan ramp 6.8
+            # to 7'), so it identifies the
+            # counting event by kind and level.
+            # Kind alone silenced a never shown
+            # event after a ghost restage swapped
+            # the standing line's event for a
+            # different level of the same kind.
             ramp_kind = None
+            ramp_lvl = None
             for _k in ('Fan', 'Heat'):
                 if what.startswith(_k + ' ramp '):
                     ramp_kind = _k
+                    _tail = what.rsplit(' to ', 1)
+                    if len(_tail) == 2:
+                        try:
+                            ramp_lvl = int(_tail[1])
+                        except Exception:
+                            ramp_lvl = None
             for e in events:
                 if _playback_key(e) in fired:
                     continue
@@ -11020,7 +11783,9 @@ def dismiss_prompt():
                 name = 'Drop' if kind == 'Drop' else (
                     '%s %d' % (kind, lvl))
                 aid_key = 'aid:' + _playback_key(e)
-                if (name == what or kind == ramp_kind) \
+                if (name == what or (
+                        kind == ramp_kind
+                        and lvl == ramp_lvl)) \
                         and aid_key not in fired:
                     fired.append(aid_key)
                     pairs.append(
@@ -15122,6 +15887,7 @@ def build_overlays():
 # is never silently sorted.
 
 TARGET_PLAN_MAX = 12
+TARGET_PLAN_TEXT_MAX = 4096
 TARGET_PLAN_COLS = ['idx', 'timeSec', 'timeText', 'tempF']
 
 
@@ -17251,14 +18017,29 @@ def coerce(member, value):
     Quick Stage, the config form, the editor or Roast
     Again stored as mojibake. Text stays unicode; a
     byte string decodes as UTF-8, the _toast_text rule."""
+    # HUNT-903 (round 106): bool and container
+    # junk refuses instead of fabricating, the
+    # HUNT-799 read side rule at the write
+    # door. True coerced to a 1.0 g weight and
+    # a list bean name to its Python repr;
+    # callers already skip or name a value
+    # coerce cannot read. Numeric strings
+    # still coerce, the form payload shape.
     if member in FORM_BOOLS:
         if isinstance(value, bool):
             return value
+        if isinstance(value, (list, tuple, dict)):
+            raise ValueError(
+                'not a bool value: %r' % (value,))
         return unicode(value).strip().lower() in (
             'true', '1', 'yes', 'on')
-    if member in FORM_INTS:
-        return int(float(value))
-    if member in FORM_FLOATS:
+    if member in FORM_INTS or member in FORM_FLOATS:
+        if isinstance(value, bool) \
+                or isinstance(value, (list, tuple, dict)):
+            raise ValueError(
+                'not a numeric value: %r' % (value,))
+        if member in FORM_INTS:
+            return int(float(value))
         return float(value)
     if isinstance(value, unicode):
         return value
@@ -17267,7 +18048,7 @@ def coerce(member, value):
             return value.decode('utf-8')
         except:
             return value.decode('latin-1')
-    return unicode(value)
+    raise ValueError('not a text value: %r' % (value,))
 
 
 PERCENT_FORM_FIELDS = ('MoisturePct', 'RoastedMoisturePct',
@@ -18196,6 +18977,22 @@ SCHEDULE_TARGET_MAX_G = 100000.0
 # Editors and the backup plan accepted 1e308 g,
 # which then flooded notes through _g_label.
 STOCK_BLEND_MAX_G = 100000.0
+# HUNT-901 (round 106): backup bundle bounds.
+# Sized far past any app written log (series
+# seconds cap at the 7200 s roast, names and
+# notes far past the editors) so a backup the
+# app writes always restores; the sanitize
+# pass truncates legacy oversize with a note,
+# and a foreign bundle past a bound refuses
+# whole by name in the plan.
+BACKUP_BATCHES_MAX = 50000
+BACKUP_SERIES_MAX = 10000
+BACKUP_STOCK_MAX = 5000
+BACKUP_BLENDS_MAX = 5000
+BACKUP_SCHEDULE_MAX = 5000
+BACKUP_NAME_MAX = 500
+BACKUP_NOTES_MAX = 20000
+BACKUP_TEXT_MAX = 134217728
 # One SR800 batch of green coffee, the unit the stock
 # card counts remaining stock in (about 200 g batches).
 STOCK_BATCH_G = 200.0
@@ -18451,7 +19248,13 @@ def _fc_start_present(doc):
     if doc.get('seededFromRoastLog'):
         return True
     t = _event_t(_dict_or(doc.get('events')), 'fcStart')
-    return core._finite(t) and float(t) >= 0
+    # HUNT-900 (round 106): the metrics door.
+    # A bool, string, sub-second or past-cap
+    # stamp read present here while the FC
+    # Start cell dashed it, so Dev and DTR
+    # printed beside a dashed event.
+    f = _strict_num(t, 0.0, 7200.0)
+    return f is not None and not 0.0 < f < 0.5
 
 
 def _dry_end_present(doc):
@@ -18471,7 +19274,8 @@ def _dry_end_present(doc):
     if doc.get('seededFromRoastLog'):
         return True
     t = _event_t(_dict_or(doc.get('events')), 'dryEnd')
-    return core._finite(t) and float(t) >= 0
+    f = _strict_num(t, 0.0, 7200.0)
+    return f is not None and not 0.0 < f < 0.5
 
 
 def _stored_tp(doc, fc_t=None, drop_t=None):
@@ -24902,6 +25706,21 @@ def _metric_num(v):
     return not isinstance(v, bool) and core._finite(v)
 
 
+def _strict_num(v, lo, hi):
+    """A stored measurement inside [lo, hi], or
+    None (HUNT-899, round 106): the metric door
+    plus string rejection and a sane range. A
+    bool, a numeric string, a container or an
+    astronomical stored figure is junk, not a
+    measurement, on every print surface."""
+    if isinstance(v, bool) \
+            or isinstance(v, basestring) \
+            or not core._finite(v):
+        return None
+    f = float(v)
+    return f if lo <= f <= hi else None
+
+
 def _metric_event(doc, key):
     """One stamped event as 'm:ss temp', '--' when the
     event or its time does not read (HUNT-716). Junk
@@ -24922,13 +25741,20 @@ def _metric_event(doc, key):
     # times dash, the HUNT-724 rule; 0.4 s printed
     # a fabricated 0:00. Charge at exactly 0 is
     # the one honest zero.
-    if not _metric_num(t) or not 0 <= float(t) <= 7200 \
+    # HUNT-900: string stamps dash with the
+    # present gates; the cell and Dev/DTR
+    # read one door.
+    if isinstance(t, basestring) \
+            or not _metric_num(t) \
+            or not 0 <= float(t) <= 7200 \
             or (0 < float(t) < 0.5):
         return '--'
     t = int(float(t))
     stamp = '%d:%02d' % (t // 60, t % 60)
     temp = e.get('tempF')
-    if _metric_num(temp) and 0.5 <= float(temp) <= 700:
+    if not isinstance(temp, basestring) \
+            and _metric_num(temp) \
+            and 0.5 <= float(temp) <= 700:
         return '%s %.0f' % (stamp, float(temp))
     return stamp
 
@@ -26665,6 +27491,33 @@ def stage_detail(batch_number):
         if isinstance(e, dict) and core._finite(e.get('t')) \
                 and float(e['t']) >= 0:
             evs.append((float(e['t']), lbl))
+    # HUNT-890: the detail chart annotates like
+    # the live chart. Custom stamps and shown
+    # Fan and Heat trace entries carry their kind
+    # label and style; at the shipped defaults
+    # this draws exactly the old detail chart.
+    _anno = dict((kind, core.anno_settings(kind))
+                 for kind in core.ANNO_KINDS)
+    _fc_e = events.get('fcStart')
+    _fc = float(_fc_e['t']) if isinstance(
+        _fc_e, dict) and core._finite(
+            _fc_e.get('t')) \
+        and float(_fc_e['t']) >= 0 else None
+    _need_points = _anno['Fan']['show'] \
+        or _anno['Heat']['show'] or (
+            _anno['Custom']['template'].strip()
+            and ('R2' in _anno['Custom']['template']
+                 .upper()
+                 or 'ROR' in _anno['Custom']
+                 ['template'].upper()))
+    _points, _rors = [], []
+    if _need_points:
+        try:
+            _points, _rors = _detail_points()
+        except:
+            _points, _rors = [], []
+    _ror_samples = [(p[0], r) for p, r in
+                    zip(_points, _rors)]
     _custom = events.get('custom')
     if isinstance(_custom, list):
         for c in _custom:
@@ -26675,9 +27528,59 @@ def stage_detail(batch_number):
                 # reads through _text, the HUNT-224 rule
                 # for this member; str() printed a
                 # container name's Python repr.
+                _nm = (_text(c.get('name')).strip()
+                       or 'CUSTOM')
+                _ctx = {'kind': 'Custom',
+                        'value': None,
+                        'descr': _nm,
+                        'bt': c.get('tempF'),
+                        'ror': core._anno_ror_at(
+                            _ror_samples, c['t']),
+                        't': float(c['t']),
+                        'fc': _fc}
                 evs.append((float(c['t']),
-                            (_text(c.get('name')).strip()
-                                or 'CUSTOM').upper()))
+                            core.anno_label(
+                                'Custom',
+                                _anno['Custom'], _ctx),
+                            core.anno_style(
+                                'Custom',
+                                _anno['Custom'],
+                                None)))
+    _trace = doc.get('fanHeatTrace')
+    if isinstance(_trace, list) and (
+            _anno['Fan']['show']
+            or _anno['Heat']['show']):
+        for _e in _trace:
+            if not isinstance(_e, dict):
+                continue
+            _kind = _e.get('label')
+            if _kind not in ('Fan', 'Heat') \
+                    or not _anno[_kind]['show'] \
+                    or not core._finite(_e.get('t')) \
+                    or float(_e['t']) < 0:
+                continue
+            _level = _e.get(_kind.lower())
+            _bt = None
+            for _p in _points:
+                if float(_p[0]) <= float(_e['t']):
+                    _bt = _p[1]
+                else:
+                    break
+            _ctx = {'kind': _kind,
+                    'value': _level,
+                    'descr': core.anno_default_label(
+                        _kind, _level, ''),
+                    'bt': _bt,
+                    'ror': core._anno_ror_at(
+                        _ror_samples, _e['t']),
+                    't': float(_e['t']), 'fc': _fc}
+            evs.append((float(_e['t']),
+                        core.anno_label(
+                            _kind, _anno[_kind],
+                            _ctx),
+                        core.anno_style(
+                            _kind, _anno[_kind],
+                            None)))
     system.tag.writeBlocking(
         [DETAIL_DS, DETAIL_MARKS],
         [system.dataset.toDataSet(
@@ -26903,8 +27806,8 @@ def _detail_reference_lines(gap_fn, self=None, plot_px=None):
     if span is None:
         _tv = doc.get('totalSec')
         end_sec = int(float(_tv)) if core._finite(_tv) else 0
-        for _t, _lbl in evs:
-            end_sec = max(end_sec, int(_t))
+        for _ev in evs:
+            end_sec = max(end_sec, int(_ev[0]))
         span = _detail_span(end_sec)
     _target = _dict_or(doc.get('target'))
     return core._ref_items(evs, top_gap=gap_fn(span),
@@ -27028,14 +27931,20 @@ def loss_yield_density(meta):
     meta = _dict_or(meta)
     out = {}
 
-    def _f(key):
+    def _f(key, hi=None):
         v = meta.get(key)
         # HUNT-799 (round 99): a bool weight is not
         # 1 g; True charge weight fabricated a
         # 15 percent loss off a gram never
         # recorded, the backup plan strictness
-        # family.
-        if isinstance(v, bool):
+        # family. HUNT-902 (round 106): string
+        # and container junk, negative amounts
+        # and astronomical magnitudes read
+        # absent too. Negative defects inflated
+        # yield to 135 percent, and 1e308
+        # inputs stored inf yield and density.
+        if isinstance(v, bool) \
+                or isinstance(v, basestring):
             return 0.0
         try:
             f = float(v) if v is not None else 0.0
@@ -27050,13 +27959,15 @@ def loss_yield_density(meta):
         # input, like an unparseable one.
         if f != f or f in (float('inf'), float('-inf')):
             return 0.0
+        if f < 0.0 or (hi is not None and f > hi):
+            return 0.0
         return f
 
-    win = _f('ChargeWeightG')
-    wout = _f('WeightOutG')
-    defects = _f('DefectsWeightG')
-    vin = _f('VolumeInMl')
-    vout = _f('VolumeOutMl')
+    win = _f('ChargeWeightG', 100000.0)
+    wout = _f('WeightOutG', 100000.0)
+    defects = _f('DefectsWeightG', 100000.0)
+    vin = _f('VolumeInMl', 1000000.0)
+    vout = _f('VolumeOutMl', 1000000.0)
     # HUNT-146 (polish round 20): the moisture percents
     # are read clamped to 0..100, so a document written
     # before the form caps (or imported with an out of
@@ -27073,7 +27984,10 @@ def loss_yield_density(meta):
             out['defectsLossPct'] = dl
     if vin > 0 and vout > 0:
         vg = _volume_increase(vin, vout)
-        if vg > 0:
+        # HUNT-902: a near zero volume in
+        # fabricated a 1e20 percent gain; the
+        # print cap is the store cap.
+        if 0 < vg <= 1000.0:
             out['volumeGainPct'] = vg
     if gmoist > 0 and rmoist > 0:
         # HUNT-73: both losses are Artisan dialog shapes, not
@@ -27108,14 +28022,26 @@ def loss_yield_density(meta):
         res = wout - defects
         if res > 0:
             out['totalYieldG'] = res
-            out['totalYieldPct'] = res * 100.0 / win
+            # HUNT-902: yield sane by construction
+            # now (defects never negative, res no
+            # larger than the charge); the cap
+            # keeps the stored figure honest if
+            # the inputs ever change shape.
+            out['totalYieldPct'] = min(
+                100.0, res * 100.0 / win)
             tl = _weight_loss(win, res)
             if tl > 0:
                 out['totalLossPct'] = tl
+    # HUNT-902: density stores only inside the
+    # form band; a near zero volume stored inf.
     if win > 0 and vin > 0:
-        out['greenDensityGL'] = win * 1000.0 / vin
+        _gd = win * 1000.0 / vin
+        if core._finite(_gd) and _gd <= 2000.0:
+            out['greenDensityGL'] = _gd
     if wout > 0 and vout > 0:
-        out['roastedDensityGL'] = wout * 1000.0 / vout
+        _rd = wout * 1000.0 / vout
+        if core._finite(_rd) and _rd <= 2000.0:
+            out['roastedDensityGL'] = _rd
     return out
 
 
@@ -28499,40 +29425,46 @@ def detail_startup(self):
     # _text like the title and tables (HUNT-228); a container
     # stored here printed its Python repr in the header.
     self.view.custom.dSeedNote = _text(doc.get('seedNote'))
-    _tv = doc.get('totalSec')
-    self.view.custom.dTotal = _mmss(
-        float(_tv) if core._finite(_tv) else None)
+    # HUNT-899: the detail tiles take the same
+    # strict caps as the outcome line; the
+    # bare finite gate printed astronomical
+    # and bool stored figures as measured.
+    _tv = _strict_num(doc.get('totalSec'),
+                      0.0, 7200.0)
+    self.view.custom.dTotal = _mmss(_tv)
     _fc_present = _fc_start_present(doc)
     _dry_present = _dry_end_present(doc)
     # HUNT-679 (round 88): negative zero printers
     # route through core.nz at print precision,
     # the HUNT-665 pattern, on the detail and HTML
     # DTR, loss, yield, AUC and similarity cells.
-    self.view.custom.dDtr = ('%.1f%%' % core.nz(phases['dtrPct'], 1)
+    _dtr = _strict_num(phases.get('dtrPct'),
+                       0.0, 100.0)
+    self.view.custom.dDtr = ('%.1f%%' % core.nz(_dtr, 1)
                              if _fc_present
-                             and core._finite(phases.get('dtrPct'))
+                             and _dtr is not None
                              else '--')
     dt = doc.get('dropTempF')
     # HUNT-837: a stored out of band drop temp
     # dashes instead of printing 5000 F.
     self.view.custom.dDropTemp = ('%.0f F' % float(dt)) \
         if core._live_bt(dt) is not None else '--'
-    loss = doc.get('weightLossPct')
+    loss = _strict_num(doc.get('weightLossPct'),
+                       0.0, 100.0)
     self.view.custom.dLoss = ('%.1f%%' % core.nz(loss, 1)) \
-        if core._finite(loss) else '--'
-    auc = doc.get('auc')
+        if loss is not None else '--'
+    auc = _strict_num(doc.get('auc'), 0.0, 100000.0)
     # HUNT-376 (polish round 53): one decimal, matching
     # the CSV header and the live Summary readout; the
     # whole number here read 1 for a batch whose export
     # says 1.2.
     self.view.custom.dAuc = ('%.1f' % core.nz(auc, 1)) \
-        if core._finite(auc) else '--'
+        if auc is not None else '--'
     # HUNT-234 (polish round 34): through _text, as above; a
     # non-string source reads as the '--' missing marker.
     self.view.custom.dSource = _text(doc.get('source')) \
         or '--'
-    _tot = float(doc['totalSec']) \
-        if core._finite(doc.get('totalSec')) else 0.0
+    _tot = _tv if _tv is not None else 0.0
     # HUNT-504 and HUNT-508 (polish round 73): the
     # display durations gate on the stamps, beside the
     # HUNT-498 FC Start gate. No Dry End and no FC
@@ -28541,8 +29473,10 @@ def detail_startup(self):
     # Start stamped: Dry and Mai are absent and Dev is
     # real. The stored splits are unchanged.
     def _stored_sec(key):
-        v = phases.get(key)
-        return float(v) if core._finite(v) else None
+        v = _strict_num(phases.get(key), 0.0, 7200.0)
+        if v is not None and _tot > 0 and v > _tot:
+            return None
+        return v
     if _dry_present:
         _disp = [_stored_sec('dryingSec'),
                  _stored_sec('maillardSec'),
@@ -28580,7 +29514,7 @@ def detail_startup(self):
         # have reads --:--, matching its -- share, never 0:00.
         # HUNT-205: a stored value that does not read as a
         # finite number is the same missing case.
-        if not core._finite(sec):
+        if _strict_num(sec, 0.0, 7200.0) is None:
             return '--:--'
         sec = int(max(0, float(sec)))
         return '%d:%02d' % (sec // 60, sec % 60)
@@ -28592,9 +29526,8 @@ def detail_startup(self):
                        _share(1, _disp[1])),
         'Dev %s %s' % (_ms(_disp[2]),
                        _share(2, _disp[2])),
-        'DTR %s' % (('%.0f%%' % core.nz(phases['dtrPct'], 0))
-                    if _fc_present
-                    and core._finite(phases.get('dtrPct'))
+        'DTR %s' % (('%.0f%%' % core.nz(_dtr, 0))
+                    if _fc_present and _dtr is not None
                     else '--')])
     pts = []
     try:
@@ -28640,21 +29573,26 @@ def detail_startup(self):
     cool = extra.get('coolSec')
     self.view.custom.dCool = _mmss(cool)         if cool is not None else '--'
     lossd = _dict_or(doc.get('loss')) or loss_yield_density(meta)
-    def _pct(key):
-        v = lossd.get(key)
-        return ('%.1f%%' % core.nz(v, 1)) if core._finite(v) else '--'
+    def _pct(key, hi=100.0):
+        v = _strict_num(lossd.get(key), 0.0, hi)
+        return ('%.1f%%' % core.nz(v, 1)) \
+            if v is not None else '--'
     def _dens(key):
-        v = lossd.get(key)
-        return ('%.0f g/L' % float(v)) if core._finite(v) else '--'
+        v = _strict_num(lossd.get(key), 0.0, 2000.0)
+        return ('%.0f g/L' % v) \
+            if v is not None else '--'
     self.view.custom.dDefectsLoss = _pct('defectsLossPct')
     self.view.custom.dTotalLoss = _pct('totalLossPct')
-    self.view.custom.dVolumeGain = _pct('volumeGainPct')
+    self.view.custom.dVolumeGain = _pct(
+        'volumeGainPct', 1000.0)
     self.view.custom.dMoistureLoss = _pct('moistureLossPct')
     self.view.custom.dOrganicLoss = _pct('organicLossPct')
     self.view.custom.dGreenDensity = _dens('greenDensityGL')
     self.view.custom.dRoastedDensity = _dens('roastedDensityGL')
-    yld = lossd.get('totalYieldPct')
-    self.view.custom.dYield = ('%.1f%%' % core.nz(yld, 1))         if core._finite(yld) else '--'
+    yld = _strict_num(lossd.get('totalYieldPct'),
+                      0.0, 100.0)
+    self.view.custom.dYield = ('%.1f%%' % core.nz(yld, 1)) \
+        if yld is not None else '--'
     # BT similarity against the currently staged ghost
     # (Tier 2 item 10b), when the ghost carries a drop time.
     sim = None
@@ -29534,7 +30472,12 @@ def segment_analysis(doc, points, rors, mode='x2',
     if fit_start_choice not in ('dry', 'fc120',
                                 'custom'):
         fit_start_choice = 'dry'
-    if merge not in SEG_MERGE_PRESETS:
+    # HUNT-904 (round 106): container junk
+    # normalizes like mode; a list or dict
+    # merge raised TypeError on the dict
+    # membership test (unhashable).
+    if not isinstance(merge, basestring) \
+            or merge not in SEG_MERGE_PRESETS:
         merge = 'std'
     # HUNT-845 (round 103): the RoR fit degree,
     # Artisan polyfitdeg 1 to 4 on the delta axis
@@ -30885,44 +31828,61 @@ def roast_again_outcome_text(doc):
     phases = _dict_or(doc.get('phases'))
     meta = _dict_or(doc.get('metadata'))
     parts = []
-    total = doc.get('totalSec')
+    # HUNT-899 (round 106): metric-door caps
+    # on every stored figure this line prints.
+    # A bool total, a 135 percent DTR, negative
+    # or astronomical splits and a 1e308 loss
+    # printed as measured fact; bool and
+    # string junk and out of range values now
+    # omit their segment, shares included.
+    total = _strict_num(doc.get('totalSec'),
+                        0.0, 7200.0)
     drop_temp = doc.get('dropTempF')
-    if core._finite(total) \
+    if total is not None and total > 0 \
             and core._live_bt(drop_temp) is not None:
         parts.append('dropped %.0f F at %s'
                      % (float(drop_temp), _mmss(total)))
-    dry = phases.get('dryingSec')
-    mai = phases.get('maillardSec')
-    dev = phases.get('developmentSec')
-    if core._finite(total) and float(total) > 0 \
-            and core._finite(dry) and core._finite(mai) \
-            and core._finite(dev):
+    dry = _strict_num(phases.get('dryingSec'),
+                      0.0, 7200.0)
+    mai = _strict_num(phases.get('maillardSec'),
+                      0.0, 7200.0)
+    dev = _strict_num(phases.get('developmentSec'),
+                      0.0, 7200.0)
+    if total is not None and total > 0 \
+            and dry is not None and mai is not None \
+            and dev is not None \
+            and dry <= total and mai <= total \
+            and dev <= total:
         # HUNT-504 and HUNT-508 (polish round 73): the
         # shares gate on the stamps like detail_startup.
         # No Dry End and no FC Start reads 100/--/--;
         # no Dry End with FC Start reads --/--/Dev.
         if _dry_end_present(doc):
-            _disp = [float(dry), float(mai),
-                     float(dev)
+            _disp = [dry, mai,
+                     dev
                      if _fc_start_present(doc) else None]
         elif _fc_start_present(doc):
-            _disp = [None, None, float(dev)]
+            _disp = [None, None, dev]
         else:
-            _disp = [float(total), None, None]
+            _disp = [total, None, None]
         shares = core.shares_100(
             [d if d is not None else 0.0 for d in _disp],
-            float(total))
+            total)
         _cells = [('--' if _disp[i] is None
                    or shares[i] is None
+                   or not 0 <= shares[i] <= 100
                    else '%d' % shares[i])
                   for i in range(3)]
         if any(c != '--' for c in _cells):
             parts.append('Dry/Mai/Dev %s' % '/'.join(_cells))
-    dtr = phases.get('dtrPct')
-    if _fc_start_present(doc) and core._finite(dtr):
+    dtr = _strict_num(phases.get('dtrPct'),
+                      0.0, 100.0)
+    if _fc_start_present(doc) and dtr is not None:
         parts.append('DTR %.1f%%' % core.nz(dtr, 1))
-    loss = doc.get('weightLossPct')
-    wout = meta.get('WeightOutG')
+    loss = _strict_num(doc.get('weightLossPct'),
+                       0.0, 100.0)
+    wout = _strict_num(meta.get('WeightOutG'),
+                       0.0, 100000.0)
     # A positive stored loss is part of the gate, not
     # just a present weight out: batch 1048 stores
     # weightLossPct 0.0 with WeightOutG equal to its
@@ -30930,12 +31890,11 @@ def roast_again_outcome_text(doc):
     # the first cut of this gate printed 'loss 0.0%'
     # for it, a measured-looking zero for an unmeasured
     # roast (the r61 suite caught it).
-    if core._finite(loss) and float(loss) > 0 \
-            and core._finite(wout) \
-            and float(wout) > 0:
-        parts.append('loss %.1f%%' % float(loss))
-    auc = doc.get('auc')
-    if core._finite(auc) and float(auc) > 0:
+    if loss is not None and loss > 0 \
+            and wout is not None and wout > 0:
+        parts.append('loss %.1f%%' % loss)
+    auc = _strict_num(doc.get('auc'), 0.0, 100000.0)
+    if auc is not None and auc > 0:
         parts.append('AUC %.1f' % core.nz(auc, 1))
     # HUNT-442 (polish round 62): join with a unicode
     # separator. chr(183) in a byte string puts a raw
@@ -32617,6 +33576,22 @@ def _sanitize_backup_bundle(bundle):
             return [_clean(item) for item in v]
         return v
     bundle = _clean(bundle)
+    # HUNT-901: counts and text lengths bound
+    # on write, each truncation named, so the
+    # file restores under the plan caps.
+    for _key, _cap in (('batches', BACKUP_BATCHES_MAX),
+                       ('beanStock', BACKUP_STOCK_MAX),
+                       ('blendRecipes',
+                        BACKUP_BLENDS_MAX),
+                       ('roastSchedule',
+                        BACKUP_SCHEDULE_MAX)):
+        _rows = bundle.get(_key)
+        if isinstance(_rows, list) \
+                and len(_rows) > _cap:
+            bundle[_key] = _rows[:_cap]
+            notes.append(
+                '%s truncated to %d rows'
+                % (_key, _cap))
     def _num(v):
         if isinstance(v, bool) \
                 or not core._finite(v):
@@ -32653,8 +33628,42 @@ def _sanitize_backup_bundle(bundle):
             notes.append(
                 'batch %s drop temp outside the '
                 'readable band dropped' % number)
+        if isinstance(entry.get('beanName'),
+                      basestring) \
+                and len(entry['beanName']) \
+                > BACKUP_NAME_MAX:
+            entry['beanName'] = \
+                entry['beanName'][:BACKUP_NAME_MAX]
+            notes.append(
+                'batch %s bean name truncated'
+                % number)
         doc = entry.get('document')
         if isinstance(doc, dict):
+            for _nk, _cap in (
+                    ('beanName', BACKUP_NAME_MAX),
+                    ('notes', BACKUP_NOTES_MAX)):
+                if isinstance(doc.get(_nk),
+                              basestring) \
+                        and len(doc[_nk]) > _cap:
+                    doc[_nk] = doc[_nk][:_cap]
+                    notes.append(
+                        'batch %s %s truncated'
+                        % (number, _nk))
+            _meta = doc.get('metadata')
+            if isinstance(_meta, dict):
+                for _nk, _cap in (
+                        ('BeanName',
+                         BACKUP_NAME_MAX),
+                        ('Notes', BACKUP_NOTES_MAX),
+                        ('CuppingNotes',
+                         BACKUP_NOTES_MAX)):
+                    if isinstance(_meta.get(_nk),
+                                  basestring) \
+                            and len(_meta[_nk]) > _cap:
+                        _meta[_nk] = _meta[_nk][:_cap]
+                        notes.append(
+                            'batch %s %s truncated'
+                            % (number, _nk))
             if 'alarms' in doc and (
                     not isinstance(doc.get('alarms'),
                                    list)
@@ -32726,6 +33735,11 @@ def _sanitize_backup_bundle(bundle):
                 'row%s dropped'
                 % (number, dropped,
                    '' if dropped == 1 else 's'))
+        if len(rows) > BACKUP_SERIES_MAX:
+            rows = rows[:BACKUP_SERIES_MAX]
+            notes.append(
+                'batch %s series truncated to %d rows'
+                % (number, BACKUP_SERIES_MAX))
         entry['series'] = rows
     stock = []
     for row in bundle.get('beanStock') or []:
@@ -32743,6 +33757,10 @@ def _sanitize_backup_bundle(bundle):
             notes.append(
                 'stock for %s clamped to the '
                 'amount cap' % name)
+        if len(name) > BACKUP_NAME_MAX:
+            name = name[:BACKUP_NAME_MAX]
+            notes.append('a stock bean name '
+                         'truncated')
         stock.append({'beanName': name,
                       'stockG': clamped})
     bundle['beanStock'] = stock
@@ -32754,6 +33772,10 @@ def _sanitize_backup_bundle(bundle):
             notes.append('a blend recipe with no '
                          'name dropped')
             continue
+        if len(name) > BACKUP_NAME_MAX:
+            name = name[:BACKUP_NAME_MAX]
+            notes.append('a blend recipe name '
+                         'truncated')
         item = {'recipe': name}
         total = _num(row.get('total'))
         clamped = _clamp(total or 0.0, 0.0,
@@ -32792,9 +33814,17 @@ def _sanitize_backup_bundle(bundle):
             notes.append(
                 'schedule target for %s clamped '
                 'to the amount cap' % bean)
+        if len(bean) > BACKUP_NAME_MAX:
+            bean = bean[:BACKUP_NAME_MAX]
+            notes.append('a schedule bean name '
+                         'truncated')
+        _note = _text(row.get('note'))
+        if len(_note) > BACKUP_NOTES_MAX:
+            _note = _note[:BACKUP_NOTES_MAX]
+            notes.append('a schedule note truncated')
         schedule.append({'beanName': bean,
                          'targetG': clamped,
-                         'note': _text(row.get('note'))})
+                         'note': _note})
     bundle['roastSchedule'] = schedule
     if notes:
         # One line per kind of change, first
@@ -32929,6 +33959,19 @@ def _plan_backup(bundle):
         if not isinstance(bundle.get(key), list):
             raise ValueError('the backup is missing its %s '
                              'list.' % key)
+    # HUNT-901: bundle counts bounded with a
+    # named refusal, before any per row work.
+    for _key, _cap in (('batches', BACKUP_BATCHES_MAX),
+                       ('beanStock', BACKUP_STOCK_MAX),
+                       ('blendRecipes',
+                        BACKUP_BLENDS_MAX),
+                       ('roastSchedule',
+                        BACKUP_SCHEDULE_MAX)):
+        if len(bundle[_key]) > _cap:
+            raise ValueError(
+                'the backup %s list has %d rows, '
+                'over the %d row limit.'
+                % (_key, len(bundle[_key]), _cap))
     # HUNT-458 (polish round 65): a NUL character anywhere
     # in the bundle (a document string, a bean, stock,
     # blend or schedule name, the settings) is a value
@@ -33013,6 +34056,37 @@ def _plan_backup(bundle):
         if not isinstance(series, list):
             raise ValueError('batch %d in the backup has '
                              'no series list.' % number)
+        if len(series) > BACKUP_SERIES_MAX:
+            raise ValueError(
+                'batch %d in the backup has %d '
+                'series rows, over the %d row '
+                'limit.' % (number, len(series),
+                            BACKUP_SERIES_MAX))
+        # HUNT-901: bean name and notes lengths
+        # bounded by name.
+        for _nk, _cap, _where in (
+                ('beanName', BACKUP_NAME_MAX, entry),
+                ('beanName', BACKUP_NAME_MAX, doc),
+                ('notes', BACKUP_NOTES_MAX, doc)):
+            _nv = _where.get(_nk)
+            if isinstance(_nv, basestring) \
+                    and len(_nv) > _cap:
+                raise ValueError(
+                    'batch %d in the backup has a '
+                    '%s over the %d character '
+                    'limit.' % (number, _nk, _cap))
+        _meta = _dict_or(doc.get('metadata'))
+        for _nk, _cap in (
+                ('BeanName', BACKUP_NAME_MAX),
+                ('Notes', BACKUP_NOTES_MAX),
+                ('CuppingNotes', BACKUP_NOTES_MAX)):
+            _nv = _meta.get(_nk)
+            if isinstance(_nv, basestring) \
+                    and len(_nv) > _cap:
+                raise ValueError(
+                    'batch %d in the backup has a '
+                    '%s over the %d character '
+                    'limit.' % (number, _nk, _cap))
         rows = []
         for row in series:
             if not isinstance(row, dict) \
@@ -33181,6 +34255,11 @@ def _plan_backup(bundle):
             raise ValueError('a bean stock entry in the '
                              'backup is malformed.')
         name = _text(row.get('beanName'))
+        if len(name) > BACKUP_NAME_MAX:
+            raise ValueError(
+                'a bean stock entry in the backup '
+                'has a bean name over the %d '
+                'character limit.' % BACKUP_NAME_MAX)
         grams = _real_num(row.get('stockG'))
         # HUNT-455 (polish round 64): the stock editor's
         # range rule joins the plan (stock_editor_set
@@ -33200,6 +34279,11 @@ def _plan_backup(bundle):
             raise ValueError('a blend recipe entry in the '
                              'backup is malformed.')
         name = _text(row.get('recipe'))
+        if len(name) > BACKUP_NAME_MAX:
+            raise ValueError(
+                'a blend recipe entry in the '
+                'backup has a name over the %d '
+                'character limit.' % BACKUP_NAME_MAX)
         if not name.strip():
             raise ValueError('a blend recipe entry in the '
                              'backup has no name.')
@@ -33233,6 +34317,13 @@ def _plan_backup(bundle):
             raise ValueError('a schedule entry in the '
                              'backup is malformed.')
         bean = _text(row.get('beanName'))
+        if len(bean) > BACKUP_NAME_MAX \
+                or len(_text(row.get('note'))) \
+                > BACKUP_NOTES_MAX:
+            raise ValueError(
+                'a schedule entry in the backup '
+                'has a name or note over the '
+                'character limit.')
         target = _real_num(row.get('targetG'))
         # HUNT-455 (polish round 64): the schedule
         # editor's range joins the plan (schedule_editor_
@@ -33286,6 +34377,14 @@ def restore_backup_text(text):
     settingsApplied, settingsSkipped (HUNT-461: how many
     allowlisted settings the bundle carried and whether
     they landed or were held back for a live roast)."""
+    # HUNT-901: the upload text itself is
+    # bounded before decode, the restore
+    # upload path cap.
+    if not isinstance(text, basestring) \
+            or len(text) > BACKUP_TEXT_MAX:
+        raise ValueError(
+            'the backup file is over the %d '
+            'character limit.' % BACKUP_TEXT_MAX)
     try:
         bundle = system.util.jsonDecode(text)
     except:
@@ -33695,6 +34794,10 @@ def restore_stage_upload(self, event):
         # the bytes as UTF-8 into a unicode string, never
         # a byte string, so non-ASCII bean names survive.
         text = unicode(java.lang.String(raw, 'UTF-8'))
+        if len(text) > BACKUP_TEXT_MAX:
+            raise ValueError(
+                'the backup file is over the %d '
+                'character limit.' % BACKUP_TEXT_MAX)
         self.view.custom.backupText = text
         self.view.custom.backupName = f.name or 'file'
         note = ('Backup file %s staged. Press Restore '
@@ -34268,10 +35371,79 @@ def _utf8_repair(data):
     return data
 
 
+def _alog_literal(node, depth=0):
+    """One AST node read as a literal value, or
+    ValueError (HUNT-897, round 106). The
+    whitelist is the shapes Artisan writes:
+    dict, list, tuple, set, string, number,
+    True, False, None, and the inf and nan
+    names repr(float) writes, with a unary
+    sign on a number. Attribute access, calls,
+    arithmetic and every other expression
+    refuse: the old eval fallback executed
+    them, so a crafted .alog ran code in the
+    gateway. Depth caps nesting."""
+    if depth > 100:
+        raise ValueError('nested too deep')
+    if isinstance(node, ast.Dict):
+        out = {}
+        for _k, _v in zip(node.keys, node.values):
+            if _k is None:
+                raise ValueError('dict unpacking')
+            out[_alog_literal(_k, depth + 1)] = \
+                _alog_literal(_v, depth + 1)
+        return out
+    if isinstance(node, ast.List):
+        return [_alog_literal(_e, depth + 1)
+                for _e in node.elts]
+    if isinstance(node, ast.Tuple):
+        return tuple(_alog_literal(_e, depth + 1)
+                     for _e in node.elts)
+    # Jython ast has no Set attribute; the node
+    # type name is the check.
+    if type(node).__name__ == 'Set':
+        return set(_alog_literal(_e, depth + 1)
+                   for _e in node.elts)
+    if isinstance(node, ast.Str):
+        return node.s
+    if isinstance(node, ast.Num):
+        return node.n
+    if type(node).__name__ == 'NameConstant':
+        if node.value in (True, False, None):
+            return node.value
+        raise ValueError('name constant')
+    if isinstance(node, ast.Name):
+        if node.id == 'True':
+            return True
+        if node.id == 'False':
+            return False
+        if node.id == 'None':
+            return None
+        if node.id == 'inf':
+            return float('inf')
+        if node.id == 'nan':
+            return float('nan')
+        raise ValueError('name %s' % node.id)
+    if isinstance(node, ast.UnaryOp) \
+            and isinstance(node.op,
+                           (ast.USub, ast.UAdd)):
+        _v = _alog_literal(node.operand, depth + 1)
+        if isinstance(_v, bool) \
+                or not isinstance(
+                    _v, (int, long, float)):
+            raise ValueError('signed non-number')
+        return -_v if isinstance(
+            node.op, ast.USub) else _v
+    raise ValueError('non-literal expression')
+
+
 def parse_alog(text):
     """Parse .alog text exactly as Artisan's loader does: the
     first character must be '{' and the body must evaluate as a
-    Python literal dict (ast.literal_eval)."""
+    Python literal dict. HUNT-897: literal_eval when it
+    succeeds, the _alog_literal whitelist otherwise (it
+    also reads the inf and nan names literal_eval
+    refuses); never eval."""
     if text is None:
         raise ValueError('Empty file.')
     stripped = text.strip()
@@ -34282,11 +35454,14 @@ def parse_alog(text):
     try:
         data = ast.literal_eval(stripped)
     except Exception:
-        # Older Jython ast builds lack literal_eval; a builtins
-        # free eval of a literal is the same operation.
-        data = eval(stripped, {'__builtins__': {},
-                               'True': True, 'False': False,
-                               'None': None})
+        try:
+            _tree = ast.parse(stripped, mode='eval')
+            data = _alog_literal(_tree.body)
+        except Exception:
+            raise ValueError(
+                'Not an Artisan .alog file: the '
+                'content is not a literal profile '
+                'dict.')
     # HUNT-170 (polish round 23): Jython's parser reads
     # every string literal in the file as a byte string,
     # encoding any non-ASCII character in it (the real
@@ -36084,9 +37259,35 @@ def profile_to_batch(p, batch_number):
     # bound, color and pressure at generous
     # physical bounds, ambient and greens inside
     # their temperature bands.
+    # HUNT-898 (round 106): import caps govern
+    # import, editor caps govern the editor.
+    # The editor clamp ran first here, so a
+    # 5000 g charge under the 100000 g import
+    # cap clamped to the 2000 g form cap and
+    # the loss fabricated to zero. Import
+    # sanitation keeps the non-finite, percent
+    # and int rules and leaves magnitudes to
+    # the import cap table below.
     for _mf in core.FORM_FLOATS + core.FORM_INTS:
-        meta[_mf] = core.clamp_form_value(
-            _mf, meta.get(_mf))
+        _mv = meta.get(_mf)
+        if isinstance(_mv, bool) \
+                or not core._finite(_mv):
+            meta[_mf] = 0 if _mf in core.FORM_INTS \
+                else 0.0
+            continue
+        _mv = float(_mv)
+        if _mf in core.PERCENT_FORM_FIELDS:
+            _mv = max(0.0, min(100.0, _mv))
+        elif _mf == 'HarvestYear':
+            _mv = _mv if 1900 <= _mv <= 2100 else 0.0
+        elif _mf == 'GreensTempF':
+            _mv = min(700.0, _mv)
+        elif _mf != 'AmbientTempF' and _mv < 0.0:
+            _mv = 0.0
+        if _mf in core.FORM_INTS:
+            _mv = int(max(-2147483648.0,
+                          min(2147483647.0, _mv)))
+        meta[_mf] = _mv
     for _mf, _cap in (
             ('ChargeWeightG', 100000.0),
             ('WeightOutG', 100000.0),
@@ -41380,15 +42581,28 @@ def _canvas_yaxis(minv, maxv, title_text, position=None,
     return ya
 
 
+# HUNT-890: every annotation tag joins the
+# reference line triggers, so a Settings edit
+# redraws the markers at once. The literal
+# RoastPage and BatchDetail chart expressions
+# carry the same fragment.
+ANNO_TRIGGER = (
+    "len({[default]Roastery/FanAnnoTemplate}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + len({[default]Roastery/FanAnnoColor}) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + len({[default]Roastery/HeatAnnoTemplate}) + if({[default]Roastery/HeatAnnoShow}, 1, 0) + len({[default]Roastery/HeatAnnoColor}) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + len({[default]Roastery/CustomAnnoTemplate}) + if({[default]Roastery/CustomAnnoShow}, 1, 0) + len({[default]Roastery/CustomAnnoColor}) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity}")
+
+
 def _refline_binding(trigger_tag, lib_call):
     """Bind a series' referenceLines.items: the trigger is the
     marks dataset tag (rewritten whenever the marker record
-    changes) and the script transform asks the library for the
-    current items, so custom event names survive (the marks
-    dataset itself lumps customs into one column)."""
-    b = tag_binding(trigger_tag)
+    changes) plus the annotation tags, and the script
+    transform asks the library for the current items, so
+    custom event names survive (the marks dataset itself
+    lumps customs into one column)."""
+    b = expr_binding(
+        'len({%s}) + ' % trigger_tag + ANNO_TRIGGER)
     b['transforms'] = [{'type': 'script',
-                        'code': '\treturn %s\n' % lib_call}]
+                        'code': '\timport roastery.core, '
+                                'roastery.batches\n'
+                                '\treturn %s\n' % lib_call}]
     return {'binding': b}
 
 
@@ -50765,7 +51979,7 @@ def roast_page_view():
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)"
+                                "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/FanAnnoTemplate}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + len({[default]Roastery/FanAnnoColor}) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + len({[default]Roastery/HeatAnnoTemplate}) + if({[default]Roastery/HeatAnnoShow}, 1, 0) + len({[default]Roastery/HeatAnnoColor}) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + len({[default]Roastery/CustomAnnoTemplate}) + if({[default]Roastery/CustomAnnoShow}, 1, 0) + len({[default]Roastery/CustomAnnoColor}) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity} + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)"
                               },
                               "transforms": [
                                 {
@@ -54958,7 +56172,7 @@ def roast_page_view():
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)"
+                            "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/FanAnnoTemplate}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + len({[default]Roastery/FanAnnoColor}) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + len({[default]Roastery/HeatAnnoTemplate}) + if({[default]Roastery/HeatAnnoShow}, 1, 0) + len({[default]Roastery/HeatAnnoColor}) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + len({[default]Roastery/CustomAnnoTemplate}) + if({[default]Roastery/CustomAnnoShow}, 1, 0) + len({[default]Roastery/CustomAnnoColor}) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity} + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)"
                           },
                           "transforms": [
                             {
@@ -57872,7 +59086,11 @@ def settings_playback_view():
         'lookahead seconds ahead in By time mode, so it '
         'glides to the next level and arrives early; By '
         'BT ramps over ghost temp and the lookahead does '
-        'not apply. Drop has no level and never ramps. '
+        'not apply to a BT triggered event, while an '
+        'event falling back to time (before the turning '
+        'point, or no recorded ghost temp) ramps by '
+        'time with the lookahead. Drop has no level '
+        'and never ramps. '
         'A ramp warning still needs its Fan or Heat '
         'warning switch on, and dismissing it silences '
         'that event warning only.', [
@@ -58424,6 +59642,61 @@ def settings_customs_view():
             'root': root}
 
 
+def text_in_anno(name, kind):
+    # HUNT-890: an annotation template field.
+    # Read only binding plus onChange into
+    # core.anno_template_submit, which refuses
+    # overlong or control character templates;
+    # the field then reverts to the standing one.
+    return {'type': 'ia.input.text-field',
+            'meta': {'name': name},
+            'props': {'text': '',
+                      'placeholder':
+                          'Empty: shipped label',
+                      'style': {'classes':
+                                'roast-input'}},
+            'propConfig': {'props.text': {
+                'binding': tag_binding(
+                    '[default]Roastery/%sAnnoTemplate'
+                    % kind),
+                'onChange': {'enabled': True,
+                    'script':
+                    '\timport roastery.core\n'
+                    '\troastery.core.'
+                    'anno_template_submit('
+                    'self, %r, '
+                    'currentValue.value)\n'
+                    % kind}}}}
+
+
+def anno_preview_label(name, kind):
+    # HUNT-890: the preview line under each
+    # template field, bound on the template tag
+    # through core.anno_preview_text.
+    return label(name, '', 'roast-note-sm',
+                 prop_config={'props.text': {
+                     'binding': {
+                         'type': 'tag',
+                         'config': {
+                             'tagPath':
+                                 '[default]Roastery/'
+                                 '%sAnnoTemplate'
+                                 % kind,
+                             'mode': 'direct',
+                             'bidirectional': False},
+                         'bidirectional': False,
+                         'transforms': [{
+                             'type': 'script',
+                             'code':
+                                 '\timport '
+                                 'roastery.core\n'
+                                 '\treturn '
+                                 'roastery.core.'
+                                 'anno_preview_text('
+                                 '%r, value)\n'
+                                 % kind}]}}})
+
+
 def settings_display_view():
     """Curve display options (Tier 3 item 15) and phases from
     background (Tier 3 item 16). Item 15 follows the Artisan
@@ -58547,6 +59820,109 @@ def settings_display_view():
                           'ShowTimeGuide'),
                       basis='150px')]),
     ])
+    # HUNT-890: event annotations, one row set
+    # per kind. Rows wrap like every cfg row, so
+    # 320 px stacks instead of overlapping, and
+    # the preview line under each template shows
+    # the rendered label at plug values.
+    anno_color_opts = [
+        {'value': 'default', 'label': 'Default'},
+        {'value': '#d97706', 'label': 'Amber'},
+        {'value': '#0284c7', 'label': 'Blue'},
+        {'value': '#16a34a', 'label': 'Green'},
+        {'value': '#9333ea', 'label': 'Violet'},
+        {'value': '#dc2626', 'label': 'Red'},
+        {'value': '#0d9488', 'label': 'Teal'},
+        {'value': '#db2777', 'label': 'Pink'}]
+    anno_width_opts = [
+        {'value': v, 'label': '%g px' % v}
+        for v in (1.0, 1.5, 2.0, 3.0)]
+    anno_opacity_opts = [
+        {'value': v, 'label': '%d%%' % int(v * 100)}
+        for v in (0.4, 0.6, 0.9, 1.0)]
+    anno_rows = []
+    for kind in ('Fan', 'Heat', 'Custom'):
+        anno_rows.append(cfg_row(kind + 'AnnoRow', [
+            cfg_field(kind + 'AnnoShowField',
+                      kind + ' show',
+                      check_in_root(
+                          kind + 'AnnoShowCheck',
+                          '[default]Roastery/'
+                          + kind + 'AnnoShow'),
+                      basis='110px'),
+            cfg_field(kind + 'AnnoTemplateField',
+                      kind + ' template',
+                      text_in_anno(
+                          kind + 'AnnoTemplateIn',
+                          kind),
+                      basis='300px'),
+            cfg_field(kind + 'AnnoColorField',
+                      kind + ' color',
+                      dropdown_in_root(
+                          kind + 'AnnoColorDrop',
+                          '[default]Roastery/'
+                          + kind + 'AnnoColor',
+                          anno_color_opts),
+                      basis='150px'),
+            cfg_field(kind + 'AnnoWidthField',
+                      kind + ' line width',
+                      dropdown_in_root(
+                          kind + 'AnnoWidthDrop',
+                          '[default]Roastery/'
+                          + kind + 'AnnoWidth',
+                          anno_width_opts),
+                      basis='130px'),
+            cfg_field(kind + 'AnnoOpacityField',
+                      kind + ' opacity',
+                      dropdown_in_root(
+                          kind + 'AnnoOpacityDrop',
+                          '[default]Roastery/'
+                          + kind + 'AnnoOpacity',
+                          anno_opacity_opts),
+                      basis='120px')]))
+        anno_rows.append(cfg_row(
+            kind + 'AnnoPreviewRow',
+            [anno_preview_label(
+                kind + 'AnnoPreview', kind)]))
+    anno_rows.append(cfg_row('AnnoResetRow', [
+        button('AnnoResetButton',
+               'Reset annotations',
+               'roast-btn roast-btn-sm '
+               'roast-btn-ghost',
+               position={'grow': 0, 'shrink': 0,
+                         'basis': '190px'},
+               events=lib_event(
+                   'roastery.core.anno_reset(self)')),
+        label('AnnoNote', '', 'roast-note-sm',
+              prop_config={'props.text': {
+                  'binding': expr_binding(
+                      '{view.custom.annoNote}')}})]))
+    annotations = settings_section(
+        'AnnoSection', 'Event Annotations',
+        'How Fan presses, Heat presses and custom '
+        'event stamps are labeled on the roast and '
+        'detail charts, Artisan special event '
+        'annotation style. Fan and Heat markers '
+        'start hidden and custom labels start '
+        'shown, which is the shipped chart; an '
+        'empty template keeps the shipped label '
+        '(FAN 6, HEAT 6, the custom name). A '
+        'template can use {value}, {BT}, {RoR}, '
+        '{time}, {DTR}, {descr} and {type}, or '
+        'the Artisan fields ~E, ~Y2, ~R2, '
+        '~dCHARGE_ms, ~dFCs_ms, ~preFCs_ms, ~DTR, '
+        '~descr and ~type, with math like ~E*10 '
+        'and value maps like {7High|5Mid}. Text '
+        'in single quotes shows before FC start, '
+        'in double quotes after it, and in '
+        'backticks inside 90 s before it. There '
+        'is one probe, so ET fields ({ET}, ~Y1, '
+        '~R1) read --. Custom events have no '
+        'level, so {value} reads -- for them. '
+        'Labels cap at 32 characters and crowded '
+        'labels drop rather than overlap. '
+        'Templates cap at 120 characters.',
+        anno_rows)
     staged = label('BgPhaseReadout', '', 'roast-value',
                    prop_config={'props.text': {'binding': expr_binding(
                        f"if({ref(T('BgPhaseDrySec'))} > 0, "
@@ -58570,10 +59946,13 @@ def settings_display_view():
             cfg_field('BgPhaseStagedField', 'Staged ghost phases',
                       staged, basis='380px')]),
     ])
-    root = flex('root', 'column', [display, phases],
+    root = flex('root', 'column',
+                [display, annotations, phases],
                 classes='roast-gap-16')
-    return {'custom': {}, 'params': {}, 'propConfig': {},
-            'props': {'defaultSize': {'width': 900, 'height': 520}},
+    return {'custom': {'annoNote': ''},
+            'params': {}, 'propConfig': {},
+            'props': {'defaultSize': {'width': 900,
+                                      'height': 1100}},
             'root': root}
 
 
@@ -60110,7 +61489,7 @@ def batch_detail_view():
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})"
+                        "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS}) + len({[default]Roastery/FanAnnoTemplate}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + len({[default]Roastery/FanAnnoColor}) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + len({[default]Roastery/HeatAnnoTemplate}) + if({[default]Roastery/HeatAnnoShow}, 1, 0) + len({[default]Roastery/HeatAnnoColor}) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + len({[default]Roastery/CustomAnnoTemplate}) + if({[default]Roastery/CustomAnnoShow}, 1, 0) + len({[default]Roastery/CustomAnnoColor}) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity}"
                       },
                       "transforms": [
                         {
@@ -60888,7 +62267,7 @@ def batch_detail_view():
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})"
+                        "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS}) + len({[default]Roastery/FanAnnoTemplate}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + len({[default]Roastery/FanAnnoColor}) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + len({[default]Roastery/HeatAnnoTemplate}) + if({[default]Roastery/HeatAnnoShow}, 1, 0) + len({[default]Roastery/HeatAnnoColor}) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + len({[default]Roastery/CustomAnnoTemplate}) + if({[default]Roastery/CustomAnnoShow}, 1, 0) + len({[default]Roastery/CustomAnnoColor}) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity}"
                       },
                       "transforms": [
                         {

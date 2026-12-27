@@ -188,7 +188,10 @@ def set_theme_ui(pg, theme):
 def extract_fns(path, names, extra=None):
     src = open(path).read()
     tree = ast.parse(src)
-    ns = {'math': math}
+    # Round 106: loss_yield_density junk checks use the
+    # Jython basestring name; provide it (and long) so the
+    # CPython extraction matches gateway semantics.
+    ns = {'math': math, 'basestring': str, 'long': int}
     ns.update(extra or {})
     for n in tree.body:
         if isinstance(n, ast.FunctionDef) and n.name in names:

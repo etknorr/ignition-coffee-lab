@@ -183,15 +183,24 @@ def static_checks():
         check('HUNT-204: summary cells follow the finite '
               'pattern (%s)' % tag,
               "core._live_bt(doc.get('dropTempF'))" in text
-              and "core._finite(phases.get('dtrPct'))" in text
+              # HUNT-899 (round 106): the DTR cell
+              # takes the strict metric door, string
+              # rejection included, not _finite.
+              and "_metric_num(phases.get('dtrPct'))"
+              in text
               and text.count('_metric_num(lossd.get(k))') >= 2)  # HUNT-860
         check('HUNT-205: detail tiles follow the finite '
               'pattern (%s)' % tag,
-              text.count("core._finite(phases.get('dtrPct'))")
+              # HUNT-899 (round 106): detail and
+              # compare DTR read through _strict_num.
+              text.count("_strict_num(phases.get('dtrPct')")
               >= 2
               and "_metric_num(phases.get('dtrPct'))"
               in text  # HUNT-860 summary site
-              and 'if not core._finite(sec):' in text
+              # HUNT-899: phase times take the
+              # strict door too.
+              and '_strict_num(sec, 0.0, 7200.0) is None'
+              in text
               and text.count('core._finite(v)') >= 2)
         check('HUNT-207: editor and loss paths read '
               'through _dict_or (%s)' % tag,
@@ -625,9 +634,13 @@ def live_checks():
                   '(%s)' % label, str(r.get(label, ''))
                   .startswith('ok'), r.get(label))
         st = str(r.get('startup_string_numerics', ''))
-        check('HUNT-205: startup coerces the string '
-              'numerics it can read', 'dtr=18.5%' in st
-              and 'drop=415 F' in st and 'auc=300' in st,
+        # HUNT-899 (round 106): string DTR and AUC
+        # are junk, not measurements, and dash; the
+        # drop temp still reads through _live_bt.
+        check('HUNT-205: startup dashes string DTR '
+              'and AUC, drop temp still reads',
+              'dtr=--' in st
+              and 'drop=415 F' in st and 'auc=--' in st,
               st)
         ui_checks()
     finally:
