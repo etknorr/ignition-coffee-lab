@@ -1111,6 +1111,31 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
     mem('BtAxisMaxF', 'Float8', 520.0,
         doc='BT axis maximum F, roast and '
             'detail charts.'),
+    # HUNT-934 (round 109): RoR axis range auto
+    # and manual. Default manual 0 to 47 F/min,
+    # the shipped chart; junk reads manual
+    # defaults. Read by roastery.core
+    # ror_axis_settings; BT RoR only, one probe.
+    mem('RorAxisAuto', 'Boolean', False,
+        doc='RoR axis auto max on or off; junk '
+            'reads off.'),
+    mem('RorAxisMin', 'Float8', 0.0,
+        doc='RoR axis minimum F/min, roast and '
+            'detail charts.'),
+    mem('RorAxisMax', 'Float8', 47.0,
+        doc='RoR axis maximum F/min manual, '
+            'roast and detail charts.'),
+    # HUNT-952 (round 110): BT and RoR symbolic
+    # functions. Default empty, identity, the
+    # shipped chart; junk reads empty. Read by
+    # roastery.core.chanfn_settings; no ET
+    # function, one probe.
+    mem('BtFunction', 'String', '',
+        doc='BT symbolic function; empty is '
+            'identity.'),
+    mem('DeltaBtFunction', 'String', '',
+        doc='RoR symbolic function; empty is '
+            'identity.'),
     mem('EditorCreateMode', 'Boolean', False,
         doc='Slide over editor mode: True creates a manual batch.'),
     mem('DetailDocJson', 'String', '',

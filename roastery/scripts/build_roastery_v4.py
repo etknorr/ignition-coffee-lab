@@ -577,10 +577,18 @@ ANNO_TAGS = dict(
 # changes live (spiked round 107: title text,
 # series label and yAxis min/max all update in
 # an open session without a remount). The
-# compare chart keeps its wider 120 to 490
-# mount-only axis (HUNT-753) so offset curves
-# still fit; that deviation is named in
-# Settings instead of faking a live widening.
+# compare chart keeps its fixed 120 to 490
+# mount-only axis (HUNT-753) whatever range is
+# set here, so offset curves still fit; that
+# deviation is named in Settings instead of
+# faking a live widening. HUNT-925: a curve
+# outside the set range gaps where it leaves
+# the axis (the canvas drops segments past the
+# edge, HUNT-160) and Settings names that gap
+# instead of clamping the measured BT line
+# into a flat plateau it never recorded; the
+# phase bands fill to the axis max and rebuild
+# on an axis edit, so they never gap.
 BT_LABEL_TAG = '[default]Roastery/BtLabel'
 BT_AXIS_MIN_TAG = '[default]Roastery/BtAxisMinF'
 BT_AXIS_MAX_TAG = '[default]Roastery/BtAxisMaxF'
@@ -590,6 +598,65 @@ BT_AXIS_MAX_DEFAULT = 520.0
 BT_AXIS_MIN_RANGE = (-50.0, 400.0)
 BT_AXIS_MAX_RANGE = (200.0, 700.0)
 BT_AXIS_SPAN_MIN = 50.0
+# HUNT-934 (round 109): RoR axis range auto and
+# manual, Artisan delta axis style (axis.py
+# zlimit_min and zlimit with the Auto deltaBT
+# checkbox, main.py calcAutoDeltaAxis and
+# autoAdjustAxis). One probe, so BT RoR only:
+# there is no DeltaET axis to fit. Manual is
+# the shipped chart exactly, 0 to 47 F/min on
+# the roast and detail charts (Artisan default
+# max is 45; Roastery raised it to 47 for the
+# event label band, so 47 is the default here
+# and the auto recording pin). Auto adjusts
+# only the max, the Artisan rule: int(max BT
+# RoR) + 1 over the drawn curve from Charge
+# on, ghost RoR included on the roast chart
+# (calcAutoDeltaAxisBackground), while a roast
+# is live the max pins to 47 so nothing moves
+# mid-roast (Artisan returns its default while
+# recording). Deviations, named in Settings:
+# no usable RoR reads the shipped 47 instead
+# of Artisan min + 1, the auto max floors at
+# min + span and caps at 200, the detail chart
+# fits its own saved curve, and the compare
+# chart stays fixed at 0 to 40. Measured RoR
+# is no longer clamped into the axis for
+# drawing (HUNT-160 retired for roast and
+# detail, kept on compare): a curve outside
+# the set range gaps where it leaves the axis,
+# the HUNT-925 rule, and a raised max shows
+# the true peak instead of a 47 plateau.
+ROR_AXIS_AUTO_TAG = '[default]Roastery/RorAxisAuto'
+ROR_AXIS_MIN_TAG = '[default]Roastery/RorAxisMin'
+ROR_AXIS_MAX_TAG = '[default]Roastery/RorAxisMax'
+ROR_AXIS_MIN_DEFAULT = 0.0
+ROR_AXIS_MAX_DEFAULT = 47.0
+ROR_AXIS_MIN_RANGE = (-100.0, 95.0)
+ROR_AXIS_MAX_RANGE = (-95.0, 200.0)
+ROR_AXIS_SPAN_MIN = 5.0
+# HUNT-952 (round 110): BT and RoR symbolic
+# functions, Artisan BTfunction and
+# DeltaBTfunction (canvas.py:1108-1113, defaults
+# empty). One probe, so no ETfunction or
+# DeltaETfunction. Empty is identity, the
+# shipped chart exactly. Root memory tags for
+# the UDT reason, riding the settings backup
+# as root specials. The transform shapes the
+# drawn BT and RoR curves on the roast and
+# detail charts only: stored samples, tiles,
+# analyzer, alarms, AUC, phase step, event
+# temps, ghost and compare keep the raw probe
+# values, named in Settings. Artisan instead
+# transforms at acquisition and records the
+# transformed channel, raw lost; Roastery
+# keeps the raw truth and transforms the
+# drawing, so clearing a function restores
+# the shipped curve exactly.
+BT_FUNCTION_TAG = '[default]Roastery/BtFunction'
+DELTA_BT_FUNCTION_TAG = (
+    '[default]Roastery/DeltaBtFunction')
+ROR_DETAIL_DS = '[default]Roastery/DetailDS'
 NQ_EVENTS_INSERT = 'Roastery/Events/InsertPress'
 NQ_EVENTS_SELECT_BY_COUNTER = 'Roastery/Events/SelectByCounter'
 NQ_EVENTS_SELECT_BY_BATCH = 'Roastery/Events/SelectByBatch'
@@ -2041,6 +2108,103 @@ def _finite(v):
     return f == f and f not in (float('inf'), float('-inf'))
 
 
+# HUNT-930/931 (round 108): one carry bound set
+# for a batch document and an imported Artisan
+# profile, shared by the import doors and the
+# backup plan. Sized against the house caps: a
+# 7200 s roast at one sample a second is 7201
+# curve points and the backup series cap is
+# 10000 rows, so a 20000 item array still covers
+# sub-second sampling over the whole roast; the
+# text cap is the backup notes cap; the value
+# cap covers every curve and settings array a
+# real profile carries at those bounds. Past a
+# bound the door refuses by name instead of
+# storing a flood inside the upload limit.
+CARRY_ARRAY_MAX = 20000
+CARRY_TEXT_MAX = 20000
+CARRY_NODE_MAX = 250000
+CARRY_DEPTH_MAX = 100
+# HUNT-941: an integer past this magnitude is
+# junk no roast value carries (epoch millis
+# sit near 1e12); 10**400 stored clean and
+# then killed the .alog export hash in
+# float() conversion.
+CARRY_INT_MAX = 1000000000000000
+
+
+def has_nonfinite(value):
+    """True when any float inside a decoded
+    bundle or document value is inf or nan
+    (HUNT-931), the _has_nul whole walk shape.
+    Iterative, so a deeply nested foreign value
+    cannot exhaust the stack here. Strict JSON
+    has no such numbers and Postgres JSONB
+    refuses them at insert, so the backup plan
+    refuses them before any write."""
+    stack = [value]
+    while stack:
+        v = stack.pop()
+        if isinstance(v, float):
+            if v != v or v in (float('inf'),
+                               float('-inf')):
+                return True
+        elif isinstance(v, dict):
+            for k in v:
+                stack.append(k)
+                stack.append(v[k])
+        elif isinstance(v, (list, tuple, set)):
+            stack.extend(v)
+    return False
+
+
+def carry_refusal(value):
+    """Why a document or profile carry is over
+    the HUNT-930/931 bounds, or None when it
+    stands. Iterative walk counting every value
+    and key; non-finite floats are not judged
+    here (the import sanitizer nulls them with a
+    note, the backup plan refuses them through
+    has_nonfinite)."""
+    stack = [(value, 0)]
+    nodes = 0
+    while stack:
+        v, depth = stack.pop()
+        nodes += 1
+        if nodes > CARRY_NODE_MAX:
+            return ('over the %d value limit'
+                    % CARRY_NODE_MAX)
+        if depth > CARRY_DEPTH_MAX:
+            return ('nested over %d levels deep'
+                    % CARRY_DEPTH_MAX)
+        if isinstance(v, basestring):
+            if len(v) > CARRY_TEXT_MAX:
+                return ('a text field over the %d '
+                        'character limit'
+                        % CARRY_TEXT_MAX)
+        elif isinstance(v, (int, long)) \
+                and not isinstance(v, bool):
+            # HUNT-941: bound integer magnitude
+            # at the same door, so import, the
+            # sanitizer path and the backup plan
+            # all refuse it by name.
+            if v > CARRY_INT_MAX \
+                    or v < -CARRY_INT_MAX:
+                return ('an integer past the %d '
+                        'limit' % CARRY_INT_MAX)
+        elif isinstance(v, dict):
+            for k in v:
+                stack.append((k, depth + 1))
+                stack.append((v[k], depth + 1))
+        elif isinstance(v, (list, tuple, set)):
+            if len(v) > CARRY_ARRAY_MAX:
+                return ('an array over the %d item '
+                        'limit' % CARRY_ARRAY_MAX)
+            for item in v:
+                stack.append((item, depth + 1))
+    return None
+
+
 def nz(v, digits=1):
     """HUNT-665 (round 87): a value normalized for
     printing at the given precision. A small
@@ -2086,9 +2250,21 @@ def _decay_avg_tail(values, weights):
 
 
 def _decay_smooth_series(values, weights):
+    # HUNT-932 (round 108): _decay_avg_tail reads
+    # only the last len(weights) values, so hand
+    # it that tail slice instead of copying the
+    # whole prefix per sample (quadratic on a
+    # 7200 point curve). The slice is exactly
+    # the segment the tail average already took,
+    # so every value is unchanged.
     out = []
+    span = len(weights) if weights else 1
     for i in range(len(values)):
-        out.append(_decay_avg_tail(values[:i + 1], weights))
+        lo = i + 1 - span
+        if lo < 0:
+            lo = 0
+        out.append(_decay_avg_tail(
+            values[lo:i + 1], weights))
     return out
 
 
@@ -2309,14 +2485,24 @@ def compute_ror_series(points, params, offline=False):
     sg = offline and params['optimal'] and params['polyfit']
     sg_vals = _sg_series(ts, sm, span) if sg else None
     raw = []
+    if params['polyfit'] and not sg:
+        from bisect import bisect_left, bisect_right
     for i in range(len(ts)):
         if sg:
             raw.append(sg_vals[i] * 60.0 if sg_vals[i] is not None
                        else None)
         elif params['polyfit']:
             lo_t = ts[i] - span
-            idx = [k for k in range(len(ts))
-                   if lo_t - 1e-9 <= ts[k] <= ts[i]]
+            # HUNT-932: the window bounds bisect the
+            # sorted working series (oldest first is
+            # the input contract, and gap filling
+            # preserves it) instead of scanning
+            # every sample per point. bisect_right
+            # keeps future duplicates at ts[i] in
+            # the window, the old scan's answer.
+            _lo = bisect_left(ts, lo_t - 1e-9)
+            _hi = bisect_right(ts, ts[i])
+            idx = range(_lo, _hi)
             # HUNT-179 (polish round 24): Artisan's polyfit
             # fits by sample count (the last max(2,
             # deltaTempSamples + 1) samples, canvas.py
@@ -2459,26 +2645,28 @@ def ror_params():
 
 
 # Chart display ceiling for RoR (polish round 21, HUNT-160):
-# every RoR chart in the project draws on a fixed axis
-# (0 to 47 F/min on the Roast and BatchDetail charts, 0 to
-# 40 on the Compare chart, set in the view definitions),
-# and the canvas chart drops a segment whose endpoint sits
+# the canvas chart drops a segment whose endpoint sits
 # outside its axis instead of clipping it at the edge, so
 # an in-band RoR above the axis (a fast roast peaking at
-# 54 F/min, inside the clip band) left a gap in the trace
-# exactly where RoR was highest, and a trace that stayed
-# above the axis drew nothing at all. Chart datasets clamp
-# RoR into the axis range through chart_ror, so the line
-# runs along the edge the way Artisan clips it. Display
-# only: stored samples, the RateOfRiseF tag, the analyzer
-# readouts and the phase table keep the true values.
+# 54 F/min, inside the clip band) gaps in the trace
+# exactly where RoR was highest. HUNT-934: the roast and
+# detail charts now carry a settable RoR axis, so their
+# datasets draw the true RoR and gap outside the set
+# range, the HUNT-925 rule; clamping measured values to
+# 47 would plateau a true peak and hide it from the auto
+# fit. The compare chart keeps its fixed 0 to 40 axis
+# and its HUNT-160 clamp, the named deviation. Display
+# only either way: stored samples, the RateOfRiseF tag,
+# the analyzer readouts and the phase table keep the
+# true values.
 ROR_CHART_MAX_F = 47.0
 COMPARE_ROR_CHART_MAX_F = 40.0
 
 
 def chart_ror(value, axis_max):
-    """An RoR value clamped into a chart's fixed axis range
-    for display (HUNT-160); None stays None."""
+    """An RoR value clamped into the compare chart's
+    fixed axis range for display (HUNT-160, compare
+    only since HUNT-934); None stays None."""
     if value is None:
         return None
     return min(axis_max, max(0.0, float(value)))
@@ -5601,7 +5789,7 @@ def _live_analytics(temp, now_ms, ror):
         # deviation and AUC guide dashed, never a
         # value frozen at the Finish press.
         try:
-            _dash_post_drop_readouts()
+            _dash_post_drop_readouts(True)
         except:
             pass
         return
@@ -6465,6 +6653,117 @@ def alarm_editor_delete(self):
             'Select an alarm to delete first.')
 
 
+def alarm_all_enabled(self, enabled):
+    """HUNT-922 (round 108): Artisan All On and
+    All Off (alarms.py alarmsAllOn/Off). Every
+    definition's enabled flag flips together;
+    every other field rides verbatim, guard
+    pairs included, because _alarm_key reads
+    condition fields only, so dependents keep
+    naming the same guard alarm. Only a real
+    True enables, the guard tick rule. An empty
+    table and a table already in the asked
+    state refuse out loud with no tag write.
+    Only the editor's staged Enabled tick
+    refreshes after a flip, so it cannot
+    resurrect the old state on the next Save
+    and unsaved editor edits stand (HUNT-944:
+    the full editor reload discarded them)."""
+    enabled = enabled is True
+    defs = alarm_definitions()
+    if not defs:
+        self.view.custom.alarmNote = (
+            'No alarms defined. Add one below.')
+        return
+    changed = 0
+    for a in defs:
+        if isinstance(a, dict) \
+                and _alarm_enabled(a) != enabled:
+            a['enabled'] = enabled
+            changed += 1
+    word = 'on' if enabled else 'off'
+    if not changed:
+        self.view.custom.alarmNote = (
+            'All %d alarms already %s.'
+            % (len(defs), word))
+        return
+    _save_alarm_defs(self, defs)
+    idx = _alarm_editor_idx(self)
+    if 0 <= idx < len(defs):
+        # HUNT-944: refresh only the Enabled
+        # staging from the flipped definition;
+        # every other staged field may carry
+        # unsaved edits the flip must not eat.
+        system.tag.writeBlocking(
+            [ALARM_EDITOR + '/Enabled'], [enabled])
+    note = ('All alarms %s: %d of %d changed.'
+            % (word, changed, len(defs))
+            + _alarm_guard_note_suffix(defs))
+    self.view.custom.alarmNote = note
+    show_toast(self, 'All alarms %s' % word,
+               'success')
+
+
+def alarm_clear_all(self, confirm=False):
+    """HUNT-953 (round 110): clear every alarm
+    definition, Artisan clearalarms
+    (alarms.py:401) with the confirm shape the
+    queue asked for: Artisan's Reset button
+    clears at once, here the first press only
+    arms and names the count, and the distinct
+    Confirm Clear button clears, so a replayed
+    first click can never confirm itself (the
+    HUNT-27 rule). The arm carries the count
+    it named; a confirm over a changed table
+    refuses and re-arms at the new count
+    instead of clearing a table the user did
+    not see. An empty table refuses out loud
+    with no write. Named alarm sets and the
+    staged ghost alarms are kept, named in the
+    note; Artisan also clears its alarms file
+    name and set label, which have no Roastery
+    counterpart to clear. The editor staging
+    clears with the table, the HUNT-751 rule,
+    so Add as New cannot resurrect a cleared
+    alarm."""
+    defs = alarm_definitions()
+    if not defs:
+        try:
+            self.view.custom.alarmClearArmed = 0
+        except:
+            pass
+        self.view.custom.alarmNote = (
+            'No alarms defined. Nothing to clear.')
+        return False
+    armed = 0
+    try:
+        armed = int(self.view.custom.alarmClearArmed
+                    or 0)
+    except:
+        armed = 0
+    if confirm is not True or armed != len(defs):
+        try:
+            self.view.custom.alarmClearArmed = len(defs)
+        except:
+            pass
+        self.view.custom.alarmNote = (
+            'Clear all %d alarms? Press Confirm '
+            'Clear to clear the table. Named alarm '
+            'sets are kept.' % len(defs))
+        return False
+    try:
+        self.view.custom.alarmClearArmed = 0
+    except:
+        pass
+    _save_alarm_defs(self, [])
+    _alarm_editor_clear(self)
+    self.view.custom.alarmNote = (
+        'All %d alarms cleared. Named alarm sets '
+        'are kept.' % len(defs))
+    show_toast(self, 'All alarms cleared', 'success')
+    return True
+
+
 # HUNT-731 (round 94): alarm sets, the Artisan
 # alarm set idea in Roastery shape. A set is a
 # named snapshot of the whole alarm table on the
@@ -6836,6 +7135,50 @@ def alarm_set_delete(self):
 GHOST_ALARM_PREFIX = 'Ghost '
 
 
+def bg_phase_readout(value=None):
+    """Settings staged ghost phases line
+    (HUNT-964). The old view expression gated
+    on Dry End alone and printed the -1
+    sentinel of a missing FC Start or Drop
+    as a negative time. Each boundary reads
+    staged only as a finite second inside
+    the ghost alarm band, in order; staged
+    boundaries list with their times and
+    missing ones are named, the
+    alarms_from_ghost partial rule."""
+    vals = read_members(['BgPhaseDrySec',
+                         'BgPhaseFcSec',
+                         'BgPhaseDropSec'])
+    staged = []
+    missing = []
+    last = 0
+    for label, member in (
+            ('Dry End', 'BgPhaseDrySec'),
+            ('FC Start', 'BgPhaseFcSec'),
+            ('Drop', 'BgPhaseDropSec')):
+        sec = vals.get(member)
+        if sec is None or isinstance(sec, bool) \
+                or isinstance(sec, basestring) \
+                or not _finite(sec) \
+                or int(float(sec)) <= last \
+                or int(float(sec)) > 7200:
+            missing.append(label)
+            continue
+        last = int(float(sec))
+        staged.append('%s %s' % (
+            label, _mark_mmss(last)))
+    if not staged:
+        return ('No ghost phase boundaries '
+                'staged (load a background '
+                'first).')
+    text = ('Ghost phases staged: %s.'
+            % ', '.join(staged))
+    if missing:
+        text += (' No %s in the ghost.'
+                 % ' or '.join(missing))
+    return text
+
+
 def ghost_alarm_defs(dry_sec, fc_sec, drop_sec):
     """The generated definitions from staged ghost
     phase seconds. Pure: a second that is missing,
@@ -6864,6 +7207,93 @@ def ghost_alarm_defs(dry_sec, fc_sec, drop_sec):
                        % (label, _mark_mmss(sec)),
             'action': 'Message'})
     return out
+
+
+def _alarm_staging_capture(existing):
+    """HUNT-960: the editor staging identity
+    before a table rewrite: the staged alarm
+    (key plus name) and the staged guard pick
+    the same way, each None when staging
+    points nowhere valid."""
+    def _ident(idx):
+        if isinstance(idx, bool) \
+                or not isinstance(idx, (int, long)) \
+                or idx < 0 or idx >= len(existing):
+            return None
+        d = existing[idx]
+        return (_alarm_key(d), _text(d.get('name')))
+    try:
+        idx = _alarm_editor_idx(None)
+    except:
+        idx = -1
+    try:
+        gidx = system.tag.readBlocking(
+            [ALARM_EDITOR + '/GuardAlarmIdx']
+        )[0].value
+        gidx = int(gidx)
+    except:
+        gidx = -1
+    return (idx, _ident(idx), gidx, _ident(gidx))
+
+
+def _alarm_staging_follow(self, candidate, capture):
+    """HUNT-960: after alarms_from_ghost
+    rewrites the table, the editor staging
+    follows the staged alarm identity to its
+    new index, unsaved edits preserved, and
+    the guard pick follows its identity the
+    same way (a gone guard stages the -2
+    keep pair, never a different alarm). A
+    staged alarm that did not survive reloads
+    index 0, or clears over an empty table,
+    so Save can never land the old staging
+    on whichever alarm inherited the index."""
+    _idx, ident, gidx, gident = capture
+    found = None
+    if ident is not None:
+        for j, d in enumerate(candidate):
+            if (_alarm_key(d),
+                    _text(d.get('name'))) == ident:
+                found = j
+                break
+    if found is None:
+        if candidate:
+            alarm_editor_load(self, 0)
+        else:
+            _alarm_editor_clear(self)
+        return
+    writes = [(ALARM_EDITOR + '/Idx', found)]
+    if gidx >= 0 and gident is not None:
+        gfound = None
+        for j, d in enumerate(candidate):
+            if j != found and (_alarm_key(d),
+                    _text(d.get('name'))) == gident:
+                gfound = j
+                break
+        if gfound is not None:
+            writes.append(
+                (ALARM_EDITOR + '/GuardAlarmIdx',
+                 gfound))
+        else:
+            writes.append(
+                (ALARM_EDITOR + '/GuardAlarmIdx',
+                 -2))
+            writes.append(
+                (ALARM_EDITOR + '/GuardAlarmKey',
+                 _alarm_key_ref(gident[0])))
+            writes.append(
+                (ALARM_EDITOR + '/GuardAlarmName',
+                 gident[1]))
+    try:
+        system.tag.writeBlocking(
+            [p for p, _v in writes],
+            [v for _p, v in writes])
+    except:
+        pass
+    try:
+        self.view.custom.alarmIdx = found
+    except:
+        pass
 
 
 def alarms_from_ghost(self):
@@ -6967,7 +7397,9 @@ def alarms_from_ghost(self):
         _alarm_set_note(self, note)
         show_toast(self, note, 'warning')
         return
+    _capture = _alarm_staging_capture(existing)
     _save_alarm_defs(self, candidate)
+    _alarm_staging_follow(self, candidate, _capture)
     note = ('Alarms from ghost: %s.'
             % ', '.join(d['name'] for d in made)
             if made else 'Alarms from ghost: none new.')
@@ -7366,6 +7798,23 @@ SETTINGS_BACKUP_SPEC += [
      BT_AXIS_MIN_RANGE[0], BT_AXIS_MIN_RANGE[1]),
     ('BtAxisMaxF', 'float',
      BT_AXIS_MAX_RANGE[0], BT_AXIS_MAX_RANGE[1]),
+    # HUNT-934: RoR axis auto flag and range,
+    # root specials the same way; the pair span
+    # rule merges in the validator and the
+    # sanitizer omits a junk stored pair whole.
+    ('RorAxisAuto', 'bool', None, None),
+    ('RorAxisMin', 'float',
+     ROR_AXIS_MIN_RANGE[0], ROR_AXIS_MIN_RANGE[1]),
+    ('RorAxisMax', 'float',
+     ROR_AXIS_MAX_RANGE[0], ROR_AXIS_MAX_RANGE[1]),
+    # HUNT-952: symbolic channel functions, root
+    # specials; the chanfn kind validates
+    # through chanfn_error, the btlabel rule, so
+    # a refused function in a file refuses the
+    # whole bundle and stored junk is omitted
+    # by the sanitizer.
+    ('BtFunction', 'chanfn', None, 300),
+    ('DeltaBtFunction', 'chanfn', None, 300),
 ]
 
 # HUNT-701: the root tag specials in one map, so
@@ -7392,6 +7841,11 @@ ROOT_SETTING_TAGS = {
     'BtLabel': BT_LABEL_TAG,
     'BtAxisMinF': BT_AXIS_MIN_TAG,
     'BtAxisMaxF': BT_AXIS_MAX_TAG,
+    'RorAxisAuto': ROR_AXIS_AUTO_TAG,
+    'RorAxisMin': ROR_AXIS_MIN_TAG,
+    'RorAxisMax': ROR_AXIS_MAX_TAG,
+    'BtFunction': BT_FUNCTION_TAG,
+    'DeltaBtFunction': DELTA_BT_FUNCTION_TAG,
 }
 for _kind in ANNO_KINDS:
     for _field in ('Template', 'Show', 'Color',
@@ -7415,29 +7869,32 @@ def _has_unpaired_surrogate(value):
     index); a defensive range check covers any runtime
     that hands the halves over separately. Pure ASCII
     text, most of a bundle, clears in one encode."""
-    if isinstance(value, basestring):
-        try:
-            value.encode('ascii')
-            return False
-        except Exception:
-            pass
-        for i in range(len(value)):
+    # HUNT-949: iterative walk, so a bundle
+    # nested thousands deep reaches the carry
+    # depth refusal by name instead of raising
+    # a raw recursion RuntimeError here first.
+    stack = [value]
+    while stack:
+        v = stack.pop()
+        if isinstance(v, basestring):
             try:
-                code = ord(value[i])
+                v.encode('ascii')
+                continue
             except Exception:
-                return True
-            if 0xD800 <= code <= 0xDFFF:
-                return True
-        return False
-    if isinstance(value, dict):
-        for k in value:
-            if _has_unpaired_surrogate(k) \
-                    or _has_unpaired_surrogate(value[k]):
-                return True
-    if isinstance(value, (list, tuple)):
-        for v in value:
-            if _has_unpaired_surrogate(v):
-                return True
+                pass
+            for i in range(len(v)):
+                try:
+                    code = ord(v[i])
+                except Exception:
+                    return True
+                if 0xD800 <= code <= 0xDFFF:
+                    return True
+        elif isinstance(v, dict):
+            for k in v:
+                stack.append(k)
+                stack.append(v[k])
+        elif isinstance(v, (list, tuple)):
+            stack.extend(v)
     return False
 
 
@@ -7511,6 +7968,15 @@ def _sanitize_backup_value(kind, lo, hi, v):
         if bt_label_error(text) is not None:
             return (False, None)
         return (True, text)
+    if kind == 'chanfn':
+        # HUNT-952: a stored function the editor
+        # would refuse is omitted, the btlabel
+        # rule, so the app backup always
+        # restores and junk reads identity.
+        if not isinstance(v, basestring) \
+                or chanfn_error(v) is not None:
+            return (False, None)
+        return (True, v)
     if kind in ('alarmdefs', 'targetplan',
                 'alarmsets', 'plotter'):
         if not isinstance(v, basestring) \
@@ -7581,6 +8047,15 @@ def backup_settings():
                 is None:
             out.pop('BtAxisMinF', None)
             out.pop('BtAxisMaxF', None)
+    # HUNT-934: the RoR axis pair rides whole or
+    # not at all, the BtAxis rule above. The
+    # auto flag sanitizes on its own bool row.
+    if 'RorAxisMin' in out or 'RorAxisMax' in out:
+        if _ror_axis_pair(vals.get('RorAxisMin'),
+                          vals.get('RorAxisMax')) \
+                is None:
+            out.pop('RorAxisMin', None)
+            out.pop('RorAxisMax', None)
     # HUNT-599 (polish round 82): the target family
     # rides as a set. A valid stored plan syncs the
     # scalars in the file; with no valid plan an
@@ -7628,17 +8103,19 @@ def _settings_has_nul(value):
     value carries a NUL character (HUNT-458's rule applied
     to settings: a NUL can never be written back to a tag
     or a text column, so it is refused in the plan)."""
-    if isinstance(value, basestring):
-        return u'\x00' in value
-    if isinstance(value, dict):
-        for k in value:
-            if _settings_has_nul(k) \
-                    or _settings_has_nul(value[k]):
+    # HUNT-949: iterative, the _has_nul rule.
+    stack = [value]
+    while stack:
+        v = stack.pop()
+        if isinstance(v, basestring):
+            if u'\x00' in v:
                 return True
-    if isinstance(value, (list, tuple)):
-        for v in value:
-            if _settings_has_nul(v):
-                return True
+        elif isinstance(v, dict):
+            for k in v:
+                stack.append(k)
+                stack.append(v[k])
+        elif isinstance(v, (list, tuple)):
+            stack.extend(v)
     return False
 
 
@@ -7958,6 +8435,14 @@ def validate_backup_settings(settings):
             if bt_label_error(v) is not None:
                 raise bad
             pairs.append((member, v))
+        elif kind == 'chanfn':
+            # HUNT-952: strict, the editor rule,
+            # canonical stripped form included; a
+            # refused function refuses the whole
+            # bundle, never a silent identity.
+            if chanfn_error(v) is not None:
+                raise bad
+            pairs.append((member, v))
     # HUNT-905: the axis range validates as a
     # pair, merged with the standing tags for a
     # member the file does not carry, so a
@@ -7973,6 +8458,20 @@ def validate_backup_settings(settings):
             raise ValueError(
                 'the backup setting BtAxisMinF and '
                 'BtAxisMaxF do not form a valid BT '
+                'axis range.')
+    # HUNT-934: the RoR axis range validates as
+    # a pair merged with the standing tags, the
+    # BtAxis rule; the auto flag is a strict
+    # bool on its spec row above.
+    if 'RorAxisMin' in _axis or 'RorAxisMax' in _axis:
+        _rstanding = _ror_axis_standing()
+        _rpair = _ror_axis_pair(
+            _axis.get('RorAxisMin', _rstanding[1]),
+            _axis.get('RorAxisMax', _rstanding[2]))
+        if _rpair is None:
+            raise ValueError(
+                'the backup setting RorAxisMin and '
+                'RorAxisMax do not form a valid RoR '
                 'axis range.')
     # HUNT-599 (polish round 82): the target family
     # validates as a set, merged with the standing
@@ -8163,6 +8662,35 @@ def apply_backup_settings(pairs):
            ('AucBegin', 'AucBaseTempF',
             'AucBaseFromEvent')):
         _write_auc_delta('--')
+    # HUNT-952: restored symbolic functions
+    # redraw both charts at once, the submit
+    # refresh shape; a fault costs the refresh,
+    # never the restore that already landed.
+    # HUNT-954: restored axis members and the
+    # ghost RoR / phase band toggles redraw the
+    # same way; their ink is baked into both
+    # datasets (plotter k/o, band tops, bgRor
+    # column), so a restore that only wrote the
+    # tags left the old axis drawn, the
+    # HUNT-889 plotter rule.
+    if any(_m in _restored for _m in
+           ('BtFunction', 'DeltaBtFunction',
+            'BtAxisMinF', 'BtAxisMaxF',
+            'RorAxisAuto', 'RorAxisMin',
+            'RorAxisMax', 'ShowGhostRor',
+            'ShowPhaseBands')):
+        try:
+            build_live_curve()
+        except:
+            pass
+        try:
+            import roastery.batches as _batches
+            _num = int(system.tag.readBlocking(
+                [SELECTED_TAG])[0].value or 0)
+            if _num > 0:
+                _batches.stage_detail(_num)
+        except:
+            pass
     for refresh in (evaluate_alarms, build_overlays,
                     update_dock_actions, update_phase_label,
                     update_stats_line):
@@ -9011,6 +9539,18 @@ def _live_events(annotate=False, self=None):
                 # detail chart already applies.
                 nm = _text(vals['CustomEvent%dName' % i])
                 nm = nm.strip() or 'CUSTOM'
+                # HUNT-965: Custom show off drops
+                # the line and label, the Fan and
+                # Heat rule. HUNT-890 made
+                # visibility per kind; the label
+                # only Custom behavior was the
+                # anno_style label_visible side
+                # effect, not a documented intent.
+                # The marks record (annotate off)
+                # keeps the stamp.
+                if annotate and \
+                        not anno['Custom']['show']:
+                    continue
                 if annotate:
                     ctx = {'kind': 'Custom',
                            'value': None,
@@ -9651,7 +10191,14 @@ def anno_reset(self):
 # title text, series label and yAxis min/max
 # update in an open session, no remount). The
 # compare chart takes the label live too but
-# keeps its wider mount-only axis (HUNT-753).
+# keeps its fixed 120 to 490 mount-only axis
+# whatever range is set (HUNT-753, HUNT-925).
+# HUNT-926: the generated captions that name
+# the probe (compare caption and metrics,
+# segment summary, suggestion text) and the
+# similarity and compare offset captions read
+# the same label, so a rename reaches every
+# surface that prints it.
 
 def bt_label_error(text):
     """Why a BT label refuses, or None when it
@@ -9796,8 +10343,20 @@ def bt_label_submit(self, value):
     to BT, the Artisan rule; a refused label
     toasts, names itself on the section note and
     writes nothing, so the field reverts."""
-    text = value.strip() if isinstance(
-        value, basestring) else ''
+    # HUNT-927 (round 108): non-text junk (True,
+    # 123, None, a container) coerced to empty
+    # and reset the label to BT, a write the
+    # editor never asked for. Only empty or
+    # whitespace TEXT resets, the Artisan rule;
+    # anything else refuses by name and writes
+    # nothing.
+    if not isinstance(value, basestring):
+        msg = ('BT label refused: the label is '
+               'not text. Nothing changed.')
+        _bt_axis_note(self, msg)
+        show_toast(self, msg, 'warning')
+        return False
+    text = value.strip()
     if not text:
         text = 'BT'
     err = bt_label_error(text)
@@ -9814,6 +10373,35 @@ def bt_label_submit(self, value):
         return False
     _bt_axis_note(self, '')
     return True
+
+
+def _axis_refresh():
+    """HUNT-925: an axis edit rebuilds the live
+    curve dataset so the phase bands fill to
+    the new axis max at once, instead of
+    standing at the old top (or gapping past a
+    lowered max) until the next temp tick.
+    HUNT-954: the staged detail restages too,
+    and RoR axis edits refresh the same way.
+    The plotter k/o columns and the phase
+    bands are baked into both datasets, so an
+    axis edit that only moved the chart bounds
+    left them mapped to the old axis until the
+    next rebuild or restage. A refresh fault
+    costs the refresh, never the axis edit
+    that already landed."""
+    try:
+        build_live_curve()
+    except:
+        pass
+    try:
+        import roastery.batches as _batches
+        _num = int(system.tag.readBlocking(
+            [SELECTED_TAG])[0].value or 0)
+        if _num > 0:
+            _batches.stage_detail(_num)
+    except:
+        pass
 
 
 def bt_axis_submit(self, which, value):
@@ -9847,6 +10435,7 @@ def bt_axis_submit(self, which, value):
     except:
         return False
     _bt_axis_note(self, '')
+    _axis_refresh()
     return True
 
 
@@ -9862,8 +10451,630 @@ def bt_axis_reset(self):
     except:
         return False
     _bt_axis_note(self, '')
+    _axis_refresh()
     show_toast(self, 'BT label and axis reset to '
                'the shipped defaults.', 'success')
+    return True
+
+
+
+# --------------------------------------- RoR axis range
+# HUNT-934 (round 109): Artisan delta axis
+# (axis.py zlimit_min, zlimit, autodeltaxBT;
+# main.py calcAutoDeltaAxis, calcAutoDelta and
+# autoAdjustAxis), BT RoR only because there
+# is one probe. Manual defaults are the
+# shipped 0 to 47 F/min. Auto adjusts only
+# the max: int(max drawn BT RoR from Charge
+# on) + 1, ghost RoR included on the roast
+# chart, the saved curve on the detail chart.
+# While a roast is live the auto max pins to
+# 47, Artisan recording behavior, so the axis
+# never moves mid-roast. Editing the max by
+# hand turns auto off, the Artisan
+# zlimitChanged rule; editing the min leaves
+# auto on, the zlimitMinChanged rule. Junk
+# on the tags reads manual 0 to 47, so a bad
+# pair can never invert or collapse the axis.
+
+def _ror_axis_pair(minv, maxv):
+    """A validated RoR axis range as (min, max)
+    floats, or None: both finite numbers (bool
+    and text refuse, the house door), min
+    inside ROR_AXIS_MIN_RANGE, max inside
+    ROR_AXIS_MAX_RANGE, span at least
+    ROR_AXIS_SPAN_MIN."""
+    for v in (minv, maxv):
+        if isinstance(v, bool) \
+                or isinstance(v, basestring) \
+                or not _finite(v):
+            return None
+    lo = float(minv)
+    hi = float(maxv)
+    if lo < ROR_AXIS_MIN_RANGE[0] \
+            or lo > ROR_AXIS_MIN_RANGE[1] \
+            or hi < ROR_AXIS_MAX_RANGE[0] \
+            or hi > ROR_AXIS_MAX_RANGE[1] \
+            or hi - lo < ROR_AXIS_SPAN_MIN:
+        return None
+    return (lo, hi)
+
+
+def _ror_axis_standing():
+    """The raw stored (auto, min, max),
+    (None, None, None) when unreadable. The
+    backup validator merges against this,
+    never against the defaults, the BtAxis
+    rule."""
+    try:
+        vals = system.tag.readBlocking(
+            [ROR_AXIS_AUTO_TAG, ROR_AXIS_MIN_TAG,
+             ROR_AXIS_MAX_TAG])
+        return (vals[0].value, vals[1].value,
+                vals[2].value)
+    except:
+        return (None, None, None)
+
+
+def ror_axis_settings():
+    """The standing RoR axis settings as
+    (auto, min, max): auto only when the tag
+    holds the bool True, the pair when it
+    validates, else the shipped manual 0 to
+    47. A junk pair also reads manual, so the
+    chart never fits against a range the
+    editor would refuse."""
+    auto, minv, maxv = _ror_axis_standing()
+    pair = _ror_axis_pair(minv, maxv)
+    if pair is None:
+        return (False, ROR_AXIS_MIN_DEFAULT,
+                ROR_AXIS_MAX_DEFAULT)
+    return (auto is True, pair[0], pair[1])
+
+
+def _ror_axis_dmax(chart):
+    """The max drawn BT RoR from Charge on for
+    one chart, or None: the live ror and ghost
+    bgRor columns of LiveCurveDS for the roast
+    chart (Artisan foreground plus background),
+    the saved ror column of DetailDS for the
+    detail chart. Rows before Charge (t_sec
+    under 0) never count, the calcAutoDelta
+    window start; plan, phase and projection
+    RoR never count, only measured BT RoR.
+    Junk cells are skipped, never coerced."""
+    if chart == 'detail':
+        path, cols = ROR_DETAIL_DS, ('ror',)
+    else:
+        path, cols = LIVE_DS, ('ror', 'bgRor')
+    try:
+        ds = system.tag.readBlocking([path])[0].value
+    except:
+        return None
+    if ds is None:
+        return None
+    best = None
+    try:
+        names = list(ds.columnNames)
+    except:
+        return None
+    for col in cols:
+        if col not in names or 't_sec' not in names:
+            continue
+        for i in range(ds.rowCount):
+            try:
+                t = ds.getValueAt(i, 't_sec')
+                v = ds.getValueAt(i, col)
+            except:
+                continue
+            if isinstance(t, bool) \
+                    or isinstance(v, bool) \
+                    or isinstance(t, basestring) \
+                    or isinstance(v, basestring) \
+                    or not _finite(t) \
+                    or not _finite(v) \
+                    or float(t) < 0:
+                continue
+            if best is None or float(v) > best:
+                best = float(v)
+    return best
+
+
+def _ror_axis_fit(auto, lo, hi, chart, dmax):
+    if not auto:
+        return (lo, hi)
+    floor = lo + ROR_AXIS_SPAN_MIN
+    if chart != 'detail':
+        try:
+            state = read_members(['State'])['State']
+        except:
+            state = None
+        if state in ('Roasting', 'Dropped',
+                     'Cooling'):
+            return (lo, max(floor,
+                            ROR_AXIS_MAX_DEFAULT))
+    if dmax is None:
+        return (lo, max(floor,
+                        ROR_AXIS_MAX_DEFAULT))
+    fitted = float(int(dmax) + 1)
+    return (lo, min(ROR_AXIS_MAX_RANGE[1],
+                    max(floor, fitted)))
+
+
+def ror_axis_pair(chart='roast'):
+    """The effective RoR axis range for one
+    chart as (min, max). Manual reads the
+    standing pair. Auto keeps the standing
+    min and fits the max Artisan style,
+    int(dmax) + 1, floored at min + span and
+    capped at the editor max; no usable RoR
+    and a live roast both read the shipped
+    47 max (floored the same way), so turning
+    auto on at Idle restores the shipped axis
+    and the axis never moves mid-roast."""
+    auto, lo, hi = ror_axis_settings()
+    return _ror_axis_fit(
+        auto, lo, hi, chart,
+        _ror_axis_dmax(chart) if auto else None)
+
+
+def ror_axis_pair_for(chart, pair_lists):
+    """HUNT-956: the effective pair fitted from
+    the points a producer is about to stage,
+    not from the dataset it is replacing.
+    pair_lists holds (t, value) iterables of
+    the drawn RoR columns being staged (live
+    ror plus shown ghost bgRor, or the detail
+    ror); the dmax rule matches
+    _ror_axis_dmax (Charge on, finite, junk
+    skipped). The plotter k/o the producer
+    bakes in then maps the axis the chart
+    will draw for THIS curve under auto,
+    where ror_axis_pair read the previous
+    curve still standing in the dataset."""
+    auto, lo, hi = ror_axis_settings()
+    best = None
+    if auto:
+        for pairs in pair_lists or []:
+            for t, v in pairs or []:
+                if isinstance(t, bool) \
+                        or isinstance(v, bool) \
+                        or isinstance(
+                            t, basestring) \
+                        or isinstance(
+                            v, basestring) \
+                        or not _finite(t) \
+                        or not _finite(v) \
+                        or float(t) < 0:
+                    continue
+                if best is None \
+                        or float(v) > best:
+                    best = float(v)
+    return _ror_axis_fit(auto, lo, hi, chart, best)
+
+
+def ror_axis_bound(which, chart='roast',
+                   value=None):
+    """Binding transform for the chart RoR
+    yAxis min and max: the effective bound
+    for that chart. The trigger carries every
+    axis tag plus the curve identity, so a
+    junk pair, a repair edit, a mode flip or
+    a new curve redraws both bounds in an
+    open session, the HUNT-924 rule."""
+    pair = ror_axis_pair(chart)
+    return pair[0] if which == 'min' else pair[1]
+
+
+def ror_axis_readout(value=None):
+    """Settings readout line: the effective
+    roast and detail ranges and the mode, so
+    the fitted auto max is never a mystery
+    number on the chart."""
+    auto, lo, hi = ror_axis_settings()
+    roast = ror_axis_pair('roast')
+    detail = ror_axis_pair('detail')
+    return ('Axis now: roast %g to %g, detail '
+            '%g to %g F/min (%s).'
+            % (roast[0], roast[1], detail[0],
+               detail[1],
+               'auto max' if auto else 'manual'))
+
+
+def _ror_axis_note(self, msg):
+    try:
+        self.view.custom.rorAxisNote = msg
+    except:
+        pass
+
+
+def ror_axis_submit(self, which, value):
+    """Settings RoR axis bound edit: one bound
+    at a time, validated against the standing
+    other bound. Junk, out of range and span
+    refusals toast, name themselves on the
+    section note and write nothing, never
+    clamp. A max edit also turns auto off in
+    the same write, Artisan zlimitChanged; a
+    min edit leaves auto as it stands."""
+    standing = _ror_axis_standing()
+    pair = _ror_axis_pair(
+        value if which == 'min' else standing[1],
+        value if which == 'max' else standing[2])
+    if which not in ('min', 'max') or pair is None:
+        msg = ('RoR axis %s refused: the range '
+               'must span at least %g F/min with '
+               'min %g to %g and max %g to %g. '
+               'Nothing changed.'
+               % (which, ROR_AXIS_SPAN_MIN,
+                  ROR_AXIS_MIN_RANGE[0],
+                  ROR_AXIS_MIN_RANGE[1],
+                  ROR_AXIS_MAX_RANGE[0],
+                  ROR_AXIS_MAX_RANGE[1]))
+        _ror_axis_note(self, msg)
+        show_toast(self, msg, 'warning')
+        return False
+    tags = [ROR_AXIS_MIN_TAG if which == 'min'
+            else ROR_AXIS_MAX_TAG]
+    vals = [float(value)]
+    if which == 'max':
+        tags.append(ROR_AXIS_AUTO_TAG)
+        vals.append(False)
+    try:
+        system.tag.writeBlocking(tags, vals)
+    except:
+        return False
+    _ror_axis_note(self, '')
+    _axis_refresh()
+    return True
+
+
+def ror_axis_auto_submit(self, value):
+    """Settings RoR axis auto toggle: only a
+    real bool lands; junk toasts, names
+    itself and writes nothing."""
+    if not isinstance(value, bool):
+        msg = ('RoR axis auto refused: the '
+               'toggle is not on or off. '
+               'Nothing changed.')
+        _ror_axis_note(self, msg)
+        show_toast(self, msg, 'warning')
+        return False
+    try:
+        system.tag.writeBlocking(
+            [ROR_AXIS_AUTO_TAG], [value])
+    except:
+        return False
+    _ror_axis_note(self, '')
+    _axis_refresh()
+    return True
+
+
+def ror_axis_reset(self):
+    """Reset button: manual mode and the
+    shipped 0 to 47 F/min axis in one write."""
+    try:
+        system.tag.writeBlocking(
+            [ROR_AXIS_AUTO_TAG, ROR_AXIS_MIN_TAG,
+             ROR_AXIS_MAX_TAG],
+            [False, ROR_AXIS_MIN_DEFAULT,
+             ROR_AXIS_MAX_DEFAULT])
+    except:
+        return False
+    _ror_axis_note(self, '')
+    _axis_refresh()
+    show_toast(self, 'RoR axis reset to the '
+               'shipped manual 0 to 47 F/min.',
+               'success')
+    return True
+
+
+
+# --------------------------------------- symbolic channel functions
+# HUNT-952 (round 110): BT and RoR symbolic
+# functions, Artisan BTfunction and
+# DeltaBTfunction. Artisan semantics
+# (canvas.py:4667 and 4812, devices.py Symbolic
+# Assignments, curves.py Rate of Rise Symbolic
+# Assignments): both default empty, empty is
+# identity; BTfunction evaluates per sample
+# with x and Y2 the raw BT reading, before
+# filtering, smoothing and recording, so the
+# recorded channel is the transformed one;
+# DeltaBTfunction evaluates with x and R2 the
+# computed RoR, after compute_ror and before
+# delta smoothing, and the RoR display limits
+# read the transformed value. Offline,
+# DeltaBTfunction reapplies whenever deltas
+# recompute (util.py computeDeltas,
+# roast_properties.py) while BTfunction only
+# rewrites a loaded profile through the
+# explicit Update profile button
+# (main.py updateSymbolicETBT, where x reads
+# -1, an Artisan quirk).
+# Roastery design, deviations named in
+# Settings: the functions shape the drawn BT
+# and RoR curves on the roast and detail
+# charts, live and saved alike, and nothing
+# else. Stored samples, tiles, analyzer,
+# alarms, AUC, phase step, event temps, ghost
+# and compare keep raw probe values, so no
+# surface claims a transformed reading as the
+# measured one and clearing a function
+# restores the shipped curve exactly. There
+# is no Update profile rewrite and no
+# ETfunction or DeltaETfunction (one probe).
+# RoR derives from the transformed BT, the
+# Artisan order, then DeltaBTfunction applies
+# before the display gate and clip, so a
+# scaled RoR can come back inside the limits.
+# The math plotter reads the transformed BT
+# and RoR as Y2 and R2, the recorded channel
+# Artisan's plotter reads. Variables: x (the
+# channel reading), Y2 (raw BT in the BT
+# function, transformed BT in the RoR
+# function), R2 (raw RoR in the BT function,
+# pre-function RoR in the RoR function), t
+# (charge-relative seconds), k and o (the
+# axis map), pi, e, TEMPunit, the event
+# indexes and dCHARGE style elapsed reads,
+# shifts and indexes on t, Y2 and R2 over the
+# raw series. ET, ghost, extra device,
+# plotter slot, fan, heat, AUC and ambient
+# variables refuse by name at the editor
+# instead of gapping silently. Evaluation is
+# the plotter safe evaluator, no eval; a
+# sample that cannot evaluate gaps, values
+# past the plotter cap gap, and the 300
+# character Artisan eval limit caps the text.
+
+_CHANFN_EVENTS = ('CHARGE', 'DRY', 'FCs', 'FCe',
+                  'SCs', 'SCe', 'DROP', 'COOL')
+_CHANFN_VARS = ('t', 'x', 'Y2', 'R2', 'k', 'o',
+                'pi', 'e', 'TEMPunit') \
+    + _CHANFN_EVENTS + tuple(
+        'd' + _e for _e in _CHANFN_EVENTS)
+
+
+def chanfn_error(text):
+    """Why one symbolic function refuses, or
+    None when it stands: canonical stripped
+    text, empty (identity) or a parseable
+    equation over the channel variables, at
+    most 300 characters, no control
+    characters. The editor, the backup
+    validator and the reader share this rule,
+    the bt_label_error shape."""
+    if not isinstance(text, basestring):
+        return 'the function is not text'
+    if text != text.strip():
+        return 'the function has edge spaces'
+    if not text:
+        return None
+    if len(text) > 300:
+        return ('the function is longer than 300 '
+                'characters')
+    for i in range(len(text)):
+        try:
+            code = ord(text[i])
+        except Exception:
+            return ('the function has an invalid '
+                    'character')
+        if (code < 32 and code != 9) or code == 127 \
+                or 0xD800 <= code <= 0xDFFF:
+            return ('the function has a control '
+                    'character')
+    if text.startswith('$') or text.startswith('#'):
+        return ('$ and # are math plotter slot '
+                'markers, not channel functions')
+    if text.startswith('annotate('):
+        return 'annotate() is not supported'
+    if text.startswith('beans'):
+        return 'beans is not supported'
+    if text.startswith('{'):
+        return ('{program} blocks are not '
+                'supported (no arbitrary code)')
+    try:
+        tree = _plotter_parse(text)
+    except _PlotterError:
+        import sys as _sys
+        return str(_sys.exc_info()[1])
+    except Exception:
+        return 'does not parse'
+    for kind, name in _plotter_names(tree):
+        if name not in _CHANFN_VARS:
+            return ('%s is not available in a '
+                    'channel function (single '
+                    'probe; use x, Y2, R2, t, k, '
+                    'o)' % name)
+        if kind in ('shift', 'index') \
+                and name not in ('t', 'Y2', 'R2'):
+            return ('%s shifted or indexed access '
+                    'is not supported (use t, Y2 '
+                    'or R2)' % name)
+    return None
+
+
+def _chanfn_raw():
+    """The raw stored (BT, delta) function
+    texts, (None, None) when unreadable."""
+    try:
+        vals = system.tag.readBlocking(
+            [BT_FUNCTION_TAG,
+             DELTA_BT_FUNCTION_TAG])
+        return (vals[0].value, vals[1].value)
+    except:
+        return (None, None)
+
+
+def chanfn_settings():
+    """The standing (BT, delta) functions: a
+    valid stored function stands stripped,
+    anything else (junk, empty, non-text,
+    unreadable tag) reads empty, identity, so
+    junk on a tag can never bend the curve."""
+    out = []
+    for value in _chanfn_raw():
+        text = value.strip() \
+            if isinstance(value, basestring) else ''
+        out.append(text if text
+                   and chanfn_error(text) is None
+                   else '')
+    return (out[0], out[1])
+
+
+def _chanfn_eval(fn, times, bt, ror, x_values,
+                 events, chart):
+    """One function over aligned sample lists
+    through the plotter safe evaluator, as a
+    float-or-None list. A fault returns None
+    whole, so the caller keeps the identity
+    curve instead of a half bent one."""
+    try:
+        drawn, _notes = plotter_series(
+            [fn] + [''] * 8, times, bt, ror,
+            events=events or {},
+            bt_axis=bt_axis_pair(),
+            ror_axis=ror_axis_pair(chart),
+            x_values=x_values)
+        return drawn[0]
+    except:
+        return None
+
+
+def chanfn_bt(fn, times, bt, ror, events=None,
+              chart='roast'):
+    """The drawn BT list under BTfunction: x
+    and Y2 read the raw BT, R2 the raw RoR.
+    Empty or faulted reads the raw list
+    exactly, the shipped curve."""
+    if not fn:
+        return list(bt)
+    out = _chanfn_eval(fn, times, bt, ror, bt,
+                       events, chart)
+    return list(bt) if out is None else out
+
+
+def chanfn_ror(fn, times, bt, ror, events=None,
+               chart='roast'):
+    """The drawn RoR list under
+    DeltaBTfunction: x and R2 read the
+    pre-function RoR, Y2 the BT the chart
+    draws (transformed when BTfunction
+    stands). Empty or faulted reads the
+    pre-function list exactly."""
+    if not fn:
+        return list(ror)
+    out = _chanfn_eval(fn, times, bt, ror, ror,
+                       events, chart)
+    return list(ror) if out is None else out
+
+
+def chanfn_readout(value=None):
+    """Settings readout line: the standing
+    functions, or the stored junk named as
+    reading identity, so a hand written bad
+    tag is never a silent no-op."""
+    parts = []
+    for label, raw in zip(
+            ('BT function', 'RoR function'),
+            _chanfn_raw()):
+        text = raw.strip() \
+            if isinstance(raw, basestring) else ''
+        if text and chanfn_error(text) is None:
+            parts.append('%s: %s' % (label, text))
+        elif text or (raw is not None
+                      and not isinstance(
+                          raw, basestring)):
+            parts.append(
+                '%s: stored value refused, reads '
+                'as empty' % label)
+        else:
+            parts.append('%s: empty (identity)'
+                         % label)
+    return '. '.join(parts) + '.'
+
+
+def _chanfn_note(self, msg):
+    try:
+        self.view.custom.chanfnNote = msg
+    except:
+        pass
+
+
+def _chanfn_refresh():
+    """A function edit redraws both charts at
+    once: the live curve rebuilds and the
+    staged detail restages, the plotter_submit
+    shape. Layout never moves; only the drawn
+    series values change, mid-roast included.
+    A fault costs the refresh, never the edit
+    that already landed."""
+    try:
+        build_live_curve()
+    except:
+        pass
+    try:
+        import roastery.batches as _batches
+        _num = int(system.tag.readBlocking(
+            [SELECTED_TAG])[0].value or 0)
+        if _num > 0:
+            _batches.stage_detail(_num)
+    except:
+        pass
+
+
+def chanfn_submit(self, which, value):
+    """Settings symbolic function edit: the
+    field binds read only and edits land
+    here, the bt_label_submit shape. Empty
+    clears to identity; a refused function
+    toasts, names itself on the section note
+    and writes nothing, so the field reverts
+    to the standing function."""
+    label = ('BT function' if which == 'bt'
+             else 'RoR function')
+    if which not in ('bt', 'delta') \
+            or not isinstance(value, basestring):
+        msg = ('%s refused: the function is not '
+               'text. Nothing changed.' % label)
+        _chanfn_note(self, msg)
+        show_toast(self, msg, 'warning')
+        return False
+    text = value.strip()
+    err = chanfn_error(text)
+    if err is not None:
+        msg = ('%s refused: %s. Nothing '
+               'changed.' % (label, err))
+        _chanfn_note(self, msg)
+        show_toast(self, msg, 'warning')
+        return False
+    tag = BT_FUNCTION_TAG if which == 'bt' \
+        else DELTA_BT_FUNCTION_TAG
+    try:
+        system.tag.writeBlocking([tag], [text])
+    except:
+        return False
+    _chanfn_note(self, '')
+    _chanfn_refresh()
+    return True
+
+
+def chanfn_reset(self):
+    """Reset button: both functions empty,
+    identity, the shipped chart, in one
+    write."""
+    try:
+        system.tag.writeBlocking(
+            [BT_FUNCTION_TAG,
+             DELTA_BT_FUNCTION_TAG], ['', ''])
+    except:
+        return False
+    _chanfn_note(self, '')
+    _chanfn_refresh()
+    show_toast(self, 'Symbolic functions cleared; '
+               'the shipped curve stands.',
+               'success')
     return True
 
 
@@ -10845,9 +12056,8 @@ def ror_projection_points(points, rors):
     DeltaBT projection endpoint drawn as a line:
     the RoR the BT projection integrates, flat in
     Linear mode and drifting by deltadelta in
-    Quadratic mode, same horizon and step. Values
-    clamp through chart_ror at merge time, the
-    plan RoR rule; a projected RoR at or below
+    Quadratic mode, same horizon and step. A
+    projected RoR at or below
     zero reads null there, not flat on the floor."""
     setup = _projection_setup(points, rors)
     if setup is None:
@@ -11164,12 +12374,16 @@ def _bg_ror_bracket_spans(readable, elapsed, hole_t):
     return lo < hole_t < hi
 
 
-def _dash_post_drop_readouts():
+def _dash_post_drop_readouts(dash_delta=False):
     """Deviation texts and AUC guide dashed
     (HUNT-752), writing only when a stale value
     stands, the update_projection_line rule, so
     the per-tick callers at Idle and Complete do
-    not churn tags."""
+    not churn tags. HUNT-961: the AUC delta
+    dashes only when dash_delta (Idle and
+    Complete); through Dropped and Cooling it
+    stands Drop-clipped, the integral
+    update_live_auc keeps publishing."""
     vals = read_members(['BgDeviationText',
                          'AucGuideElapsedSec'])
     pairs = []
@@ -11186,16 +12400,17 @@ def _dash_post_drop_readouts():
         cur = '--'
     if cur != '--':
         _write_bg_ror_deviation('--')
-    # HUNT-893: the delta dashes with the rest
-    # at Complete and Idle, writing only when
-    # a stale value stands.
-    try:
-        _delta = system.tag.readBlocking(
-            [AUC_DELTA_TEXT_TAG])[0].value
-    except:
-        _delta = '--'
-    if _delta != '--':
-        _write_auc_delta('--')
+    # HUNT-893/961: the delta dashes at
+    # Complete and Idle only, writing only
+    # when a stale value stands.
+    if dash_delta:
+        try:
+            _delta = system.tag.readBlocking(
+                [AUC_DELTA_TEXT_TAG])[0].value
+        except:
+            _delta = '--'
+        if _delta != '--':
+            _write_auc_delta('--')
 
 
 def update_bg_deviation(temp, elapsed, ror=None):
@@ -11221,8 +12436,20 @@ def update_bg_deviation(temp, elapsed, ror=None):
     # the HUNT-620 projection rule. Undo Drop
     # returns to Roasting and the next tick
     # recomputes.
-    if read_members(['State'])['State'] != 'Roasting':
-        dash_bg_deviation()
+    _state = read_members(['State'])['State']
+    if _state != 'Roasting':
+        # HUNT-961: deviation texts only here.
+        # dash_bg_deviation also dashes the AUC
+        # delta (the ghost restage rule), and
+        # this per-tick caller ran after
+        # update_live_auc, erasing the
+        # Drop-clipped delta through Dropped
+        # and Cooling. Idle and Complete dash
+        # the delta too.
+        write_members([('BgDeviationText', '--')])
+        _write_bg_ror_deviation('--')
+        if _state in ('Idle', 'Complete'):
+            _write_auc_delta('--')
         return
     points = background_points()
     bg = interp_covered(points, float(elapsed))
@@ -11343,9 +12570,19 @@ def build_background_events(rows, drop_sec,
     its per sample levels. rows: [(t_sec, fan, heat)] or
     [(t_sec, fan, heat, bt_f)] oldest first (batch_series
     rows for a saved batch, imported samples for an .alog).
-    The first row sets the starting levels (no prompt: the
-    roaster sets those before charge); every later change
-    of Fan or Heat becomes one event, and the ghost DROP
+    The first known level inside the 60 s charge
+    window sets the starting level (no prompt: the
+    roaster sets those before charge, and Roast
+    Again stages that window as the start); every
+    later change of Fan or Heat becomes one event.
+    HUNT-933: a first known level past the charge
+    window prompts at its own second, flagged
+    firstKnown with no from level, because nothing
+    staged it as a start and the level before it
+    is unknown. HUNT-951: a first known level at
+    the Drop second itself stages no prompt ahead
+    of Drop; an ordinary change at Drop stands.
+    The ghost DROP
     time becomes a Drop event when known. HUNT-745: each
     event also carries 'bt', the ghost bean temp at its
     second (the sample temp for a level change, the
@@ -11464,6 +12701,20 @@ def build_background_events(rows, drop_sec,
                 if bt is not None:
                     ev['bt'] = bt
                 events.append(ev)
+            elif _live and prev_fan is None \
+                    and t > 60.0 \
+                    and (drop_t is None
+                         or t < drop_t):
+                # HUNT-933: first known Fan past
+                # the charge window. No from
+                # level: the earlier level is
+                # unknown, and the prompt says so.
+                ev = {'t': float(t), 'kind': 'Fan',
+                      'level': fan,
+                      'firstKnown': True}
+                if bt is not None:
+                    ev['bt'] = bt
+                events.append(ev)
             prev_fan = fan
         heat = _lvl(heat)
         if heat is not None:
@@ -11471,6 +12722,16 @@ def build_background_events(rows, drop_sec,
                     and heat != prev_heat:
                 ev = {'t': float(t), 'kind': 'Heat',
                       'level': heat, 'from': prev_heat}
+                if bt is not None:
+                    ev['bt'] = bt
+                events.append(ev)
+            elif _live and prev_heat is None \
+                    and t > 60.0 \
+                    and (drop_t is None
+                         or t < drop_t):
+                ev = {'t': float(t), 'kind': 'Heat',
+                      'level': heat,
+                      'firstKnown': True}
                 if bt is not None:
                     ev['bt'] = bt
                 events.append(ev)
@@ -11516,6 +12777,14 @@ def build_background_events(rows, drop_sec,
             # second toggle, not the intermediate.
             if 'from' in _old:
                 ev['from'] = _old['from']
+            # HUNT-933: a toggle inside the first
+            # known second keeps the first known
+            # flag and no from level, so a collapse
+            # back to the first level still prompts
+            # instead of dropping as a no-change.
+            if _old.get('firstKnown'):
+                ev['firstKnown'] = True
+                ev.pop('from', None)
             _collapsed[_seen[_key]] = ev
         else:
             _seen[_key] = len(_collapsed)
@@ -11664,7 +12933,10 @@ def playback_trigger_mode():
 def _playback_event_read(e):
     """One staged playback event read strictly, as
     (t_sec, kind, level, prompt_text, ghost_bt,
-    from_level) or None for junk staging. ghost_bt
+    from_level, first_known) or None for junk
+    staging. first_known is the HUNT-933 flag: the
+    prompt names it, because no earlier level is
+    recorded to change from. ghost_bt
     is the HUNT-745 recorded BT read through
     _playback_bt_read, or None when absent or
     junk; a junk bt never kills the event, it only
@@ -11696,7 +12968,7 @@ def _playback_event_read(e):
     bt = _playback_bt_read(e.get('bt'))
     if kind == 'Drop':
         return (et, kind, None, 'Background: Drop now',
-                bt, None)
+                bt, None, False)
     if kind not in ('Fan', 'Heat'):
         return None
     raw_level = e.get('level')
@@ -11723,21 +12995,30 @@ def _playback_event_read(e):
             and float(raw_from) == int(float(raw_from)) \
             and 1 <= int(float(raw_from)) <= 9:
         from_lvl = int(float(raw_from))
+    first_known = e.get('firstKnown') is True
     return (et, kind, lvl,
-            'Background: %s %d' % (kind, lvl), bt,
-            from_lvl)
+            'Background: %s %d%s' % (
+                kind, lvl,
+                ', first recorded' if first_known
+                else ''),
+            bt, from_lvl, first_known)
 
 
-def playback_aid_text(kind, level, secs_left):
+def playback_aid_text(kind, level, secs_left,
+                      first_known=False):
     """The countdown line for one upcoming event.
-    Pure."""
+    Pure. HUNT-933: a first known level counts
+    down under its honest name."""
     what = 'Drop' if kind == 'Drop' else (
-        '%s %d' % (kind, level))
+        '%s %d%s' % (kind, level,
+                     ', first recorded'
+                     if first_known else ''))
     return '%s%ds: %s' % (
         PLAYBACK_AID_PREFIX, int(secs_left), what)
 
 
-def playback_aid_bt_text(kind, level, deg_left):
+def playback_aid_bt_text(kind, level, deg_left,
+                         first_known=False):
     """The BT mode aid line (HUNT-745): degrees to
     go, rounded up so the line never claims the
     event is closer than it is, at least 1 while
@@ -11745,7 +13026,9 @@ def playback_aid_bt_text(kind, level, deg_left):
     prefix keeps the countdown detection and the
     dismiss parse identical across modes. Pure."""
     what = 'Drop' if kind == 'Drop' else (
-        '%s %d' % (kind, level))
+        '%s %d%s' % (kind, level,
+                     ', first recorded'
+                     if first_known else ''))
     deg = int(deg_left)
     if deg < deg_left:
         deg += 1
@@ -12049,7 +13332,8 @@ def evaluate_playback(temp, elapsed):
         read = _playback_event_read(e)
         if read is None:
             continue
-        et, kind, lvl, text, bt, from_lvl = read
+        et, kind, lvl, text, bt, from_lvl, \
+            first_known = read
         anchor = anchors.get(kind)
         if kind in ('Fan', 'Heat'):
             anchors[kind] = (et, lvl, bt)
@@ -12204,11 +13488,12 @@ def evaluate_playback(temp, elapsed):
         # user never pressed.
         if by_bt:
             aid_text = playback_aid_bt_text(
-                kind, lvl, deg_left)
+                kind, lvl, deg_left, first_known)
             head = aid_text.split(': ')[0] + ': '
         else:
             aid_text = playback_aid_text(
-                kind, lvl, max(1, left))
+                kind, lvl, max(1, left),
+                first_known)
             head = aid_text.split(': ')[0] + ': '
         # HUNT-878: inside the window a ramping
         # kind shows its interpolated target; once
@@ -12237,15 +13522,37 @@ def _suggestion_threshold(text):
     crossing shape evaluate_suggestions writes."""
     if not isinstance(text, basestring):
         return None
-    parts = text.split(' ')
-    # 'BT crossed 295 F, stamp Dry End?'
-    if len(parts) >= 4 and parts[0] == 'BT' \
-            and parts[1] == 'crossed':
-        try:
-            return float(parts[2])
-        except Exception:
-            return None
-    return None
+    # 'BT crossed 295 F, stamp Dry End?', and
+    # HUNT-926 the renamed label shape ('Bean
+    # Temp crossed 295 F, ...'): the label may
+    # carry spaces, so the threshold reads off
+    # the crossed marker, not a fixed word slot.
+    # HUNT-946: the label itself may carry the
+    # word crossed ('A crossed B crossed 295
+    # F, ...'), so scan every marker and take
+    # the last one a number and the F unit
+    # follow, the shape evaluate_suggestions
+    # writes; a bare last number is the
+    # fallback for a text without the unit.
+    _found = None
+    _bare = None
+    _at = text.find(' crossed ')
+    while _at > 0:
+        _rest = text[_at + 9:].split(' ')
+        if _rest:
+            try:
+                _val = float(_rest[0])
+            except Exception:
+                _val = None
+            if _val is not None:
+                _bare = _val
+                if len(_rest) > 1 \
+                        and _rest[1].startswith('F'):
+                    _found = _val
+        _at = text.find(' crossed ', _at + 1)
+    if _found is not None:
+        return _found
+    return _bare
 
 
 def _clear_stale_suggestion():
@@ -12429,8 +13736,8 @@ def evaluate_suggestions(temp, elapsed):
             and _finite(dry_tgt) and float(dry_tgt) > 0
             and temp >= float(dry_tgt)):
         pairs = [('SuggestionText',
-                  'BT crossed %g F, stamp Dry End?'
-                  % float(dry_tgt)),
+                  '%s crossed %g F, stamp Dry End?'
+                  % (bt_label(), float(dry_tgt))),
                  ('SuggestionActive', True),
                  ('SuggestionKind', 'DryEnd')]
         if not vals['PlaybackActive']:
@@ -12454,8 +13761,8 @@ def evaluate_suggestions(temp, elapsed):
             and _finite(fc_tgt) and float(fc_tgt) > 0
             and temp >= float(fc_tgt)):
         pairs = [('SuggestionText',
-                  'BT crossed %g F, stamp FC Start?'
-                  % float(fc_tgt)),
+                  '%s crossed %g F, stamp FC Start?'
+                  % (bt_label(), float(fc_tgt))),
                  ('SuggestionActive', True),
                  ('SuggestionKind', 'FCStart')]
         if not vals['PlaybackActive']:
@@ -12529,9 +13836,13 @@ def dismiss_prompt():
                 read = _playback_event_read(e)
                 if read is None:
                     continue
-                _et, kind, lvl, _text, _bt, _from = read
+                _et, kind, lvl, _text, _bt, _from, \
+                    _first = read
                 name = 'Drop' if kind == 'Drop' else (
-                    '%s %d' % (kind, lvl))
+                    '%s %d%s' % (
+                        kind, lvl,
+                        ', first recorded'
+                        if _first else ''))
                 aid_key = 'aid:' + _playback_key(e)
                 if (name == what or (
                         kind == ramp_kind
@@ -12992,7 +14303,7 @@ def analyzer_mark(self, which):
 # label, dataLabels, referenceLines, line, smooth, points and
 # advanced only), so bands use the closest honest mechanism the
 # app already uses for overlays: extra LiveCurveDS columns built
-# here. Each band column holds the bean axis top (460 F) at every
+# here. Each band column holds the bean axis top at every
 # row inside its phase range and null outside it; the chart draws
 # it as a width 0 series with a low opacity solid area fill, so
 # the filled strip IS the band, behind the curves (the band
@@ -13010,7 +14321,13 @@ def analyzer_mark(self, which):
 # the from background path: staging is session level only, and
 # clearing the ghost clears the staged boundaries.
 
-BAND_TOP_F = 460.0
+# HUNT-925 (round 108): the band top is the
+# validated axis max, read at build time in
+# build_live_curve. The fixed 460 F top left an
+# unshaded strip under the shipped 520 F axis
+# and, past a lowered axis max, sat outside
+# the axis where the canvas drops the segment,
+# so the bands vanished with no note.
 BAND_COLS = ('bandDry', 'bandMai', 'bandDev', 'bandCool')
 
 
@@ -13248,6 +14565,60 @@ def build_live_curve():
     pts = [(float(p['t']), p['bt']) for p in points]
     _params = ror_params()
     rors = compute_ror_series(pts, _params, offline=False)
+    # HUNT-952: symbolic channel functions shape
+    # the drawn BT and RoR only. BTfunction
+    # transforms the bean list first and RoR
+    # derives from the transformed curve, the
+    # Artisan order; DeltaBTfunction then
+    # transforms that RoR before the display
+    # gate below, so the clip reads the
+    # transformed value. Empty functions leave
+    # every list exactly as shipped. Stored
+    # samples and every raw surface are
+    # untouched (see the chanfn section note).
+    _btfn, _dfn = chanfn_settings()
+    _times = [float(p['t']) for p in points]
+    draw_bt = [p['bt'] for p in points]
+    draw_pts = pts
+    if _btfn or _dfn:
+        _ev_vals = read_members([
+            'DryEndElapsedSec',
+            'FirstCrackStartElapsedSec',
+            'FirstCrackEndElapsedSec',
+            'SecondCrackStartElapsedSec',
+            'SecondCrackEndElapsedSec',
+            'DropElapsedSec'])
+        def _ev_sec(_m):
+            _v = _ev_vals.get(_m)
+            return float(_v) if _finite(_v) \
+                and float(_v) >= 0 else None
+        _chan_events = {
+            'CHARGE': 0.0,
+            'DRY': _ev_sec('DryEndElapsedSec'),
+            'FCs': _ev_sec(
+                'FirstCrackStartElapsedSec'),
+            'FCe': _ev_sec(
+                'FirstCrackEndElapsedSec'),
+            'SCs': _ev_sec(
+                'SecondCrackStartElapsedSec'),
+            'SCe': _ev_sec(
+                'SecondCrackEndElapsedSec'),
+            'DROP': _ev_sec('DropElapsedSec'),
+            'COOL': None}
+        if _btfn:
+            draw_bt = chanfn_bt(
+                _btfn, _times, draw_bt,
+                [r for _t, r in rors],
+                events=_chan_events, chart='roast')
+            draw_pts = list(zip(_times, draw_bt))
+            rors = compute_ror_series(
+                draw_pts, _params, offline=False)
+        if _dfn:
+            rors = list(zip(_times, chanfn_ror(
+                _dfn, _times, draw_bt,
+                [r for _t, r in rors],
+                events=_chan_events, chart='roast')))
+    _ror_pre_gate = [r for _t, r in rors]
     # Polish round 1 item 4 (Artisan display convention; the
     # evidence is written up in docs/coffee-roaster-app.md):
     # the DRAWN RoR column follows Artisan's live display
@@ -13277,14 +14648,14 @@ def build_live_curve():
     # The projection is a forecast, not a display of the past:
     # it extends from the TRUE current RoR, so it is computed
     # from the ungated series before the gate is applied.
-    proj_pts = projection_points(pts, rors)
-    ror_proj_pts = ror_projection_points(pts, rors)
-    # HUNT-160 (polish round 21): surviving values clamp
-    # into the chart axis range through chart_ror; the
-    # canvas chart drops segments past its fixed 0 to 47
-    # axis instead of clipping them, so an in-band peak
-    # used to gap the drawn line.
-    rors = [(t, chart_ror(r, ROR_CHART_MAX_F)
+    proj_pts = projection_points(draw_pts, rors)
+    ror_proj_pts = ror_projection_points(draw_pts, rors)
+    # HUNT-934: surviving values draw true; the
+    # canvas chart drops segments past the set
+    # RoR axis, so an out of range peak gaps
+    # instead of plateauing at the axis edge,
+    # and the auto fit reads the true max.
+    rors = [(t, float(r)
              if (r is not None and _tp >= 0 and t >= _tp
                  and _lo <= r <= _hi) else None)
             for t, r in rors]
@@ -13322,7 +14693,14 @@ def build_live_curve():
 
     # Display smoothing (item 12) shapes ONLY this bean column:
     # the samples and the RoR column above stay raw.
-    display = display_smoothed([p['bt'] for p in points])
+    # HUNT-952: display smoothing shapes the
+    # transformed bean list, the Artisan order
+    # (transform, then smooth). A function that
+    # gaps a sample leaves the list unsmoothed
+    # rather than inventing the gapped values.
+    display = display_smoothed(draw_bt) \
+        if all(_finite(v) for v in draw_bt) \
+        else list(draw_bt)
     # HUNT-663 (round 87): the raw bean map beside
     # the drawn one, for the ghost delta column
     # below. Display smoothing shapes the drawn
@@ -13330,9 +14708,15 @@ def build_live_curve():
     # tile and the analyzer all read raw bean temp,
     # one bean definition on the screen.
     raw_bean = {}
-    for p, (_t, r), disp in zip(points, rors, display):
+    for p, (_t, r), disp, _drawn_bt in zip(
+            points, rors, display, draw_bt):
         _s = grid_bucket(p['t'])
-        raw_bean[max(0, _s)] = p['bt']
+        # HUNT-952: the bgDelta column reads the
+        # drawn bean list, so the strip describes
+        # the curve on screen; the deviation tile
+        # keeps the raw probe reading, named in
+        # Settings.
+        raw_bean[max(0, _s)] = _drawn_bt
         put(p['t'], 'bean', disp)
         put(p['t'], 'ror', r)
         put(p['t'], 'fan', float(p['fan']) if p['fan'] is not None
@@ -13342,12 +14726,12 @@ def build_live_curve():
     for t, v in proj_pts:
         put(t, 'proj', v)
     for t, v in ror_proj_pts:
-        # HUNT-712: clamp to the RoR axis; a
-        # projected RoR at or below zero is null,
-        # the HUNT-699 plan RoR honesty rule.
+        # HUNT-712: a projected RoR at or below
+        # zero is null, the HUNT-699 plan RoR
+        # honesty rule. HUNT-934: above the set
+        # axis it gaps like the measured line.
         if v is not None and float(v) > 0:
-            put(t, 'rorProj',
-                chart_ror(float(v), ROR_CHART_MAX_F))
+            put(t, 'rorProj', float(v))
     # HUNT-779: display toggles omit the ink,
     # never the math; columns stay in place
     # drawing nulls so the dataset shape holds.
@@ -13383,11 +14767,9 @@ def build_live_curve():
                         # negative plan RoR still merges
                         # honestly here.
                         continue
-                    if col in ('bgRor', 'planRor'):
-                        # HUNT-160: the ghost RoR rides the
-                        # same fixed axis; clamp it like
-                        # the live RoR. Plan RoR likewise.
-                        v = chart_ror(v, ROR_CHART_MAX_F)
+                    # HUNT-934: ghost and plan RoR
+                    # draw true and gap outside the
+                    # set axis, like the live RoR.
                     put((long(t.getTime())
                          - AXIS_BASE_MS) / 1000.0,
                         col, float(v))
@@ -13399,9 +14781,10 @@ def build_live_curve():
     # The band columns change only when a phase boundary
     # changes, never on an ordinary tick.
     if _root_bool_on(SHOW_PHASE_BANDS_TAG):
+        _band_top = bt_axis_pair()[1]
         for col, s, e in phase_band_ranges():
-            put(s, col, BAND_TOP_F)
-            put(e, col, BAND_TOP_F)
+            put(s, col, _band_top)
+            put(e, col, _band_top)
     # HUNT-641: the ghost delta column, bean minus
     # ghost at each grid second the bean line
     # carries, null across ghost gaps over 120 s and
@@ -13483,13 +14866,16 @@ def build_live_curve():
                                 / 1000.0, float(_v)))
             except:
                 _ghost_ror = []
+            # HUNT-952: the plotter reads the
+            # transformed channel as Y2 and R2,
+            # the recorded channel Artisan's
+            # plotter reads; with no functions
+            # these are the raw lists exactly.
             _drawn, _notes = plotter_series(
                 _eqs,
                 [float(p['t']) for p in points],
-                [p['bt'] for p in points],
-                [r for _t, r in
-                 compute_ror_series(
-                     pts, _params, offline=False)],
+                draw_bt,
+                _ror_pre_gate,
                 ghost_bt=_ghost,
                 ghost_ror=_ghost_ror,
                 fan=[p['fan'] for p in points],
@@ -13517,7 +14903,21 @@ def build_live_curve():
                     'dryTempF': _vals.get(
                         'TargetDryEndTempF'),
                     'fcTempF': _vals.get(
-                        'TargetFCTempF')})
+                        'TargetFCTempF')},
+                # HUNT-935: k/o map the effective
+                # roast RoR axis onto the standing
+                # BT axis, the axes this chart
+                # draws.
+                bt_axis=bt_axis_pair(),
+                # HUNT-956: fitted from the rows
+                # being staged (placed ror and
+                # shown bgRor), not the dataset
+                # being replaced.
+                ror_axis=ror_axis_pair_for(
+                    'roast',
+                    [placed.get('ror', {}).items(),
+                     placed.get('bgRor', {}).items()
+                     if _show_bg_ror else []]))
             for _slot in range(9):
                 _col = {}
                 for _p, _v in zip(points,
@@ -13549,9 +14949,12 @@ def build_live_curve():
     # phase that does not exist. Placed directly,
     # never through put(), so the column cannot
     # extend the grid past the curve it describes,
-    # the bgDelta rule. Clamped into the RoR axis
-    # like every drawn RoR (HUNT-160): a greens
-    # based Drying average can pass the axis top.
+    # the bgDelta rule. HUNT-958: true values
+    # like every drawn RoR since HUNT-934 (the
+    # old HUNT-160 clamp comment was stale); a
+    # greens based Drying average past the
+    # axis top gaps there, and phase RoR does
+    # not count toward the auto fit.
     placed['phaseRor'] = {}
     try:
         _pv = read_members([
@@ -13582,8 +14985,7 @@ def build_live_curve():
             _b = grid_bucket(_st)
             _last_b = grid_bucket(_et)
             while _b <= _last_b:
-                placed['phaseRor'][_b] = chart_ror(
-                    _avg, ROR_CHART_MAX_F)
+                placed['phaseRor'][_b] = float(_avg)
                 _b += AXIS_GRID_STEP_SEC
     except:
         # Bare except (HUNT-36): a phase read fault
@@ -16047,8 +17449,9 @@ def finish():
     # HUNT-620: same stale line guard as drop().
     system.tag.writeBlocking(
         [PROJECTION_LINE_TAG], ['Proj: --'])
-    # HUNT-752: same post-Drop dash as drop().
-    _dash_post_drop_readouts()
+    # HUNT-752/961: Complete dashes the AUC
+    # delta with the deviation texts.
+    _dash_post_drop_readouts(True)
     # HUNT-495: seek corrected log temp, as in _stamp.
     append_log('state', 'Finished',
                _seek_corrected_temp(vals['BeanTempF'],
@@ -17050,6 +18453,32 @@ def target_scalar_submit(self, member, value,
         return False
 
     def _done():
+        # HUNT-962: the plan editor staging
+        # follows a scalar edit that moved the
+        # staged point, so a later Save cannot
+        # revert the scalar move with stale
+        # staging. An unsaved editor edit
+        # survives only when the scalar moved a
+        # different point.
+        try:
+            _pts_now = target_plan_points()
+            _moved = {
+                'TargetChargeTempF': 0,
+                'TargetDropSec': len(_pts_now) - 1,
+                'TargetDropTempF': len(_pts_now) - 1}
+            if len(_pts_now) == 4:
+                _moved.update({
+                    'TargetDryEndSec': 1,
+                    'TargetDryEndTempF': 1,
+                    'TargetFCSec': 2,
+                    'TargetFCTempF': 2})
+            _staged_idx = _target_editor_values()[0]
+            if _moved.get(member) is not None \
+                    and _staged_idx == _moved[member]:
+                target_editor_load(
+                    self, _staged_idx)
+        except:
+            pass
         try:
             self.view.custom.targetPlanDs = \
                 target_plan_dataset()
@@ -17362,11 +18791,23 @@ def update_plan_deviation(temp):
         text = '--'
     else:
         elapsed = elapsed_sec(vals['StartTime'])
-        # HUNT-633: deviation against the drawn plan
-        # chord, the line and corridor on screen.
-        dev = live - _plan_drawn_at(
-            target_plan_points(), float(elapsed))
-        text = '%+.1f F' % nz(dev, 1)
+        _pts = target_plan_points()
+        # HUNT-966: past the last drawn grid
+        # row the corridor is off the chart, so
+        # the tile dashes instead of holding a
+        # deviation against the end temp
+        # forever. At the last row it still
+        # reads, the drawn agreement rule.
+        if _pts and float(elapsed) > float(
+                _plan_grid_last(_pts[-1][0])):
+            text = '--'
+        else:
+            # HUNT-633: deviation against the
+            # drawn plan chord, the line and
+            # corridor on screen.
+            dev = live - _plan_drawn_at(
+                _pts, float(elapsed))
+            text = '%+.1f F' % nz(dev, 1)
     cur = read_members(['PlanDeviationText'])['PlanDeviationText']
     if cur != text:
         write_members([('PlanDeviationText', text)])
@@ -17669,8 +19110,12 @@ def bbp_staged_metrics():
 # Y2 (BT), R2 (BT RoR), B2 (ghost BT), RB2 (ghost
 # RoR), E1/E2 (Fan/Heat level, the Roastery event
 # types), FAN/HEAT aliases, k/o (RoR to temp axis
-# mapping for the fixed 150-460 F and 0-47 F/min
-# axes), P1 to P9 (earlier slot results at the same
+# mapping for the standing BT axis and the
+# effective RoR axis, HUNT-935: Artisan
+# k=(ylimit-ylimit_min)/(zlimit-zlimit_min),
+# o=ylimit_min-zlimit_min*k, so R2*k+o lands the
+# RoR axis exactly on the BT axis), P1 to P9
+# (earlier slot results at the same
 # sample, cascading), F1 to F9 (feedback stack, F1 is
 # the last result computed), event index variables
 # CHARGE DRY FCs FCe SCs SCe DROP COOL and ghost
@@ -18093,7 +19538,9 @@ def _plotter_interp(pairs, t):
 def plotter_series(equations, times, bt, ror,
                    ghost_bt=None, ghost_ror=None,
                    fan=None, heat=None, events=None,
-                   ghost_events=None, scalars=None):
+                   ghost_events=None, scalars=None,
+                   bt_axis=None, ror_axis=None,
+                   x_values=None):
     """Evaluate P1 to P9 over aligned sample lists.
     Returns (drawn, notes): drawn is nine lists of
     float-or-None aligned to times (hidden, commented
@@ -18113,6 +19560,34 @@ def plotter_series(equations, times, bt, ror,
     # when a caller hands raw pairs.
     ghost_bt = dedupe_pairs(ghost_bt or [])
     ghost_ror = dedupe_pairs(ghost_ror or [])
+    # HUNT-935: k/o read the axes the chart draws,
+    # not the old fixed 150-460 F band. The
+    # producers pass the validated BT pair and
+    # the effective RoR pair (auto fitted where
+    # auto stands); junk or a missing pair reads
+    # the shipped defaults, the axis readers'
+    # own fallback, so this stays pure.
+    _bt_axis = None
+    _ror_axis = None
+    try:
+        _bt_axis = _bt_axis_pair(bt_axis[0],
+                                 bt_axis[1])
+    except Exception:
+        _bt_axis = None
+    try:
+        _ror_axis = _ror_axis_pair(ror_axis[0],
+                                   ror_axis[1])
+    except Exception:
+        _ror_axis = None
+    if _bt_axis is None:
+        _bt_axis = (BT_AXIS_MIN_DEFAULT,
+                    BT_AXIS_MAX_DEFAULT)
+    if _ror_axis is None:
+        _ror_axis = (ROR_AXIS_MIN_DEFAULT,
+                     ROR_AXIS_MAX_DEFAULT)
+    _plotter_k = ((_bt_axis[1] - _bt_axis[0])
+                  / (_ror_axis[1] - _ror_axis[0]))
+    _plotter_o = _bt_axis[0] - _ror_axis[0] * _plotter_k
 
     def _event_index(ev, base_times):
         out = {}
@@ -18174,9 +19649,9 @@ def plotter_series(equations, times, bt, ror,
         if name in ('E3', 'E4'):
             return 0.0
         if name == 'k':
-            return (460.0 - 150.0) / 47.0
+            return _plotter_k
         if name == 'o':
-            return 150.0
+            return _plotter_o
         if name == 'pi':
             return math.pi
         if name == 'e':
@@ -18239,7 +19714,21 @@ def plotter_series(equations, times, bt, ror,
                 return 0.0
             return (float(target) - float(v)) / \
                 (float(r) / 60.0)
-        # Y1/R1/B1/RB1, extra devices, tares, x, b:
+        if name == 'x':
+            # HUNT-952: x is the channel reading,
+            # available only to the symbolic
+            # channel functions, which pass their
+            # aligned readings as x_values. The
+            # plotter producers pass none, so x
+            # keeps reading missing there, the
+            # Artisan rule (not available in the
+            # Plotter).
+            v = x_values[i] \
+                if x_values is not None \
+                and i < len(x_values) else None
+            return float(v) if _finite(v) \
+                else _missing(env)
+        # Y1/R1/B1/RB1, extra devices, tares, b:
         # no such channel on this roaster.
         return _missing(env)
 
@@ -18319,7 +19808,23 @@ def plotter_series(equations, times, bt, ror,
             digits = int(vals[1]) if len(vals) > 1 \
                 else 0
             digits = max(-10, min(10, digits))
-            return float(round(vals[0], digits))
+            # HUNT-968: gateway Jython round()
+            # is half away from zero (probed
+            # live: round(2.5) drew 3,
+            # round(0.125, 2) drew 0.13);
+            # Artisan Python 3 round() is
+            # banker's (2 and 0.12). Decimal
+            # over the exact binary value with
+            # ROUND_HALF_EVEN matches CPython,
+            # 2.675 to 2.67 included.
+            import decimal as _dec
+            _ctx = _dec.Context(prec=400)
+            _q = _dec.Decimal(1).scaleb(-digits)
+            return float(_dec.Decimal(
+                vals[0]).quantize(
+                    _q,
+                    rounding=_dec.ROUND_HALF_EVEN,
+                    context=_ctx))
         if name == 'bit':
             idx = int(vals[0])
             if idx < 0 or idx > 30:
@@ -18554,6 +20059,11 @@ def plotter_series(equations, times, bt, ror,
         env = {'slot': slot,
                'paren': eq.startswith('(')
                and eq.endswith(')')}
+        # HUNT-936: the F feedback stack is this
+        # slot's own, zero seeded. It used to
+        # carry across slots, so P2=F1 read P1's
+        # last results instead of its own.
+        stack = [0.0] * 10
         bad = 0
         capped = 0
         nones = 0
@@ -26424,7 +27934,9 @@ def compare_pairwise_rmse(slot_data, shifts):
             and core._finite(r))
         by_slot[sd['slot']] = {
             'number': sd.get('number'),
-            'points': pts, 'rors': ror_pairs}
+            'points': pts, 'rors': ror_pairs,
+            'pointTimes': [q[0] for q in pts],
+            'rorTimes': [q[0] for q in ror_pairs]}
     out = {}
     for first, second in (('A', 'B'), ('A', 'C'),
                           ('B', 'C')):
@@ -26446,37 +27958,46 @@ def compare_pairwise_rmse(slot_data, shifts):
         se_ror = 0.0
         n_ror = 0
 
-        def _covered(pairs, t):
+        def _covered(times, t):
             # HUNT-629 (polish round 84): a grid second
             # counts only when real samples bracket it
             # within 120 seconds (the HUNT-615 coverage
             # shape). Interpolated points across a hole
             # used to count as paired samples, so a
             # two sample curve reported a full RMSE.
-            prev = None
-            for pt, _v in pairs:
-                if pt >= t:
-                    return prev is not None \
-                        and pt - prev <= 120.0 \
-                        or pt == t
-                prev = pt
-            return False
+            # HUNT-932: bisect the sorted sample times
+            # (deduped above) instead of scanning from
+            # the first sample per grid second. The
+            # answer is the old scan's: the first
+            # sample at or after t, covered when it
+            # is t itself or its predecessor brackets
+            # it within 120 s; past the last sample
+            # nothing covers.
+            from bisect import bisect_left
+            i = bisect_left(times, t)
+            if i >= len(times):
+                return False
+            pt = times[i]
+            prev = times[i - 1] if i > 0 else None
+            return prev is not None \
+                and pt - prev <= 120.0 \
+                or pt == t
 
         t = start
         while t <= hi:
             v1 = core.interp_at(one['points'], t)
             v2 = core.interp_at(two['points'], t)
             if v1 is not None and v2 is not None \
-                    and _covered(one['points'], t) \
-                    and _covered(two['points'], t):
+                    and _covered(one['pointTimes'], t) \
+                    and _covered(two['pointTimes'], t):
                 se_bt += (v1 - v2) ** 2
                 n_bt += 1
                 r1 = core.interp_at(one['rors'], t) \
                     if one['rors'] and _covered(
-                        one['rors'], t) else None
+                        one['rorTimes'], t) else None
                 r2 = core.interp_at(two['rors'], t) \
                     if two['rors'] and _covered(
-                        two['rors'], t) else None
+                        two['rorTimes'], t) else None
                 if r1 is not None and r2 is not None:
                     se_ror += (r1 - r2) ** 2
                     n_ror += 1
@@ -26768,8 +28289,11 @@ def compare_metrics_rows(slot_data, rmse, shifts=None,
     rows = [[label] + [cell(slot, fn)
                         for slot in COMPARE_SLOTS]
             for label, fn in rows_spec]
-    rows.append(['RMSE BT'] + [rmse_cell(slot, 'bt')
-                               for slot in COMPARE_SLOTS])
+    # HUNT-926: the metrics row names the standing
+    # probe label, like the chart legend does.
+    rows.append(['RMSE ' + core.bt_label()]
+                + [rmse_cell(slot, 'bt')
+                   for slot in COMPARE_SLOTS])
     rows.append(['RMSE RoR'] + [rmse_cell(slot, 'ror')
                                 for slot in COMPARE_SLOTS])
     return rows
@@ -26961,7 +28485,13 @@ def compare_dataset(chosen, align_key=None, self=None,
                   if offs[slot] and slot in staged
                   and slot not in _hidden]
     if drawn_offs:
-        caption += (' | BT axis 120-490F | BT offset '
+        # HUNT-925/926: the caption names the fixed
+        # compare axis (120-490 whatever the roast
+        # and detail axis range says) and the
+        # standing probe label.
+        _lbl = core.bt_label()
+        caption += (' | %s axis 120-490F | %s offset '
+                    % (_lbl, _lbl)
                     + ', '.join(drawn_offs)
                     + (' (RMSE un-offset)'
                        if info['rmse'] else ''))
@@ -26978,8 +28508,8 @@ def compare_dataset(chosen, align_key=None, self=None,
         caption += ' | * charge-aligned fallback'
     if info['rmse']:
         caption += ' | ' + '; '.join(
-            'RMSE %s: BT %.1f F, RoR %s' % (
-                pair, vals['bt'],
+            'RMSE %s: %s %.1f F, RoR %s' % (
+                pair, core.bt_label(), vals['bt'],
                 ('%.1f F/min' % vals['ror'])
                 if vals['ror'] is not None else '--')
             for pair, vals in sorted(
@@ -28046,7 +29576,8 @@ def _detail_anno_needs_points(anno):
 
 
 def _detail_annotated_evs(doc, points, rors,
-                          self=None, line_gap=None):
+                          self=None, line_gap=None,
+                          for_chart=False):
     """The staged batch's chart events, annotated
     (HUNT-907, round 107): the one builder
     stage_detail (the DetailMarksDS record) and
@@ -28134,6 +29665,13 @@ def _detail_annotated_evs(doc, points, rors,
         return None
 
     custom = events.get('custom')
+    # HUNT-965: on the drawn chart Custom
+    # show off drops the line and label, the
+    # Fan and Heat rule; the DetailMarksDS
+    # record (for_chart off) keeps the stamp,
+    # the live marks rule.
+    if for_chart and not anno['Custom']['show']:
+        custom = None
     if isinstance(custom, list):
         for c in custom:
             if isinstance(c, dict) \
@@ -28288,6 +29826,68 @@ def stage_detail(batch_number):
                     ds.getValueAt(r, 'heat_level'))
     rors = core.compute_ror_series(points, core.ror_params(),
                                    offline=True)
+    # HUNT-952: symbolic channel functions shape
+    # the drawn detail BT and RoR only, the live
+    # producer rule. BTfunction transforms the
+    # stored bean list and RoR derives from the
+    # transformed curve offline; DeltaBTfunction
+    # then transforms that RoR. The offline clip
+    # inside compute_ror_series would blank a
+    # RoR the delta function could scale back
+    # inside the limits, so with a delta
+    # function the recompute runs with the clip
+    # widened and the shipped clip gates the
+    # transformed value here, the live order.
+    # Empty functions leave the staged lists
+    # exactly as shipped. Segment fit, phase
+    # step, marks and the analyzer keep the raw
+    # stored curve, named in Settings.
+    _btfn, _dfn = core.chanfn_settings()
+    draw_bt = [p[1] for p in points]
+    draw_ror = [r for _t, r in rors]
+    if (_btfn or _dfn) and points:
+        _ev_doc0 = _dict_or(doc.get('events'))
+        def _ev_t0(_key):
+            _e = _ev_doc0.get(_key)
+            if isinstance(_e, dict) and \
+                    core._finite(_e.get('t')) and \
+                    float(_e['t']) >= 0:
+                return float(_e['t'])
+            return None
+        _chan_events = {
+            'CHARGE': _ev_t0('charge') or 0.0,
+            'DRY': _ev_t0('dryEnd'),
+            'FCs': _ev_t0('fcStart'),
+            'FCe': _ev_t0('fcEnd'),
+            'SCs': _ev_t0('scStart'),
+            'SCe': _ev_t0('scEnd'),
+            'DROP': _ev_t0('drop'),
+            'COOL': _ev_t0('cool')}
+        _times = [float(p[0]) for p in points]
+        if _btfn:
+            draw_bt = core.chanfn_bt(
+                _btfn, _times, draw_bt, draw_ror,
+                events=_chan_events, chart='detail')
+        if _btfn or _dfn:
+            _params = core.ror_params()
+            if _dfn:
+                _params = dict(_params)
+                _params['clip_lo'] = -1000000.0
+                _params['clip_hi'] = 1000000.0
+            draw_ror = [r for _t, r in
+                        core.compute_ror_series(
+                            list(zip(_times, draw_bt)),
+                            _params, offline=True)]
+        if _dfn:
+            draw_ror = core.chanfn_ror(
+                _dfn, _times, draw_bt, draw_ror,
+                events=_chan_events, chart='detail')
+            _clip = core.ror_params()
+            draw_ror = [
+                float(r) if core._finite(r)
+                and _clip['clip_lo'] <= r
+                <= _clip['clip_hi'] else None
+                for r in draw_ror]
     # X values are elapsed seconds on the category axis
     # (polish round 3, HUNT-23): the detail chart reads
     # exactly like the live chart, true elapsed labels in
@@ -28311,8 +29911,10 @@ def stage_detail(batch_number):
     # segments (the phase table rorFMin values with
     # their measurement bounds), so the drawn step
     # and the table agree. Absent phases stay null;
-    # the series runs connectNulls off. Clamped
-    # into the RoR axis like the drawn RoR.
+    # the series runs connectNulls off. HUNT-934:
+    # true values, gapping outside the set axis.
+    # HUNT-958: fit and phase RoR stay out of
+    # the auto axis fit, named in Settings.
     try:
         _extra = _phase_analysis(doc, points)[2]
         for _st, _et, _avg in _extra.get(
@@ -28323,8 +29925,7 @@ def stage_detail(batch_number):
             _b = core.grid_bucket(_st)
             _last_b = core.grid_bucket(_et)
             while _b <= _last_b:
-                placed['phaseRor'][_b] = core.chart_ror(
-                    _avg, core.ROR_CHART_MAX_F)
+                placed['phaseRor'][_b] = float(_avg)
                 _b += core.AXIS_GRID_STEP_SEC
     except:
         placed['phaseRor'] = {}
@@ -28398,11 +29999,14 @@ def stage_detail(batch_number):
                             'AucTargetFMin'])
                 except:
                     _auc_standing = {}
+            # HUNT-952: the plotter reads the
+            # transformed channel as Y2 and R2,
+            # the live producer rule.
             _drawn, _notes = core.plotter_series(
                 _eqs,
                 [float(p[0]) for p in points],
-                [p[1] for p in points],
-                [r for _t, r in rors],
+                draw_bt,
+                draw_ror,
                 ghost_bt=_ghost,
                 ghost_ror=_ghost_ror,
                 fan=_fan_levels,
@@ -28444,7 +30048,25 @@ def stage_detail(batch_number):
                     else _auc_standing.get(
                         'AucTargetFMin'),
                     'dryTempF': 300.0,
-                    'fcTempF': 385.0})
+                    'fcTempF': 385.0},
+                # HUNT-935: k/o map the effective
+                # detail RoR axis onto the standing
+                # BT axis, the axes this chart
+                # draws.
+                bt_axis=core.bt_axis_pair(),
+                # HUNT-956: fitted from the ror
+                # rows being staged (bucketed
+                # last-wins, the placed rule),
+                # not the previous DetailDS.
+                ror_axis=core.ror_axis_pair_for(
+                    'detail',
+                    [dict((core.grid_bucket(_t),
+                           float(_r)
+                           if core._finite(_r)
+                           else None)
+                          for (_t, _bt0), _r
+                          in zip(points,
+                                 draw_ror)).items()]))
             for _slot in range(9):
                 for _p, _v in zip(points,
                                   _drawn[_slot]):
@@ -28462,18 +30084,17 @@ def stage_detail(batch_number):
                 None, [])
         except:
             pass
-    for (t, bt), (_t2, ror) in zip(points, rors):
+    for (t, _raw_bt), bt, ror in zip(
+            points, draw_bt, draw_ror):
         s = core.grid_bucket(t)
         placed['bt'][s] = bt
-        # HUNT-160 (polish round 21): clamp the drawn RoR
-        # into the detail chart's fixed 0 to 47 axis; the
-        # canvas chart drops segments past its axis instead
-        # of clipping them, so an in-band peak (54 F/min
-        # inside the clip band) used to gap the trace. The
-        # analyzer and phase table read the stored points
-        # and keep the true values.
-        placed['ror'][s] = core.chart_ror(
-            ror, core.ROR_CHART_MAX_F)
+        # HUNT-934: the drawn RoR is the true
+        # value; the canvas chart drops segments
+        # past the set RoR axis, so an out of
+        # range peak gaps instead of plateauing,
+        # and the auto fit reads the true max.
+        placed['ror'][s] = float(ror) \
+            if core._finite(ror) else None
     # HUNT-199 (polish round 27): the stored total
     # converted unguarded, so a string totalSec raised
     # here and the detail page never staged. An unreadable
@@ -28738,7 +30359,8 @@ def _detail_reference_lines(gap_fn, self=None, plot_px=None):
                 (_points, _rors)
     evs = _detail_annotated_evs(
         doc, _points, _rors, self=self,
-        line_gap=DETAIL_LINE_GAP_FRAC * span)
+        line_gap=DETAIL_LINE_GAP_FRAC * span,
+        for_chart=True)
     _target = _dict_or(doc.get('target'))
     return core._ref_items(evs, top_gap=gap_fn(span),
                            line_gap=DETAIL_LINE_GAP_FRAC * span,
@@ -29014,21 +30636,34 @@ def _interp_pairs(pairs, t):
     # interpolated across holes over 120 s while
     # the delta strip, segment, closest and
     # compare surfaces read null there. An exact
-    # recorded sample always reads.
+    # recorded sample always reads. HUNT-937:
+    # duplicate seconds read last-wins, the
+    # HUNT-883 rule core.interp_covered and
+    # dedupe_pairs already carry; the linear
+    # scan read the first duplicate. HUNT-938:
+    # the bracket bisects, so bt_similarity over
+    # a 7200 sample curve is no longer quadratic
+    # in the background length. Pairs read in
+    # time order, the shape both callers pass.
     if not pairs or t < pairs[0][0] or t > pairs[-1][0]:
         return None
-    for i in range(len(pairs) - 1):
-        t0, v0 = pairs[i]
-        t1, v1 = pairs[i + 1]
-        if t0 <= t <= t1:
-            if t == t0:
-                return v0
-            if t == t1:
-                return v1
-            if t1 <= t0 or t1 - t0 > 120.0:
-                return None
-            return v0 + (v1 - v0) * (t - t0) / (t1 - t0)
-    return pairs[-1][1]
+    lo = 0
+    hi = len(pairs) - 1
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if pairs[mid][0] <= t:
+            lo = mid
+        else:
+            hi = mid - 1
+    t0, v0 = pairs[lo]
+    if t == t0:
+        return v0
+    if lo >= len(pairs) - 1:
+        return None
+    t1, v1 = pairs[lo + 1]
+    if t1 <= t0 or t1 - t0 > 120.0:
+        return None
+    return v0 + (v1 - v0) * (t - t0) / (t1 - t0)
 
 
 def bt_similarity(fg_points, fg_drop_t, bg_points, bg_drop_t,
@@ -29077,11 +30712,26 @@ def bt_similarity(fg_points, fg_drop_t, bg_points, bg_drop_t,
     if start >= float(fg_drop_t):
         return None
     shift = float(fg_drop_t) - float(bg_drop_t)
+    # HUNT-957: duplicate seconds collapse
+    # last-wins on both curves before pairing,
+    # the dedupe_pairs rule. Twenty copies of
+    # one second passed the n gate and the
+    # coverage span read the copies, and a
+    # duplicated ghost second interpolated
+    # against whichever copy sorted first.
+    # The n gate below counts collapsed pairs.
+    def _collapse(points):
+        by_t = {}
+        for t, bt in points:
+            if _metric_num(t) \
+                    and _metric_num(bt):
+                by_t[float(t)] = float(bt)
+        return sorted(by_t.items())
+    fg_points = _collapse(fg_points)
+    bg_points = _collapse(bg_points)
     sq = []
     paired_t = []
     for t, bt in fg_points:
-        if not _metric_num(t) or not _metric_num(bt):
-            continue
         if float(t) < start or float(t) > float(fg_drop_t):
             continue
         b = _interp_pairs(bg_points, t - shift)
@@ -29404,6 +31054,23 @@ def _phase_analysis(doc, points):
         dry_b = min(dry_b, fc_b)
     if drop_t is not None and dry_b is not None:
         dry_b = min(dry_b, drop_t)
+    # HUNT-928 (round 108): the HUNT-920 live
+    # rule on the saved table. A clamp that moves
+    # a bound orphans its stamped temp (Dry End
+    # 540 s at 380 F clamped to FC 510 s reported
+    # the 380 F gain over the clamped 510 s; FC
+    # after Drop bounded Maillard with its post
+    # drop temp; Dry End after Drop with no FC
+    # did the same to Drying). The orphaned temp
+    # reads absent for gain and RoR and the
+    # generic fill does not interpolate across
+    # the moved bound either, so the table, the
+    # phaseRorSegments and the stored phases all
+    # dash the same figure the live line dashes.
+    dry_orphan = dry_t is not None \
+        and dry_b is not None and dry_b < dry_t
+    fc_orphan = fc_t is not None \
+        and fc_b is not None and fc_b < fc_t
     # Drying delta and RoR, Artisan RoR() first two branches.
     # HUNT-654 (round 87): an early drop before Dry
     # End closes Drying at Drop, and the bound temp
@@ -29418,7 +31085,7 @@ def _phase_analysis(doc, points):
     # greens then TP measure to it, and a TP that
     # is not before the bound leaves the gain
     # absent with no generic fill, the live rule.
-    dry_bound_temp = dry_temp
+    dry_bound_temp = None if dry_orphan else dry_temp
     if dry_bound_temp is None and dry_t is None \
             and drop_t is not None \
             and dry_b is not None \
@@ -29426,7 +31093,11 @@ def _phase_analysis(doc, points):
         dry_bound_temp = ev_temp('drop')
     dry_gain = None
     dry_ror = None
-    dry_no_fill = False
+    # HUNT-928: an orphaned Dry End bound dashes
+    # Drying outright; the generic fill would
+    # measure charge to the clamped second, a
+    # basis the live line never prints.
+    dry_no_fill = dry_orphan
     # HUNT-698: where the Drying average measures
     # from, for the chart step segment.
     dry_ror_start = None
@@ -29493,7 +31164,15 @@ def _phase_analysis(doc, points):
                 and dry_no_fill:
             # HUNT-653: absent, no charge based fill.
             pass
-        elif gain is None:
+        elif gain is None and not (
+                (name == 'Maillard'
+                 and (dry_orphan or fc_orphan))
+                or (name == 'Development'
+                    and fc_orphan)):
+            # HUNT-928: a phase bounded by an
+            # orphaned stamp dashes; neither its
+            # stamped temp nor a curve interpolation
+            # at the clamped second stands in.
             fa = _interp_pairs(points, float(ta))
             fb = _interp_pairs(points, float(tb))
             # Event temps are the recorded truth when present;
@@ -29568,8 +31247,11 @@ def _phase_analysis(doc, points):
         rows.append(['Cool', _mmss(cool_sec),
                      '--', '--', '--', '--'])
     # RoR at FC START from the one RoR implementation.
+    # HUNT-942: an FC stamp past Drop is orphaned;
+    # its RoR reads the cooling curve, so it
+    # dashes like the phase rows dash it.
     fcs_ror = None
-    if fc_t is not None and points:
+    if fc_t is not None and points and not fc_orphan:
         rors = core.compute_ror_series(points, core.ror_params(),
                                        offline=True)
         best = None
@@ -30258,6 +31940,8 @@ def detail_startup(self):
             c.segMerge = 'std'
             c.segRorDeg = 2
             c.segSplinePts = 0
+            c.segAnalysisOffset = 180
+            c.segFitOffset = 180
             c.segSummary = ''
             c.segDs = None
             c.closestText = ''
@@ -31189,8 +32873,30 @@ def _plan_fit_points(plan_points):
     return clean
 
 
+def _segment_offset(value):
+    """HUNT-921 (round 108): the editable custom
+    offset door, Artisan analysisoffset and
+    curvefitoffset (default 180 s from CHARGE,
+    canvas.py, curves.py Custom offset seconds).
+    A whole second count inside 0 to 3600 reads
+    as itself (numeric strings and integral
+    floats coerce, the _choice_int rule); a
+    bool, junk, a container, a fraction, a
+    non-finite or an out of range value reads
+    the 180 default, refused rather than
+    clamped so a corrupted staged offset never
+    silently becomes a different start the
+    summary would then name as chosen. 3600
+    caps it at an hour: past every real roast
+    the custom start only falls through, and
+    an offset at or past Drop already falls
+    through to the default chain."""
+    return _choice_int(value, 0, 3600, 180)
+
+
 def _segment_interval(doc, points,
-                      start_choice='dry'):
+                      start_choice='dry',
+                      custom_offset=180):
     events = _dict_or(doc.get('events'))
     def _t(key):
         e = events.get(key)
@@ -31225,15 +32931,18 @@ def _segment_interval(doc, points,
         fc = None
     # HUNT-710 (round 91): Artisan analysis start
     # choices. 'fc120' starts 120 s before FC Start,
-    # 'custom' at the Artisan default custom offset
-    # of 180 s past Charge. A choice whose anchor
-    # is missing or past Drop falls through to the
-    # default chain; the summary prints the actual
-    # interval, so the fallback never mislabels.
+    # 'custom' at the custom offset past Charge
+    # (HUNT-921: editable, 180 default). A choice
+    # whose anchor is missing or past Drop falls
+    # through to the default chain; the summary
+    # prints the actual interval, so the fallback
+    # never mislabels.
     if start_choice == 'fc120' and fc is not None:
         return (max(0.0, fc - 120.0), drop)
-    if start_choice == 'custom' and drop > 180.0:
-        return (180.0, drop)
+    _offset = _segment_offset(custom_offset)
+    if start_choice == 'custom' \
+            and drop > float(_offset):
+        return (float(_offset), drop)
     if dry is not None:
         start = dry
     elif fc is not None:
@@ -31319,34 +33028,59 @@ def _ror_segments(rors, samples=3, delta=1.08):
         elif s:
             sign = s
     runs.append([start, len(pts) - 1])
-    def _swing(run):
+    # HUNT-939: each run carries its own min and
+    # max, combined incrementally on merge, and
+    # the merge scan advances instead of
+    # restarting. The old loop rescanned the
+    # growing merged run's swing after every
+    # single merge, quadratic on an alternating
+    # RoR (7200 samples at 19.9/20.1). Merge
+    # order is the old order exactly: the first
+    # mergeable run merges, then the scan
+    # resumes one run back, because runs before
+    # that are unchanged and were already found
+    # unmergeable or gap walled, and a merge
+    # only changes its target and the gap read
+    # of the run after it.
+    for run in runs:
         vals = [pts[i][1]
                 for i in range(run[0], run[1] + 1)]
-        return max(vals) - min(vals)
+        run.append(min(vals))
+        run.append(max(vals))
+    def _swing(run):
+        return run[3] - run[2]
     def _dur(run):
         return pts[run[1]][0] - pts[run[0]][0]
     def _gap_after(run, nxt):
         return pts[nxt[0]][0] - pts[run[1]][0] \
             > 3 * median
-    changed = True
-    while changed and len(runs) > 1:
-        changed = False
-        for i, run in enumerate(runs):
-            if _swing(run) < float(delta) \
-                    or _dur(run) < float(samples) * median:
-                # HUNT-623: never merge across a gap;
-                # a small run walled in by gaps stands.
-                if i == 0:
-                    if _gap_after(run, runs[1]):
-                        continue
-                    runs[1][0] = run[0]
-                else:
-                    if _gap_after(runs[i - 1], run):
-                        continue
-                    runs[i - 1][1] = run[1]
-                runs.pop(i)
-                changed = True
-                break
+    i = 0
+    while i < len(runs) and len(runs) > 1:
+        run = runs[i]
+        if _swing(run) < float(delta) \
+                or _dur(run) < float(samples) * median:
+            # HUNT-623: never merge across a gap;
+            # a small run walled in by gaps stands.
+            if i == 0:
+                if _gap_after(run, runs[1]):
+                    i += 1
+                    continue
+                runs[1][0] = run[0]
+                runs[1][2] = min(runs[1][2], run[2])
+                runs[1][3] = max(runs[1][3], run[3])
+            else:
+                if _gap_after(runs[i - 1], run):
+                    i += 1
+                    continue
+                runs[i - 1][1] = run[1]
+                runs[i - 1][2] = min(
+                    runs[i - 1][2], run[2])
+                runs[i - 1][3] = max(
+                    runs[i - 1][3], run[3])
+            runs.pop(i)
+            i = max(0, i - 1)
+        else:
+            i += 1
     rows = []
     for run in runs:
         seg = pts[run[0]:run[1] + 1]
@@ -31390,7 +33124,9 @@ def segment_analysis(doc, points, rors, mode='x2',
                      plan_points=None,
                      plan_source=None,
                      ror_degree=2,
-                     spline_points=0):
+                     spline_points=0,
+                     analysis_offset=180,
+                     fit_offset=180):
     """Segment fit summary for BatchDetail.
     Returns dict with summary text, segment rows,
     fit pairs and the interval, truthful notes for
@@ -31447,6 +33183,13 @@ def segment_analysis(doc, points, rors, mode='x2',
         spline_points, 4, 20, 0)
     if spline_points not in (0, 6, 8, 10, 12, 14):
         spline_points = 0
+    # HUNT-921: the two custom offsets heal at
+    # the same head door; the healed values ride
+    # every return and segment_fit_select writes
+    # them back to the staged props.
+    analysis_offset = _segment_offset(
+        analysis_offset)
+    fit_offset = _segment_offset(fit_offset)
     _ms, _md = SEG_MERGE_PRESETS[merge]
     # HUNT-719 (round 92): every return carries the
     # normalized choice keys; segment_fit_select
@@ -31460,6 +33203,8 @@ def segment_analysis(doc, points, rors, mode='x2',
         d['mode'] = mode
         d['rorDegree'] = ror_degree
         d['splinePoints'] = spline_points
+        d['analysisOffset'] = analysis_offset
+        d['fitOffset'] = fit_offset
         d['planSource'] = plan_source \
             if mode == 'plan' else None
         d.setdefault('fitRor', [])
@@ -31470,7 +33215,8 @@ def segment_analysis(doc, points, rors, mode='x2',
         d.setdefault('rorDeltaMax', None)
         return d
     interval = _segment_interval(
-        doc, points, start_choice)
+        doc, points, start_choice,
+        analysis_offset)
     if interval is None:
         return _ret({'summary': 'Segment fit needs a Drop '
                 'stamp.', 'rows': [], 'fit': [],
@@ -31536,9 +33282,23 @@ def segment_analysis(doc, points, rors, mode='x2',
                        _mmss(scored_hi)))
         if start_choice != 'dry' or merge != 'std' \
                 or fit_start_choice != 'dry':
+            # HUNT-921: a custom choice names its
+            # actual offset, so the fit window
+            # start is never read as the old fixed
+            # 180 when the staged offset moved.
+            def _choice_label(choice, offset):
+                if choice == 'custom':
+                    return 'custom+%ds' % offset
+                return choice
             out += (', fit start %s, start %s, '
-                    'merge %s' % (fit_start_choice,
-                                  start_choice, merge))
+                    'merge %s' % (
+                        _choice_label(
+                            fit_start_choice,
+                            fit_offset),
+                        _choice_label(
+                            start_choice,
+                            analysis_offset),
+                        merge))
             if mode == 'ln':
                 out += ' (ln fit rule)'
             elif mode == 'ghost':
@@ -31551,16 +33311,39 @@ def segment_analysis(doc, points, rors, mode='x2',
                 _fc_e, dict) else None
             _fc_ok = _metric_num(_fc_t) \
                 and 0.5 <= float(_fc_t) <= end
-            for _choice in (fit_start_choice,
-                            start_choice):
+            # HUNT-940: every unavailable anchor
+            # names itself, not only the first;
+            # both custom choices past Drop print
+            # both notes, each naming its choice.
+            # HUNT-948: ghost and plan force the
+            # fit window onto the interval, so
+            # their summaries never name a fit
+            # choice those modes ignore. One note
+            # per kind: both choices on fc120
+            # name the one missing anchor once.
+            _named = []
+            for _which, _choice, _off in (
+                    ('fit', fit_start_choice,
+                     fit_offset),
+                    ('start', start_choice,
+                     analysis_offset)):
+                if _which == 'fit' and mode in (
+                        'ghost', 'plan'):
+                    continue
                 if _choice == 'fc120' \
                         and not _fc_ok:
-                    out += ' (fc120 unavailable)'
-                    break
+                    _note = ' (fc120 unavailable)'
+                    if _note not in _named:
+                        _named.append(_note)
+                # HUNT-921: unavailable reads the
+                # choice's own offset against Drop,
+                # the _segment_interval fallthrough.
                 if _choice == 'custom' \
-                        and end <= 180.0:
-                    out += ' (custom unavailable)'
-                    break
+                        and end <= float(_off):
+                    _named.append(
+                        ' (%s custom unavailable)'
+                        % _which)
+            out += ''.join(_named)
         elif mode == 'ln':
             out += ' (ln fit rule)'
         return out
@@ -31616,7 +33399,8 @@ def segment_analysis(doc, points, rors, mode='x2',
     # of the way from TP to Dry End, or a third
     # from Charge when no TP is stored.
     _fit_interval = _segment_interval(
-        doc, points, fit_start_choice)
+        doc, points, fit_start_choice,
+        fit_offset)
     # HUNT-755: plan, like ghost, is an external
     # reference curve; its fit window is the
     # analysis interval.
@@ -32083,9 +33867,10 @@ def segment_analysis(doc, points, rors, mode='x2',
     if fc_delta is not None:
         # HUNT-665: rounds to zero reads 0.0.
         fc_delta = core.nz(fc_delta, 1)
-    summary = ('%s %s-%s: RMSE BT %.1f F, RoR %s, '
+    summary = ('%s %s-%s: RMSE %s %.1f F, RoR %s, '
                'R2 %s, n=%d%s' % (
                    label, _mmss(start), _mmss(end),
+                   core.bt_label(),
                    0.0 if rmse_bt == 0 else rmse_bt,
                    ('%.1f' % (0.0 if rmse_ror == 0
                               else rmse_ror))
@@ -32167,8 +33952,10 @@ def segment_analysis(doc, points, rors, mode='x2',
     # one late sample printed a full-interval RoR
     # RMSE and spread with n counting BT pairs).
     # Full-coverage summaries stay byte identical.
+    # HUNT-945: the paired gap names the
+    # standing BT label, not a hard-coded BT.
     summary += _gap_note(
-        [t for t, _v in paired], 'BT')
+        [t for t, _v in paired], core.bt_label())
     if rmse_ror is not None and ror_paired_t:
         _ror_gap = _gap_note(ror_paired_t, 'RoR')
         if _ror_gap or ror_paired_t[0] \
@@ -32226,7 +34013,9 @@ def segment_fit_select(self, mode=None,
                        start_choice=None, merge=None,
                        fit_start_choice=None,
                        ror_degree=None,
-                       spline_points=None):
+                       spline_points=None,
+                       analysis_offset=None,
+                       fit_offset=None):
     """BatchDetail segment fit buttons (HUNT-607):
     recompute in the chosen mode, publish the
     summary and segment rows to view props, and
@@ -32256,12 +34045,24 @@ def segment_fit_select(self, mode=None,
     if spline_points is None:
         spline_points = getattr(
             _c0, 'segSplinePts', 0)
+    # HUNT-921: the custom offsets stage in the
+    # view props beside the other choices, so
+    # they live for the session only, the choice
+    # persistence rule. Junk heals inside
+    # segment_analysis and writes back below.
+    if analysis_offset is None:
+        analysis_offset = getattr(
+            _c0, 'segAnalysisOffset', 180)
+    if fit_offset is None:
+        fit_offset = getattr(
+            _c0, 'segFitOffset', 180)
     doc, points, rors = _detail_doc_points()
     # HUNT-619: truncate at Drop before the RoR
     # series the segment reads (the cooling tail
     # smoothed backward into the interval end).
     _interval = _segment_interval(
-        doc, points, start_choice)
+        doc, points, start_choice,
+        analysis_offset)
     if _interval is not None:
         points = [p for p in points
                   if p[0] <= _interval[1]]
@@ -32329,18 +34130,32 @@ def segment_fit_select(self, mode=None,
         doc, points, rors, mode, ghost, ghost_rors,
         ghost_label, start_choice, merge,
         fit_start_choice, plan_points, plan_source,
-        ror_degree, spline_points)
+        ror_degree, spline_points,
+        analysis_offset, fit_offset)
     c = self.view.custom
     # HUNT-767: the normalized mode writes back,
     # so a junk staged segMode self-heals and a
-    # mode button highlights again.
-    c.segMode = result['mode']
-    c.segStart = result['startChoice']
-    c.segFitStart = result['fitStartChoice']
-    c.segMerge = result['merge']
-    c.segRorDeg = result['rorDegree']
-    c.segSplinePts = result['splinePoints']
-    c.segSummary = result['summary']
+    # mode button highlights again. HUNT-943:
+    # write backs land only where the value
+    # actually changes. An unconditional offset
+    # write back pushed through the field
+    # binding, refired its onChange and the
+    # summary oscillated between the typed and
+    # the healed offset (proven live); a healed
+    # value still writes back once and settles.
+    for _prop, _val in (
+            ('segMode', result['mode']),
+            ('segStart', result['startChoice']),
+            ('segFitStart', result['fitStartChoice']),
+            ('segMerge', result['merge']),
+            ('segRorDeg', result['rorDegree']),
+            ('segSplinePts', result['splinePoints']),
+            ('segAnalysisOffset',
+             result['analysisOffset']),
+            ('segFitOffset', result['fitOffset']),
+            ('segSummary', result['summary'])):
+        if getattr(c, _prop, None) != _val:
+            setattr(c, _prop, _val)
     c.segDs = system.dataset.toDataSet(
         ['start', 'dur', 'max', 'swing', 'abc'],
         result['rows'])
@@ -32370,12 +34185,13 @@ def _write_detail_fit(pairs, ror_pairs=None):
     placed_ror = {}
     for t, v in ror_pairs or []:
         # HUNT-795: a negative Fit RoR value draws
-        # null, not the flat 0.0 chart_ror clamps
-        # to; the summary scored the true negative
-        # values, and the plan RoR column already
-        # chose null over flat zero (HUNT-699).
+        # null, not flat 0.0; the summary scored
+        # the true negative values, and the plan
+        # RoR column already chose null over flat
+        # zero (HUNT-699). HUNT-934: a value past
+        # the set axis gaps, never plateaus.
         placed_ror[core.grid_bucket(t)] = \
-            core.chart_ror(v, core.ROR_CHART_MAX_F) \
+            float(v) \
             if core._finite(v) and float(v) >= 0 \
             else None
     rows = []
@@ -34367,16 +36183,22 @@ def _has_nul(value):
     batches had already landed, behind a refusal message
     claiming nothing was written. The plan walks the
     whole bundle through here before any insert."""
-    if isinstance(value, basestring):
-        return u'\x00' in value
-    if isinstance(value, dict):
-        for k in value:
-            if _has_nul(k) or _has_nul(value[k]):
+    # HUNT-949: iterative walk, so a bundle
+    # nested thousands deep reaches the carry
+    # depth refusal by name instead of raising
+    # a raw recursion RuntimeError here first.
+    stack = [value]
+    while stack:
+        v = stack.pop()
+        if isinstance(v, basestring):
+            if u'\x00' in v:
                 return True
-    if isinstance(value, (list, tuple)):
-        for v in value:
-            if _has_nul(v):
-                return True
+        elif isinstance(v, dict):
+            for k in v:
+                stack.append(k)
+                stack.append(v[k])
+        elif isinstance(v, (list, tuple)):
+            stack.extend(v)
     return False
 
 
@@ -34510,6 +36332,18 @@ def _sanitize_backup_bundle(bundle):
     # out, the settings text rule, instead of
     # refusing the whole file at restore.
     def _clean(v):
+        # HUNT-931: a legacy non-finite number
+        # (planted by a pre-HUNT-929 import) nulls
+        # on write with a note, the NUL rule, so
+        # the app backup restores under the plan's
+        # finite scan instead of refusing itself.
+        if isinstance(v, float) and (
+                v != v or v in (float('inf'),
+                                float('-inf'))):
+            notes.append(
+                'non-finite stored numbers '
+                'removed')
+            return None
         if isinstance(v, basestring):
             cleaned = core._clean_backup_text(v)
             if cleaned != v:
@@ -34938,9 +36772,23 @@ def _plan_backup(bundle):
         raise ValueError('the backup contains an invalid '
                          'character and cannot be '
                          'restored.')
+    # HUNT-931 (round 108): the same whole-bundle
+    # walk for non-finite numbers. A document,
+    # settings or side table float of inf or nan
+    # (a foreign bundle, or one written before
+    # the import sanitizer) passed the plan and
+    # threw at the JSONB insert after earlier
+    # batches had landed, or stored a value no
+    # strict JSON reader takes back. Refuse it
+    # here, before any insert.
+    if core.has_nonfinite(bundle):
+        raise ValueError('the backup contains a '
+                         'non-finite number and cannot '
+                         'be restored.')
     plan = {'batches': [], 'stock': [], 'blends': [],
             'schedule': [], 'settings': None,
             'settingsV1Ignored': False,
+            'collapsedNotes': [],
             # HUNT-861: the writer's sanitized
             # notes ride the plan so the restore
             # message names what was clamped or
@@ -35000,6 +36848,17 @@ def _plan_backup(bundle):
         if not isinstance(doc, dict):
             raise ValueError('batch %d in the backup has '
                              'no document.' % number)
+        # HUNT-931: the per document carry bound,
+        # shared with the .alog import doors
+        # (core.carry_refusal). A huge carried
+        # array or text field inside an otherwise
+        # valid bundle stored a flood no app writer
+        # produces; refuse it by name in the plan.
+        _carry = core.carry_refusal(doc)
+        if _carry is not None:
+            raise ValueError(
+                'batch %d in the backup has a '
+                'document with %s.' % (number, _carry))
         series = entry.get('series')
         if not isinstance(series, list):
             raise ValueError('batch %d in the backup has '
@@ -35119,6 +36978,23 @@ def _plan_backup(bundle):
                         'real date and time.' % number)
                 clean['ts'] = row['ts']
             rows.append(clean)
+        # HUNT-937: duplicate series seconds
+        # collapse last-wins in the plan, the
+        # HUNT-883 rule every reader carries, so
+        # a restore never stores two samples at
+        # one second for readers to disagree on.
+        # The collapse names itself in the
+        # restore message, the sanitizer note
+        # style.
+        _by_t = {}
+        for _row in rows:
+            _by_t[_row['t']] = _row
+        if len(_by_t) != len(rows):
+            plan['collapsedNotes'].append(
+                'batch %d duplicate series seconds '
+                'collapsed, last sample kept'
+                % number)
+            rows = [_by_t[_t] for _t in sorted(_by_t)]
         bean = _text(entry.get('beanName')) \
             or _text(doc.get('beanName'))
         # HUNT-455 (polish round 64): a batch with no
@@ -35682,6 +37558,10 @@ def restore_backup_text(text):
         settings_note += (
             ' Sanitized on write: %s.'
             % '; '.join(plan['sanitizedNotes']))
+    if plan.get('collapsedNotes'):
+        settings_note += (
+            ' Restore notes: %s.'
+            % '; '.join(plan['collapsedNotes']))
     return counts, message + settings_note
 
 
@@ -36301,8 +38181,9 @@ def _decode_u_escapes(text):
 def _utf8_repair(data):
     """Decode byte string values in a parsed profile
     back to unicode (HUNT-170, polish round 23; see
-    parse_alog). Recursive over dicts and lists; dict
-    keys are repaired too. A value that is not valid
+    parse_alog). Recursive over dicts, lists,
+    tuples and sets; dict keys are repaired
+    too. A value that is not valid
     UTF-8 keeps its bytes."""
     if type(data) is str:
         try:
@@ -36316,6 +38197,11 @@ def _utf8_repair(data):
         return [_utf8_repair(v) for v in data]
     if isinstance(data, tuple):
         return tuple(_utf8_repair(v) for v in data)
+    if isinstance(data, set):
+        # HUNT-950: a set member's mojibake
+        # repairs like every other container's;
+        # the set shape stands.
+        return set(_utf8_repair(v) for v in data)
     return data
 
 
@@ -36399,17 +38285,44 @@ def parse_alog(text):
         raise ValueError('Not an Artisan .alog file: the first '
                          'character must be an opening brace.')
     stripped = _decode_u_escapes(stripped)
+    # HUNT-949: deep nesting refuses by name.
+    # It used to surface as the false 'not a
+    # literal profile dict' (the recursion
+    # RuntimeError swallowed by the generic
+    # handler), and a literal_eval success at
+    # depth would recurse in _utf8_repair.
+    _deep = ('Not an Artisan .alog file: the '
+             'content is nested too deep to be a '
+             'profile.')
     try:
         data = ast.literal_eval(stripped)
+    except RuntimeError:
+        raise ValueError(_deep)
     except Exception:
         try:
             _tree = ast.parse(stripped, mode='eval')
             data = _alog_literal(_tree.body)
-        except Exception:
+        except RuntimeError:
+            raise ValueError(_deep)
+        except Exception as e:
+            if str(e) == 'nested too deep':
+                raise ValueError(_deep)
             raise ValueError(
                 'Not an Artisan .alog file: the '
                 'content is not a literal profile '
                 'dict.')
+    _stack = [(data, 0)]
+    while _stack:
+        _v, _depth = _stack.pop()
+        if _depth > 100:
+            raise ValueError(_deep)
+        if isinstance(_v, dict):
+            for _k in _v:
+                _stack.append((_k, _depth + 1))
+                _stack.append((_v[_k], _depth + 1))
+        elif isinstance(_v, (list, tuple, set)):
+            for _item in _v:
+                _stack.append((_item, _depth + 1))
     # HUNT-170 (polish round 23): Jython's parser reads
     # every string literal in the file as a byte string,
     # encoding any non-ASCII character in it (the real
@@ -37540,6 +39453,79 @@ def alarms_to_profile_note(defs):
 
 # ---------------------------------------------------------------- import
 
+def _sanitize_profile(p):
+    """A parsed profile made safe to store
+    (HUNT-929, round 108), as (clean, note).
+    parse_alog accepts the inf and nan names
+    repr(float) writes and tuple and set
+    literals, because real Artisan files can
+    carry them; carried verbatim they broke
+    strict JSON in the document, exported as
+    the unparseable inf.0 and nan.0, and a set
+    exported as its Python repr string. Here
+    tuple and set become lists recursively
+    (a set in repr order, so the stored shape
+    is deterministic), a non-finite float reads
+    as missing (None, the junk field rule), and
+    a value or key with no JSON shape drops.
+    Finite Artisan shapes pass through
+    unchanged and lossless; anything cleaned
+    is named in the note, never silent."""
+    counts = {'nonfinite': 0, 'container': 0,
+              'dropped': 0}
+
+    def clean(v):
+        if isinstance(v, dict):
+            out = {}
+            for k in v:
+                if isinstance(k, basestring):
+                    out[k] = clean(v[k])
+                else:
+                    counts['dropped'] += 1
+            return out
+        if isinstance(v, (list, tuple, set)):
+            if not isinstance(v, list):
+                counts['container'] += 1
+            items = sorted(v, key=repr) \
+                if isinstance(v, set) else v
+            return [clean(item) for item in items]
+        if isinstance(v, float):
+            if v != v or v in (float('inf'),
+                               float('-inf')):
+                counts['nonfinite'] += 1
+                return None
+            return v
+        if v is None or isinstance(
+                v, (bool, int, long, basestring)):
+            return v
+        counts['dropped'] += 1
+        return None
+
+    cleaned = clean(p)
+    parts = []
+    if counts['nonfinite']:
+        parts.append(
+            '%d non-finite value%s read as missing'
+            % (counts['nonfinite'],
+               's' if counts['nonfinite'] > 1
+               else ''))
+    if counts['container']:
+        parts.append(
+            '%d tuple or set value%s stored as a '
+            'list' % (counts['container'],
+                      's' if counts['container'] > 1
+                      else ''))
+    if counts['dropped']:
+        parts.append(
+            '%d unreadable value%s or key%s dropped'
+            % (counts['dropped'],
+               's' if counts['dropped'] > 1 else '',
+               's' if counts['dropped'] > 1 else ''))
+    note = ('Import carry cleaned: '
+            + '; '.join(parts) + '.') if parts else ''
+    return cleaned, note
+
+
 def _classify(p):
     """Split a parsed profile into the artisan subdocument:
     identity / curves / events / display carried in named groups,
@@ -37769,6 +39755,28 @@ def _fan_heat_series(p, timex, t0, mode):
 def profile_to_batch(p, batch_number):
     """Map a parsed Artisan profile to (document, series points,
     insert params) in the standard Roastery batch shapes."""
+    # HUNT-930 (round 108): the carry bounds at
+    # the one door both upload routes share
+    # (import and background staging). Inside
+    # the 5 MB upload limit a 200000 sample
+    # timex or a million character beans field
+    # stored and staged a flood; past the shared
+    # bounds (core.carry_refusal) the profile
+    # refuses by name before any conversion.
+    _carry = core.carry_refusal(p)
+    if _carry is not None:
+        raise ValueError(
+            'The Artisan profile has %s; '
+            'nothing was imported or staged.'
+            % _carry)
+    # HUNT-929: sanitize before any reader, so
+    # the curve, metadata, alarms and the
+    # classified carry all see stored shapes.
+    p, _carry_note = _sanitize_profile(p)
+    if not isinstance(p, dict):
+        raise ValueError(
+            'Not an Artisan roast profile: it is '
+            'not a profile dict.')
     # HUNT-812: an unknown mode reads as F, never
     # as Celsius.
     mode = p.get('mode') if p.get('mode') in ('C', 'F') \
@@ -38364,6 +40372,11 @@ def profile_to_batch(p, batch_number):
     sub['events']['coolEndSec'] = cool_sec
     sub['events']['etTempsF'] = et_temps
     doc['artisan'] = sub
+    if _carry_note:
+        # HUNT-929: the cleaning names itself on
+        # the document and in the import and
+        # staging notes, never silent.
+        doc['importCarryNote'] = _carry_note
     # Phase analysis runs after the artisan subdocument is
     # attached: its cool phase reads the imported COOL time
     # from sub['events']['coolEndSec'].
@@ -38648,6 +40661,8 @@ def import_profile(p, filename):
             core._alarm_count_text(len(doc['alarms']))
     if doc.get('alarmStoreNote'):
         msg += ' ' + doc['alarmStoreNote']
+    if doc.get('importCarryNote'):
+        msg += ' ' + doc['importCarryNote']
     return number, msg
 
 
@@ -38784,6 +40799,8 @@ def stage_background_upload(self, event):
         note = 'Background staged from %s: %d samples. ' \
             'Nothing was saved to the log.' % (
                 f.name or 'file', len(pairs))
+        if doc.get('importCarryNote'):
+            note += ' ' + doc['importCarryNote']
         core.show_toast(self, 'Background staged from %s'
                         % (f.name or 'file'), 'success')
     except:
@@ -38809,10 +40826,30 @@ def stage_background_upload(self, event):
 
 # ---------------------------------------------------------------- export
 
-def _native(v):
+_ALOG_DEPTH_MAX = 100
+
+
+def _alog_depth_guard(depth):
+    # HUNT-959: a legacy document nested past
+    # any real profile shape recursed the
+    # export writers into a RecursionError
+    # with no name and no toast. Every
+    # recursive writer carries its depth and
+    # refuses by name past the cap, a
+    # ValueError the export door can show.
+    if depth > _ALOG_DEPTH_MAX:
+        raise ValueError(
+            'This batch document is nested '
+            'deeper than %d levels and cannot '
+            'export as .alog. Nothing was '
+            'written.' % _ALOG_DEPTH_MAX)
+
+
+def _native(v, _depth=0):
     """Normalize Java values that can ride along in a decoded
     batch document (Double, Integer, Boolean, ArrayList) to the
     Python natives the encoders below branch on."""
+    _alog_depth_guard(_depth)
     if isinstance(v, (java.lang.Double, java.lang.Float)):
         return float(v)
     if isinstance(v, java.lang.Number):
@@ -38820,9 +40857,16 @@ def _native(v):
     if isinstance(v, java.lang.Boolean):
         return bool(v)
     if isinstance(v, dict):
-        return dict((k, _native(x)) for k, x in v.items())
-    if isinstance(v, (list, tuple)):
-        return [_native(x) for x in v]
+        return dict((k, _native(x, _depth + 1))
+                    for k, x in v.items())
+    if isinstance(v, (list, tuple, set)):
+        # HUNT-929: a set in a legacy carried
+        # value exports as a list in repr order,
+        # never as its repr string.
+        items = sorted(v, key=repr) \
+            if isinstance(v, set) else v
+        return [_native(x, _depth + 1)
+                for x in items]
     if isinstance(v, basestring):
         return unicode(v)
     return v
@@ -38833,6 +40877,12 @@ def _py_float(x):
     trip digits, fixed notation for decimal exponents in
     (-4, 16], scientific outside). Java Double.toString supplies
     the shortest digits; only the notation differs."""
+    # HUNT-929: a non-finite float never formats
+    # as inf.0 or nan.0 (the literal and hash
+    # writers null it before here; this guard is
+    # the last resort, not a measurement).
+    if x != x or x in (float('inf'), float('-inf')):
+        return '0.0'
     if x == 0.0:
         return '-0.0' if str(x).startswith('-') else '0.0'
     s = java.lang.Double.toString(float(x))
@@ -38932,43 +40982,67 @@ def _json_escape(s):
     return '"' + ''.join(out) + '"'
 
 
-def _json_for_hash(data):
+def _json_for_hash(data, _depth=0):
     """json.dumps with sort_keys, separators (',', ':') and
     ensure_ascii, over the int to float converted structure."""
+    _alog_depth_guard(_depth)
     if data is None:
         return 'null'
     if isinstance(data, bool):
         return 'true' if data else 'false'
     if isinstance(data, float):
+        # HUNT-929: the hash canon nulls a
+        # non-finite float, matching the None
+        # the literal writer puts in the file.
+        if data != data or data in (
+                float('inf'), float('-inf')):
+            return 'null'
         return _py_float(data)
     if isinstance(data, (int, long)):
         return str(data)
     if isinstance(data, basestring):
         return _json_escape(data)
-    if isinstance(data, (list, tuple)):
-        return '[' + ','.join(_json_for_hash(v) for v in data) \
-            + ']'
+    if isinstance(data, (list, tuple, set)):
+        return '[' + ','.join(
+            _json_for_hash(v, _depth + 1)
+            for v in data) + ']'
     if isinstance(data, dict):
         parts = []
         for k in sorted(data.keys()):
             parts.append(_json_escape(str(k)) + ':' +
-                         _json_for_hash(data[k]))
+                         _json_for_hash(
+                             data[k], _depth + 1))
         return '{' + ','.join(parts) + '}'
     return _json_escape(str(data))
 
 
-def _rec_int_to_float(data):
+def _rec_int_to_float(data, _depth=0):
     """Artisan util.rec_int_to_float: every int (bools included,
     as in CPython) becomes a float, recursively."""
+    _alog_depth_guard(_depth)
     if isinstance(data, bool):
         return 1.0 if data else 0.0
     if isinstance(data, (int, long)):
-        return float(data)
+        # HUNT-941: belt and braces behind the
+        # carry bound. A legacy huge long that
+        # reached a stored document leaves as
+        # itself instead of raising OverflowError
+        # out of the export hash; normal ints
+        # convert exactly as before, so the hash
+        # canon is unchanged.
+        try:
+            return float(data)
+        except OverflowError:
+            return data
     if isinstance(data, dict):
-        return dict((k, _rec_int_to_float(v))
-                    for k, v in data.items())
-    if isinstance(data, (list, tuple)):
-        return [_rec_int_to_float(v) for v in data]
+        return dict((k, _rec_int_to_float(
+            v, _depth + 1))
+            for k, v in data.items())
+    if isinstance(data, (list, tuple, set)):
+        items = sorted(data, key=repr) \
+            if isinstance(data, set) else data
+        return [_rec_int_to_float(v, _depth + 1)
+                for v in items]
     return data
 
 
@@ -38979,27 +41053,39 @@ def _profile_hash(profile):
     return ''.join('%02x' % (b & 0xff) for b in md.digest())
 
 
-def _literal(data):
+def _literal(data, _depth=0):
     """A Python literal for the .alog file: pure ASCII, single
     quoted strings, the exact structure ast.literal_eval reads
     back on the Artisan side."""
+    _alog_depth_guard(_depth)
     if data is None:
         return 'None'
     if isinstance(data, bool):
         return 'True' if data else 'False'
     if isinstance(data, float):
+        # HUNT-929: a non-finite float in a
+        # legacy carry writes None, a literal
+        # Artisan reads back, never inf.0.
+        if data != data or data in (
+                float('inf'), float('-inf')):
+            return 'None'
         return _py_float(data)
     if isinstance(data, (int, long)):
         return str(data)
     if isinstance(data, basestring):
         return _literal_str(data)
-    if isinstance(data, (list, tuple)):
-        return '[' + ', '.join(_literal(v) for v in data) + ']'
+    if isinstance(data, (list, tuple, set)):
+        items = sorted(data, key=repr) \
+            if isinstance(data, set) else data
+        return '[' + ', '.join(
+            _literal(v, _depth + 1)
+            for v in items) + ']'
     if isinstance(data, dict):
         parts = []
         for k in sorted(data.keys(), key=lambda x: str(x)):
             parts.append(_literal_str(str(k)) + ': ' +
-                         _literal(data[k]))
+                         _literal(data[k],
+                                  _depth + 1))
         return '{' + ', '.join(parts) + '}'
     return _literal_str(str(data))
 
@@ -40153,7 +42239,16 @@ def export_download(self):
     number = system.tag.readBlocking([batches.SELECTED_TAG])[0].value
     if not number:
         return
-    filename, text = build_alog_text(int(number))
+    # HUNT-959: a named refusal (deep legacy
+    # document, missing batch) toasts instead
+    # of escaping the handler unnamed.
+    try:
+        filename, text = build_alog_text(int(number))
+    except ValueError:
+        import sys as _sys
+        core.show_toast(
+            self, str(_sys.exc_info()[1]), 'error')
+        return
     system.perspective.download(filename, text)
     # HUNT-849: the lossy relative Time shapes
     # name themselves on the export toast.
@@ -43553,8 +45648,15 @@ def _canvas_yaxis(minv, maxv, title_text, position=None,
 # toString(...) at each call site.
 ANNO_TRIGGER = (
     "'|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}")
+# HUNT-963: each numeric rides as its own
+# text part. The old numeric sum collided on
+# reset and backup restore (width up and
+# opacity down by the same amount, show
+# flips trading against width), so the
+# markers kept the old style in an open
+# session.
 ANNO_TRIGGER_NUM = (
-    "if({[default]Roastery/FanAnnoShow}, 1, 0) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + if({[default]Roastery/HeatAnnoShow}, 1, 0) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + if({[default]Roastery/CustomAnnoShow}, 1, 0) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity}")
+    "'|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity})")
 
 
 # HUNT-905 (round 107): BT label and axis range
@@ -43569,9 +45671,10 @@ ANNO_TRIGGER_NUM = (
 # shipped 150 to 520. Static props carry the BT
 # defaults, so an unbound render is correct too.
 # The compare charts take the label but not the
-# bounds: their axis is mount-only and wider
-# (120 to 490, HUNT-753) so offset curves fit,
-# and Settings names that deviation.
+# bounds: their axis is mount-only and fixed at
+# 120 to 490 whatever range is set (HUNT-753,
+# HUNT-925) so offset curves fit, and Settings
+# names that deviation.
 BT_LABEL_TAG_PATH = '[default]Roastery/BtLabel'
 
 
@@ -43587,15 +45690,97 @@ def _bt_label_binding(prefix='', suffix=''):
 
 
 def _bt_bound_binding(which):
-    b = tag_binding('[default]Roastery/BtAxis%sF'
-                    % ('Min' if which == 'min'
-                       else 'Max'))
+    # HUNT-924 (round 108): the pair validates
+    # whole in the transform, so the trigger
+    # carries BOTH bound tags as text. Bound to
+    # its own tag alone, one side went stale in
+    # an open session: a junk pair hand written
+    # to the tags redrew only the side whose tag
+    # changed, and the repair edit after a span
+    # refusal showed the wrong other bound. The
+    # ANNO_TRIGGER shape, value changing on
+    # either edit.
+    b = expr_binding(
+        'toString({[default]Roastery/BtAxisMinF})'
+        " + '|' + "
+        'toString({[default]Roastery/BtAxisMaxF})')
     b['transforms'] = [{'type': 'script',
                         'code': '\timport '
                         'roastery.core\n'
                         '\treturn roastery.core.'
                         'bt_axis_bound(%r, value)\n'
                         % which}]
+    return {'binding': b}
+
+
+def _ror_bound_binding(which, chart):
+    # HUNT-934 (round 109): RoR axis bounds.
+    # The trigger carries all three axis tags
+    # as text (HUNT-924: either bound edit, a
+    # junk pair or the auto flip redraws both
+    # bounds) plus the curve identity the auto
+    # fit reads: state, live curve length and
+    # ghost label on the roast chart, detail
+    # length, selected batch and staged doc
+    # length on the detail chart. The transform
+    # validates whole in core.ror_axis_bound.
+    # HUNT-952: the trigger also carries both
+    # symbolic function texts. A function edit
+    # rebuilds the drawn RoR at the same dataset
+    # length, so without them the auto max kept
+    # fitting the pre-function curve in an open
+    # session while the drawn RoR had moved.
+    trig = ('toString({[default]Roastery/'
+            'RorAxisAuto})'
+            " + '|' + "
+            'toString({[default]Roastery/'
+            'RorAxisMin})'
+            " + '|' + "
+            'toString({[default]Roastery/'
+            'RorAxisMax})'
+            " + '|' + {[default]Roastery/"
+            "BtFunction}"
+            " + '|' + {[default]Roastery/"
+            "DeltaBtFunction}")
+    # HUNT-955: identity is value carrying,
+    # never length alone. A detail restage of
+    # a same length document, a ghost restage
+    # under the same label at the same curve
+    # length, and the ShowGhostRor toggle
+    # (bgRor joins or leaves the fit) all
+    # change the fitted max while every old
+    # trigger part stood still, so the full
+    # staged texts and the toggle ride the
+    # trigger, the HUNT-907 rule.
+    if chart == 'detail':
+        trig += (" + '|' + toString(len("
+                 '{[default]Roastery/DetailDS}))'
+                 " + '|' + toString("
+                 '{[default]Roastery/'
+                 'SelectedBatchNumber})'
+                 " + '|' + {[default]Roastery/"
+                 'DetailDocJson}')
+    else:
+        trig += (" + '|' + {[default]Roastery/"
+                 'CurrentBatch/State}'
+                 " + '|' + toString(len("
+                 '{[default]Roastery/'
+                 'LiveCurveDS}))'
+                 " + '|' + {[default]Roastery/"
+                 'BackgroundLabel}'
+                 " + '|' + toString("
+                 '{[default]Roastery/'
+                 'ShowGhostRor})'
+                 " + '|' + {[default]Roastery/"
+                 'BackgroundCurveJson}')
+    b = expr_binding(trig)
+    b['transforms'] = [{'type': 'script',
+                        'code': '\timport '
+                        'roastery.core\n'
+                        '\treturn roastery.core.'
+                        'ror_axis_bound(%r, %r, '
+                        'value)\n'
+                        % (which, chart)}]
     return {'binding': b}
 
 
@@ -43639,6 +45824,18 @@ def _apply_bt_axis(node):
                     _bt_bound_binding('min')
                 pc['props.yAxis[0].max'] = \
                     _bt_bound_binding('max')
+                # HUNT-934: RoR axis bounds on
+                # yAxis[1]; the detail charts fit
+                # their saved curve in auto, the
+                # roast charts the live curve.
+                # Compare keeps fixed 0 to 40.
+                _chart = ('detail'
+                          if name.startswith('Detail')
+                          else 'roast')
+                pc['props.yAxis[1].min'] = \
+                    _ror_bound_binding('min', _chart)
+                pc['props.yAxis[1].max'] = \
+                    _ror_bound_binding('max', _chart)
         elif name == 'BeanTile':
             node['props']['params']['title'] = 'BT'
             node.setdefault('propConfig', {})[
@@ -43650,6 +45847,19 @@ def _apply_bt_axis(node):
             node.setdefault('propConfig', {})[
                 'props.text'] = _bt_label_binding(
                     suffix=' (F)')
+        elif name == 'SimCap':
+            # HUNT-926: the similarity caption
+            # follows the rename like the legend.
+            node['props']['text'] = \
+                'BT similarity vs ghost'
+            node.setdefault('propConfig', {})[
+                'props.text'] = _bt_label_binding(
+                    suffix=' similarity vs ghost')
+        elif name == 'CompareOffsetCap':
+            node['props']['text'] = 'BT offset'
+            node.setdefault('propConfig', {})[
+                'props.text'] = _bt_label_binding(
+                    suffix=' offset')
         for child in node.get('children') or []:
             _apply_bt_axis(child)
     elif isinstance(node, list):
@@ -43674,7 +45884,7 @@ def _refline_binding(trigger_tag, lib_call):
               if 'EventMarksDS' in trigger_tag
               else '')
     b = expr_binding(
-        'toString(len({%s})%s + %s) + %s'
+        'toString(len({%s})%s) + %s + %s'
         % (trigger_tag, _extra,
            ANNO_TRIGGER_NUM, ANNO_TRIGGER))
     b['transforms'] = [{'type': 'script',
@@ -43693,7 +45903,7 @@ def main_chart(legend_on=True, mobile=False):
                                rotate=35 if mobile else 0)
     p['yAxis'] = [_canvas_yaxis(150, 520, 'BT (deg F)',
                                 split=6),
-                  _canvas_yaxis(0, 40, 'Rate of Rise (deg F/min)',
+                  _canvas_yaxis(0, 47, 'Rate of Rise (deg F/min)',
                                 position='right', grid=False,
                                 split=4)]
     if mobile:
@@ -43822,6 +46032,11 @@ def main_chart(legend_on=True, mobile=False):
             _bt_label_binding(suffix=' (deg F)'),
         'props.yAxis[0].min': _bt_bound_binding('min'),
         'props.yAxis[0].max': _bt_bound_binding('max'),
+        # HUNT-934: RoR axis bounds.
+        'props.yAxis[1].min':
+            _ror_bound_binding('min', 'roast'),
+        'props.yAxis[1].max':
+            _ror_bound_binding('max', 'roast'),
         'props.series[4].label':
             _bt_label_binding(prefix='Background '),
         'props.series[10].label': _bt_label_binding()}
@@ -50698,7 +52913,7 @@ def _analyzer_strip(detail=False):
         return base + member if detail else T(member)
 
     cap = label(nm + 'Cap', 'Analyzer', 'roast-caption',
-                position={'grow': 0, 'shrink': 0, 'basis': '64px'})
+                position={'grow': 0, 'shrink': 0, 'basis': '56px'})
     minus = button(nm + 'Minus', '-10s',
                    'roast-btn roast-btn-sm roast-btn-ghost',
                    events=lib_event(step_m))
@@ -50993,7 +53208,8 @@ def plotter_card():
         'PlotterDesc',
         'Artisan P1 to P9 equations over Y2 (BT), '
         'R2 (RoR), B2 (ghost), t and earlier slots. '
-        '$ hides a slot, # comments it out. '
+        'R2*k+o maps the RoR axis onto the BT '
+        'axis. $ hides a slot, # comments it out. '
         'A slot with no line names why below.',
         'roast-note',
         position={'grow': 0, 'shrink': 0,
@@ -53099,7 +55315,7 @@ def roast_page_view():
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/EventsLog}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + if({[default]Roastery/HeatAnnoShow}, 1, 0) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + if({[default]Roastery/CustomAnnoShow}, 1, 0) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity} + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
+                                "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/EventsLog})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString({[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
                               },
                               "transforms": [
                                 {
@@ -57292,7 +59508,7 @@ def roast_page_view():
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/EventsLog}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + if({[default]Roastery/HeatAnnoShow}, 1, 0) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + if({[default]Roastery/CustomAnnoShow}, 1, 0) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity} + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
+                            "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/EventsLog})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString({[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
                           },
                           "transforms": [
                             {
@@ -60489,6 +62705,41 @@ def settings_alarms_view():
               prop_config={'props.text': {'binding': expr_binding(
                   "'Alarms defined: ' + {view.custom.alarmCount}")}})],
         align='flex-end', wrap='wrap', classes='roast-gap-12')
+    # HUNT-922: All On and All Off beside the
+    # table they flip, above the editor rows.
+    # HUNT-953: Clear All and Confirm Clear in
+    # the same row, always present so nothing
+    # moves when armed; Confirm enables only
+    # while an arm stands (alarmClearArmed
+    # carries the count the arm named).
+    all_row = flex('AlarmAllRow', 'row', [
+        button('AlAllOnButton', 'All On',
+               'roast-btn roast-btn-sm roast-btn-green',
+               events=lib_event(
+                   'roastery.core.alarm_all_enabled('
+                   'self, True)')),
+        button('AlAllOffButton', 'All Off',
+               'roast-btn roast-btn-sm roast-btn-ghost',
+               events=lib_event(
+                   'roastery.core.alarm_all_enabled('
+                   'self, False)')),
+        button('AlClearAllButton', 'Clear All',
+               'roast-btn roast-btn-sm roast-btn-charge',
+               events=lib_event(
+                   'roastery.core.alarm_clear_all('
+                   'self)')),
+        button('AlConfirmClearButton',
+               'Confirm Clear',
+               'roast-btn roast-btn-sm roast-btn-charge',
+               prop_config={'props.enabled': {
+                   'binding': expr_binding(
+                       '{view.custom.'
+                       'alarmClearArmed} > 0')}},
+               events=lib_event(
+                   'roastery.core.alarm_clear_all('
+                   'self, True)'))],
+        align='center', wrap='wrap',
+        classes='roast-gap-8')
     ed_row1 = cfg_row('AlEdRow1', [
         cfg_field('AlNameField', 'Name', ed_text('AlNameIn', 'Name'),
                   basis='200px'),
@@ -60669,10 +62920,12 @@ def settings_alarms_view():
                       "if({view.custom.alarmCount} = 0, "
                       "'roast-note-sm', "
                       "'roast-note-sm roast-hidden')")}}),
-        load_row, ed_row1, ed_row2, ed_row3, btn_row,
+        load_row, all_row, ed_row1, ed_row2,
+        ed_row3, btn_row,
         set_row, ghost_row])
     return {'custom': {'alarmsDs': None, 'alarmCount': 0,
                        'alarmIdx': 0, 'alarmNote': '',
+                       'alarmClearArmed': 0,
                        'alarmSetsLabel': '',
                        'alarmSetNote': '',
                        'alarmGuardLabel': '',
@@ -60876,6 +63129,91 @@ def num_in_bt_axis(name, which):
                     % which}}}}
 
 
+def num_in_ror_axis(name, which):
+    # HUNT-934: one RoR axis bound field, the
+    # num_in_bt_axis shape: read only binding
+    # plus onChange into core.ror_axis_submit,
+    # validated against the standing other
+    # bound; inputBounds carry the same range.
+    bounds = (-100, 95) if which == 'min' \
+        else (-95, 200)
+    return {'type': 'ia.input.numeric-entry-field',
+            'meta': {'name': name},
+            'props': {'value': 0 if which == 'min'
+                      else 47,
+                      'format': '0',
+                      'inputBounds': {
+                          'minimum': bounds[0],
+                          'maximum': bounds[1]},
+                      'style': {'classes':
+                                'roast-input'}},
+            'propConfig': {'props.value': {
+                'binding': tag_binding(
+                    '[default]Roastery/RorAxis%s'
+                    % ('Min' if which == 'min'
+                       else 'Max')),
+                'onChange': {'enabled': True,
+                    'script':
+                    '\timport roastery.core\n'
+                    '\troastery.core.'
+                    'ror_axis_submit('
+                    'self, %r, '
+                    'currentValue.value)\n'
+                    % which}}}}
+
+
+def check_in_ror_auto(name):
+    # HUNT-934: the auto toggle. Read only
+    # binding plus onChange into
+    # core.ror_axis_auto_submit, which lands
+    # only a real bool.
+    return {'type': 'ia.input.checkbox',
+            'meta': {'name': name},
+            'props': {'selected': False, 'text': '',
+                      'style': {'classes':
+                                'roast-checkbox'}},
+            'propConfig': {'props.selected': {
+                'binding': tag_binding(
+                    '[default]Roastery/'
+                    'RorAxisAuto'),
+                'onChange': {'enabled': True,
+                    'script':
+                    '\timport roastery.core\n'
+                    '\troastery.core.'
+                    'ror_axis_auto_submit('
+                    'self, '
+                    'currentValue.value)\n'}}}}
+
+
+def text_in_chanfn(name, which):
+    # HUNT-952: one symbolic function field.
+    # Read only binding plus onChange into
+    # core.chanfn_submit, which strips, clears
+    # empty to identity and refuses junk; the
+    # field then reverts to the standing
+    # function.
+    tag = ('BtFunction' if which == 'bt'
+           else 'DeltaBtFunction')
+    return {'type': 'ia.input.text-field',
+            'meta': {'name': name},
+            'props': {'text': '',
+                      'placeholder':
+                          'Empty: identity',
+                      'style': {'classes':
+                                'roast-input'}},
+            'propConfig': {'props.text': {
+                'binding': tag_binding(
+                    '[default]Roastery/' + tag),
+                'onChange': {'enabled': True,
+                    'script':
+                    '\timport roastery.core\n'
+                    '\troastery.core.'
+                    'chanfn_submit('
+                    'self, %r, '
+                    'currentValue.value)\n'
+                    % which}}}}
+
+
 def settings_display_view():
     """Curve display options (Tier 3 item 15) and phases from
     background (Tier 3 item 16). Item 15 follows the Artisan
@@ -61007,15 +63345,26 @@ def settings_display_view():
         'Rename the bean probe label, Artisan '
         'BTname style: it reads on the chart axis '
         'titles, the legend series names, the '
-        'main tile and the analyzer caption, and '
-        'edits redraw live. Empty resets to BT. '
-        'Labels cap at 12 characters, letters, '
-        'numbers, spaces, hyphens and underscores '
-        'only. There is one probe, so there is '
-        'no ET label to rename. The axis range '
-        'sets the BT axis on the roast and detail '
-        'charts live; the compare chart keeps '
-        'its wider 120 to 490 axis so offset '
+        'main tile, the analyzer, similarity and '
+        'compare offset captions and the event '
+        'suggestion. Edits redraw the bound '
+        'surfaces live; the compare and segment '
+        'summaries pick the label up on their '
+        'next recompute. '
+        'Empty resets to BT. Labels cap at 12 '
+        'characters, letters, numbers, spaces, '
+        'hyphens and underscores only. There is '
+        'one probe, so there is no ET label to '
+        'rename. The axis range sets the BT axis '
+        'on the roast and detail charts live; a '
+        'curve outside the range gaps where it '
+        'leaves the axis, because the chart drops '
+        'segments past the edge instead of '
+        'clipping them, while the tiles, analyzer '
+        'and stored data keep the true values and '
+        'the phase bands fill to the axis max. '
+        'The compare chart stays at 120 to 490 '
+        'whatever range is set here, so offset '
         'curves still fit. Alarm sources, '
         'plotter variables and .alog keys stay '
         'BT whatever the label says.', [
@@ -61048,6 +63397,209 @@ def settings_display_view():
                       'binding': expr_binding(
                           '{view.custom.'
                           'btAxisNote}')}})]),
+    ])
+    # HUNT-934: RoR axis range auto and manual.
+    # Rows wrap like every cfg row, so 320 px
+    # stacks instead of overlapping.
+    ror_axis = settings_section(
+        'RorAxisSection', 'Rate of Rise Axis',
+        'Set the RoR axis on the roast and detail '
+        'charts, Artisan delta axis style, BT RoR '
+        'only because there is one probe. Manual '
+        'is the shipped 0 to 47 F/min. Auto fits '
+        'only the max, to the highest drawn BT '
+        'RoR from Charge on plus 1, ghost RoR '
+        'included on the roast chart and the '
+        'saved curve on the detail chart; while '
+        'a roast is live the auto max holds at '
+        '47 so the axis never moves mid-roast, '
+        'and with no curve drawn it reads 47. '
+        'Editing the max by hand turns auto off; '
+        'editing the min leaves auto on. A curve '
+        'outside the set range gaps where it '
+        'leaves the axis, because the chart drops '
+        'segments past the edge instead of '
+        'clipping them, while the tiles, analyzer '
+        'and stored data keep the true values; '
+        'plan, phase, fit and projection RoR '
+        'do not count toward the auto fit and '
+        'can gap '
+        'past it. The compare chart stays at 0 '
+        'to 40 whatever is set here.', [
+        cfg_row('RorAxisRow', [
+            cfg_field('RorAxisAutoField',
+                      'Auto max',
+                      check_in_ror_auto(
+                          'RorAxisAutoCheck'),
+                      basis='110px'),
+            cfg_field('RorAxisMinField',
+                      'Axis min (F/min)',
+                      num_in_ror_axis(
+                          'RorAxisMinIn', 'min'),
+                      basis='150px'),
+            cfg_field('RorAxisMaxField',
+                      'Axis max (F/min)',
+                      num_in_ror_axis(
+                          'RorAxisMaxIn', 'max'),
+                      basis='150px')]),
+        cfg_row('RorAxisReadoutRow', [
+            label('RorAxisReadout', '',
+                  'roast-note-sm',
+                  prop_config={'props.text': {
+                      'binding': {
+                          'type': 'expr',
+                          'config': {'expression':
+                              "toString({[default]"
+                              "Roastery/RorAxisAuto})"
+                              " + '|' + toString("
+                              "{[default]Roastery/"
+                              "RorAxisMin})"
+                              " + '|' + toString("
+                              "{[default]Roastery/"
+                              "RorAxisMax})"
+                              " + '|' + {[default]"
+                              "Roastery/CurrentBatch/"
+                              "State}"
+                              " + '|' + toString(len("
+                              "{[default]Roastery/"
+                              "LiveCurveDS}))"
+                              " + '|' + toString(len("
+                              "{[default]Roastery/"
+                              "DetailDS}))"
+                              " + '|' + toString("
+                              "{[default]Roastery/"
+                              "SelectedBatchNumber})"
+                              " + '|' + {[default]"
+                              "Roastery/BtFunction}"
+                              " + '|' + {[default]"
+                              "Roastery/"
+                              "DeltaBtFunction}"
+                              # HUNT-955: the
+                              # readout fits both
+                              # charts, so both
+                              # curve identities
+                              # ride it, value
+                              # carrying.
+                              " + '|' + {[default]"
+                              "Roastery/"
+                              "BackgroundLabel}"
+                              " + '|' + toString("
+                              "{[default]Roastery/"
+                              "ShowGhostRor})"
+                              " + '|' + {[default]"
+                              "Roastery/"
+                              "BackgroundCurveJson}"
+                              " + '|' + {[default]"
+                              "Roastery/"
+                              "DetailDocJson}"},
+                          'transforms': [{
+                              'type': 'script',
+                              'code':
+                              '\timport '
+                              'roastery.core\n'
+                              '\treturn '
+                              'roastery.core.'
+                              'ror_axis_readout('
+                              'value)\n'}]}}})]),
+        cfg_row('RorAxisResetRow', [
+            button('RorAxisResetButton',
+                   'Reset RoR axis',
+                   'roast-btn roast-btn-sm '
+                   'roast-btn-ghost',
+                   position={'grow': 0, 'shrink': 0,
+                             'basis': '180px'},
+                   events=lib_event(
+                       'roastery.core.'
+                       'ror_axis_reset(self)')),
+            label('RorAxisNote', '', 'roast-note-sm',
+                  prop_config={'props.text': {
+                      'binding': expr_binding(
+                          '{view.custom.'
+                          'rorAxisNote}')}})]),
+    ])
+    # HUNT-952: BT and RoR symbolic functions.
+    # Rows wrap like every cfg row, so 320 px
+    # stacks instead of overlapping.
+    symbolic = settings_section(
+        'SymbolicSection',
+        'BT and RoR Symbolic Functions',
+        'Transform the drawn curves, Artisan '
+        'BTfunction and DeltaBTfunction style. '
+        'Empty is identity, the shipped chart. '
+        'In the BT function x and Y2 are the raw '
+        'bean temp and R2 the raw rate of rise, '
+        'for example x + 10 or (x - 32) * 5 / 9; '
+        'the drawn RoR then derives from the '
+        'transformed BT. In the RoR function x '
+        'and R2 are the rate of rise before the '
+        'function and Y2 the drawn BT, for '
+        'example x / 2 for a 30 second rate; the '
+        'display limits and the auto RoR axis '
+        'read the transformed RoR. t is seconds '
+        'since Charge, k and o map the RoR axis '
+        'onto the BT axis, and the math '
+        'functions match the plotter. Only the '
+        'drawn BT and RoR on the roast and '
+        'detail charts change, live and saved '
+        'alike, and the plotter reads them as Y2 '
+        'and R2. Stored samples, tiles, '
+        'analyzer, alarms, AUC, phase step, '
+        'event temps, the ghost and compare '
+        'keep the raw probe values; Artisan '
+        'instead transforms at recording and '
+        'keeps no raw channel. There is one '
+        'probe, so there is no ET function. '
+        'Functions cap at 300 characters; a '
+        'sample that cannot evaluate gaps. '
+        'Editing mid-roast redraws the series '
+        'only, nothing moves.', [
+        cfg_row('SymbolicRow', [
+            cfg_field('BtFunctionField',
+                      'BT function Y(x)',
+                      text_in_chanfn(
+                          'BtFunctionIn', 'bt'),
+                      basis='300px'),
+            cfg_field('DeltaBtFunctionField',
+                      'RoR function Y(x)',
+                      text_in_chanfn(
+                          'DeltaBtFunctionIn',
+                          'delta'),
+                      basis='300px')]),
+        cfg_row('SymbolicReadoutRow', [
+            label('SymbolicReadout', '',
+                  'roast-note-sm',
+                  prop_config={'props.text': {
+                      'binding': {
+                          'type': 'expr',
+                          'config': {'expression':
+                              "{[default]Roastery/"
+                              "BtFunction} + '|' + "
+                              "{[default]Roastery/"
+                              "DeltaBtFunction}"},
+                          'transforms': [{
+                              'type': 'script',
+                              'code':
+                              '\timport '
+                              'roastery.core\n'
+                              '\treturn '
+                              'roastery.core.'
+                              'chanfn_readout('
+                              'value)\n'}]}}})]),
+        cfg_row('SymbolicResetRow', [
+            button('SymbolicResetButton',
+                   'Clear functions',
+                   'roast-btn roast-btn-sm '
+                   'roast-btn-ghost',
+                   position={'grow': 0, 'shrink': 0,
+                             'basis': '180px'},
+                   events=lib_event(
+                       'roastery.core.'
+                       'chanfn_reset(self)')),
+            label('SymbolicNote', '', 'roast-note-sm',
+                  prop_config={'props.text': {
+                      'binding': expr_binding(
+                          '{view.custom.'
+                          'chanfnNote}')}})]),
     ])
     # HUNT-890: event annotations, one row set
     # per kind. Rows wrap like every cfg row, so
@@ -61133,7 +63685,9 @@ def settings_display_view():
         'detail charts, Artisan special event '
         'annotation style. Fan and Heat markers '
         'start hidden and custom labels start '
-        'shown, which is the shipped chart; an '
+        'shown, which is the shipped chart; '
+        'show off drops the marker line and '
+        'label for every kind; an '
         'empty template keeps the shipped label '
         '(FAN 6, HEAT 6, the custom name). A '
         'template can use {value}, {BT}, {RoR}, '
@@ -61152,13 +63706,29 @@ def settings_display_view():
         'labels drop rather than overlap. '
         'Templates cap at 120 characters.',
         anno_rows)
+    # HUNT-964: the readout is a library call
+    # over a value carrying trigger; the old
+    # expression printed -1 sentinels as
+    # negative times on a partial ghost.
     staged = label('BgPhaseReadout', '', 'roast-value',
-                   prop_config={'props.text': {'binding': expr_binding(
-                       f"if({ref(T('BgPhaseDrySec'))} > 0, "
-                       f"'Ghost phases staged: Dry End ' + {mmss_int(ref(T('BgPhaseDrySec')))} + "
-                       f"', FC Start ' + {mmss_int(ref(T('BgPhaseFcSec')))} + "
-                       f"', Drop ' + {mmss_int(ref(T('BgPhaseDropSec')))}, "
-                       f"'No ghost phase boundaries staged (load a background first).')")}})
+                   prop_config={'props.text': {'binding': {
+                       'type': 'expr',
+                       'config': {'expression':
+                           "toString({[default]Roastery/"
+                           "CurrentBatch/BgPhaseDrySec})"
+                           " + '|' + toString("
+                           "{[default]Roastery/"
+                           "CurrentBatch/BgPhaseFcSec})"
+                           " + '|' + toString("
+                           "{[default]Roastery/"
+                           "CurrentBatch/"
+                           "BgPhaseDropSec})"},
+                       'transforms': [{
+                           'type': 'script',
+                           'code':
+                           '\timport roastery.core\n'
+                           '\treturn roastery.core.'
+                           'bg_phase_readout(value)\n'}]}}})
     phases = settings_section('BgPhaseSection', 'Phases From Background',
         'Phase bands shade the live chart behind the curves '
         '(Drying, Maillard, Development, Cooling), following '
@@ -61176,11 +63746,13 @@ def settings_display_view():
                       staged, basis='380px')]),
     ])
     root = flex('root', 'column',
-                [display, bt_axis, annotations,
-                 phases],
+                [display, bt_axis, ror_axis,
+                 symbolic, annotations, phases],
                 classes='roast-gap-16')
     return {'custom': {'annoNote': '',
-                       'btAxisNote': ''},
+                       'btAxisNote': '',
+                       'rorAxisNote': '',
+                       'chanfnNote': ''},
             'params': {}, 'propConfig': {},
             'props': {'defaultSize': {'width': 900,
                                       'height': 1100}},
@@ -61318,7 +63890,7 @@ def detail_chart():
                                rotate=30)
     p['yAxis'] = [_canvas_yaxis(150, 520, 'BT (deg F)',
                                 split=6),
-                  _canvas_yaxis(0, 40, 'Rate of Rise (deg F/min)',
+                  _canvas_yaxis(0, 47, 'Rate of Rise (deg F/min)',
                                 position='right', grid=False,
                                 split=4)]
     # The detail page is a single layout at every width, and
@@ -61359,6 +63931,11 @@ def detail_chart():
                 _bt_bound_binding('min'),
             'props.yAxis[0].max':
                 _bt_bound_binding('max'),
+            # HUNT-934: RoR axis bounds.
+            'props.yAxis[1].min':
+                _ror_bound_binding('min', 'detail'),
+            'props.yAxis[1].max':
+                _ror_bound_binding('max', 'detail'),
             'props.series[0].label':
                 _bt_label_binding()},
         'position': {'grow': 1, 'shrink': 1, 'basis': '0px'}}
@@ -61478,26 +64055,38 @@ def _calc_unit_rows():
     # the roasted volume the weight out; there
     # is no scale input. Rows wrap like every
     # calc row, so 320 px stacks.
-    w_trig = ('{[default]Roastery/Calculator/'
-              'WeightConvValue} + len({[default]'
-              'Roastery/Calculator/WeightConvFrom})'
-              ' + len({[default]Roastery/'
-              'Calculator/WeightConvTo})')
-    v_trig = ('{[default]Roastery/Calculator/'
-              'VolumeConvValue} + len({[default]'
-              'Roastery/Calculator/VolumeConvFrom})'
-              ' + len({[default]Roastery/'
-              'Calculator/VolumeConvTo})')
-    u_trig = ('{[default]Roastery/Calculator/'
-              'ChargeG} + {[default]Roastery/'
-              'Calculator/OutG} + {[default]'
-              'Roastery/Calculator/UnitVolumeMl} + '
+    # HUNT-923 (round 108): the triggers carry
+    # the unit text itself, the ANNO_TRIGGER
+    # shape. Lengths alone left an equal length
+    # swap (kg to lb, gal to cup) with an
+    # unchanged trigger value and a stale
+    # readout; the volume calculator sum could
+    # also collide when two inputs traded
+    # values, so every input rides as text.
+    w_trig = ("toString({[default]Roastery/"
+              "Calculator/WeightConvValue}) + '|' + "
               '{[default]Roastery/Calculator/'
-              'GreenUnitWeightG} + {[default]'
-              'Roastery/Calculator/'
-              'RoastedUnitWeightG} + len({[default]'
-              'Roastery/Calculator/'
-              'VolumeCalcUnit})')
+              "WeightConvFrom} + '|' + "
+              '{[default]Roastery/Calculator/'
+              'WeightConvTo}')
+    v_trig = ("toString({[default]Roastery/"
+              "Calculator/VolumeConvValue}) + '|' + "
+              '{[default]Roastery/Calculator/'
+              "VolumeConvFrom} + '|' + "
+              '{[default]Roastery/Calculator/'
+              'VolumeConvTo}')
+    u_trig = ("toString({[default]Roastery/"
+              "Calculator/ChargeG}) + '|' + "
+              'toString({[default]Roastery/'
+              "Calculator/OutG}) + '|' + "
+              'toString({[default]Roastery/'
+              "Calculator/UnitVolumeMl}) + '|' + "
+              'toString({[default]Roastery/'
+              "Calculator/GreenUnitWeightG}) + '|' + "
+              'toString({[default]Roastery/'
+              "Calculator/RoastedUnitWeightG}) + '|' + "
+              '{[default]Roastery/Calculator/'
+              'VolumeCalcUnit}')
     return [
         _calc_row('CalcRow9', [
             _calc_field('CalcWeightConvField',
@@ -62897,7 +65486,7 @@ def batch_detail_view():
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + if({[default]Roastery/HeatAnnoShow}, 1, 0) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + if({[default]Roastery/CustomAnnoShow}, 1, 0) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity}) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
+                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
                       },
                       "transforms": [
                         {
@@ -63675,7 +66264,7 @@ def batch_detail_view():
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + if({[default]Roastery/HeatAnnoShow}, 1, 0) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + if({[default]Roastery/CustomAnnoShow}, 1, 0) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity}) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
+                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
                       },
                       "transforms": [
                         {
@@ -69992,6 +72581,161 @@ def batch_detail_view():
                     break
             for _child in list(_children):
                 _detail_post(_child)
+    # HUNT-921: editable custom offsets. The two
+    # staged props default to the Artisan 180,
+    # each numeric field sits beside its Custom
+    # button (fit row, start row) bound
+    # bidirectionally to its prop, and the
+    # button text reads Custom, never a fixed
+    # +180s the edited offset would falsify.
+    # Session props only, no tags, so nothing
+    # persists across sessions and no backup
+    # member carries them.
+    _view['custom']['segAnalysisOffset'] = 180
+    _view['custom']['segFitOffset'] = 180
+
+    def _seg_offset_field(name, prop):
+        return {
+            'type': 'ia.input.numeric-entry-field',
+            'meta': {'name': name},
+            # HUNT-967: inputBounds carry the
+            # _segment_offset 0 to 3600 door in
+            # the field, the axis field rule; a
+            # value outside still heals to 180
+            # in segment_fit_select, named in
+            # the caption note below the row.
+            'props': {'value': 180, 'format': '0',
+                      'inputBounds': {
+                          'minimum': 0,
+                          'maximum': 3600},
+                      'style': {
+                          'classes': 'roast-input'}},
+            # One way binding plus onChange write
+            # back, the plotter equation field rule:
+            # a bidirectional view.custom binding
+            # does not write user edits back in
+            # this build (proven live round 108,
+            # the field read 180 after typing 240).
+            # HUNT-943: the edit also recomputes
+            # the segment summary at once through
+            # segment_fit_select, which reads the
+            # staged props and writes the healed
+            # offsets back; staging alone left the
+            # summary naming the old offset. The
+            # previousValue guard plus the
+            # conditional write backs in
+            # segment_fit_select keep the binding
+            # echo from refiring the recompute:
+            # proven live, the unguarded shape
+            # oscillated the summary between the
+            # typed and healed offsets.
+            'propConfig': {'props.value': {
+                'binding': {
+                    'type': 'property',
+                    'config': {
+                        'path': 'view.custom.' + prop}},
+                'onChange': {
+                    'enabled': True,
+                    'script': (
+                        '\tif currentValue.value != '
+                        'previousValue.value:\n'
+                        '\t\tself.view.custom.' + prop
+                        + ' = currentValue.value\n'
+                        '\t\timport roastery.batches\n'
+                        '\t\troastery.batches.'
+                        'segment_fit_select(self)\n')}}},
+            'position': {'grow': 0, 'shrink': 1,
+                         'basis': '56px'}}
+
+    def _seg_offset_post(node):
+        # The fields ride their own row under the
+        # Start row: in-row fields squeezed the
+        # choice buttons until Custom clipped and
+        # FC-120 wrapped at 320 (proven live
+        # round 108 screenshots).
+        if isinstance(node, dict):
+            _name = node.get('meta', {}).get('name')
+            if _name in ('SegFitCustomButton',
+                         'SegStartCustomButton'):
+                node['props']['text'] = 'Custom'
+            if _name == 'SegmentCard':
+                _kids = node.get('children') or []
+                if not any(
+                        k.get('meta', {}).get('name')
+                        == 'SegmentOffsetRow'
+                        for k in _kids):
+                    def _cap(name, text, basis):
+                        return {
+                            'type': 'ia.display.label',
+                            'meta': {'name': name},
+                            'props': {
+                                'text': text,
+                                'style': {
+                                    'classes':
+                                        'roast-note'}},
+                            'position': {
+                                'grow': 0, 'shrink': 0,
+                                'basis': basis}}
+                    _row = {
+                        'type': 'ia.container.flex',
+                        'meta': {
+                            'name':
+                                'SegmentOffsetRow'},
+                        'props': {
+                            'direction': 'row',
+                            'alignItems': 'center',
+                            'wrap': 'wrap',
+                            'style': {
+                                'classes':
+                                    'roast-gap-8'}},
+                        'position': {
+                            'grow': 0, 'shrink': 0,
+                            'basis': 'auto'},
+                        'children': [
+                            _cap('SegmentOffsetCaption',
+                                 'Offsets', '44px'),
+                            _cap('SegFitOffsetCap',
+                                 'Fit', '20px'),
+                            _seg_offset_field(
+                                'SegFitOffsetIn',
+                                'segFitOffset'),
+                            _cap('SegStartOffsetCap',
+                                 'Start', '34px'),
+                            _seg_offset_field(
+                                'SegStartOffsetIn',
+                                'segAnalysisOffset'),
+                            _cap('SegOffsetUnit',
+                                 's (0-3600)',
+                                 '64px')]}
+                    _note = {
+                        'type': 'ia.display.label',
+                        'meta': {
+                            'name':
+                                'SegmentOffsetNote'},
+                        'props': {
+                            'text': 'Offsets outside '
+                            '0 to 3600 s reset to '
+                            '180.',
+                            'style': {
+                                'classes':
+                                    'roast-note'}},
+                        'position': {
+                            'grow': 0, 'shrink': 0,
+                            'basis': 'auto'}}
+                    _at = len(_kids)
+                    for _i, _k in enumerate(_kids):
+                        if _k.get('meta', {}).get(
+                                'name') == \
+                                'SegmentStartButtons':
+                            _at = _i + 1
+                            break
+                    node['children'] = (
+                        _kids[:_at] + [_row, _note]
+                        + _kids[_at:])
+            for _child in node.get('children') \
+                    or []:
+                _seg_offset_post(_child)
+    _seg_offset_post(_view['root'])
     _detail_post(_view['root'])
     # HUNT-905: BT label, axis bounds and the
     # analyzer caption bind live.
