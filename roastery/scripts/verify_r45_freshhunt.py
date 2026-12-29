@@ -356,10 +356,16 @@ def static_checks():
         # the BT axis title are builder applied.
         if isinstance(node, dict):
             _pc = node.get('propConfig') or {}
+            _had_pc = bool(_pc)
             for _k in list(_pc):
                 if 'BtLabel' in str(_pc[_k]) \
-                        or 'BtAxis' in str(_pc[_k]):
+                        or 'BtAxis' in str(_pc[_k]) \
+                        or 'RorAxis' in str(_pc[_k]):
                     del _pc[_k]
+            if node.get('propConfig') == {} \
+                    and _had_pc \
+                    and node.get('meta', {}).get('name'):
+                del node['propConfig']
             for _ax in (node.get('props') or {}
                         ).get('yAxis') or []:
                 _t = _ax.get('title') or {}

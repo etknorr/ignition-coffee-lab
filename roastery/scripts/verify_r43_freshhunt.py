@@ -390,7 +390,8 @@ def static_checks():
                     _pc2 = node.get('propConfig') or {}
                     for _k in list(_pc2):
                         if 'BtLabel' in str(_pc2[_k]) \
-                                or 'BtAxis' in str(_pc2[_k]):
+                                or 'BtAxis' in str(_pc2[_k]) \
+                                or 'RorAxis' in str(_pc2[_k]):
                             del _pc2[_k]
                     for _sr in (node.get('props') or {}
                                 ).get('series') or []:
@@ -451,6 +452,11 @@ def static_checks():
                         node['position']['basis'] = '696px'
                     if nm == 'SegmentSummary':
                         node['position']['basis'] = '32px'
+                    if nm in ('SegFitCustomButton',
+                              'SegStartCustomButton'):
+                        # HUNT-921: builder relabels
+                        # the +180s buttons Custom.
+                        node['props']['text'] = '+180s'
                     if 'children' in node:
                         # HUNT-906: calc rows 9-12 and
                         # the volume head/note are
@@ -463,7 +469,9 @@ def static_checks():
                                     'CalcRow9', 'CalcRow10',
                                     'CalcRow11', 'CalcRow12',
                                     'VolumeCalcHead',
-                                    'VolumeCalcNote')]
+                                    'VolumeCalcNote',
+                                    'SegmentOffsetRow',
+                                    'SegmentOffsetNote')]
                     # HUNT-905: BtLabel and axis range
                     # bindings are builder-applied;
                     # strip them and restore the
@@ -471,7 +479,8 @@ def static_checks():
                     _pc2 = node.get('propConfig') or {}
                     for _k in list(_pc2):
                         if 'BtLabel' in str(_pc2[_k]) \
-                                or 'BtAxis' in str(_pc2[_k]):
+                                or 'BtAxis' in str(_pc2[_k]) \
+                                or 'RorAxis' in str(_pc2[_k]):
                             del _pc2[_k]
                     # HUNT-905: default series and
                     # tile labels read BT now.
@@ -504,7 +513,9 @@ def static_checks():
             _strip104(doc)
             _strip104(lit)
             for _k in list(doc.get('custom', {})):
-                if _k.startswith('plot'):
+                if _k.startswith('plot') or _k in (
+                        'segAnalysisOffset',
+                        'segFitOffset'):
                     del doc['custom'][_k]
         check('builder literal reproduces %s' % fname,
               lit == doc)

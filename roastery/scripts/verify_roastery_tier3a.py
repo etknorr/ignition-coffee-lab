@@ -331,10 +331,10 @@ def main():
         # Round 41: the blend calculator added four
         # numeric inputs (total plus three percents)
         # after the original seven in DOM order.
-        check('calculator has sixteen numeric inputs', n_inputs == 16,  # HUNT-906
+        check('calculator has eighteen numeric inputs', n_inputs == 18,  # HUNT-906, r108 custom offsets
               n_inputs)
-        # DOM order: Charge, Loss, Out, TempF, TempCIn, ConvG, ConvOzIn
-        fill_input(desk, 0, 250)
+        # DOM order: two r108 custom offset inputs, then Charge, Loss, Out, TempF, TempCIn, ConvG, ConvOzIn
+        fill_input(desk, 2, 250)
         check('UI charge edit writes the Calculator tag',
               approx(tag(CALC + '/ChargeG'), 250.0, 0.01),
               tag(CALC + '/ChargeG'))
@@ -343,30 +343,30 @@ def main():
               and approx(tag(CALC + '/ExpectedOutOz'),
                          212.5 / 28.349523125, 0.02),
               (tag(CALC + '/ExpectedOutG'), tag(CALC + '/ExpectedOutOz')))
-        fill_input(desk, 1, 12)
+        fill_input(desk, 3, 12)
         check('forward yield at 12 pct loss: 220.0 g',
               approx(tag(CALC + '/ExpectedOutG'), 220.0, 0.05),
               tag(CALC + '/ExpectedOutG'))
         body = desk.evaluate("document.body.textContent")
         check('expected out readout renders in the card',
               '220.0' in body)
-        fill_input(desk, 2, 220)
+        fill_input(desk, 4, 220)
         check('reverse: out 220 g from 250 g is 12.0 pct loss',
               approx(tag(CALC + '/ActualLossPct'), 12.0, 0.05),
               tag(CALC + '/ActualLossPct'))
-        fill_input(desk, 3, 212)
+        fill_input(desk, 5, 212)
         check('conversion: 212 F is 100.0 C',
               approx(tag(CALC + '/TempC'), 100.0, 0.05),
               tag(CALC + '/TempC'))
-        fill_input(desk, 4, 100)
+        fill_input(desk, 6, 100)
         check('conversion: 100 C is 212.0 F',
               approx(tag(CALC + '/TempFOut'), 212.0, 0.05),
               tag(CALC + '/TempFOut'))
-        fill_input(desk, 5, 100)
+        fill_input(desk, 7, 100)
         check('conversion: 100 g is 3.53 oz',
               approx(tag(CALC + '/ConvOz'), 100 / 28.349523125, 0.02),
               tag(CALC + '/ConvOz'))
-        fill_input(desk, 6, 10)
+        fill_input(desk, 8, 10)
         check('conversion: 10 oz is 283.5 g',
               approx(tag(CALC + '/ConvGOut'), 10 * 28.349523125, 0.05),
               tag(CALC + '/ConvGOut'))

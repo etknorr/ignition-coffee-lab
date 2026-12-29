@@ -650,14 +650,16 @@ RESULT = res
           > int(out['above_guide'])
           and out['typed_target'] == 100.0
           and out['no_ghost_target'] == 100.0, out)
+    # HUNT-934 pin move: phase average 48.0 draws
+    # true past the old 47 clamp.
     check('HUNT-698 live: LiveCurveDS 30 cols, '
-          'phaseRor steps clamp and agree',
+          'phaseRor steps draw true and agree',
           len(out['live_cols']) == 30
           and out['live_cols'][19] == 'phaseRor'
           and out['live_cols'][20] == 'rorProj'
           and out['live_cols'][-1] == 'plot9'
           and out['live_phase'][0] is None
-          and abs(out['live_phase'][1] - 47.0) < 0.01
+          and abs(out['live_phase'][1] - 48.0) < 0.01
           and abs(out['live_phase'][2]
                   - 85.0 / 4.5) < 0.01
           and abs(out['live_phase'][3] - 15.0) < 0.01,

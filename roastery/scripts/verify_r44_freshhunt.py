@@ -363,7 +363,8 @@ def static_checks():
             _pc2 = node.get('propConfig') or {}
             for _k in list(_pc2):
                 if 'BtLabel' in str(_pc2[_k]) \
-                        or 'BtAxis' in str(_pc2[_k]):
+                        or 'BtAxis' in str(_pc2[_k]) \
+                                or 'RorAxis' in str(_pc2[_k]):
                     del _pc2[_k]
             for _sr in (node.get('props') or {}
                         ).get('series') or []:
