@@ -223,8 +223,9 @@ def _decode_u_escapes(text):
 def _utf8_repair(data):
     """Decode byte string values in a parsed profile
     back to unicode (HUNT-170, polish round 23; see
-    parse_alog). Recursive over dicts and lists; dict
-    keys are repaired too. A value that is not valid
+    parse_alog). Recursive over dicts, lists,
+    tuples and sets; dict keys are repaired
+    too. A value that is not valid
     UTF-8 keeps its bytes."""
     if type(data) is str:
         try:
@@ -238,6 +239,11 @@ def _utf8_repair(data):
         return [_utf8_repair(v) for v in data]
     if isinstance(data, tuple):
         return tuple(_utf8_repair(v) for v in data)
+    if isinstance(data, set):
+        # HUNT-950: a set member's mojibake
+        # repairs like every other container's;
+        # the set shape stands.
+        return set(_utf8_repair(v) for v in data)
     return data
 
 
@@ -321,17 +327,44 @@ def parse_alog(text):
         raise ValueError('Not an Artisan .alog file: the first '
                          'character must be an opening brace.')
     stripped = _decode_u_escapes(stripped)
+    # HUNT-949: deep nesting refuses by name.
+    # It used to surface as the false 'not a
+    # literal profile dict' (the recursion
+    # RuntimeError swallowed by the generic
+    # handler), and a literal_eval success at
+    # depth would recurse in _utf8_repair.
+    _deep = ('Not an Artisan .alog file: the '
+             'content is nested too deep to be a '
+             'profile.')
     try:
         data = ast.literal_eval(stripped)
+    except RuntimeError:
+        raise ValueError(_deep)
     except Exception:
         try:
             _tree = ast.parse(stripped, mode='eval')
             data = _alog_literal(_tree.body)
-        except Exception:
+        except RuntimeError:
+            raise ValueError(_deep)
+        except Exception as e:
+            if str(e) == 'nested too deep':
+                raise ValueError(_deep)
             raise ValueError(
                 'Not an Artisan .alog file: the '
                 'content is not a literal profile '
                 'dict.')
+    _stack = [(data, 0)]
+    while _stack:
+        _v, _depth = _stack.pop()
+        if _depth > 100:
+            raise ValueError(_deep)
+        if isinstance(_v, dict):
+            for _k in _v:
+                _stack.append((_k, _depth + 1))
+                _stack.append((_v[_k], _depth + 1))
+        elif isinstance(_v, (list, tuple, set)):
+            for _item in _v:
+                _stack.append((_item, _depth + 1))
     # HUNT-170 (polish round 23): Jython's parser reads
     # every string literal in the file as a byte string,
     # encoding any non-ASCII character in it (the real
@@ -1462,6 +1495,79 @@ def alarms_to_profile_note(defs):
 
 # ---------------------------------------------------------------- import
 
+def _sanitize_profile(p):
+    """A parsed profile made safe to store
+    (HUNT-929, round 108), as (clean, note).
+    parse_alog accepts the inf and nan names
+    repr(float) writes and tuple and set
+    literals, because real Artisan files can
+    carry them; carried verbatim they broke
+    strict JSON in the document, exported as
+    the unparseable inf.0 and nan.0, and a set
+    exported as its Python repr string. Here
+    tuple and set become lists recursively
+    (a set in repr order, so the stored shape
+    is deterministic), a non-finite float reads
+    as missing (None, the junk field rule), and
+    a value or key with no JSON shape drops.
+    Finite Artisan shapes pass through
+    unchanged and lossless; anything cleaned
+    is named in the note, never silent."""
+    counts = {'nonfinite': 0, 'container': 0,
+              'dropped': 0}
+
+    def clean(v):
+        if isinstance(v, dict):
+            out = {}
+            for k in v:
+                if isinstance(k, basestring):
+                    out[k] = clean(v[k])
+                else:
+                    counts['dropped'] += 1
+            return out
+        if isinstance(v, (list, tuple, set)):
+            if not isinstance(v, list):
+                counts['container'] += 1
+            items = sorted(v, key=repr) \
+                if isinstance(v, set) else v
+            return [clean(item) for item in items]
+        if isinstance(v, float):
+            if v != v or v in (float('inf'),
+                               float('-inf')):
+                counts['nonfinite'] += 1
+                return None
+            return v
+        if v is None or isinstance(
+                v, (bool, int, long, basestring)):
+            return v
+        counts['dropped'] += 1
+        return None
+
+    cleaned = clean(p)
+    parts = []
+    if counts['nonfinite']:
+        parts.append(
+            '%d non-finite value%s read as missing'
+            % (counts['nonfinite'],
+               's' if counts['nonfinite'] > 1
+               else ''))
+    if counts['container']:
+        parts.append(
+            '%d tuple or set value%s stored as a '
+            'list' % (counts['container'],
+                      's' if counts['container'] > 1
+                      else ''))
+    if counts['dropped']:
+        parts.append(
+            '%d unreadable value%s or key%s dropped'
+            % (counts['dropped'],
+               's' if counts['dropped'] > 1 else '',
+               's' if counts['dropped'] > 1 else ''))
+    note = ('Import carry cleaned: '
+            + '; '.join(parts) + '.') if parts else ''
+    return cleaned, note
+
+
 def _classify(p):
     """Split a parsed profile into the artisan subdocument:
     identity / curves / events / display carried in named groups,
@@ -1691,6 +1797,28 @@ def _fan_heat_series(p, timex, t0, mode):
 def profile_to_batch(p, batch_number):
     """Map a parsed Artisan profile to (document, series points,
     insert params) in the standard Roastery batch shapes."""
+    # HUNT-930 (round 108): the carry bounds at
+    # the one door both upload routes share
+    # (import and background staging). Inside
+    # the 5 MB upload limit a 200000 sample
+    # timex or a million character beans field
+    # stored and staged a flood; past the shared
+    # bounds (core.carry_refusal) the profile
+    # refuses by name before any conversion.
+    _carry = core.carry_refusal(p)
+    if _carry is not None:
+        raise ValueError(
+            'The Artisan profile has %s; '
+            'nothing was imported or staged.'
+            % _carry)
+    # HUNT-929: sanitize before any reader, so
+    # the curve, metadata, alarms and the
+    # classified carry all see stored shapes.
+    p, _carry_note = _sanitize_profile(p)
+    if not isinstance(p, dict):
+        raise ValueError(
+            'Not an Artisan roast profile: it is '
+            'not a profile dict.')
     # HUNT-812: an unknown mode reads as F, never
     # as Celsius.
     mode = p.get('mode') if p.get('mode') in ('C', 'F') \
@@ -2286,6 +2414,11 @@ def profile_to_batch(p, batch_number):
     sub['events']['coolEndSec'] = cool_sec
     sub['events']['etTempsF'] = et_temps
     doc['artisan'] = sub
+    if _carry_note:
+        # HUNT-929: the cleaning names itself on
+        # the document and in the import and
+        # staging notes, never silent.
+        doc['importCarryNote'] = _carry_note
     # Phase analysis runs after the artisan subdocument is
     # attached: its cool phase reads the imported COOL time
     # from sub['events']['coolEndSec'].
@@ -2570,6 +2703,8 @@ def import_profile(p, filename):
             core._alarm_count_text(len(doc['alarms']))
     if doc.get('alarmStoreNote'):
         msg += ' ' + doc['alarmStoreNote']
+    if doc.get('importCarryNote'):
+        msg += ' ' + doc['importCarryNote']
     return number, msg
 
 
@@ -2706,6 +2841,8 @@ def stage_background_upload(self, event):
         note = 'Background staged from %s: %d samples. ' \
             'Nothing was saved to the log.' % (
                 f.name or 'file', len(pairs))
+        if doc.get('importCarryNote'):
+            note += ' ' + doc['importCarryNote']
         core.show_toast(self, 'Background staged from %s'
                         % (f.name or 'file'), 'success')
     except:
@@ -2731,10 +2868,30 @@ def stage_background_upload(self, event):
 
 # ---------------------------------------------------------------- export
 
-def _native(v):
+_ALOG_DEPTH_MAX = 100
+
+
+def _alog_depth_guard(depth):
+    # HUNT-959: a legacy document nested past
+    # any real profile shape recursed the
+    # export writers into a RecursionError
+    # with no name and no toast. Every
+    # recursive writer carries its depth and
+    # refuses by name past the cap, a
+    # ValueError the export door can show.
+    if depth > _ALOG_DEPTH_MAX:
+        raise ValueError(
+            'This batch document is nested '
+            'deeper than %d levels and cannot '
+            'export as .alog. Nothing was '
+            'written.' % _ALOG_DEPTH_MAX)
+
+
+def _native(v, _depth=0):
     """Normalize Java values that can ride along in a decoded
     batch document (Double, Integer, Boolean, ArrayList) to the
     Python natives the encoders below branch on."""
+    _alog_depth_guard(_depth)
     if isinstance(v, (java.lang.Double, java.lang.Float)):
         return float(v)
     if isinstance(v, java.lang.Number):
@@ -2742,9 +2899,16 @@ def _native(v):
     if isinstance(v, java.lang.Boolean):
         return bool(v)
     if isinstance(v, dict):
-        return dict((k, _native(x)) for k, x in v.items())
-    if isinstance(v, (list, tuple)):
-        return [_native(x) for x in v]
+        return dict((k, _native(x, _depth + 1))
+                    for k, x in v.items())
+    if isinstance(v, (list, tuple, set)):
+        # HUNT-929: a set in a legacy carried
+        # value exports as a list in repr order,
+        # never as its repr string.
+        items = sorted(v, key=repr) \
+            if isinstance(v, set) else v
+        return [_native(x, _depth + 1)
+                for x in items]
     if isinstance(v, basestring):
         return unicode(v)
     return v
@@ -2755,6 +2919,12 @@ def _py_float(x):
     trip digits, fixed notation for decimal exponents in
     (-4, 16], scientific outside). Java Double.toString supplies
     the shortest digits; only the notation differs."""
+    # HUNT-929: a non-finite float never formats
+    # as inf.0 or nan.0 (the literal and hash
+    # writers null it before here; this guard is
+    # the last resort, not a measurement).
+    if x != x or x in (float('inf'), float('-inf')):
+        return '0.0'
     if x == 0.0:
         return '-0.0' if str(x).startswith('-') else '0.0'
     s = java.lang.Double.toString(float(x))
@@ -2854,43 +3024,67 @@ def _json_escape(s):
     return '"' + ''.join(out) + '"'
 
 
-def _json_for_hash(data):
+def _json_for_hash(data, _depth=0):
     """json.dumps with sort_keys, separators (',', ':') and
     ensure_ascii, over the int to float converted structure."""
+    _alog_depth_guard(_depth)
     if data is None:
         return 'null'
     if isinstance(data, bool):
         return 'true' if data else 'false'
     if isinstance(data, float):
+        # HUNT-929: the hash canon nulls a
+        # non-finite float, matching the None
+        # the literal writer puts in the file.
+        if data != data or data in (
+                float('inf'), float('-inf')):
+            return 'null'
         return _py_float(data)
     if isinstance(data, (int, long)):
         return str(data)
     if isinstance(data, basestring):
         return _json_escape(data)
-    if isinstance(data, (list, tuple)):
-        return '[' + ','.join(_json_for_hash(v) for v in data) \
-            + ']'
+    if isinstance(data, (list, tuple, set)):
+        return '[' + ','.join(
+            _json_for_hash(v, _depth + 1)
+            for v in data) + ']'
     if isinstance(data, dict):
         parts = []
         for k in sorted(data.keys()):
             parts.append(_json_escape(str(k)) + ':' +
-                         _json_for_hash(data[k]))
+                         _json_for_hash(
+                             data[k], _depth + 1))
         return '{' + ','.join(parts) + '}'
     return _json_escape(str(data))
 
 
-def _rec_int_to_float(data):
+def _rec_int_to_float(data, _depth=0):
     """Artisan util.rec_int_to_float: every int (bools included,
     as in CPython) becomes a float, recursively."""
+    _alog_depth_guard(_depth)
     if isinstance(data, bool):
         return 1.0 if data else 0.0
     if isinstance(data, (int, long)):
-        return float(data)
+        # HUNT-941: belt and braces behind the
+        # carry bound. A legacy huge long that
+        # reached a stored document leaves as
+        # itself instead of raising OverflowError
+        # out of the export hash; normal ints
+        # convert exactly as before, so the hash
+        # canon is unchanged.
+        try:
+            return float(data)
+        except OverflowError:
+            return data
     if isinstance(data, dict):
-        return dict((k, _rec_int_to_float(v))
-                    for k, v in data.items())
-    if isinstance(data, (list, tuple)):
-        return [_rec_int_to_float(v) for v in data]
+        return dict((k, _rec_int_to_float(
+            v, _depth + 1))
+            for k, v in data.items())
+    if isinstance(data, (list, tuple, set)):
+        items = sorted(data, key=repr) \
+            if isinstance(data, set) else data
+        return [_rec_int_to_float(v, _depth + 1)
+                for v in items]
     return data
 
 
@@ -2901,27 +3095,39 @@ def _profile_hash(profile):
     return ''.join('%02x' % (b & 0xff) for b in md.digest())
 
 
-def _literal(data):
+def _literal(data, _depth=0):
     """A Python literal for the .alog file: pure ASCII, single
     quoted strings, the exact structure ast.literal_eval reads
     back on the Artisan side."""
+    _alog_depth_guard(_depth)
     if data is None:
         return 'None'
     if isinstance(data, bool):
         return 'True' if data else 'False'
     if isinstance(data, float):
+        # HUNT-929: a non-finite float in a
+        # legacy carry writes None, a literal
+        # Artisan reads back, never inf.0.
+        if data != data or data in (
+                float('inf'), float('-inf')):
+            return 'None'
         return _py_float(data)
     if isinstance(data, (int, long)):
         return str(data)
     if isinstance(data, basestring):
         return _literal_str(data)
-    if isinstance(data, (list, tuple)):
-        return '[' + ', '.join(_literal(v) for v in data) + ']'
+    if isinstance(data, (list, tuple, set)):
+        items = sorted(data, key=repr) \
+            if isinstance(data, set) else data
+        return '[' + ', '.join(
+            _literal(v, _depth + 1)
+            for v in items) + ']'
     if isinstance(data, dict):
         parts = []
         for k in sorted(data.keys(), key=lambda x: str(x)):
             parts.append(_literal_str(str(k)) + ': ' +
-                         _literal(data[k]))
+                         _literal(data[k],
+                                  _depth + 1))
         return '{' + ', '.join(parts) + '}'
     return _literal_str(str(data))
 
@@ -4075,7 +4281,16 @@ def export_download(self):
     number = system.tag.readBlocking([batches.SELECTED_TAG])[0].value
     if not number:
         return
-    filename, text = build_alog_text(int(number))
+    # HUNT-959: a named refusal (deep legacy
+    # document, missing batch) toasts instead
+    # of escaping the handler unnamed.
+    try:
+        filename, text = build_alog_text(int(number))
+    except ValueError:
+        import sys as _sys
+        core.show_toast(
+            self, str(_sys.exc_info()[1]), 'error')
+        return
     system.perspective.download(filename, text)
     # HUNT-849: the lossy relative Time shapes
     # name themselves on the export toast.

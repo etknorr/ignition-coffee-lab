@@ -59,7 +59,9 @@
     "plotEq7": "",
     "plotEq8": "",
     "plotEq9": "",
-    "plotNote": ""
+    "plotNote": "",
+    "segAnalysisOffset": 180,
+    "segFitOffset": 180
   },
   "params": {},
   "propConfig": {},
@@ -1813,7 +1815,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + if({[default]Roastery/HeatAnnoShow}, 1, 0) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + if({[default]Roastery/CustomAnnoShow}, 1, 0) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity}) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
+                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
                       },
                       "transforms": [
                         {
@@ -2166,13 +2168,10 @@
                   },
                   "props.yAxis[0].min": {
                     "binding": {
-                      "type": "tag",
+                      "type": "expr",
                       "config": {
-                        "tagPath": "[default]Roastery/BtAxisMinF",
-                        "mode": "direct",
-                        "bidirectional": false
+                        "expression": "toString({[default]Roastery/BtAxisMinF}) + '|' + toString({[default]Roastery/BtAxisMaxF})"
                       },
-                      "bidirectional": false,
                       "transforms": [
                         {
                           "type": "script",
@@ -2183,17 +2182,42 @@
                   },
                   "props.yAxis[0].max": {
                     "binding": {
-                      "type": "tag",
+                      "type": "expr",
                       "config": {
-                        "tagPath": "[default]Roastery/BtAxisMaxF",
-                        "mode": "direct",
-                        "bidirectional": false
+                        "expression": "toString({[default]Roastery/BtAxisMinF}) + '|' + toString({[default]Roastery/BtAxisMaxF})"
                       },
-                      "bidirectional": false,
                       "transforms": [
                         {
                           "type": "script",
                           "code": "\timport roastery.core\n\treturn roastery.core.bt_axis_bound('max', value)\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.yAxis[1].min": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + toString(len({[default]Roastery/DetailDS})) + '|' + toString({[default]Roastery/SelectedBatchNumber}) + '|' + {[default]Roastery/DetailDocJson}"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('min', 'detail', value)\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.yAxis[1].max": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + toString(len({[default]Roastery/DetailDS})) + '|' + toString({[default]Roastery/SelectedBatchNumber}) + '|' + {[default]Roastery/DetailDocJson}"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('max', 'detail', value)\n"
                         }
                       ]
                     }
@@ -3406,7 +3430,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + if({[default]Roastery/HeatAnnoShow}, 1, 0) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + if({[default]Roastery/CustomAnnoShow}, 1, 0) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity}) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
+                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
                       },
                       "transforms": [
                         {
@@ -3759,13 +3783,10 @@
                   },
                   "props.yAxis[0].min": {
                     "binding": {
-                      "type": "tag",
+                      "type": "expr",
                       "config": {
-                        "tagPath": "[default]Roastery/BtAxisMinF",
-                        "mode": "direct",
-                        "bidirectional": false
+                        "expression": "toString({[default]Roastery/BtAxisMinF}) + '|' + toString({[default]Roastery/BtAxisMaxF})"
                       },
-                      "bidirectional": false,
                       "transforms": [
                         {
                           "type": "script",
@@ -3776,17 +3797,42 @@
                   },
                   "props.yAxis[0].max": {
                     "binding": {
-                      "type": "tag",
+                      "type": "expr",
                       "config": {
-                        "tagPath": "[default]Roastery/BtAxisMaxF",
-                        "mode": "direct",
-                        "bidirectional": false
+                        "expression": "toString({[default]Roastery/BtAxisMinF}) + '|' + toString({[default]Roastery/BtAxisMaxF})"
                       },
-                      "bidirectional": false,
                       "transforms": [
                         {
                           "type": "script",
                           "code": "\timport roastery.core\n\treturn roastery.core.bt_axis_bound('max', value)\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.yAxis[1].min": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + toString(len({[default]Roastery/DetailDS})) + '|' + toString({[default]Roastery/SelectedBatchNumber}) + '|' + {[default]Roastery/DetailDocJson}"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('min', 'detail', value)\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.yAxis[1].max": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + toString(len({[default]Roastery/DetailDS})) + '|' + toString({[default]Roastery/SelectedBatchNumber}) + '|' + {[default]Roastery/DetailDocJson}"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('max', 'detail', value)\n"
                         }
                       ]
                     }
@@ -5519,6 +5565,25 @@
                           "grow": 1,
                           "shrink": 1,
                           "basis": "0px"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/BtLabel",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', ' similarity vs ghost')\n"
+                                }
+                              ]
+                            }
+                          }
                         }
                       },
                       {
@@ -6630,7 +6695,7 @@
                       "name": "SegFitCustomButton"
                     },
                     "props": {
-                      "text": "+180s",
+                      "text": "Custom",
                       "style": {
                         "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                       }
@@ -6799,7 +6864,7 @@
                       "name": "SegStartCustomButton"
                     },
                     "props": {
-                      "text": "+180s",
+                      "text": "Custom",
                       "style": {
                         "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                       }
@@ -6838,6 +6903,184 @@
                     }
                   }
                 ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "SegmentOffsetRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "SegmentOffsetCaption"
+                    },
+                    "props": {
+                      "text": "Offsets",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "44px"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "SegFitOffsetCap"
+                    },
+                    "props": {
+                      "text": "Fit",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "20px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.numeric-entry-field",
+                    "meta": {
+                      "name": "SegFitOffsetIn"
+                    },
+                    "props": {
+                      "value": 180,
+                      "format": "0",
+                      "inputBounds": {
+                        "minimum": 0,
+                        "maximum": 3600
+                      },
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.value": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segFitOffset"
+                          }
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\tif currentValue.value != previousValue.value:\n\t\tself.view.custom.segFitOffset = currentValue.value\n\t\timport roastery.batches\n\t\troastery.batches.segment_fit_select(self)\n"
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 1,
+                      "basis": "56px"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "SegStartOffsetCap"
+                    },
+                    "props": {
+                      "text": "Start",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "34px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.numeric-entry-field",
+                    "meta": {
+                      "name": "SegStartOffsetIn"
+                    },
+                    "props": {
+                      "value": 180,
+                      "format": "0",
+                      "inputBounds": {
+                        "minimum": 0,
+                        "maximum": 3600
+                      },
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.value": {
+                        "binding": {
+                          "type": "property",
+                          "config": {
+                            "path": "view.custom.segAnalysisOffset"
+                          }
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\tif currentValue.value != previousValue.value:\n\t\tself.view.custom.segAnalysisOffset = currentValue.value\n\t\timport roastery.batches\n\t\troastery.batches.segment_fit_select(self)\n"
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 1,
+                      "basis": "56px"
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "SegOffsetUnit"
+                    },
+                    "props": {
+                      "text": "s (0-3600)",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "64px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SegmentOffsetNote"
+                },
+                "props": {
+                  "text": "Offsets outside 0 to 3600 s reset to 180.",
+                  "style": {
+                    "classes": "roast-note"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                }
               },
               {
                 "type": "ia.container.flex",
@@ -7778,7 +8021,7 @@
                   "name": "PlotterDesc"
                 },
                 "props": {
-                  "text": "Artisan P1 to P9 equations over Y2 (BT), R2 (RoR), B2 (ghost), t and earlier slots. $ hides a slot, # comments it out. A slot with no line names why below.",
+                  "text": "Artisan P1 to P9 equations over Y2 (BT), R2 (RoR), B2 (ghost), t and earlier slots. R2*k+o maps the RoR axis onto the BT axis. $ hides a slot, # comments it out. A slot with no line names why below.",
                   "style": {
                     "classes": "roast-note"
                   }
@@ -9803,7 +10046,7 @@
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "{[default]Roastery/Calculator/WeightConvValue} + len({[default]Roastery/Calculator/WeightConvFrom}) + len({[default]Roastery/Calculator/WeightConvTo})"
+                                "expression": "toString({[default]Roastery/Calculator/WeightConvValue}) + '|' + {[default]Roastery/Calculator/WeightConvFrom} + '|' + {[default]Roastery/Calculator/WeightConvTo}"
                               },
                               "transforms": [
                                 {
@@ -10098,7 +10341,7 @@
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "{[default]Roastery/Calculator/VolumeConvValue} + len({[default]Roastery/Calculator/VolumeConvFrom}) + len({[default]Roastery/Calculator/VolumeConvTo})"
+                                "expression": "toString({[default]Roastery/Calculator/VolumeConvValue}) + '|' + {[default]Roastery/Calculator/VolumeConvFrom} + '|' + {[default]Roastery/Calculator/VolumeConvTo}"
                               },
                               "transforms": [
                                 {
@@ -10448,7 +10691,7 @@
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "{[default]Roastery/Calculator/ChargeG} + {[default]Roastery/Calculator/OutG} + {[default]Roastery/Calculator/UnitVolumeMl} + {[default]Roastery/Calculator/GreenUnitWeightG} + {[default]Roastery/Calculator/RoastedUnitWeightG} + len({[default]Roastery/Calculator/VolumeCalcUnit})"
+                                "expression": "toString({[default]Roastery/Calculator/ChargeG}) + '|' + toString({[default]Roastery/Calculator/OutG}) + '|' + toString({[default]Roastery/Calculator/UnitVolumeMl}) + '|' + toString({[default]Roastery/Calculator/GreenUnitWeightG}) + '|' + toString({[default]Roastery/Calculator/RoastedUnitWeightG}) + '|' + {[default]Roastery/Calculator/VolumeCalcUnit}"
                               },
                               "transforms": [
                                 {
@@ -10507,7 +10750,7 @@
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "{[default]Roastery/Calculator/ChargeG} + {[default]Roastery/Calculator/OutG} + {[default]Roastery/Calculator/UnitVolumeMl} + {[default]Roastery/Calculator/GreenUnitWeightG} + {[default]Roastery/Calculator/RoastedUnitWeightG} + len({[default]Roastery/Calculator/VolumeCalcUnit})"
+                                "expression": "toString({[default]Roastery/Calculator/ChargeG}) + '|' + toString({[default]Roastery/Calculator/OutG}) + '|' + toString({[default]Roastery/Calculator/UnitVolumeMl}) + '|' + toString({[default]Roastery/Calculator/GreenUnitWeightG}) + '|' + toString({[default]Roastery/Calculator/RoastedUnitWeightG}) + '|' + {[default]Roastery/Calculator/VolumeCalcUnit}"
                               },
                               "transforms": [
                                 {

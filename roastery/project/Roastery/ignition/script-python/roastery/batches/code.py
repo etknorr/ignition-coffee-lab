@@ -6734,7 +6734,9 @@ def compare_pairwise_rmse(slot_data, shifts):
             and core._finite(r))
         by_slot[sd['slot']] = {
             'number': sd.get('number'),
-            'points': pts, 'rors': ror_pairs}
+            'points': pts, 'rors': ror_pairs,
+            'pointTimes': [q[0] for q in pts],
+            'rorTimes': [q[0] for q in ror_pairs]}
     out = {}
     for first, second in (('A', 'B'), ('A', 'C'),
                           ('B', 'C')):
@@ -6756,37 +6758,46 @@ def compare_pairwise_rmse(slot_data, shifts):
         se_ror = 0.0
         n_ror = 0
 
-        def _covered(pairs, t):
+        def _covered(times, t):
             # HUNT-629 (polish round 84): a grid second
             # counts only when real samples bracket it
             # within 120 seconds (the HUNT-615 coverage
             # shape). Interpolated points across a hole
             # used to count as paired samples, so a
             # two sample curve reported a full RMSE.
-            prev = None
-            for pt, _v in pairs:
-                if pt >= t:
-                    return prev is not None \
-                        and pt - prev <= 120.0 \
-                        or pt == t
-                prev = pt
-            return False
+            # HUNT-932: bisect the sorted sample times
+            # (deduped above) instead of scanning from
+            # the first sample per grid second. The
+            # answer is the old scan's: the first
+            # sample at or after t, covered when it
+            # is t itself or its predecessor brackets
+            # it within 120 s; past the last sample
+            # nothing covers.
+            from bisect import bisect_left
+            i = bisect_left(times, t)
+            if i >= len(times):
+                return False
+            pt = times[i]
+            prev = times[i - 1] if i > 0 else None
+            return prev is not None \
+                and pt - prev <= 120.0 \
+                or pt == t
 
         t = start
         while t <= hi:
             v1 = core.interp_at(one['points'], t)
             v2 = core.interp_at(two['points'], t)
             if v1 is not None and v2 is not None \
-                    and _covered(one['points'], t) \
-                    and _covered(two['points'], t):
+                    and _covered(one['pointTimes'], t) \
+                    and _covered(two['pointTimes'], t):
                 se_bt += (v1 - v2) ** 2
                 n_bt += 1
                 r1 = core.interp_at(one['rors'], t) \
                     if one['rors'] and _covered(
-                        one['rors'], t) else None
+                        one['rorTimes'], t) else None
                 r2 = core.interp_at(two['rors'], t) \
                     if two['rors'] and _covered(
-                        two['rors'], t) else None
+                        two['rorTimes'], t) else None
                 if r1 is not None and r2 is not None:
                     se_ror += (r1 - r2) ** 2
                     n_ror += 1
@@ -7078,8 +7089,11 @@ def compare_metrics_rows(slot_data, rmse, shifts=None,
     rows = [[label] + [cell(slot, fn)
                         for slot in COMPARE_SLOTS]
             for label, fn in rows_spec]
-    rows.append(['RMSE BT'] + [rmse_cell(slot, 'bt')
-                               for slot in COMPARE_SLOTS])
+    # HUNT-926: the metrics row names the standing
+    # probe label, like the chart legend does.
+    rows.append(['RMSE ' + core.bt_label()]
+                + [rmse_cell(slot, 'bt')
+                   for slot in COMPARE_SLOTS])
     rows.append(['RMSE RoR'] + [rmse_cell(slot, 'ror')
                                 for slot in COMPARE_SLOTS])
     return rows
@@ -7271,7 +7285,13 @@ def compare_dataset(chosen, align_key=None, self=None,
                   if offs[slot] and slot in staged
                   and slot not in _hidden]
     if drawn_offs:
-        caption += (' | BT axis 120-490F | BT offset '
+        # HUNT-925/926: the caption names the fixed
+        # compare axis (120-490 whatever the roast
+        # and detail axis range says) and the
+        # standing probe label.
+        _lbl = core.bt_label()
+        caption += (' | %s axis 120-490F | %s offset '
+                    % (_lbl, _lbl)
                     + ', '.join(drawn_offs)
                     + (' (RMSE un-offset)'
                        if info['rmse'] else ''))
@@ -7288,8 +7308,8 @@ def compare_dataset(chosen, align_key=None, self=None,
         caption += ' | * charge-aligned fallback'
     if info['rmse']:
         caption += ' | ' + '; '.join(
-            'RMSE %s: BT %.1f F, RoR %s' % (
-                pair, vals['bt'],
+            'RMSE %s: %s %.1f F, RoR %s' % (
+                pair, core.bt_label(), vals['bt'],
                 ('%.1f F/min' % vals['ror'])
                 if vals['ror'] is not None else '--')
             for pair, vals in sorted(
@@ -8356,7 +8376,8 @@ def _detail_anno_needs_points(anno):
 
 
 def _detail_annotated_evs(doc, points, rors,
-                          self=None, line_gap=None):
+                          self=None, line_gap=None,
+                          for_chart=False):
     """The staged batch's chart events, annotated
     (HUNT-907, round 107): the one builder
     stage_detail (the DetailMarksDS record) and
@@ -8444,6 +8465,13 @@ def _detail_annotated_evs(doc, points, rors,
         return None
 
     custom = events.get('custom')
+    # HUNT-965: on the drawn chart Custom
+    # show off drops the line and label, the
+    # Fan and Heat rule; the DetailMarksDS
+    # record (for_chart off) keeps the stamp,
+    # the live marks rule.
+    if for_chart and not anno['Custom']['show']:
+        custom = None
     if isinstance(custom, list):
         for c in custom:
             if isinstance(c, dict) \
@@ -8598,6 +8626,68 @@ def stage_detail(batch_number):
                     ds.getValueAt(r, 'heat_level'))
     rors = core.compute_ror_series(points, core.ror_params(),
                                    offline=True)
+    # HUNT-952: symbolic channel functions shape
+    # the drawn detail BT and RoR only, the live
+    # producer rule. BTfunction transforms the
+    # stored bean list and RoR derives from the
+    # transformed curve offline; DeltaBTfunction
+    # then transforms that RoR. The offline clip
+    # inside compute_ror_series would blank a
+    # RoR the delta function could scale back
+    # inside the limits, so with a delta
+    # function the recompute runs with the clip
+    # widened and the shipped clip gates the
+    # transformed value here, the live order.
+    # Empty functions leave the staged lists
+    # exactly as shipped. Segment fit, phase
+    # step, marks and the analyzer keep the raw
+    # stored curve, named in Settings.
+    _btfn, _dfn = core.chanfn_settings()
+    draw_bt = [p[1] for p in points]
+    draw_ror = [r for _t, r in rors]
+    if (_btfn or _dfn) and points:
+        _ev_doc0 = _dict_or(doc.get('events'))
+        def _ev_t0(_key):
+            _e = _ev_doc0.get(_key)
+            if isinstance(_e, dict) and \
+                    core._finite(_e.get('t')) and \
+                    float(_e['t']) >= 0:
+                return float(_e['t'])
+            return None
+        _chan_events = {
+            'CHARGE': _ev_t0('charge') or 0.0,
+            'DRY': _ev_t0('dryEnd'),
+            'FCs': _ev_t0('fcStart'),
+            'FCe': _ev_t0('fcEnd'),
+            'SCs': _ev_t0('scStart'),
+            'SCe': _ev_t0('scEnd'),
+            'DROP': _ev_t0('drop'),
+            'COOL': _ev_t0('cool')}
+        _times = [float(p[0]) for p in points]
+        if _btfn:
+            draw_bt = core.chanfn_bt(
+                _btfn, _times, draw_bt, draw_ror,
+                events=_chan_events, chart='detail')
+        if _btfn or _dfn:
+            _params = core.ror_params()
+            if _dfn:
+                _params = dict(_params)
+                _params['clip_lo'] = -1000000.0
+                _params['clip_hi'] = 1000000.0
+            draw_ror = [r for _t, r in
+                        core.compute_ror_series(
+                            list(zip(_times, draw_bt)),
+                            _params, offline=True)]
+        if _dfn:
+            draw_ror = core.chanfn_ror(
+                _dfn, _times, draw_bt, draw_ror,
+                events=_chan_events, chart='detail')
+            _clip = core.ror_params()
+            draw_ror = [
+                float(r) if core._finite(r)
+                and _clip['clip_lo'] <= r
+                <= _clip['clip_hi'] else None
+                for r in draw_ror]
     # X values are elapsed seconds on the category axis
     # (polish round 3, HUNT-23): the detail chart reads
     # exactly like the live chart, true elapsed labels in
@@ -8621,8 +8711,10 @@ def stage_detail(batch_number):
     # segments (the phase table rorFMin values with
     # their measurement bounds), so the drawn step
     # and the table agree. Absent phases stay null;
-    # the series runs connectNulls off. Clamped
-    # into the RoR axis like the drawn RoR.
+    # the series runs connectNulls off. HUNT-934:
+    # true values, gapping outside the set axis.
+    # HUNT-958: fit and phase RoR stay out of
+    # the auto axis fit, named in Settings.
     try:
         _extra = _phase_analysis(doc, points)[2]
         for _st, _et, _avg in _extra.get(
@@ -8633,8 +8725,7 @@ def stage_detail(batch_number):
             _b = core.grid_bucket(_st)
             _last_b = core.grid_bucket(_et)
             while _b <= _last_b:
-                placed['phaseRor'][_b] = core.chart_ror(
-                    _avg, core.ROR_CHART_MAX_F)
+                placed['phaseRor'][_b] = float(_avg)
                 _b += core.AXIS_GRID_STEP_SEC
     except:
         placed['phaseRor'] = {}
@@ -8708,11 +8799,14 @@ def stage_detail(batch_number):
                             'AucTargetFMin'])
                 except:
                     _auc_standing = {}
+            # HUNT-952: the plotter reads the
+            # transformed channel as Y2 and R2,
+            # the live producer rule.
             _drawn, _notes = core.plotter_series(
                 _eqs,
                 [float(p[0]) for p in points],
-                [p[1] for p in points],
-                [r for _t, r in rors],
+                draw_bt,
+                draw_ror,
                 ghost_bt=_ghost,
                 ghost_ror=_ghost_ror,
                 fan=_fan_levels,
@@ -8754,7 +8848,25 @@ def stage_detail(batch_number):
                     else _auc_standing.get(
                         'AucTargetFMin'),
                     'dryTempF': 300.0,
-                    'fcTempF': 385.0})
+                    'fcTempF': 385.0},
+                # HUNT-935: k/o map the effective
+                # detail RoR axis onto the standing
+                # BT axis, the axes this chart
+                # draws.
+                bt_axis=core.bt_axis_pair(),
+                # HUNT-956: fitted from the ror
+                # rows being staged (bucketed
+                # last-wins, the placed rule),
+                # not the previous DetailDS.
+                ror_axis=core.ror_axis_pair_for(
+                    'detail',
+                    [dict((core.grid_bucket(_t),
+                           float(_r)
+                           if core._finite(_r)
+                           else None)
+                          for (_t, _bt0), _r
+                          in zip(points,
+                                 draw_ror)).items()]))
             for _slot in range(9):
                 for _p, _v in zip(points,
                                   _drawn[_slot]):
@@ -8772,18 +8884,17 @@ def stage_detail(batch_number):
                 None, [])
         except:
             pass
-    for (t, bt), (_t2, ror) in zip(points, rors):
+    for (t, _raw_bt), bt, ror in zip(
+            points, draw_bt, draw_ror):
         s = core.grid_bucket(t)
         placed['bt'][s] = bt
-        # HUNT-160 (polish round 21): clamp the drawn RoR
-        # into the detail chart's fixed 0 to 47 axis; the
-        # canvas chart drops segments past its axis instead
-        # of clipping them, so an in-band peak (54 F/min
-        # inside the clip band) used to gap the trace. The
-        # analyzer and phase table read the stored points
-        # and keep the true values.
-        placed['ror'][s] = core.chart_ror(
-            ror, core.ROR_CHART_MAX_F)
+        # HUNT-934: the drawn RoR is the true
+        # value; the canvas chart drops segments
+        # past the set RoR axis, so an out of
+        # range peak gaps instead of plateauing,
+        # and the auto fit reads the true max.
+        placed['ror'][s] = float(ror) \
+            if core._finite(ror) else None
     # HUNT-199 (polish round 27): the stored total
     # converted unguarded, so a string totalSec raised
     # here and the detail page never staged. An unreadable
@@ -9048,7 +9159,8 @@ def _detail_reference_lines(gap_fn, self=None, plot_px=None):
                 (_points, _rors)
     evs = _detail_annotated_evs(
         doc, _points, _rors, self=self,
-        line_gap=DETAIL_LINE_GAP_FRAC * span)
+        line_gap=DETAIL_LINE_GAP_FRAC * span,
+        for_chart=True)
     _target = _dict_or(doc.get('target'))
     return core._ref_items(evs, top_gap=gap_fn(span),
                            line_gap=DETAIL_LINE_GAP_FRAC * span,
@@ -9324,21 +9436,34 @@ def _interp_pairs(pairs, t):
     # interpolated across holes over 120 s while
     # the delta strip, segment, closest and
     # compare surfaces read null there. An exact
-    # recorded sample always reads.
+    # recorded sample always reads. HUNT-937:
+    # duplicate seconds read last-wins, the
+    # HUNT-883 rule core.interp_covered and
+    # dedupe_pairs already carry; the linear
+    # scan read the first duplicate. HUNT-938:
+    # the bracket bisects, so bt_similarity over
+    # a 7200 sample curve is no longer quadratic
+    # in the background length. Pairs read in
+    # time order, the shape both callers pass.
     if not pairs or t < pairs[0][0] or t > pairs[-1][0]:
         return None
-    for i in range(len(pairs) - 1):
-        t0, v0 = pairs[i]
-        t1, v1 = pairs[i + 1]
-        if t0 <= t <= t1:
-            if t == t0:
-                return v0
-            if t == t1:
-                return v1
-            if t1 <= t0 or t1 - t0 > 120.0:
-                return None
-            return v0 + (v1 - v0) * (t - t0) / (t1 - t0)
-    return pairs[-1][1]
+    lo = 0
+    hi = len(pairs) - 1
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if pairs[mid][0] <= t:
+            lo = mid
+        else:
+            hi = mid - 1
+    t0, v0 = pairs[lo]
+    if t == t0:
+        return v0
+    if lo >= len(pairs) - 1:
+        return None
+    t1, v1 = pairs[lo + 1]
+    if t1 <= t0 or t1 - t0 > 120.0:
+        return None
+    return v0 + (v1 - v0) * (t - t0) / (t1 - t0)
 
 
 def bt_similarity(fg_points, fg_drop_t, bg_points, bg_drop_t,
@@ -9387,11 +9512,26 @@ def bt_similarity(fg_points, fg_drop_t, bg_points, bg_drop_t,
     if start >= float(fg_drop_t):
         return None
     shift = float(fg_drop_t) - float(bg_drop_t)
+    # HUNT-957: duplicate seconds collapse
+    # last-wins on both curves before pairing,
+    # the dedupe_pairs rule. Twenty copies of
+    # one second passed the n gate and the
+    # coverage span read the copies, and a
+    # duplicated ghost second interpolated
+    # against whichever copy sorted first.
+    # The n gate below counts collapsed pairs.
+    def _collapse(points):
+        by_t = {}
+        for t, bt in points:
+            if _metric_num(t) \
+                    and _metric_num(bt):
+                by_t[float(t)] = float(bt)
+        return sorted(by_t.items())
+    fg_points = _collapse(fg_points)
+    bg_points = _collapse(bg_points)
     sq = []
     paired_t = []
     for t, bt in fg_points:
-        if not _metric_num(t) or not _metric_num(bt):
-            continue
         if float(t) < start or float(t) > float(fg_drop_t):
             continue
         b = _interp_pairs(bg_points, t - shift)
@@ -9714,6 +9854,23 @@ def _phase_analysis(doc, points):
         dry_b = min(dry_b, fc_b)
     if drop_t is not None and dry_b is not None:
         dry_b = min(dry_b, drop_t)
+    # HUNT-928 (round 108): the HUNT-920 live
+    # rule on the saved table. A clamp that moves
+    # a bound orphans its stamped temp (Dry End
+    # 540 s at 380 F clamped to FC 510 s reported
+    # the 380 F gain over the clamped 510 s; FC
+    # after Drop bounded Maillard with its post
+    # drop temp; Dry End after Drop with no FC
+    # did the same to Drying). The orphaned temp
+    # reads absent for gain and RoR and the
+    # generic fill does not interpolate across
+    # the moved bound either, so the table, the
+    # phaseRorSegments and the stored phases all
+    # dash the same figure the live line dashes.
+    dry_orphan = dry_t is not None \
+        and dry_b is not None and dry_b < dry_t
+    fc_orphan = fc_t is not None \
+        and fc_b is not None and fc_b < fc_t
     # Drying delta and RoR, Artisan RoR() first two branches.
     # HUNT-654 (round 87): an early drop before Dry
     # End closes Drying at Drop, and the bound temp
@@ -9728,7 +9885,7 @@ def _phase_analysis(doc, points):
     # greens then TP measure to it, and a TP that
     # is not before the bound leaves the gain
     # absent with no generic fill, the live rule.
-    dry_bound_temp = dry_temp
+    dry_bound_temp = None if dry_orphan else dry_temp
     if dry_bound_temp is None and dry_t is None \
             and drop_t is not None \
             and dry_b is not None \
@@ -9736,7 +9893,11 @@ def _phase_analysis(doc, points):
         dry_bound_temp = ev_temp('drop')
     dry_gain = None
     dry_ror = None
-    dry_no_fill = False
+    # HUNT-928: an orphaned Dry End bound dashes
+    # Drying outright; the generic fill would
+    # measure charge to the clamped second, a
+    # basis the live line never prints.
+    dry_no_fill = dry_orphan
     # HUNT-698: where the Drying average measures
     # from, for the chart step segment.
     dry_ror_start = None
@@ -9803,7 +9964,15 @@ def _phase_analysis(doc, points):
                 and dry_no_fill:
             # HUNT-653: absent, no charge based fill.
             pass
-        elif gain is None:
+        elif gain is None and not (
+                (name == 'Maillard'
+                 and (dry_orphan or fc_orphan))
+                or (name == 'Development'
+                    and fc_orphan)):
+            # HUNT-928: a phase bounded by an
+            # orphaned stamp dashes; neither its
+            # stamped temp nor a curve interpolation
+            # at the clamped second stands in.
             fa = _interp_pairs(points, float(ta))
             fb = _interp_pairs(points, float(tb))
             # Event temps are the recorded truth when present;
@@ -9878,8 +10047,11 @@ def _phase_analysis(doc, points):
         rows.append(['Cool', _mmss(cool_sec),
                      '--', '--', '--', '--'])
     # RoR at FC START from the one RoR implementation.
+    # HUNT-942: an FC stamp past Drop is orphaned;
+    # its RoR reads the cooling curve, so it
+    # dashes like the phase rows dash it.
     fcs_ror = None
-    if fc_t is not None and points:
+    if fc_t is not None and points and not fc_orphan:
         rors = core.compute_ror_series(points, core.ror_params(),
                                        offline=True)
         best = None
@@ -10568,6 +10740,8 @@ def detail_startup(self):
             c.segMerge = 'std'
             c.segRorDeg = 2
             c.segSplinePts = 0
+            c.segAnalysisOffset = 180
+            c.segFitOffset = 180
             c.segSummary = ''
             c.segDs = None
             c.closestText = ''
@@ -11499,8 +11673,30 @@ def _plan_fit_points(plan_points):
     return clean
 
 
+def _segment_offset(value):
+    """HUNT-921 (round 108): the editable custom
+    offset door, Artisan analysisoffset and
+    curvefitoffset (default 180 s from CHARGE,
+    canvas.py, curves.py Custom offset seconds).
+    A whole second count inside 0 to 3600 reads
+    as itself (numeric strings and integral
+    floats coerce, the _choice_int rule); a
+    bool, junk, a container, a fraction, a
+    non-finite or an out of range value reads
+    the 180 default, refused rather than
+    clamped so a corrupted staged offset never
+    silently becomes a different start the
+    summary would then name as chosen. 3600
+    caps it at an hour: past every real roast
+    the custom start only falls through, and
+    an offset at or past Drop already falls
+    through to the default chain."""
+    return _choice_int(value, 0, 3600, 180)
+
+
 def _segment_interval(doc, points,
-                      start_choice='dry'):
+                      start_choice='dry',
+                      custom_offset=180):
     events = _dict_or(doc.get('events'))
     def _t(key):
         e = events.get(key)
@@ -11535,15 +11731,18 @@ def _segment_interval(doc, points,
         fc = None
     # HUNT-710 (round 91): Artisan analysis start
     # choices. 'fc120' starts 120 s before FC Start,
-    # 'custom' at the Artisan default custom offset
-    # of 180 s past Charge. A choice whose anchor
-    # is missing or past Drop falls through to the
-    # default chain; the summary prints the actual
-    # interval, so the fallback never mislabels.
+    # 'custom' at the custom offset past Charge
+    # (HUNT-921: editable, 180 default). A choice
+    # whose anchor is missing or past Drop falls
+    # through to the default chain; the summary
+    # prints the actual interval, so the fallback
+    # never mislabels.
     if start_choice == 'fc120' and fc is not None:
         return (max(0.0, fc - 120.0), drop)
-    if start_choice == 'custom' and drop > 180.0:
-        return (180.0, drop)
+    _offset = _segment_offset(custom_offset)
+    if start_choice == 'custom' \
+            and drop > float(_offset):
+        return (float(_offset), drop)
     if dry is not None:
         start = dry
     elif fc is not None:
@@ -11629,34 +11828,59 @@ def _ror_segments(rors, samples=3, delta=1.08):
         elif s:
             sign = s
     runs.append([start, len(pts) - 1])
-    def _swing(run):
+    # HUNT-939: each run carries its own min and
+    # max, combined incrementally on merge, and
+    # the merge scan advances instead of
+    # restarting. The old loop rescanned the
+    # growing merged run's swing after every
+    # single merge, quadratic on an alternating
+    # RoR (7200 samples at 19.9/20.1). Merge
+    # order is the old order exactly: the first
+    # mergeable run merges, then the scan
+    # resumes one run back, because runs before
+    # that are unchanged and were already found
+    # unmergeable or gap walled, and a merge
+    # only changes its target and the gap read
+    # of the run after it.
+    for run in runs:
         vals = [pts[i][1]
                 for i in range(run[0], run[1] + 1)]
-        return max(vals) - min(vals)
+        run.append(min(vals))
+        run.append(max(vals))
+    def _swing(run):
+        return run[3] - run[2]
     def _dur(run):
         return pts[run[1]][0] - pts[run[0]][0]
     def _gap_after(run, nxt):
         return pts[nxt[0]][0] - pts[run[1]][0] \
             > 3 * median
-    changed = True
-    while changed and len(runs) > 1:
-        changed = False
-        for i, run in enumerate(runs):
-            if _swing(run) < float(delta) \
-                    or _dur(run) < float(samples) * median:
-                # HUNT-623: never merge across a gap;
-                # a small run walled in by gaps stands.
-                if i == 0:
-                    if _gap_after(run, runs[1]):
-                        continue
-                    runs[1][0] = run[0]
-                else:
-                    if _gap_after(runs[i - 1], run):
-                        continue
-                    runs[i - 1][1] = run[1]
-                runs.pop(i)
-                changed = True
-                break
+    i = 0
+    while i < len(runs) and len(runs) > 1:
+        run = runs[i]
+        if _swing(run) < float(delta) \
+                or _dur(run) < float(samples) * median:
+            # HUNT-623: never merge across a gap;
+            # a small run walled in by gaps stands.
+            if i == 0:
+                if _gap_after(run, runs[1]):
+                    i += 1
+                    continue
+                runs[1][0] = run[0]
+                runs[1][2] = min(runs[1][2], run[2])
+                runs[1][3] = max(runs[1][3], run[3])
+            else:
+                if _gap_after(runs[i - 1], run):
+                    i += 1
+                    continue
+                runs[i - 1][1] = run[1]
+                runs[i - 1][2] = min(
+                    runs[i - 1][2], run[2])
+                runs[i - 1][3] = max(
+                    runs[i - 1][3], run[3])
+            runs.pop(i)
+            i = max(0, i - 1)
+        else:
+            i += 1
     rows = []
     for run in runs:
         seg = pts[run[0]:run[1] + 1]
@@ -11700,7 +11924,9 @@ def segment_analysis(doc, points, rors, mode='x2',
                      plan_points=None,
                      plan_source=None,
                      ror_degree=2,
-                     spline_points=0):
+                     spline_points=0,
+                     analysis_offset=180,
+                     fit_offset=180):
     """Segment fit summary for BatchDetail.
     Returns dict with summary text, segment rows,
     fit pairs and the interval, truthful notes for
@@ -11757,6 +11983,13 @@ def segment_analysis(doc, points, rors, mode='x2',
         spline_points, 4, 20, 0)
     if spline_points not in (0, 6, 8, 10, 12, 14):
         spline_points = 0
+    # HUNT-921: the two custom offsets heal at
+    # the same head door; the healed values ride
+    # every return and segment_fit_select writes
+    # them back to the staged props.
+    analysis_offset = _segment_offset(
+        analysis_offset)
+    fit_offset = _segment_offset(fit_offset)
     _ms, _md = SEG_MERGE_PRESETS[merge]
     # HUNT-719 (round 92): every return carries the
     # normalized choice keys; segment_fit_select
@@ -11770,6 +12003,8 @@ def segment_analysis(doc, points, rors, mode='x2',
         d['mode'] = mode
         d['rorDegree'] = ror_degree
         d['splinePoints'] = spline_points
+        d['analysisOffset'] = analysis_offset
+        d['fitOffset'] = fit_offset
         d['planSource'] = plan_source \
             if mode == 'plan' else None
         d.setdefault('fitRor', [])
@@ -11780,7 +12015,8 @@ def segment_analysis(doc, points, rors, mode='x2',
         d.setdefault('rorDeltaMax', None)
         return d
     interval = _segment_interval(
-        doc, points, start_choice)
+        doc, points, start_choice,
+        analysis_offset)
     if interval is None:
         return _ret({'summary': 'Segment fit needs a Drop '
                 'stamp.', 'rows': [], 'fit': [],
@@ -11846,9 +12082,23 @@ def segment_analysis(doc, points, rors, mode='x2',
                        _mmss(scored_hi)))
         if start_choice != 'dry' or merge != 'std' \
                 or fit_start_choice != 'dry':
+            # HUNT-921: a custom choice names its
+            # actual offset, so the fit window
+            # start is never read as the old fixed
+            # 180 when the staged offset moved.
+            def _choice_label(choice, offset):
+                if choice == 'custom':
+                    return 'custom+%ds' % offset
+                return choice
             out += (', fit start %s, start %s, '
-                    'merge %s' % (fit_start_choice,
-                                  start_choice, merge))
+                    'merge %s' % (
+                        _choice_label(
+                            fit_start_choice,
+                            fit_offset),
+                        _choice_label(
+                            start_choice,
+                            analysis_offset),
+                        merge))
             if mode == 'ln':
                 out += ' (ln fit rule)'
             elif mode == 'ghost':
@@ -11861,16 +12111,39 @@ def segment_analysis(doc, points, rors, mode='x2',
                 _fc_e, dict) else None
             _fc_ok = _metric_num(_fc_t) \
                 and 0.5 <= float(_fc_t) <= end
-            for _choice in (fit_start_choice,
-                            start_choice):
+            # HUNT-940: every unavailable anchor
+            # names itself, not only the first;
+            # both custom choices past Drop print
+            # both notes, each naming its choice.
+            # HUNT-948: ghost and plan force the
+            # fit window onto the interval, so
+            # their summaries never name a fit
+            # choice those modes ignore. One note
+            # per kind: both choices on fc120
+            # name the one missing anchor once.
+            _named = []
+            for _which, _choice, _off in (
+                    ('fit', fit_start_choice,
+                     fit_offset),
+                    ('start', start_choice,
+                     analysis_offset)):
+                if _which == 'fit' and mode in (
+                        'ghost', 'plan'):
+                    continue
                 if _choice == 'fc120' \
                         and not _fc_ok:
-                    out += ' (fc120 unavailable)'
-                    break
+                    _note = ' (fc120 unavailable)'
+                    if _note not in _named:
+                        _named.append(_note)
+                # HUNT-921: unavailable reads the
+                # choice's own offset against Drop,
+                # the _segment_interval fallthrough.
                 if _choice == 'custom' \
-                        and end <= 180.0:
-                    out += ' (custom unavailable)'
-                    break
+                        and end <= float(_off):
+                    _named.append(
+                        ' (%s custom unavailable)'
+                        % _which)
+            out += ''.join(_named)
         elif mode == 'ln':
             out += ' (ln fit rule)'
         return out
@@ -11926,7 +12199,8 @@ def segment_analysis(doc, points, rors, mode='x2',
     # of the way from TP to Dry End, or a third
     # from Charge when no TP is stored.
     _fit_interval = _segment_interval(
-        doc, points, fit_start_choice)
+        doc, points, fit_start_choice,
+        fit_offset)
     # HUNT-755: plan, like ghost, is an external
     # reference curve; its fit window is the
     # analysis interval.
@@ -12393,9 +12667,10 @@ def segment_analysis(doc, points, rors, mode='x2',
     if fc_delta is not None:
         # HUNT-665: rounds to zero reads 0.0.
         fc_delta = core.nz(fc_delta, 1)
-    summary = ('%s %s-%s: RMSE BT %.1f F, RoR %s, '
+    summary = ('%s %s-%s: RMSE %s %.1f F, RoR %s, '
                'R2 %s, n=%d%s' % (
                    label, _mmss(start), _mmss(end),
+                   core.bt_label(),
                    0.0 if rmse_bt == 0 else rmse_bt,
                    ('%.1f' % (0.0 if rmse_ror == 0
                               else rmse_ror))
@@ -12477,8 +12752,10 @@ def segment_analysis(doc, points, rors, mode='x2',
     # one late sample printed a full-interval RoR
     # RMSE and spread with n counting BT pairs).
     # Full-coverage summaries stay byte identical.
+    # HUNT-945: the paired gap names the
+    # standing BT label, not a hard-coded BT.
     summary += _gap_note(
-        [t for t, _v in paired], 'BT')
+        [t for t, _v in paired], core.bt_label())
     if rmse_ror is not None and ror_paired_t:
         _ror_gap = _gap_note(ror_paired_t, 'RoR')
         if _ror_gap or ror_paired_t[0] \
@@ -12536,7 +12813,9 @@ def segment_fit_select(self, mode=None,
                        start_choice=None, merge=None,
                        fit_start_choice=None,
                        ror_degree=None,
-                       spline_points=None):
+                       spline_points=None,
+                       analysis_offset=None,
+                       fit_offset=None):
     """BatchDetail segment fit buttons (HUNT-607):
     recompute in the chosen mode, publish the
     summary and segment rows to view props, and
@@ -12566,12 +12845,24 @@ def segment_fit_select(self, mode=None,
     if spline_points is None:
         spline_points = getattr(
             _c0, 'segSplinePts', 0)
+    # HUNT-921: the custom offsets stage in the
+    # view props beside the other choices, so
+    # they live for the session only, the choice
+    # persistence rule. Junk heals inside
+    # segment_analysis and writes back below.
+    if analysis_offset is None:
+        analysis_offset = getattr(
+            _c0, 'segAnalysisOffset', 180)
+    if fit_offset is None:
+        fit_offset = getattr(
+            _c0, 'segFitOffset', 180)
     doc, points, rors = _detail_doc_points()
     # HUNT-619: truncate at Drop before the RoR
     # series the segment reads (the cooling tail
     # smoothed backward into the interval end).
     _interval = _segment_interval(
-        doc, points, start_choice)
+        doc, points, start_choice,
+        analysis_offset)
     if _interval is not None:
         points = [p for p in points
                   if p[0] <= _interval[1]]
@@ -12639,18 +12930,32 @@ def segment_fit_select(self, mode=None,
         doc, points, rors, mode, ghost, ghost_rors,
         ghost_label, start_choice, merge,
         fit_start_choice, plan_points, plan_source,
-        ror_degree, spline_points)
+        ror_degree, spline_points,
+        analysis_offset, fit_offset)
     c = self.view.custom
     # HUNT-767: the normalized mode writes back,
     # so a junk staged segMode self-heals and a
-    # mode button highlights again.
-    c.segMode = result['mode']
-    c.segStart = result['startChoice']
-    c.segFitStart = result['fitStartChoice']
-    c.segMerge = result['merge']
-    c.segRorDeg = result['rorDegree']
-    c.segSplinePts = result['splinePoints']
-    c.segSummary = result['summary']
+    # mode button highlights again. HUNT-943:
+    # write backs land only where the value
+    # actually changes. An unconditional offset
+    # write back pushed through the field
+    # binding, refired its onChange and the
+    # summary oscillated between the typed and
+    # the healed offset (proven live); a healed
+    # value still writes back once and settles.
+    for _prop, _val in (
+            ('segMode', result['mode']),
+            ('segStart', result['startChoice']),
+            ('segFitStart', result['fitStartChoice']),
+            ('segMerge', result['merge']),
+            ('segRorDeg', result['rorDegree']),
+            ('segSplinePts', result['splinePoints']),
+            ('segAnalysisOffset',
+             result['analysisOffset']),
+            ('segFitOffset', result['fitOffset']),
+            ('segSummary', result['summary'])):
+        if getattr(c, _prop, None) != _val:
+            setattr(c, _prop, _val)
     c.segDs = system.dataset.toDataSet(
         ['start', 'dur', 'max', 'swing', 'abc'],
         result['rows'])
@@ -12680,12 +12985,13 @@ def _write_detail_fit(pairs, ror_pairs=None):
     placed_ror = {}
     for t, v in ror_pairs or []:
         # HUNT-795: a negative Fit RoR value draws
-        # null, not the flat 0.0 chart_ror clamps
-        # to; the summary scored the true negative
-        # values, and the plan RoR column already
-        # chose null over flat zero (HUNT-699).
+        # null, not flat 0.0; the summary scored
+        # the true negative values, and the plan
+        # RoR column already chose null over flat
+        # zero (HUNT-699). HUNT-934: a value past
+        # the set axis gaps, never plateaus.
         placed_ror[core.grid_bucket(t)] = \
-            core.chart_ror(v, core.ROR_CHART_MAX_F) \
+            float(v) \
             if core._finite(v) and float(v) >= 0 \
             else None
     rows = []
@@ -14677,16 +14983,22 @@ def _has_nul(value):
     batches had already landed, behind a refusal message
     claiming nothing was written. The plan walks the
     whole bundle through here before any insert."""
-    if isinstance(value, basestring):
-        return u'\x00' in value
-    if isinstance(value, dict):
-        for k in value:
-            if _has_nul(k) or _has_nul(value[k]):
+    # HUNT-949: iterative walk, so a bundle
+    # nested thousands deep reaches the carry
+    # depth refusal by name instead of raising
+    # a raw recursion RuntimeError here first.
+    stack = [value]
+    while stack:
+        v = stack.pop()
+        if isinstance(v, basestring):
+            if u'\x00' in v:
                 return True
-    if isinstance(value, (list, tuple)):
-        for v in value:
-            if _has_nul(v):
-                return True
+        elif isinstance(v, dict):
+            for k in v:
+                stack.append(k)
+                stack.append(v[k])
+        elif isinstance(v, (list, tuple)):
+            stack.extend(v)
     return False
 
 
@@ -14820,6 +15132,18 @@ def _sanitize_backup_bundle(bundle):
     # out, the settings text rule, instead of
     # refusing the whole file at restore.
     def _clean(v):
+        # HUNT-931: a legacy non-finite number
+        # (planted by a pre-HUNT-929 import) nulls
+        # on write with a note, the NUL rule, so
+        # the app backup restores under the plan's
+        # finite scan instead of refusing itself.
+        if isinstance(v, float) and (
+                v != v or v in (float('inf'),
+                                float('-inf'))):
+            notes.append(
+                'non-finite stored numbers '
+                'removed')
+            return None
         if isinstance(v, basestring):
             cleaned = core._clean_backup_text(v)
             if cleaned != v:
@@ -15248,9 +15572,23 @@ def _plan_backup(bundle):
         raise ValueError('the backup contains an invalid '
                          'character and cannot be '
                          'restored.')
+    # HUNT-931 (round 108): the same whole-bundle
+    # walk for non-finite numbers. A document,
+    # settings or side table float of inf or nan
+    # (a foreign bundle, or one written before
+    # the import sanitizer) passed the plan and
+    # threw at the JSONB insert after earlier
+    # batches had landed, or stored a value no
+    # strict JSON reader takes back. Refuse it
+    # here, before any insert.
+    if core.has_nonfinite(bundle):
+        raise ValueError('the backup contains a '
+                         'non-finite number and cannot '
+                         'be restored.')
     plan = {'batches': [], 'stock': [], 'blends': [],
             'schedule': [], 'settings': None,
             'settingsV1Ignored': False,
+            'collapsedNotes': [],
             # HUNT-861: the writer's sanitized
             # notes ride the plan so the restore
             # message names what was clamped or
@@ -15310,6 +15648,17 @@ def _plan_backup(bundle):
         if not isinstance(doc, dict):
             raise ValueError('batch %d in the backup has '
                              'no document.' % number)
+        # HUNT-931: the per document carry bound,
+        # shared with the .alog import doors
+        # (core.carry_refusal). A huge carried
+        # array or text field inside an otherwise
+        # valid bundle stored a flood no app writer
+        # produces; refuse it by name in the plan.
+        _carry = core.carry_refusal(doc)
+        if _carry is not None:
+            raise ValueError(
+                'batch %d in the backup has a '
+                'document with %s.' % (number, _carry))
         series = entry.get('series')
         if not isinstance(series, list):
             raise ValueError('batch %d in the backup has '
@@ -15429,6 +15778,23 @@ def _plan_backup(bundle):
                         'real date and time.' % number)
                 clean['ts'] = row['ts']
             rows.append(clean)
+        # HUNT-937: duplicate series seconds
+        # collapse last-wins in the plan, the
+        # HUNT-883 rule every reader carries, so
+        # a restore never stores two samples at
+        # one second for readers to disagree on.
+        # The collapse names itself in the
+        # restore message, the sanitizer note
+        # style.
+        _by_t = {}
+        for _row in rows:
+            _by_t[_row['t']] = _row
+        if len(_by_t) != len(rows):
+            plan['collapsedNotes'].append(
+                'batch %d duplicate series seconds '
+                'collapsed, last sample kept'
+                % number)
+            rows = [_by_t[_t] for _t in sorted(_by_t)]
         bean = _text(entry.get('beanName')) \
             or _text(doc.get('beanName'))
         # HUNT-455 (polish round 64): a batch with no
@@ -15992,6 +16358,10 @@ def restore_backup_text(text):
         settings_note += (
             ' Sanitized on write: %s.'
             % '; '.join(plan['sanitizedNotes']))
+    if plan.get('collapsedNotes'):
+        settings_note += (
+            ' Restore notes: %s.'
+            % '; '.join(plan['collapsedNotes']))
     return counts, message + settings_note
 
 

@@ -27375,3 +27375,478 @@ deferred list. Settled skips unchanged: auto
 CHARGE and DROP, cupping, Extraction Yield,
 Plus cloud, PID and second probe. Next HUNT
 number is HUNT-921.
+
+## Round 108: editable custom offsets, alarm All On/Off, hunter fixes HUNT-923 to 933
+
+HUNT-921 makes the custom segment analysis and
+fit offset seconds editable, Artisan
+analysisoffset and curvefitoffset style (both
+default 180). SegmentCard gains an Offsets row
+(Fit and Start, seconds from Charge), session
+props segAnalysisOffset and segFitOffset stage
+and heal like the other segment choices, and
+the Custom buttons read Custom instead of
++180s so an edited offset is never mislabeled.
+The offset door reads whole seconds 0 to 3600,
+junk reads the 180 default refused rather than
+clamped, an offset at or past Drop falls
+through to the default chain, and the summary
+names the actual offsets (custom+240s).
+Session only: choice persistence stays
+Eric's-call, no new tags, no backup change.
+HUNT-922: Artisan summary statistics selection
+does not map (summarystatstypes is a metadata
+summary box, several types settled skips or
+uncomputable with one probe), not half-built;
+alarm All On and All Off built instead
+(alarms.py alarmsAllOn/Off). Every definition
+flips enabled with all other fields verbatim,
+guard pairs keep naming the same guard, empty
+or already-in-state refuses out loud with no
+write, and the editor row reloads after a flip.
+
+Hunter fixes, both hunters reproduced first:
+HUNT-923 calculator unit triggers carry unit
+text, equal-length swaps (kg to lb, gal to cup)
+no longer leave a stale readout. HUNT-924 axis
+bound bindings trigger on both axis tags, a
+junk pair or repair edit redraws both bounds
+in an open session. HUNT-925 axis gap honesty:
+measured BT is not clamped (a plateau at an
+edge value could read as a stall), Settings
+copy names that the curve gaps outside the
+axis and compare stays 120 to 490 whatever is
+set, and phase bands fill to the axis max and
+rebuild on axis submit or reset (fixed 460
+band top removed). HUNT-926 the renamed label
+reaches similarity and offset captions, compare
+caption and metrics, segment summary and the
+suggestion text; alarm enum, plotter variables
+and .alog keys stay BT, named in copy.
+HUNT-927 bt_label_submit refuses non-text junk,
+only empty text resets to BT. HUNT-928 saved
+phase analysis mirrors HUNT-920: a clamp that
+orphans an event temp dashes gain and RoR
+instead of mixing clamped times with unclamped
+temps. HUNT-929 .alog carry sanitized at
+import: tuple and set to list, non-finite
+nulled, named in importCarryNote, export
+literal can never write inf.0. HUNT-930 import
+caps at profile_to_batch, both doors: array
+20000, text 20000 chars, 250000 values, depth
+100, named refusal. HUNT-931 backup plan
+refuses non-finite numbers whole before
+inserts, per-document carry cap shared with
+HUNT-930, legacy sanitizer nulls with a note.
+HUNT-932 quadratic math fixed with bisect and
+tail slice, exact math preserved: polyfit RoR
+at 7200 points 9.4s to 0.27s in gateway
+Jython, decay and compare covered scan the
+same shape. HUNT-933 playback prompts a first
+known Fan or Heat appearing after the charge
+window, text reads first recorded; charge
+window first known stays silent.
+
+Suite verify_r108_freshhunt.py, 46 checks:
+static guards and scratch build byte-identical
+zero exclusions, offset door matrix and
+fallthrough, alarm flip and refusals, every
+HUNT-923 to 933 hunter input, live calculator
+swaps and axis repair redraw, geometry 360
+dark and 320 light with spacing measured live
+(segment row gap 52, button labels centered
+within 1px, scroll width equals viewport),
+lab restore. Screenshots in
+ignition-lab/r108-shots, dark first. Named
+queries stay 24, style classes 101, dataset
+columns unchanged, no new tags. Full battery
+145 of 145 green: 127 first pass, 18
+casualties rerun green in canonical order from
+restored seeded baseline across two VM
+replacements, a /tmp log-copy fill, and trial
+windows. Pin moves to new correct behavior,
+shadows synced, none weakened: tier3a BatchDetail
+numeric input count and calculator indices for
+the offset inputs, r36 playback prompt format
+for HUNT-933, r41 to r43 builder literal strip
+for the Offsets row and Custom label, r45, r65
+and r66 strip for the CompareOffsetCap label
+binding, r56 SettingsAlarms editor row path for
+AlarmAllRow, r91 Custom button label. Lab clean
+at close: gateway RUNNING, 7 batches 1042 to
+1048, 101 series, 0 events, stock, blends and
+schedule empty, PressSlots empty, custom slots
+unnamed, defaults restored including BtLabel
+BT, axis 150 and 520, calculator and annotation
+defaults, ramp off, AucLcdDelta off,
+PlaybackTriggerMode Time, SimSeeking False,
+Idle on 1042.
+
+Ranked future queue: RoR axis range auto and
+manual (remaining half of axis customization,
+Artisan calcAutoDeltaAxis, BT RoR only), BT
+and RoR symbolic functions, alarm file import
+and export (.alrm plus load from .alog), ghost
+event variables bCHARGE to bCOOL wiring, mixed
+playback trigger replayType 3, playback
+per-kind due-prompt enable with editable lead,
+AUC Show Area shading, comparator curve-kind
+visibility plus BBP metrics rows, ghost
+display options, designer plan spline degree
+curviness, plotter color picker, all-fits
+comparison plus per-segment RoR-delta metrics
+and ghost similarity R2, MSE and area between
+curves (Artisan curveSimilarity2), fit equation
+string, polyfit axis choice, Rate of Change
+calculator, charge timer countdown, alarm
+insert at row, LCD decimal places, slow
+cooling timer warning, CSV profile import,
+mark TP toggle, interpolation overlay,
+statistics plain text export (check coverage),
+time axis auto range modes (check coverage),
+phase LCD cycling (check coverage), energy
+estimate held (wattage calibration), summary
+statistics selection held (needs a surface and
+persistence decision), curve image HTML below
+bar. Eric's-call unchanged: HUNT-53/327,
+HUNT-761, profile transposer and ghost
+align-to-event, segment sign-run semantics,
+segment choice persistence, manual nudge, beep
+and wake lock, two-step delete, undo delete,
+plus standing deferred list. Settled skips
+unchanged: auto CHARGE and DROP, cupping,
+Extraction Yield, Plus cloud, PID and second
+probe. Next HUNT number is HUNT-934.
+
+## Round 109: RoR axis range auto and manual, hunter fixes HUNT-935 to 951
+
+HUNT-934 builds the remaining half of axis
+customization: RoR axis range auto and manual,
+Artisan calcAutoDeltaAxis shape, BT RoR only.
+Root tags RorAxisAuto (False), RorAxisMin (0),
+RorAxisMax (47); manual defaults are the shipped
+roast and detail axis exactly, compare stays
+fixed 0 to 40, named in Settings copy. Auto
+adjusts only the max: int(max drawn BT RoR from
+Charge onward, ghost included on roast, saved
+curve on detail) + 1, floored at min + 5, capped
+at 200, pinned to 47 while Roasting, Dropped or
+Cooling so nothing moves mid-roast, no usable
+RoR reads 47. Settings Display gains a Rate of
+Rise Axis section: Auto max checkbox, min and
+max fields through ror_axis_submit, live readout
+naming roast and detail axes, Reset RoR axis
+native button, refusal note. Validation min
+-100 to 95, max -95 to 200, span at least 5;
+bool, text and non-finite junk refuses whole
+with toast and note, never clamps. Editing the
+max turns auto off in the same write, editing
+the min leaves auto on, the Artisan rule. Backup
+root specials: auto strict bool, pair merged
+against standing tags in the validator, stored
+junk pair omitted whole by the sanitizer, junk
+pair reads manual 0 to 47. Axis bound bindings
+carry all three axis tags plus curve identity
+(HUNT-924 rule). Measured RoR is unclamped on
+roast and detail, true values gap outside the
+set axis (HUNT-925 rule); the HUNT-160 clamp is
+retired there and kept on compare. Deviations
+named: default and pin max 47 not Artisan 45
+(event label band), no-data reads 47 not min + 1,
+floor, cap, span rule and narrower editor ranges
+Artisan lacks, detail fits its own saved curve,
+auto window has no DROP cut and plan, phase and
+projection RoR do not count, no zgrid auto step.
+
+Hunter fixes, both hunters reproduced first:
+HUNT-935 plotter k and o map the effective RoR
+axis onto the BT axis from validated pairs, R2*k+o
+at the RoR max reads the BT max (was stale 460
+band top). HUNT-936 plotter F feedback stack
+resets per slot, same-formula feedback only.
+HUNT-937 backup restore collapses duplicate
+series seconds last-wins with a restore note, and
+_interp_pairs bisects last-wins like every other
+reader (HUNT-883 rule). HUNT-938 bt_similarity
+7200 samples 6.06s to 0.30s in Jython, exact.
+HUNT-939 segment merge incremental, alternating
+7200 samples 6.38s to 0.39s, equivalence exact
+on 4000 random small inputs. HUNT-940 and 948
+segment summary names every unavailable anchor
+distinctly, fit and start, and ghost and plan
+modes skip the fit-choice note they ignore.
+HUNT-941 carry integer magnitude bound 1e15,
+10**400 refuses by name at import and backup,
+export hash canon unchanged. HUNT-942 fcsRor
+dashes when FC is orphaned past Drop instead of
+reading the cooling curve. HUNT-943 offset edit
+recomputes the segment summary live and heals
+junk in the field, previousValue guard plus
+conditional write-backs stop binding echo
+oscillation. HUNT-944 alarm All On and Off
+refresh only the editor Enabled staging, unsaved
+editor edits survive. HUNT-945 segment paired
+gap note carries the renamed BT label. HUNT-946
+suggestion threshold parses past a label
+containing crossed. HUNT-947 Settings copy
+scopes the live redraw claim to bound surfaces,
+summaries update on next recompute. HUNT-949
+deep nesting refuses by name at any depth on
+backup and .alog doors, iterative walks, no raw
+recursion error, no false literal message.
+HUNT-950 set carry repairs non-ASCII members
+like tuples. HUNT-951 first known Fan and Heat
+stage only strictly before Drop, never queue
+ahead of the Drop prompt.
+
+Suite verify_r109_freshhunt.py, 62 checks:
+static guards and scratch build byte-identical
+zero exclusions, axis door matrix and backup
+rules, auto fit and pin, unclamp, every
+HUNT-935 to 951 hunter input, live offset edit
+and axis redraw with auto restoring the mount
+axis pixel identical, geometry 360 dark and 320
+light with spacing measured live (section gaps
+35, segment row gap 52, button labels centered
+within 1px, scroll width equals viewport), lab
+restore. Screenshots in ignition-lab/r109-shots,
+dark first. Named queries stay 24, style classes
+101, dataset columns unchanged, UDT untouched.
+Full battery 146 of 146 green: 129 first pass,
+17 casualties rerun green in canonical order from
+restored seeded baseline across five VM
+replacements and trial windows; r13_ui and r14_ui
+timeouts traced to a stale .lab-lock from a VM
+kill, lock removed, both green on rerun. Pin
+moves to new correct behavior, shadows synced,
+none weakened: r21 unclamped RoR literals and
+live peak, r89 phase average true 48.0, r104
+plotter axis map and feedback values, literal
+strip suites r41 to r45, r65 and r66 strip
+RorAxis propConfig. Lab clean at close: gateway
+RUNNING, 7 batches 1042 to 1048, 101 series, 0
+events, stock, blends and schedule empty,
+PressSlots empty, custom slots unnamed, defaults
+restored including BtLabel BT, BT axis 150 and
+520, RorAxisAuto off, RoR axis 0 and 47,
+calculator and annotation defaults, ramp off,
+AucLcdDelta off, PlaybackTriggerMode Time,
+SimSeeking False, Idle on 1042.
+
+Ranked future queue: BT and RoR symbolic
+functions, alarm file import and export (.alrm
+plus load from .alog), ghost event variables
+bCHARGE to bCOOL wiring, mixed playback trigger
+replayType 3, playback per-kind due-prompt
+enable with editable lead, AUC Show Area
+shading, comparator curve-kind visibility plus
+BBP metrics rows, ghost display options, designer
+plan spline degree curviness, plotter color
+picker, all-fits comparison plus per-segment
+RoR-delta metrics and ghost similarity R2, MSE
+and area between curves (Artisan
+curveSimilarity2), fit equation string, polyfit
+axis choice, Rate of Change calculator,
+temperature conversion calculator, charge timer
+countdown, alarm insert at row, alarm clear all
+(needs confirm shape), LCD decimal places, slow
+cooling timer warning, CSV profile import,
+plotter data table export, mark TP toggle,
+interpolation overlay, statistics plain text
+export (check coverage), time axis auto range
+modes (check coverage), phase LCD cycling (check
+coverage), set batch size from background (check
+Roast Again overlap), energy estimate held
+(wattage calibration), summary statistics
+selection held (needs a surface and persistence
+decision), curve image HTML below bar. Eric's-call
+unchanged: HUNT-53/327, HUNT-761, profile
+transposer and ghost align-to-event, segment
+sign-run semantics, segment choice persistence,
+manual nudge, beep and wake lock, two-step
+delete, undo delete, plus standing deferred list.
+Settled skips unchanged: auto CHARGE and DROP,
+cupping, Extraction Yield, Plus cloud, PID and
+second probe. Next HUNT number is HUNT-952.
+
+## Round 110: BT and RoR symbolic functions,
+alarm clear all, hunter fixes HUNT-954 to 968
+
+HUNT-952 builds BT and RoR symbolic functions,
+Artisan BTfunction and DeltaBTfunction shape.
+Root tags BtFunction and DeltaBtFunction, both
+empty by default, empty is identity and the
+shipped chart is preserved exactly, proven
+dataset identical live and detail and pixel
+identical on detail after clear. Artisan
+evaluates BTfunction per sample before
+recording, so the recorded channel is
+transformed and raw is lost, and
+DeltaBTfunction on computed RoR before delta
+smoothing. Roastery deviation, named in
+Settings copy: functions shape only the drawn
+BT and RoR curves on roast and detail, live
+and saved alike; stored samples, tiles,
+analyzer, alarms, AUC, phase step, event
+temps, ghost and compare keep raw probe
+values, so nothing claims a transformed
+reading as measured. No ETfunction or
+DeltaETfunction, one probe, and no
+Update-profile rewrite. RoR derives from
+transformed BT, the Artisan order, then
+DeltaBTfunction applies before the display
+gate and clip, so x/2 can scale a clipped RoR
+back inside limits; detail recompute widens
+the offline clip then gates the transformed
+value, matching live. Plotter reads the
+transformed channel as Y2 and R2; the bgDelta
+column follows drawn bean, the deviation tile
+stays raw. Variables x, Y2, R2, t, k, o, pi,
+e, TEMPunit, event indexes, dCHARGE style
+elapsed, shifts and indexes on t, Y2 and R2
+over the raw series. ET, ghost, extra-device,
+plotter-slot, fan, heat, AUC and ambient
+variables refuse by name at the editor.
+Evaluation reuses the plotter safe evaluator
+with a new x_values door, no eval; unevaluable
+samples gap, 1e6 cap gaps. Validation shared
+by editor, backup validator and reader:
+canonical stripped text, 300 chars, no control
+characters, dollar, hash, annotate, beans and
+program forms refused by name, unknown
+variables refused by name. Junk submit toasts
+with section note, writes nothing, field
+reverts. Backup root specials kind chanfn:
+junk refuses the whole bundle, sanitizer omits
+stored junk, stored junk reads identity and
+the readout names it. Settings Display gains
+a Symbolic Functions section after Rate of
+Rise Axis: two text fields, readout, Clear
+functions native button, note; existing style
+classes only. Submit and reset rebuild the
+live curve and restage detail; a mid-roast
+edit changes series values only. Auto RoR max
+fits the transformed drawn RoR; both function
+texts ride the RoR axis bound triggers and
+the Settings axis readout trigger, closing a
+stale-trigger hole at equal dataset length.
+
+HUNT-953 alarm clear all: Artisan clearalarms
+clears at once; Roastery adds the confirm
+shape the queue required. Clear All and
+Confirm Clear native buttons, always present,
+Confirm enabled only while armed. The arm
+carries the named count; confirm over a
+changed table refuses and re-arms at the new
+count. Empty table refuses out loud, no
+write. Named sets and staged ghost alarms
+kept, named in the note; editor staging
+clears with the table. Temperature conversion
+calculator was already present, not rebuilt.
+
+Hunter fixes, both hunters reproduced first:
+HUNT-954 axis edits and backup restore
+rebuild live and restage detail, plotter k
+and o and phase bands never stale. HUNT-955
+auto axis triggers carry value identity,
+ShowGhostRor and full curve documents, so a
+ghost toggle or same-length restage refits;
+Settings readout trigger matches. HUNT-956
+plotter k and o fit auto from the rows being
+staged, not the previous curve. HUNT-957
+bt_similarity collapses duplicate seconds
+last-wins, gate counts collapsed pairs.
+HUNT-958 Settings copy names fit RoR excluded
+from the auto fit; stale clamp comment fixed.
+HUNT-959 .alog export depth guard refuses
+deep legacy documents by name, no raw
+recursion error. HUNT-960 alarms from ghost
+editor staging follows the surviving staged
+alarm identity, guard pick included, gone
+identity reloads index 0. HUNT-961 AUC LCD
+delta stands at its Drop-clipped value
+through Dropped and Cooling; deviation
+dashing no longer dashes it. HUNT-962 target
+scalar submit refreshes editor staging when
+it moved the staged point. HUNT-963
+annotation trigger numerics ride as text, no
+equal-sum collision on reset or restore.
+HUNT-964 phases-from-background readout lists
+staged boundaries and names missing ones, no
+negative times. HUNT-965 custom annotation
+show off drops line and label, parallel with
+Fan and Heat. HUNT-966 plan deviation tile
+dashes past the last drawn grid row, tile and
+corridor agree. HUNT-967 segment offset
+fields carry input bounds 0 to 3600, range
+caption and heal note. HUNT-968 plotter
+round uses banker rounding, matching Artisan
+Python 3; Jython half-away probed live first.
+
+Suite verify_r110_freshhunt.py, 43 checks:
+static guards and scratch build byte
+identical zero exclusions, symbolic identity,
+transform, junk doors, backup rules, alarm
+clear arm and stale re-arm, every HUNT-954
+to 968 hunter input, geometry 360 dark and
+320 light with spacing measured live (symbolic
+gaps 35 and 50, button labels centered within
+1px, scroll width equals viewport), lab
+restore. Screenshots in ignition-lab/r110-shots,
+dark first. Named queries stay 24, style
+classes 101, dataset columns unchanged, UDT
+untouched. Full battery 147 of 147 green:
+133 first pass, 14 casualties rerun green in
+canonical order from restored seeded baseline
+across six VM replacements and trial windows.
+Pin moves to new correct behavior, shadows
+synced, none weakened: r41 to r43 strip
+SegmentOffsetNote, r106 custom hide and AUC
+delta pins, r108 offset input bounds pin,
+r109 plotter producer strings. Lab clean at
+close: gateway RUNNING, 7 batches 1042 to
+1048, 101 series, 0 events, stock, blends and
+schedule empty, PressSlots empty, custom
+slots unnamed, defaults restored including
+both functions empty, BtLabel BT, BT axis 150
+and 520, RorAxisAuto off, RoR axis 0 and 47,
+ramp off, AucLcdDelta off, PlaybackTriggerMode
+Time, SimSeeking False, Idle on 1042.
+
+Ranked future queue: alarm file import and
+export (.alrm plus load from .alog), ghost
+event variables bCHARGE to bCOOL wiring,
+mixed playback trigger replayType 3, playback
+per-kind due-prompt enable with editable lead,
+AUC Show Area shading, comparator curve-kind
+visibility plus BBP metrics rows, ghost
+display options, designer plan spline degree
+curviness, plotter color picker, all-fits
+comparison plus per-segment RoR-delta metrics
+and ghost similarity R2, MSE and area between
+curves (Artisan curveSimilarity2), fit
+equation string, polyfit axis choice, Rate of
+Change calculator, charge timer countdown,
+alarm insert at row, LCD decimal places, slow
+cooling timer warning, CSV profile import,
+plotter data table export, mark TP toggle,
+interpolation overlay, statistics plain text
+export (check coverage), time axis auto range
+modes (check coverage), phase LCD cycling
+(check coverage), set batch size from
+background (check Roast Again overlap), chanfn
+k and o under auto axis, alarm set load and
+batch alarm load staging follow, fit-to-plan
+scoring past plan end, energy estimate held
+(wattage calibration), summary statistics
+selection held (needs a surface and
+persistence decision), curve image HTML below
+bar. Eric's-call unchanged: HUNT-53/327,
+HUNT-761, profile transposer and ghost
+align-to-event, segment sign-run semantics,
+segment choice persistence, manual nudge, beep
+and wake lock, two-step delete, undo delete,
+plus standing deferred list. Settled skips
+unchanged: auto CHARGE and DROP, cupping,
+Extraction Yield, Plus cloud, PID and second
+probe. Next HUNT number is HUNT-969.

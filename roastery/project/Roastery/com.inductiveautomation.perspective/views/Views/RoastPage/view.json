@@ -2708,7 +2708,7 @@
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/EventsLog}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + if({[default]Roastery/HeatAnnoShow}, 1, 0) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + if({[default]Roastery/CustomAnnoShow}, 1, 0) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity} + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
+                                "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/EventsLog})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString({[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
                               },
                               "transforms": [
                                 {
@@ -3269,13 +3269,10 @@
                           },
                           "props.yAxis[0].min": {
                             "binding": {
-                              "type": "tag",
+                              "type": "expr",
                               "config": {
-                                "tagPath": "[default]Roastery/BtAxisMinF",
-                                "mode": "direct",
-                                "bidirectional": false
+                                "expression": "toString({[default]Roastery/BtAxisMinF}) + '|' + toString({[default]Roastery/BtAxisMaxF})"
                               },
-                              "bidirectional": false,
                               "transforms": [
                                 {
                                   "type": "script",
@@ -3286,17 +3283,42 @@
                           },
                           "props.yAxis[0].max": {
                             "binding": {
-                              "type": "tag",
+                              "type": "expr",
                               "config": {
-                                "tagPath": "[default]Roastery/BtAxisMaxF",
-                                "mode": "direct",
-                                "bidirectional": false
+                                "expression": "toString({[default]Roastery/BtAxisMinF}) + '|' + toString({[default]Roastery/BtAxisMaxF})"
                               },
-                              "bidirectional": false,
                               "transforms": [
                                 {
                                   "type": "script",
                                   "code": "\timport roastery.core\n\treturn roastery.core.bt_axis_bound('max', value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.yAxis[1].min": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + {[default]Roastery/CurrentBatch/State} + '|' + toString(len({[default]Roastery/LiveCurveDS})) + '|' + {[default]Roastery/BackgroundLabel} + '|' + toString({[default]Roastery/ShowGhostRor}) + '|' + {[default]Roastery/BackgroundCurveJson}"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('min', 'roast', value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.yAxis[1].max": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + {[default]Roastery/CurrentBatch/State} + '|' + toString(len({[default]Roastery/LiveCurveDS})) + '|' + {[default]Roastery/BackgroundLabel} + '|' + toString({[default]Roastery/ShowGhostRor}) + '|' + {[default]Roastery/BackgroundCurveJson}"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('max', 'roast', value)\n"
                                 }
                               ]
                             }
@@ -7835,7 +7857,7 @@
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/EventsLog}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + if({[default]Roastery/HeatAnnoShow}, 1, 0) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + if({[default]Roastery/CustomAnnoShow}, 1, 0) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity} + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
+                            "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/EventsLog})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString({[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
                           },
                           "transforms": [
                             {
@@ -8396,13 +8418,10 @@
                       },
                       "props.yAxis[0].min": {
                         "binding": {
-                          "type": "tag",
+                          "type": "expr",
                           "config": {
-                            "tagPath": "[default]Roastery/BtAxisMinF",
-                            "mode": "direct",
-                            "bidirectional": false
+                            "expression": "toString({[default]Roastery/BtAxisMinF}) + '|' + toString({[default]Roastery/BtAxisMaxF})"
                           },
-                          "bidirectional": false,
                           "transforms": [
                             {
                               "type": "script",
@@ -8413,17 +8432,42 @@
                       },
                       "props.yAxis[0].max": {
                         "binding": {
-                          "type": "tag",
+                          "type": "expr",
                           "config": {
-                            "tagPath": "[default]Roastery/BtAxisMaxF",
-                            "mode": "direct",
-                            "bidirectional": false
+                            "expression": "toString({[default]Roastery/BtAxisMinF}) + '|' + toString({[default]Roastery/BtAxisMaxF})"
                           },
-                          "bidirectional": false,
                           "transforms": [
                             {
                               "type": "script",
                               "code": "\timport roastery.core\n\treturn roastery.core.bt_axis_bound('max', value)\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.yAxis[1].min": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + {[default]Roastery/CurrentBatch/State} + '|' + toString(len({[default]Roastery/LiveCurveDS})) + '|' + {[default]Roastery/BackgroundLabel} + '|' + toString({[default]Roastery/ShowGhostRor}) + '|' + {[default]Roastery/BackgroundCurveJson}"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('min', 'roast', value)\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.yAxis[1].max": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + {[default]Roastery/CurrentBatch/State} + '|' + toString(len({[default]Roastery/LiveCurveDS})) + '|' + {[default]Roastery/BackgroundLabel} + '|' + toString({[default]Roastery/ShowGhostRor}) + '|' + {[default]Roastery/BackgroundCurveJson}"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('max', 'roast', value)\n"
                             }
                           ]
                         }
