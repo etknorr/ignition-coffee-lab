@@ -136,6 +136,38 @@
     "valueSource": "memory"
   },
   {
+    "dataType": "Float8",
+    "defaultValue": 520.0,
+    "documentation": "BT axis maximum F, roast and detail charts.",
+    "name": "BtAxisMaxF",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 150.0,
+    "documentation": "BT axis minimum F, roast and detail charts.",
+    "name": "BtAxisMinF",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "BT symbolic function; empty is identity.",
+    "name": "BtFunction",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "BT",
+    "documentation": "Bean probe display label; junk reads BT.",
+    "name": "BtLabel",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
     "dataType": "Int4",
     "defaultValue": 0,
     "documentation": "Curve identity counter for the analyzer marks; charge and reset bump it so a mark pair from a discarded roast reads stale even under a reused batch number.",
@@ -186,6 +218,14 @@
     "defaultValue": 1.5,
     "documentation": "Custom annotation line width.",
     "name": "CustomAnnoWidth",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "RoR symbolic function; empty is identity.",
+    "name": "DeltaBtFunction",
     "tagType": "AtomicTag",
     "valueSource": "memory"
   },
@@ -485,6 +525,30 @@
   {
     "dataType": "DataSet",
     "name": "RoastLog",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "RoR axis auto max on or off; junk reads off.",
+    "name": "RorAxisAuto",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 47.0,
+    "documentation": "RoR axis maximum F/min manual, roast and detail charts.",
+    "name": "RorAxisMax",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 0.0,
+    "documentation": "RoR axis minimum F/min, roast and detail charts.",
+    "name": "RorAxisMin",
     "tagType": "AtomicTag",
     "valueSource": "memory"
   },

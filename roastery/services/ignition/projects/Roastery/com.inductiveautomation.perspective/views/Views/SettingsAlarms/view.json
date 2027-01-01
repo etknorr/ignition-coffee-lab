@@ -4,6 +4,7 @@
     "alarmCount": 0,
     "alarmIdx": 0,
     "alarmNote": "",
+    "alarmClearArmed": 0,
     "alarmSetsLabel": "",
     "alarmSetNote": "",
     "alarmGuardLabel": "",
@@ -987,6 +988,124 @@
                   "type": "expr",
                   "config": {
                     "expression": "'Alarms defined: ' + {view.custom.alarmCount}"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "AlarmAllRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-8"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlAllOnButton"
+            },
+            "props": {
+              "text": "All On",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-green"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_all_enabled(self, True)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlAllOffButton"
+            },
+            "props": {
+              "text": "All Off",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_all_enabled(self, False)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlClearAllButton"
+            },
+            "props": {
+              "text": "Clear All",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_clear_all(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlConfirmClearButton"
+            },
+            "props": {
+              "text": "Confirm Clear",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+              }
+            },
+            "propConfig": {
+              "props.enabled": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.alarmClearArmed} > 0"
+                  }
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_clear_all(self, True)\n"
                   }
                 }
               }

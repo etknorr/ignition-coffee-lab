@@ -134,6 +134,13 @@
   },
   {
     "dataType": "Float8",
+    "defaultValue": 70.0,
+    "name": "GreenUnitWeightG",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
     "defaultValue": 15.0,
     "name": "LossPct",
     "tagType": "AtomicTag",
@@ -143,6 +150,13 @@
     "dataType": "Float8",
     "defaultValue": 170.0,
     "name": "OutG",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 55.0,
+    "name": "RoastedUnitWeightG",
     "tagType": "AtomicTag",
     "valueSource": "memory"
   },
@@ -173,5 +187,61 @@
     "name": "TempFOut",
     "tagType": "AtomicTag",
     "valueSource": "expr"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 100.0,
+    "name": "UnitVolumeMl",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "ml",
+    "name": "VolumeCalcUnit",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "ml",
+    "name": "VolumeConvFrom",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "l",
+    "name": "VolumeConvTo",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 1000.0,
+    "name": "VolumeConvValue",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "g",
+    "name": "WeightConvFrom",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "oz",
+    "name": "WeightConvTo",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 200.0,
+    "name": "WeightConvValue",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
   }
 ]

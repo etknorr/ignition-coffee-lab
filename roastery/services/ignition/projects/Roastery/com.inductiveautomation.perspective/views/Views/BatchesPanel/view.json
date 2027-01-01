@@ -1841,6 +1841,25 @@
               "grow": 0,
               "shrink": 1,
               "basis": "64px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', ' offset')\n"
+                    }
+                  ]
+                }
+              }
             }
           },
           {
@@ -2744,7 +2763,7 @@
                     "gap": 6,
                     "position": "middle",
                     "rotation": -90,
-                    "text": "Bean Temp (deg F)",
+                    "text": "BT (deg F)",
                     "visible": true
                   },
                   "visible": true
@@ -3179,6 +3198,74 @@
                   "config": {
                     "path": "view.custom.cmpMarksC"
                   }
+                }
+              },
+              "props.yAxis[0].title.text": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', ' (deg F)')\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[0].label": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'A ', '')\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[2].label": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'B ', '')\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[4].label": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'C ', '')\n"
+                    }
+                  ]
                 }
               }
             },
@@ -3769,7 +3856,7 @@
                     "gap": 6,
                     "position": "middle",
                     "rotation": -90,
-                    "text": "Bean Temp (F)",
+                    "text": "BT (F)",
                     "visible": true
                   },
                   "visible": true
@@ -4204,6 +4291,74 @@
                   "config": {
                     "path": "view.custom.cmpMarksC"
                   }
+                }
+              },
+              "props.yAxis[0].title.text": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', ' (F)')\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[0].label": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'A ', '')\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[2].label": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'B ', '')\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[4].label": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'C ', '')\n"
+                    }
+                  ]
                 }
               }
             },

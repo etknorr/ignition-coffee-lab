@@ -1191,7 +1191,7 @@
                                 "position": "top",
                                 "visible": false
                               },
-                              "label": "Background",
+                              "label": "Background BT",
                               "line": {
                                 "type": "solid",
                                 "width": 2,
@@ -1386,7 +1386,7 @@
                                 "position": "top",
                                 "visible": false
                               },
-                              "label": "Bean Temp",
+                              "label": "BT",
                               "line": {
                                 "type": "solid",
                                 "width": 3,
@@ -2618,7 +2618,7 @@
                                 "gap": 6,
                                 "position": "middle",
                                 "rotation": -90,
-                                "text": "Bean Temp (deg F)",
+                                "text": "BT (deg F)",
                                 "visible": true
                               },
                               "visible": true
@@ -2708,7 +2708,7 @@
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/FanAnnoTemplate}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + len({[default]Roastery/FanAnnoColor}) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + len({[default]Roastery/HeatAnnoTemplate}) + if({[default]Roastery/HeatAnnoShow}, 1, 0) + len({[default]Roastery/HeatAnnoColor}) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + len({[default]Roastery/CustomAnnoTemplate}) + if({[default]Roastery/CustomAnnoShow}, 1, 0) + len({[default]Roastery/CustomAnnoColor}) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity} + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)"
+                                "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/EventsLog})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString({[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
                               },
                               "transforms": [
                                 {
@@ -3215,6 +3215,113 @@
                                 }
                               ]
                             }
+                          },
+                          "props.yAxis[0].title.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/BtLabel",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', ' (deg F)')\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.series[4].label": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/BtLabel",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'Background ', '')\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.series[7].label": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/BtLabel",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', '')\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.yAxis[0].min": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "toString({[default]Roastery/BtAxisMinF}) + '|' + toString({[default]Roastery/BtAxisMaxF})"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\timport roastery.core\n\treturn roastery.core.bt_axis_bound('min', value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.yAxis[0].max": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "toString({[default]Roastery/BtAxisMinF}) + '|' + toString({[default]Roastery/BtAxisMaxF})"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\timport roastery.core\n\treturn roastery.core.bt_axis_bound('max', value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.yAxis[1].min": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + {[default]Roastery/CurrentBatch/State} + '|' + toString(len({[default]Roastery/LiveCurveDS})) + '|' + {[default]Roastery/BackgroundLabel} + '|' + toString({[default]Roastery/ShowGhostRor}) + '|' + {[default]Roastery/BackgroundCurveJson}"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('min', 'roast', value)\n"
+                                }
+                              ]
+                            }
+                          },
+                          "props.yAxis[1].max": {
+                            "binding": {
+                              "type": "expr",
+                              "config": {
+                                "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + {[default]Roastery/CurrentBatch/State} + '|' + toString(len({[default]Roastery/LiveCurveDS})) + '|' + {[default]Roastery/BackgroundLabel} + '|' + toString({[default]Roastery/ShowGhostRor}) + '|' + {[default]Roastery/BackgroundCurveJson}"
+                              },
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('max', 'roast', value)\n"
+                                }
+                              ]
+                            }
                           }
                         },
                         "position": {
@@ -3538,7 +3645,26 @@
                                         "classes": "roast-caption"
                                       }
                                     },
-                                    "children": []
+                                    "children": [],
+                                    "propConfig": {
+                                      "props.text": {
+                                        "binding": {
+                                          "type": "tag",
+                                          "config": {
+                                            "tagPath": "[default]Roastery/BtLabel",
+                                            "mode": "direct",
+                                            "bidirectional": false
+                                          },
+                                          "bidirectional": false,
+                                          "transforms": [
+                                            {
+                                              "type": "script",
+                                              "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', ' (F)')\n"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    }
                                   },
                                   {
                                     "type": "ia.display.label",
@@ -4978,7 +5104,7 @@
                         "props": {
                           "path": "Views/Tile",
                           "params": {
-                            "title": "Bean Temp",
+                            "title": "BT",
                             "valueText": "0.0",
                             "unit": "deg F",
                             "accent": "#3b82f6"
@@ -5004,6 +5130,23 @@
                                   "type": "format",
                                   "formatType": "numeric",
                                   "formatValue": "0.0"
+                                }
+                              ]
+                            }
+                          },
+                          "props.params.title": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/BtLabel",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', '')\n"
                                 }
                               ]
                             }
@@ -6197,7 +6340,7 @@
                             "position": "top",
                             "visible": false
                           },
-                          "label": "Background",
+                          "label": "Background BT",
                           "line": {
                             "type": "solid",
                             "width": 2,
@@ -6392,7 +6535,7 @@
                             "position": "top",
                             "visible": false
                           },
-                          "label": "Bean Temp",
+                          "label": "BT",
                           "line": {
                             "type": "solid",
                             "width": 3,
@@ -7624,7 +7767,7 @@
                             "gap": 6,
                             "position": "middle",
                             "rotation": -90,
-                            "text": "Bean Temp (F)",
+                            "text": "BT (F)",
                             "visible": true
                           },
                           "visible": true
@@ -7714,7 +7857,7 @@
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "{view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/FanAnnoTemplate}) + if({[default]Roastery/FanAnnoShow}, 1, 0) + len({[default]Roastery/FanAnnoColor}) + {[default]Roastery/FanAnnoWidth} + {[default]Roastery/FanAnnoOpacity} + len({[default]Roastery/HeatAnnoTemplate}) + if({[default]Roastery/HeatAnnoShow}, 1, 0) + len({[default]Roastery/HeatAnnoColor}) + {[default]Roastery/HeatAnnoWidth} + {[default]Roastery/HeatAnnoOpacity} + len({[default]Roastery/CustomAnnoTemplate}) + if({[default]Roastery/CustomAnnoShow}, 1, 0) + len({[default]Roastery/CustomAnnoColor}) + {[default]Roastery/CustomAnnoWidth} + {[default]Roastery/CustomAnnoOpacity} + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)"
+                            "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/EventMarksDS}) + len({[default]Roastery/EventsLog})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString({[default]Roastery/CurrentBatch/TargetDryEndTempF} + {[default]Roastery/CurrentBatch/TargetFCTempF} + {[default]Roastery/CurrentBatch/TargetDropTempF} + if({[default]Roastery/ShowTimeGuide}, 1, 0) + if({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling', floor(((now(1000) - {[default]Roastery/CurrentBatch/StartTime}) / 1000 + 15) / 30), 0)) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
                           },
                           "transforms": [
                             {
@@ -8221,6 +8364,113 @@
                             }
                           ]
                         }
+                      },
+                      "props.yAxis[0].title.text": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/BtLabel",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', ' (F)')\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.series[4].label": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/BtLabel",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'Background ', '')\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.series[7].label": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/BtLabel",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', '')\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.yAxis[0].min": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "toString({[default]Roastery/BtAxisMinF}) + '|' + toString({[default]Roastery/BtAxisMaxF})"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.bt_axis_bound('min', value)\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.yAxis[0].max": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "toString({[default]Roastery/BtAxisMinF}) + '|' + toString({[default]Roastery/BtAxisMaxF})"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.bt_axis_bound('max', value)\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.yAxis[1].min": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + {[default]Roastery/CurrentBatch/State} + '|' + toString(len({[default]Roastery/LiveCurveDS})) + '|' + {[default]Roastery/BackgroundLabel} + '|' + toString({[default]Roastery/ShowGhostRor}) + '|' + {[default]Roastery/BackgroundCurveJson}"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('min', 'roast', value)\n"
+                            }
+                          ]
+                        }
+                      },
+                      "props.yAxis[1].max": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + {[default]Roastery/CurrentBatch/State} + '|' + toString(len({[default]Roastery/LiveCurveDS})) + '|' + {[default]Roastery/BackgroundLabel} + '|' + toString({[default]Roastery/ShowGhostRor}) + '|' + {[default]Roastery/BackgroundCurveJson}"
+                          },
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('max', 'roast', value)\n"
+                            }
+                          ]
+                        }
                       }
                     },
                     "position": {
@@ -8544,7 +8794,26 @@
                                     "classes": "roast-caption"
                                   }
                                 },
-                                "children": []
+                                "children": [],
+                                "propConfig": {
+                                  "props.text": {
+                                    "binding": {
+                                      "type": "tag",
+                                      "config": {
+                                        "tagPath": "[default]Roastery/BtLabel",
+                                        "mode": "direct",
+                                        "bidirectional": false
+                                      },
+                                      "bidirectional": false,
+                                      "transforms": [
+                                        {
+                                          "type": "script",
+                                          "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', ' (F)')\n"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
                               },
                               {
                                 "type": "ia.display.label",
@@ -9432,7 +9701,7 @@
                     "props": {
                       "path": "Views/Tile",
                       "params": {
-                        "title": "Bean Temp",
+                        "title": "BT",
                         "valueText": "0.0",
                         "unit": "deg F",
                         "accent": "#3b82f6"
@@ -9458,6 +9727,23 @@
                               "type": "format",
                               "formatType": "numeric",
                               "formatValue": "0.0"
+                            }
+                          ]
+                        }
+                      },
+                      "props.params.title": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/BtLabel",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', '')\n"
                             }
                           ]
                         }
