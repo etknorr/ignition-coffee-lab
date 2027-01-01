@@ -23,7 +23,7 @@ reject "Python is only allowed in Ignition script libraries, the Pico firmware, 
 
 reject "Unexpected path under roastery/. Ignition files belong in roastery/services/ignition/:" < <(
   git ls-files -- roastery |
-    grep -vE '^roastery/(services|prod)/|^roastery/(README\.md|docker-compose\.yml|\.env\.example|\.gitignore|scripts/docker-bootstrap\.sh)$' || true
+    grep -vE '^roastery/services/|^roastery/(README\.md|docker-compose\.yml|\.env\.example|\.gitignore|scripts/docker-bootstrap\.sh)$' || true
 )
 
 if [[ "$status" -ne 0 ]]; then

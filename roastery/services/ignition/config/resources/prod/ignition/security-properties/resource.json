@@ -1,0 +1,13 @@
+{
+  "scope": "A",
+  "description": "Limits the gateway to administrators, plus the Stoker API key.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}

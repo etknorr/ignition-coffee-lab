@@ -1,0 +1,21 @@
+{
+  "profile": {
+    "secureChannelRequired": false,
+    "securityLevels": [
+      {
+        "children": [
+          {
+            "children": [],
+            "name": "Stoker"
+          }
+        ],
+        "name": "Authenticated"
+      }
+    ],
+    "timestamp": 1798789862317,
+    "type": "basic-token"
+  },
+  "settings": {
+    "tokenHash": "UWpN0E52C-JpcGJdSG5j85coNPrLSaeGzgfx70cDm1w"
+  }
+}

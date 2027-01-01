@@ -1,0 +1,13 @@
+{
+  "scope": "A",
+  "description": "Replaces the core provider of the same name, so the database connection reads its password from Kubernetes.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}

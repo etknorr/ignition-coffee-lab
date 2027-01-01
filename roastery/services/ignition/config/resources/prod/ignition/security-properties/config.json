@@ -1,0 +1,108 @@
+{
+  "accessPermissions": {
+    "type": "AnyOf",
+    "securityLevels": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "name": "Administrator"
+              }
+            ],
+            "name": "Roles"
+          }
+        ],
+        "name": "Authenticated"
+      }
+    ]
+  },
+  "advisorApiPermissions": {
+    "securityLevels": [],
+    "type": "AllOf"
+  },
+  "allowDesignerSSO": false,
+  "allowUserAdmin": false,
+  "designerAuthStrategy": "CLASSIC",
+  "designerAuthTokenInactivityTimeout": 10,
+  "designerAuthTokenTimeToLive": 0,
+  "designerPermissions": {
+    "securityLevels": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "name": "Administrator"
+              }
+            ],
+            "name": "Roles"
+          }
+        ],
+        "name": "Authenticated"
+      }
+    ],
+    "type": "AnyOf"
+  },
+  "designerRoleName": "Administrator",
+  "forceIdpAuth": true,
+  "gatewayAuditProfile": "default",
+  "readPermissions": {
+    "type": "AnyOf",
+    "securityLevels": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "name": "Administrator"
+              }
+            ],
+            "name": "Roles"
+          },
+          {
+            "children": [],
+            "name": "Stoker"
+          }
+        ],
+        "name": "Authenticated"
+      }
+    ]
+  },
+  "systemAuthProfile": "default",
+  "systemIdentityProviders": [
+    {
+      "name": "default"
+    }
+  ],
+  "unauthenticatedSystemIdentityProvider": {
+    "name": "default"
+  },
+  "userInactivityTimeout": 10,
+  "writePermissions": {
+    "type": "AnyOf",
+    "securityLevels": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "name": "Administrator"
+              }
+            ],
+            "name": "Roles"
+          },
+          {
+            "children": [],
+            "name": "Stoker"
+          }
+        ],
+        "name": "Authenticated"
+      }
+    ]
+  }
+}
