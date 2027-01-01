@@ -627,7 +627,10 @@ def _profile_epoch_ms(p):
             _i = int(_ci)
             if 0 <= _i < len(timex):
                 _tv = _finite_float(timex[_i])
-                if _tv is not None:
+                # HUNT-979: a charge offset past a
+                # day is not a recording offset.
+                if _tv is not None \
+                        and abs(_tv) <= 86400.0:
                     t0 = _tv
     epoch = p.get('roastepoch')
     if epoch:
@@ -642,7 +645,17 @@ def _profile_epoch_ms(p):
         # an unreadable epoch falls through to the isodate
         # fallback below, the way a missing one does.
         _ef = _finite_float(epoch)
-        if _ef is not None:
+        # HUNT-979: sanity-bound the epoch and the
+        # charge offset. A huge finite roastepoch
+        # (1e306) overflowed long() and crashed the
+        # import, ignoring a valid roastisodate;
+        # 1e15 landed unbounded downstream. An
+        # epoch outside 1970 to 2100, or a charge
+        # offset past a day, falls through to the
+        # isodate fallback, the HUNT-191 intent.
+        if _ef is not None \
+                and 0 < _ef < 4102444800.0 \
+                and abs(t0) <= 86400.0:
             return long(_ef * 1000.0 + t0 * 1000.0), t0
     isodate = p.get('roastisodate')
     if isodate:
@@ -782,7 +795,7 @@ def _alarm_guard_index(a, i):
     v = a[i]
     if isinstance(v, bool):
         return 'junk', -1
-    if isinstance(v, (int, long)):
+    if type(v).__name__ in ('int', 'long'):
         idx = int(v)
     elif isinstance(v, float) and v == v \
             and v not in (float('inf'),
@@ -798,16 +811,22 @@ def _alarm_guard_index(a, i):
     return 'valid', idx
 
 
-def profile_alarms(p):
+def profile_alarms(p, stats=None):
     """Artisan profile alarm arrays as Roastery
     definitions (HUNT-800): (defs_or_None, note,
     set_label). No alarmflag array reads as no
     stored alarms; an empty one is a stored empty
     table. Over the 100 row cap, or a converted
     table over the aggregate caps, stores nothing
-    and the note names it, never a truncation."""
+    and the note names it, never a truncation.
+    HUNT-987: stats, when given, collects the loaded
+    row indexes, so a file door's loss notes count
+    only rows that loaded, never a skipped row's
+    beep, comment or long string."""
     flags = p.get('alarmflag')
     label = _text(p.get('alarmsetlabel')).strip()[:200]
+    if stats is not None:
+        stats['loaded'] = []
     if not isinstance(flags, list):
         return None, '', label
     if len(flags) > core.ALARM_MAX:
@@ -1144,10 +1163,14 @@ def profile_alarms(p):
         done[i] = row
         return row
     defs = []
+    loaded = []
     for i in range(len(rows)):
         row = resolve(i, [i])
         if row is not None:
             defs.append(row)
+            loaded.append(i)
+    if stats is not None:
+        stats['loaded'] = loaded
     notes = []
     if skipped:
         parts = ['%d with %s' % (n, reason)
@@ -1493,6 +1516,841 @@ def alarms_to_profile_note(defs):
     return ' '.join(parts)
 
 
+# HUNT-969 (round 111): Artisan alarm file
+# import and export. Artisan saves the alarm
+# table as a .alrm file (artisanlib alarms.py
+# exportalarmsJSON): one JSON object of
+# parallel arrays with plural keys
+# (alarmflags, alarmguards, alarmnegguards,
+# alarmtimes, alarmoffsets, alarmconds,
+# alarmsources, alarmtemperatures,
+# alarmactions, alarmbeep, alarmstrings),
+# and loads alarms back from a .alrm or from
+# an .alog profile (importalarmsJSON). The
+# arrays are the profile arrays profile_alarms
+# and alarms_to_profile already convert
+# (HUNT-800), so this door is the file shape
+# around that one conversion: plural keys and
+# JSON out, strict validation in, and the
+# load replaces the live table through
+# core.apply_stored_alarms, the ghost and
+# batch load door. Deviations, named in the
+# Settings copy and the notes below: a .alrm
+# carries no unit, so values export and
+# import as degrees F, the unit Roastery
+# stores; Artisan reads the file in its
+# current unit, so it must be in F to read
+# the export as written, and a .alrm written
+# by Artisan in C imports its numbers as F
+# (an .alog load converts from the profile
+# mode instead). alarmbeep has no Roastery
+# equivalent: export writes 0, import names
+# any beep it drops. Name and message share
+# the one alarm string (HUNT-823), so a
+# distinct name does not survive export and
+# the export note names it. Rows Roastery
+# cannot represent (ET or extra source,
+# program, button, slider or event action,
+# COOL guard, both guard polarities, an If
+# Alarm time with no If Alarm guard) skip by
+# count and reason in the import note, the
+# profile_alarms rule; guards, negative
+# guards and relative If Alarm convert
+# whole, never silently dropped. Junk in
+# the file shape itself (not JSON, not an
+# object, an unknown or missing array,
+# unequal array lengths, a non-integer in an
+# integer array, a non-finite temperature,
+# a non-string alarm string) refuses the
+# whole file by name and writes nothing:
+# Artisan tolerates some of that, but a file
+# door that guesses at wiring is how a guard
+# silently re-points.
+_ALRM_KEYS = (('alarmflags', 'alarmflag'),
+              ('alarmguards', 'alarmguard'),
+              ('alarmnegguards', 'alarmnegguard'),
+              ('alarmtimes', 'alarmtime'),
+              ('alarmoffsets', 'alarmoffset'),
+              ('alarmconds', 'alarmcond'),
+              ('alarmsources', 'alarmsource'),
+              ('alarmtemperatures',
+               'alarmtemperature'),
+              ('alarmactions', 'alarmaction'),
+              ('alarmbeep', 'alarmbeep'),
+              ('alarmstrings', 'alarmstrings'))
+# Artisan importalarmsJSON defaults only
+# these two when absent (older files); every
+# other array is required.
+_ALRM_OPTIONAL = ('alarmnegguards', 'alarmbeep')
+_ALRM_INT_KEYS = ('alarmflags', 'alarmguards',
+                  'alarmnegguards', 'alarmtimes',
+                  'alarmoffsets', 'alarmconds',
+                  'alarmsources', 'alarmactions',
+                  'alarmbeep')
+ALRM_TEXT_MAX = 1048576
+ALOG_ALARM_TEXT_MAX = 5242880
+
+
+def _alrm_depth_refusal(text):
+    """The bracket depth of raw JSON text
+    outside strings, or None past the cap
+    (HUNT-969): a real .alrm nests 2 deep, so
+    anything past 20 refuses by name before
+    the JSON decoder recurses on it, the
+    parse_alog depth rule."""
+    depth = 0
+    in_str = False
+    esc = False
+    for ch in text:
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == '\\':
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch in ('{', '['):
+            depth += 1
+            if depth > 20:
+                return True
+        elif ch in ('}', ']'):
+            depth -= 1
+    return False
+
+
+def _alrm_trailing_garbage(text):
+    """True when non-whitespace follows the
+    closing brace of the top-level JSON object
+    (HUNT-988): the decoder read the object and
+    ignored a tail, so a file with a second
+    object or plain garbage after the first
+    loaded as if whole. A text whose first
+    non-space is not a brace, or that never
+    closes, reads False here; the decoder
+    refusal names those."""
+    depth = 0
+    in_str = False
+    esc = False
+    started = False
+    for i in range(len(text)):
+        ch = text[i]
+        if not started:
+            if ch in ' \t\r\n':
+                continue
+            if ch != '{':
+                return False
+            started = True
+            depth = 1
+            continue
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == '\\':
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch in ('{', '['):
+            depth += 1
+        elif ch in ('}', ']'):
+            depth -= 1
+            if depth == 0:
+                return bool(text[i + 1:].strip())
+    return False
+
+
+def _alrm_surrogate_escape(text):
+    """True when the raw JSON text carries an
+    unpaired surrogate escape or character
+    (HUNT-990): the decoder refused it as
+    not JSON, which named neither the
+    character nor the string holding it."""
+    if core._has_unpaired_surrogate(text):
+        return True
+    i = 0
+    while True:
+        i = text.find('\\u', i)
+        if i < 0 or i + 6 > len(text):
+            return False
+        try:
+            code = int(text[i + 2:i + 6], 16)
+        except Exception:
+            i += 2
+            continue
+        if 0xD800 <= code <= 0xDBFF:
+            nxt = text[i + 6:i + 12]
+            if len(nxt) == 6 \
+                    and nxt[:2] == '\\u':
+                try:
+                    low = int(nxt[2:], 16)
+                except Exception:
+                    low = 0
+                if 0xDC00 <= low <= 0xDFFF:
+                    i += 12
+                    continue
+            return True
+        if 0xDC00 <= code <= 0xDFFF:
+            return True
+        i += 6
+
+
+def _alrm_duplicate_keys(text):
+    """Top level JSON object keys that repeat
+    in the raw .alrm text (HUNT-1009), or [].
+    The decoder keeps the last value silently,
+    so a file carrying alarmflags twice
+    loaded the second array with no word
+    about the first. The scan reads raw
+    strings with their escapes (a key spelled
+    with a unicode escape still counts as
+    itself) and only depth one keys followed
+    by a colon, so alarm strings holding
+    braces or quotes name nothing."""
+    seen = []
+    dups = []
+    depth = 0
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == '"':
+            j = i + 1
+            buf = []
+            while j < n:
+                c = text[j]
+                if c == '\\' and j + 1 < n:
+                    esc = text[j + 1]
+                    if esc == 'u' and j + 5 < n:
+                        try:
+                            buf.append(unichr(int(
+                                text[j + 2:j + 6],
+                                16)))
+                        except Exception:
+                            buf.append('u')
+                        j += 6
+                        continue
+                    buf.append(esc)
+                    j += 2
+                    continue
+                if c == '"':
+                    break
+                buf.append(c)
+                j += 1
+            if depth == 1:
+                k = j + 1
+                while k < n and text[k] in ' \t\r\n':
+                    k += 1
+                if k < n and text[k] == ':':
+                    key = ''.join(buf)
+                    if key in seen \
+                            and key not in dups:
+                        dups.append(key)
+                    seen.append(key)
+            i = j + 1
+            continue
+        if ch in ('{', '['):
+            depth += 1
+        elif ch in ('}', ']'):
+            depth -= 1
+        i += 1
+    return dups
+
+
+def parse_alrm(text):
+    """An Artisan .alrm file as a profile
+    shaped dict (singular alarm keys, mode
+    F), or ValueError naming the refusal
+    (HUNT-969). Strict whole: see the head
+    comment. The returned dict feeds
+    profile_alarms unchanged."""
+    if text is not None and \
+            len(text) > ALRM_TEXT_MAX:
+        raise ValueError(
+            'Not loaded: the .alrm file is %d '
+            'chars, over the %d char limit. '
+            'Nothing changed.'
+            % (len(text), ALRM_TEXT_MAX))
+    # HUNT-990: a UTF-8 byte order mark strips
+    # before the parse and the load note names
+    # it (alarms_from_alrm_text); the decoder
+    # refused the whole file as not JSON.
+    if text is not None and _text(text).startswith(
+            u'\ufeff'):
+        text = text[1:]
+    if text is None or not _text(text).strip():
+        raise ValueError(
+            'Not an Artisan .alrm file: the file '
+            'is empty. Nothing changed.')
+    if _alrm_surrogate_escape(text):
+        raise ValueError(
+            'Not an Artisan .alrm file: an '
+            'alarm string contains an unpaired '
+            'surrogate character, which cannot '
+            'be stored. Nothing changed.')
+    if _alrm_trailing_garbage(text):
+        raise ValueError(
+            'Not an Artisan .alrm file: content '
+            'follows the closing brace of the '
+            'JSON object. Nothing changed.')
+    if _alrm_depth_refusal(text):
+        raise ValueError(
+            'Not an Artisan .alrm file: the '
+            'content is nested too deep to be '
+            'an alarm file. Nothing changed.')
+    # HUNT-1009: duplicate keys refuse by
+    # name; the decoder would keep the last
+    # array and drop the first silently.
+    _dups = _alrm_duplicate_keys(text)
+    if _dups:
+        raise ValueError(
+            'Not an Artisan .alrm file: '
+            'duplicate key%s %s. Nothing '
+            'changed.'
+            % ('s' if len(_dups) > 1 else '',
+               ', '.join(_dups[:5])))
+    try:
+        data = system.util.jsonDecode(text)
+    except:
+        # Bare except: a Java JSONException
+        # escapes except Exception in Jython,
+        # the HUNT-188 rule.
+        raise ValueError(
+            'Not an Artisan .alrm file: the '
+            'content is not JSON. Nothing '
+            'changed.')
+    if not isinstance(data, dict):
+        raise ValueError(
+            'Not an Artisan .alrm file: the '
+            'content is not a JSON object of '
+            'alarm arrays. Nothing changed.')
+    known = [k for k, _s in _ALRM_KEYS]
+    unknown = sorted(k for k in data
+                     if k not in known)
+    if unknown:
+        raise ValueError(
+            'Not an Artisan .alrm file: unknown '
+            'key%s %s. Nothing changed.'
+            % ('s' if len(unknown) > 1 else '',
+               ', '.join(unknown[:5])))
+    missing = [k for k in known
+               if k not in data
+               and k not in _ALRM_OPTIONAL]
+    if missing:
+        raise ValueError(
+            'Not an Artisan .alrm file: missing '
+            'alarm array%s %s. Nothing changed.'
+            % ('s' if len(missing) > 1 else '',
+               ', '.join(missing)))
+    for key in known:
+        if key in data and not isinstance(
+                data[key], list):
+            raise ValueError(
+                'Not an Artisan .alrm file: %s '
+                'is not an array. Nothing '
+                'changed.' % key)
+    count = len(data['alarmflags'])
+    for key in known:
+        if key in data and len(data[key]) != count:
+            raise ValueError(
+                'Not an Artisan .alrm file: %s '
+                'holds %d entr%s for %d alarm%s; '
+                'the arrays must line up. '
+                'Nothing changed.'
+                % (key, len(data[key]),
+                   'y' if len(data[key]) == 1
+                   else 'ies', count,
+                   '' if count == 1 else 's'))
+    for key in _ALRM_INT_KEYS:
+        for i, v in enumerate(data.get(key)
+                               or []):
+            if isinstance(v, bool) or not \
+                    type(v).__name__ in ('int', 'long'):
+                raise ValueError(
+                    'Not an Artisan .alrm file: '
+                    '%s entry %d is not a whole '
+                    'number. Nothing changed.'
+                    % (key, i + 1))
+    for i, v in enumerate(
+            data['alarmtemperatures']):
+        if isinstance(v, bool) or not \
+                type(v).__name__ in ('int', 'long', 'float') \
+                or _finite_float(v) is None:
+            raise ValueError(
+                'Not an Artisan .alrm file: '
+                'alarmtemperatures entry %d is '
+                'not a finite number. Nothing '
+                'changed.' % (i + 1))
+    for i, v in enumerate(data['alarmstrings']):
+        if type(v).__name__ not in ('str', 'unicode'):
+            raise ValueError(
+                'Not an Artisan .alrm file: '
+                'alarmstrings entry %d is not '
+                'text. Nothing changed.'
+                % (i + 1))
+    out = {'mode': 'F'}
+    for plural, singular in _ALRM_KEYS:
+        if plural in data:
+            out[singular] = data[plural]
+    return out
+
+
+def _alarm_file_note(note):
+    """A profile_alarms note reworded for the
+    alarm file load door (HUNT-969): the
+    conversion notes say profile and stored,
+    this door loads a file into the live
+    table, and the note must say so."""
+    if not note:
+        return ''
+    return note.replace(
+        'Profile alarms were not stored with '
+        'this batch',
+        'Alarms were not loaded').replace(
+        'none were stored with this batch',
+        'none were loaded').replace(
+        'The profile carries',
+        'The file carries').replace(
+        'profile alarm', 'alarm').replace(
+        'not stored', 'not loaded')
+
+
+def _alarm_beep_note(beeps, loaded=None):
+    """The dropped alarmbeep count by name, or
+    '' (HUNT-969): beep has no Roastery
+    equivalent, so a file that carries it
+    loads with the loss named, never silent.
+    HUNT-987: loaded, when given, limits the
+    count to rows that loaded; a skipped
+    row's beep was never dropped from a
+    loaded alarm."""
+    n = 0
+    for i, v in enumerate(beeps or []):
+        if loaded is not None and i not in loaded:
+            continue
+        iv = _alarm_int(v)
+        if iv:
+            n += 1
+    if not n:
+        return ''
+    return ('%d alarm%s carried an Artisan '
+            'beep, which Roastery has no '
+            'equivalent for; the beep was '
+            'dropped.' % (n, 's' if n > 1
+                          else ''))
+
+
+def _alarm_file_extra_notes(profile, loaded):
+    """The loss notes both alarm file doors
+    share (HUNT-987): dropped beeps, alarm
+    strings shortened past 500 chars, and #
+    comments dropped, counted over the loaded
+    rows only. The .alog door used to name
+    none of the string losses, so a comment
+    or a long message vanished silent there
+    while the .alrm door named both."""
+    extra = []
+    beep = _alarm_beep_note(
+        profile.get('alarmbeep'), loaded)
+    if beep:
+        extra.append(beep)
+    strings = profile.get('alarmstrings')
+    if not isinstance(strings, list):
+        strings = []
+    picked = [_text(strings[i])
+              for i in (loaded or [])
+              if i < len(strings)]
+    long_strings = [s for s in picked
+                    if len(s.split('#')[0]
+                           .strip()) > 500]
+    if long_strings:
+        extra.append(
+            '%d alarm string%s longer than 500 '
+            'chars shortened to fit the '
+            'message limit.'
+            % (len(long_strings),
+               's' if len(long_strings) > 1
+               else ''))
+    # HUNT-1008: the name truncation and the
+    # empty string name themselves too. A
+    # 300 char string loaded with its name
+    # cut to 200 unnamed, and an empty string
+    # loaded as a fabricated 'Alarm N' name
+    # with an empty message, unnamed.
+    _texts = [s.split('#')[0].strip()
+              for s in picked]
+    _name_cut = [s for s in _texts if len(s) > 200]
+    if _name_cut:
+        extra.append(
+            '%d alarm string%s longer than 200 '
+            'chars; the alarm name was '
+            'shortened to 200 chars.'
+            % (len(_name_cut),
+               's' if len(_name_cut) > 1
+               else ''))
+    _empty = [s for s in _texts if not s]
+    if _empty:
+        extra.append(
+            '%d alarm%s carried an empty alarm '
+            'string; loaded with a generated '
+            'name and an empty message.'
+            % (len(_empty),
+               's' if len(_empty) > 1 else ''))
+    hashed = [s for s in picked if '#' in s]
+    if hashed:
+        extra.append(
+            '%d alarm string%s carried a # '
+            'comment; text after the # was '
+            'dropped, the Artisan read.'
+            % (len(hashed),
+               's' if len(hashed) > 1 else ''))
+    return extra
+
+
+def _alarm_invalid_char_refusal(profile, loaded):
+    """A named refusal when a loaded row's
+    alarm string carries a character no
+    backup can hold (HUNT-990), or None: an
+    unpaired surrogate used to refuse as the
+    generic backup wording, which named
+    neither the character nor the file. A
+    skipped row's string refuses nothing;
+    that row never loaded."""
+    strings = profile.get('alarmstrings')
+    if not isinstance(strings, list):
+        return None
+    picked = [strings[i] for i in (loaded or [])
+              if i < len(strings)]
+    if core._has_unpaired_surrogate(picked):
+        return ('Not loaded: an alarm string '
+                'contains an unpaired surrogate '
+                'character, which cannot be '
+                'stored. Nothing changed.')
+    if core._settings_has_nul(picked):
+        return ('Not loaded: an alarm string '
+                'contains a NUL character, '
+                'which cannot be stored. '
+                'Nothing changed.')
+    return None
+
+
+def alarms_from_alrm_text(text):
+    """(defs, note) for a .alrm file
+    (HUNT-969), or ValueError naming the
+    whole refusal. Skipped rows and dropped
+    beeps ride the note; a table over the
+    caps refuses whole through
+    profile_alarms."""
+    bom = _text(text).startswith(u'\ufeff')
+    profile = parse_alrm(text)
+    stats = {}
+    defs, note, _label = profile_alarms(
+        profile, stats)
+    note = _alarm_file_note(note)
+    if defs is None:
+        refusal = _alarm_invalid_char_refusal(
+            profile, stats.get('loaded'))
+        raise ValueError(
+            refusal or note
+            or 'The .alrm file alarms '
+               'were not loaded. Nothing '
+               'changed.')
+    extra = _alarm_file_extra_notes(
+        profile, stats.get('loaded'))
+    if bom:
+        # HUNT-990: the stripped byte order
+        # mark is named, never silent.
+        extra.append(
+            'A UTF-8 byte order mark at the '
+            'start of the file was stripped.')
+    if extra:
+        note = (note + ' ' if note else '') \
+            + ' '.join(extra)
+    return defs, note
+
+
+def alarms_from_alog_text(text):
+    """(defs, note) for the alarm table an
+    .alog profile carries (HUNT-969, Artisan
+    load alarms from a profile), or
+    ValueError naming the refusal. The
+    profile mode converts the values, unlike
+    a .alrm. No alarm table in the profile
+    refuses; an empty one loads empty, the
+    Artisan read, and the load note names
+    the count."""
+    if text is not None and \
+            len(text) > ALOG_ALARM_TEXT_MAX:
+        raise ValueError(
+            'Not loaded: the .alog file is %d '
+            'chars, over the %d char limit. '
+            'Nothing changed.'
+            % (len(text), ALOG_ALARM_TEXT_MAX))
+    profile = parse_alog(text)
+    if not isinstance(profile.get('alarmflag'),
+                      list):
+        raise ValueError(
+            'The .alog file carries no alarm '
+            'table. Nothing changed.')
+    stats = {}
+    defs, note, _label = profile_alarms(
+        profile, stats)
+    note = _alarm_file_note(note)
+    if defs is None:
+        refusal = _alarm_invalid_char_refusal(
+            profile, stats.get('loaded'))
+        raise ValueError(
+            refusal or note
+            or 'The .alog file alarms '
+               'were not loaded. Nothing '
+               'changed.')
+    # HUNT-987: the .alog door shares the
+    # .alrm door's loss notes, loaded rows
+    # only, instead of naming beeps alone.
+    extra = _alarm_file_extra_notes(
+        profile, stats.get('loaded'))
+    if extra:
+        note = (note + ' ' if note else '') \
+            + ' '.join(extra)
+    return defs, note
+
+
+def build_alrm_text(defs=None):
+    """(filename, text, note) for the live
+    alarm table as an Artisan .alrm file
+    (HUNT-969). A table a backup would
+    refuse exports nothing and raises
+    ValueError naming why, instead of
+    coercing junk rows into a file. The note
+    names every lossy shape: the relative
+    and Time losses alarms_to_profile_note
+    already names, plus the distinct name
+    the one alarm string cannot carry and a
+    # that truncates on reimport."""
+    if defs is None:
+        defs = core.alarm_definitions()
+    refusal = core._alarm_table_backup_refusal(
+        defs)
+    if refusal:
+        raise ValueError(
+            'Alarms not exported: %s. Fix the '
+            'alarm table first.' % refusal)
+    arrays = alarms_to_profile(defs, 'F')
+    parts = []
+    for plural, singular in _ALRM_KEYS:
+        parts.append(
+            '%s:%s' % (
+                system.util.jsonEncode(plural),
+                system.util.jsonEncode(
+                    arrays[singular])))
+    text = '{' + ','.join(parts) + '}\n'
+    notes = []
+    lossy = alarms_to_profile_note(defs)
+    if lossy:
+        notes.append(lossy)
+    named = []
+    hashed = []
+    for d in defs:
+        name = core._text(d.get('name'))
+        message = core._text(d.get('message'))
+        carried = message or name
+        # HUNT-1008: no distinct-name loss when
+        # the name is exactly the message cut
+        # to the 200 char name limit (the long
+        # string load shape): reimport rebuilds
+        # that same name from the carried
+        # message, so the old note claimed a
+        # loss that does not happen.
+        if name and message and \
+                name.strip() != message.strip() \
+                and name.strip() \
+                != message.strip()[:200]:
+            named.append(name)
+        if '#' in carried:
+            hashed.append(name or 'Alarm')
+    if named:
+        notes.append(
+            'Alarm%s %s exported with the '
+            'message as the one Artisan alarm '
+            'string; the distinct name does '
+            'not survive in Artisan.'
+            % ('s' if len(named) > 1 else '',
+               ', '.join(named)))
+    if hashed:
+        notes.append(
+            'Alarm%s %s carried a # in the '
+            'alarm string; Artisan reads text '
+            'after it as a comment.'
+            % ('s' if len(hashed) > 1 else '',
+               ', '.join(hashed)))
+    return 'roastery-alarms.alrm', text, \
+        ' '.join(notes)
+
+
+def alarm_file_download(self):
+    """Settings Alarms Export .alrm button
+    (thin, HUNT-969): download the live
+    table as an Artisan .alrm file, values
+    in degrees F, losses named in the note
+    and toast."""
+    try:
+        filename, text, note = build_alrm_text()
+    except:
+        import sys as _sys
+        msg = str(_sys.exc_info()[1])
+        try:
+            self.view.custom.alarmFileNote = msg
+        except Exception:
+            pass
+        core.show_toast(self, msg, 'error')
+        return
+    system.perspective.download(filename, text)
+    count = len(core.alarm_definitions())
+    msg = ('Exported %s to %s, values in '
+           'degrees F.%s'
+           % (core._alarm_count_text(count),
+              filename,
+              (' ' + note) if note else ''))
+    try:
+        self.view.custom.alarmFileNote = msg
+    except Exception:
+        pass
+    core.show_toast(
+        self, msg,
+        'warning' if note else 'success')
+
+
+def alarm_file_upload(self, event):
+    """Settings Alarms FileUpload
+    onFileReceived handler (thin, HUNT-969):
+    load alarms from an Artisan .alrm or
+    .alog file, replacing the live table
+    through core.apply_stored_alarms. A
+    refusal writes nothing and names the
+    cause in the note and toast."""
+    note = ''
+    toast = None
+    try:
+        f = event.file
+        if f is None:
+            raise ValueError(
+                'No file arrived with the event.')
+        name = f.name or ''
+        lower = name.lower()
+        if lower.endswith('.alrm'):
+            kind = 'alrm'
+        elif lower.endswith('.alog'):
+            kind = 'alog'
+        else:
+            raise ValueError(
+                'Not loaded: %s is not an '
+                'Artisan .alrm or .alog file. '
+                'Nothing changed.'
+                % (name or 'the file'))
+        raw = f.getBytes()
+        cap = ALRM_TEXT_MAX if kind == 'alrm' \
+            else ALOG_ALARM_TEXT_MAX
+        if raw is not None and len(raw) > cap:
+            raise ValueError(
+                'Not loaded: %s is %d bytes, '
+                'over the %d byte limit. '
+                'Nothing changed.'
+                % (name, len(raw), cap))
+        # Strict UTF-8: malformed bytes refuse
+        # by name instead of decoding to
+        # replacement characters inside alarm
+        # strings.
+        import java.nio
+        decoder = java.nio.charset.Charset \
+            .forName('UTF-8').newDecoder()
+        decoder.onMalformedInput(
+            java.nio.charset.CodingErrorAction
+            .REPORT)
+        decoder.onUnmappableCharacter(
+            java.nio.charset.CodingErrorAction
+            .REPORT)
+        try:
+            decoder.decode(
+                java.nio.ByteBuffer.wrap(raw))
+            # HUNT-986: unicode end to end, the
+            # HUNT-165 restore rule. str() of
+            # the decoded buffer re-encoded
+            # non-ASCII alarm strings as
+            # mojibake through the real upload;
+            # the strict decoder above still
+            # refuses malformed bytes by name
+            # before this decode runs.
+            text = unicode(
+                java.lang.String(raw, 'UTF-8'))
+        except:
+            raise ValueError(
+                'Not loaded: %s is not valid '
+                'UTF-8 text. Nothing changed.'
+                % name)
+        if kind == 'alrm':
+            defs, file_note = \
+                alarms_from_alrm_text(text)
+        else:
+            defs, file_note = \
+                alarms_from_alog_text(text)
+        ok, msg = core.apply_stored_alarms(
+            defs, file_note,
+            'the alarm file %s' % name)
+        if ok:
+            loaded = core.alarm_definitions()
+            self.view.custom.alarmsDs = \
+                core.alarms_table_dataset()
+            self.view.custom.alarmCount = \
+                len(loaded)
+            try:
+                self.view.custom.alarmGuardLabel \
+                    = core.alarm_guard_status_text(
+                        loaded)
+            except Exception:
+                pass
+            if loaded:
+                core.alarm_editor_load(self, 0)
+            else:
+                core._alarm_editor_clear(self)
+        note = msg
+        toast = (msg, 'success' if ok
+                 else 'warning')
+    except:
+        # Bare except containment, the
+        # import_upload rule (HUNT-431): the
+        # load writes tags, whose faults are
+        # Java throwables except Exception
+        # does not catch.
+        import sys as _sys
+        e = _sys.exc_info()[1]
+        LOG.error('Alarm file load failed: %s' % e)
+        note = str(e)
+        if 'Nothing changed' not in note and \
+                'not loaded' not in note.lower():
+            # HUNT-990: a refusal that already
+            # ends in a period (the no-curve
+            # .alog message) took a second
+            # one from this wrap.
+            _msg = str(e).rstrip()
+            note = ('Alarm file load failed: '
+                    '%s%s Nothing changed.'
+                    % (_msg,
+                       '' if _msg.endswith('.')
+                       else '.'))
+        toast = (note, 'error')
+    try:
+        self.view.custom.alarmFileNote = note
+    except Exception:
+        pass
+    if toast is not None:
+        core.show_toast(self, toast[0], toast[1])
+    return note
+
+
 # ---------------------------------------------------------------- import
 
 def _sanitize_profile(p):
@@ -1754,6 +2612,14 @@ def _fan_heat_series(p, timex, t0, mode):
     # sample is the level the roast ran at.
     fan_events.sort(key=lambda e: e[0])
     heat_events.sort(key=lambda e: e[0])
+    # HUNT-1004: event times precomputed for
+    # bisect. level_at scanned every event per
+    # sample and the trace rescanned both lists
+    # per merged second, quadratic on a long
+    # slider history (4000 events took about
+    # 10 s in the hunt probe).
+    _fan_times = [e[0] for e in fan_events]
+    _heat_times = [e[0] for e in heat_events]
 
     def level_at(events, t, default=5):
         # HUNT-100: samples before the first slider event used
@@ -1765,29 +2631,42 @@ def _fan_heat_series(p, timex, t0, mode):
         # whatever it held before the first change, so the
         # honest value is the SR800 mid default, not the
         # future level. Events at or before t still win.
-        lvl = None
-        for et, pct in events:
-            if et <= t:
-                lvl = _level_from_pct(pct)
-            else:
-                break
-        if lvl is None:
-            lvl = default
-        return lvl
+        # HUNT-1004: bisect the sorted event
+        # times; the last event at or before t
+        # wins, the scan's answer. A foreign
+        # events list (not this function's own
+        # pair) bisects its own times.
+        from bisect import bisect_right
+        if events is fan_events:
+            _times = _fan_times
+        elif events is heat_events:
+            _times = _heat_times
+        else:
+            _times = [e[0] for e in events]
+        _j = bisect_right(_times, t) - 1
+        if _j < 0:
+            return default
+        return _level_from_pct(events[_j][1])
 
     merged = sorted(set([t for t, _ in fan_events if t >= 0] +
                         [t for t, _ in heat_events if t >= 0]))
+    # HUNT-1004: last percent per second in one
+    # pass each, not a rescan per merged second.
+    _fan_last = {}
+    for _et, _pct in fan_events:
+        _fan_last[_et] = _pct
+    _heat_last = {}
+    for _et, _pct in heat_events:
+        _heat_last[_et] = _pct
     trace = []
     for t in merged:
-        fp = [pct for et, pct in fan_events if et == t]
-        hp = [pct for et, pct in heat_events if et == t]
-        if fp:
+        if t in _fan_last:
             # HUNT-185: the label names the level in
             # effect at t, which is the LAST press at
             # that time in file order, not the first.
-            label = 'Fan %g%%' % fp[-1]
+            label = 'Fan %g%%' % _fan_last[t]
         else:
-            label = 'Heat %g%%' % hp[-1]
+            label = 'Heat %g%%' % _heat_last[t]
         trace.append({'t': float(t), 'label': label,
                       'fan': float(level_at(fan_events, t)),
                       'heat': float(level_at(heat_events, t))})
@@ -2448,7 +3327,16 @@ def profile_to_batch(p, batch_number):
     _comp = _comp if isinstance(_comp, dict) else {}
     _begin_map = {'CHARGE': 'Charge', 'TP': 'TP',
                   'DE': 'Dry End', 'FCs': 'FC Start'}
-    _begin = _begin_map.get(_comp.get('AUCbegin'))
+    # HUNT-1018: a container AUCbegin (list or
+    # dict in a hand edited computed block)
+    # raised a raw TypeError unhashable at the
+    # map lookup and rejected the import. Junk
+    # reads the fallback begin, the mode rule
+    # above.
+    _begin_raw = _comp.get('AUCbegin')
+    _begin = _begin_map.get(_begin_raw) \
+        if isinstance(_begin_raw, basestring) \
+        else None
     _base_raw = _comp.get('AUCbase')
     _from_ev = bool(_comp.get('AUCfromeventflag'))
     if _begin is None:
@@ -2833,11 +3721,16 @@ def stage_background_upload(self, event):
              'File: ' + (f.name or 'profile.alog'),
              drop_sec,
              system.util.jsonEncode(events)])
+        # HUNT-984: ghost main events stage too.
+        core.stage_bg_main_events(_ev)
         # HUNT-800: the file's stored alarms stage
         # with its ghost, the batch route rule.
         core.stage_bg_alarms(doc, 'the background file')
         core.dash_bg_deviation()
         core.build_overlays()
+        # HUNT-1001: staged detail redraws
+        # against the new ghost.
+        core._restage_selected_detail()
         note = 'Background staged from %s: %d samples. ' \
             'Nothing was saved to the log.' % (
                 f.name or 'file', len(pairs))
@@ -3522,9 +4415,24 @@ def _computed_for(profile, timex, temp1, temp2, ti, mode, doc):
     if drop_idx:
         c['total_ts_BT'] = _auc_int(charge_idx, drop_idx)
     meta = _dict_or(doc.get('metadata'))
-    win = _num(meta.get('ChargeWeightG'))
-    wout = _num(meta.get('WeightOutG'))
-    defects = _num(meta.get('DefectsWeightG'))
+    # HUNT-980: the computed cache takes the
+    # loss_yield_density guards. Junk stored
+    # metadata (ChargeWeightG 1e308, reachable
+    # through backup restore) fabricated inf and
+    # absurd loss, yield and density figures
+    # Artisan then reads as-is. Amounts cap at
+    # the house caps; an over-cap amount reads
+    # absent, so its figures omit instead.
+    def _amt(key, hi):
+        v = meta.get(key)
+        if isinstance(v, bool) \
+                or type(v).__name__ in ('str', 'unicode'):
+            return 0.0
+        f = _num(v)
+        return f if 0 <= f <= hi else 0.0
+    win = _amt('ChargeWeightG', 100000.0)
+    wout = _amt('WeightOutG', 100000.0)
+    defects = _amt('DefectsWeightG', 100000.0)
     wl = batches._weight_loss(win, wout) \
         if win > 0 and wout > 0 else 0.0
     if win > 0 and wout > 0:
@@ -3547,13 +4455,18 @@ def _computed_for(profile, timex, temp1, temp2, ti, mode, doc):
         if wl:
             c['weight_loss'] = round(wl, 1)
         res = wout - defects
-        dl = batches._weight_loss(wout, res) if defects > 0 else 0.0
+        dl = batches._weight_loss(wout, res) \
+            if 0 < defects < wout else 0.0
         if dl:
             c['roast_defects_loss'] = round(dl, 1)
-        c['total_yield'] = round(res, 1)
-        tl = batches._weight_loss(win, res)
-        if tl:
-            c['total_loss'] = round(tl, 1)
+        # HUNT-980: yield and total loss only on
+        # the loss_yield_density shape (out no
+        # larger than charge, positive yield).
+        if wout <= win and res > 0:
+            c['total_yield'] = round(res, 1)
+            tl = batches._weight_loss(win, res)
+            if tl:
+                c['total_loss'] = round(tl, 1)
     # HUNT-91: the remaining computedProfileInformation keys
     # the export omitted (round 11 noted the gap). Volume in
     # liters and defects weight in grams are written always,
@@ -3567,26 +4480,36 @@ def _computed_for(profile, timex, temp1, temp2, ti, mode, doc):
     # moisture_loss when weight_loss is nonzero; set_density
     # from the stored DensityGL (the profile 'density' list
     # ratio in g/L).
-    vin = _num(meta.get('VolumeInMl'))
-    vout = _num(meta.get('VolumeOutMl'))
+    vin = _amt('VolumeInMl', 1000000.0)
+    vout = _amt('VolumeOutMl', 1000000.0)
     c['volumein'] = round(vin / 1000.0, 4)
     c['volumeout'] = round(vout / 1000.0, 4)
     c['roast_defects_weight'] = round(defects, 1)
+    # HUNT-980: density only inside the form
+    # band; a near-zero volume stored inf.
     if vin > 0 and win > 0:
-        c['green_density'] = round(win / (vin / 1000.0), 1)
+        _gd = win / (vin / 1000.0)
+        if _gd == _gd and _gd not in (
+                float('inf'), float('-inf')) \
+                and _gd <= 2000.0:
+            c['green_density'] = round(_gd, 1)
     if vout > 0 and wout > 0:
-        c['roasted_density'] = round(wout / (vout / 1000.0), 1)
+        _rd = wout / (vout / 1000.0)
+        if _rd == _rd and _rd not in (
+                float('inf'), float('-inf')) \
+                and _rd <= 2000.0:
+            c['roasted_density'] = round(_rd, 1)
     vg = batches._volume_increase(vin, vout)
-    if vg:
+    if 0 < vg <= 1000.0:
         c['volume_gain'] = round(vg, 1)
-    gmoist = _num(meta.get('MoisturePct'))
-    rmoist = _num(meta.get('RoastedMoisturePct'))
+    gmoist = _amt('MoisturePct', 100.0)
+    rmoist = _amt('RoastedMoisturePct', 100.0)
     if gmoist and rmoist:
         ml = gmoist - rmoist
         c['moisture_loss'] = round(ml, 1)
         if wl:
             c['organic_loss'] = round(wl - ml, 1)
-    dens = _num(meta.get('DensityGL'))
+    dens = _amt('DensityGL', 2000.0)
     if dens > 0:
         c['set_density'] = round(dens, 1)
     return c
@@ -3611,6 +4534,35 @@ def batch_to_profile(batch):
     settings = _dict_or(sub.get('settings'))
     events = _dict_or(doc.get('events'))
     meta = _dict_or(doc.get('metadata'))
+    # HUNT-1005: top level amounts take the
+    # computed block's _amt caps (HUNT-980).
+    # The computed figures capped a 1e308
+    # charge weight while profile weight,
+    # density, volume, moisture, ambient,
+    # roaster size, color and bean size wrote
+    # it verbatim for Artisan to read as-is.
+    # An over-cap, negative, bool or string
+    # amount reads absent (0), the computed
+    # rule; ambient and greens temps keep
+    # their signed form ranges.
+    def _amt(key, hi):
+        v = meta.get(key)
+        if isinstance(v, bool) \
+                or type(v).__name__ in ('str',
+                                        'unicode'):
+            return 0.0
+        f = _num(v)
+        return f if 0 <= f <= hi else 0.0
+    def _amt_range(key, lo, hi):
+        v = meta.get(key)
+        if isinstance(v, bool) \
+                or type(v).__name__ in ('str',
+                                        'unicode'):
+            return None
+        f = _finite_float(v)
+        if f is None or not lo <= f <= hi:
+            return None
+        return f
 
     profile = {}
     for k, v in settings.items():
@@ -3627,7 +4579,14 @@ def batch_to_profile(batch):
         if k in sevents:
             profile[k] = sevents[k]
 
-    mode = curves.get('mode') or 'F'
+    # HUNT-1005: mode gates C or F, else F,
+    # the import rule (HUNT-812); a junk
+    # stored mode exported verbatim and
+    # Artisan read the temps in a unit
+    # nobody wrote.
+    mode = curves.get('mode') \
+        if curves.get('mode') in ('C', 'F') \
+        else 'F'
     # HUNT-240 (polish round 35): the carried arrays
     # read through _list_or; HUNT-196 cleaned the
     # values inside them, but a scalar timex or temp2
@@ -3733,8 +4692,14 @@ def batch_to_profile(batch):
     profile['timex'] = timex
     profile['temp1'] = temp1
     profile['temp2'] = temp2
-    profile['samplinginterval'] = curves.get('samplinginterval') \
-        or _median_delta(timex)
+    # HUNT-1005: samplinginterval gates
+    # finite positive, else the median delta;
+    # 'junk' and -5 exported verbatim.
+    _si = _finite_float(
+        curves.get('samplinginterval'))
+    profile['samplinginterval'] = _si \
+        if _si is not None and _si > 0 \
+        else _median_delta(timex)
 
     # HUNT-148 (polish round 20): with no curve there is
     # no sample for any event to index, but _nearest_index
@@ -3925,15 +4890,17 @@ def batch_to_profile(batch):
     # WeightOutG, while the computed block in the same file
     # used the edited values. The metadata is the current
     # truth, as it already was for batches never imported.
-    profile['weight'] = [_num(meta.get('ChargeWeightG')),
-                         _num(meta.get('WeightOutG')), 'g']
+    profile['weight'] = [_amt('ChargeWeightG', 100000.0),
+                         _amt('WeightOutG', 100000.0),
+                         'g']
     # Same staleness for the imported density list, which the
     # settings copy above carries verbatim: rebuild it from
     # the stored DensityGL (a 1 litre list at that many grams
     # is exactly that density in g/L) when one is recorded.
-    if _num(meta.get('DensityGL')) > 0:
-        profile['density'] = [_num(meta.get('DensityGL')), 'g',
-                              1000.0, 'ml']
+    if _amt('DensityGL', 2000.0) > 0:
+        profile['density'] = [
+            _amt('DensityGL', 2000.0), 'g',
+            1000.0, 'ml']
     # HUNT-227 (polish round 33): the metadata text
     # members on this export read through _text, the
     # rule HUNT-217 gave the import side; str() and the
@@ -3945,7 +4912,8 @@ def batch_to_profile(batch):
     if 'RoasterType' in meta:
         profile['roastertype'] = _text(meta.get('RoasterType'))
     if 'RoasterSizeKg' in meta:
-        profile['roastersize'] = _num(meta.get('RoasterSizeKg'))
+        profile['roastersize'] = _amt(
+            'RoasterSizeKg', 100.0)
     if 'RoasterHeating' in meta:
         profile['roasterheating'] = int(_num(
             meta.get('RoasterHeating')))
@@ -3955,13 +4923,13 @@ def batch_to_profile(batch):
     for member, key in DEFECT_FIELDS:
         if member in meta:
             profile[key] = bool(meta.get(member))
-    volume_in = _num(meta.get('VolumeInMl'))
-    volume_out = _num(meta.get('VolumeOutMl'))
+    volume_in = _amt('VolumeInMl', 1000000.0)
+    volume_out = _amt('VolumeOutMl', 1000000.0)
     if volume_in > 0 or volume_out > 0:
         profile['volume'] = [volume_in, volume_out, 'ml']
-    if _num(meta.get('DefectsWeightG')) > 0:
-        profile['defects_weight'] = _num(
-            meta.get('DefectsWeightG'))
+    if _amt('DefectsWeightG', 100000.0) > 0:
+        profile['defects_weight'] = _amt(
+            'DefectsWeightG', 100000.0)
     # HUNT-156 (polish round 21): density_roasted used to
     # be rebuilt from the batch volume fields and written
     # only when a volume out was recorded, so the roasted
@@ -3971,20 +4939,22 @@ def batch_to_profile(batch):
     # recorded. Rebuild it from the stored density itself,
     # the same 1 litre list the green density export above
     # uses, gated only on the density being recorded.
-    if _num(meta.get('RoastedDensityGL')) > 0:
+    if _amt('RoastedDensityGL', 2000.0) > 0:
         profile['density_roasted'] = [
-            _num(meta.get('RoastedDensityGL')), 'g',
-            1000.0, 'ml']
-    if _num(meta.get('BeanSizeMinMm')) > 0:
+            _amt('RoastedDensityGL', 2000.0),
+            'g', 1000.0, 'ml']
+    if _amt('BeanSizeMinMm', 30.0) > 0:
         profile['beansize_min'] = str(int(round(
-            _num(meta.get('BeanSizeMinMm')))))
-    if _num(meta.get('BeanSizeMaxMm')) > 0:
+            _amt('BeanSizeMinMm', 30.0))))
+    if _amt('BeanSizeMaxMm', 30.0) > 0:
         profile['beansize_max'] = str(int(round(
-            _num(meta.get('BeanSizeMaxMm')))))
-    if _num(meta.get('WholeColor')) > 0:
-        profile['whole_color'] = _num(meta.get('WholeColor'))
-    if _num(meta.get('GroundColor')) > 0:
-        profile['ground_color'] = _num(meta.get('GroundColor'))
+            _amt('BeanSizeMaxMm', 30.0))))
+    if _amt('WholeColor', 150.0) > 0:
+        profile['whole_color'] = _amt(
+            'WholeColor', 150.0)
+    if _amt('GroundColor', 150.0) > 0:
+        profile['ground_color'] = _amt(
+            'GroundColor', 150.0)
     _cs = _text(meta.get('ColorSystem'))
     if _cs:
         profile['color_system'] = _cs
@@ -3994,28 +4964,26 @@ def batch_to_profile(batch):
     # negative (a cold roastery can honestly read below
     # 0 F). Gate on recorded (non-zero) instead, here and
     # for greens_temp below.
-    if _num(meta.get('AmbientTempF')) != 0:
-        profile['ambientTemp'] = _from_f(
-            meta.get('AmbientTempF'), mode)
-    if _num(meta.get('AmbientHumidityPct')) > 0:
-        profile['ambient_humidity'] = _num(
-            meta.get('AmbientHumidityPct'))
-    if _num(meta.get('AmbientPressureHPa')) > 0:
-        profile['ambient_pressure'] = _num(
-            meta.get('AmbientPressureHPa'))
-    if _num(meta.get('RoastedMoisturePct')) > 0:
-        profile['moisture_roasted'] = _num(
-            meta.get('RoastedMoisturePct'))
+    _amb = _amt_range('AmbientTempF', -50.0, 140.0)
+    if _amb:
+        profile['ambientTemp'] = _from_f(_amb, mode)
+    if _amt('AmbientHumidityPct', 100.0) > 0:
+        profile['ambient_humidity'] = _amt(
+            'AmbientHumidityPct', 100.0)
+    if _amt('AmbientPressureHPa', 2000.0) > 0:
+        profile['ambient_pressure'] = _amt(
+            'AmbientPressureHPa', 2000.0)
+    if _amt('RoastedMoisturePct', 100.0) > 0:
+        profile['moisture_roasted'] = _amt(
+            'RoastedMoisturePct', 100.0)
     # HUNT-772: an over-band stored greens temp
     # does not export either; it would re-import
     # as the same poison. Negative still round
     # trips (HUNT-157).
-    if _num(meta.get('GreensTempF')) != 0 \
-            and not isinstance(meta.get('GreensTempF'),
-                               bool) \
-            and _num(meta.get('GreensTempF')) <= 700.0:
+    _greens = _amt_range('GreensTempF', -50.0, 700.0)
+    if _greens:
         profile['greens_temp'] = _from_f(
-            meta.get('GreensTempF'), mode)
+            _greens, mode)
     _notes = _text(meta.get('Notes'))
     if _notes:
         profile['roastingnotes'] = _notes
@@ -4032,9 +5000,9 @@ def batch_to_profile(batch):
     # resurrect a value the editor cleared (the HUNT-114
     # trap).
     profile.pop('moisture_greens', None)
-    if _num(meta.get('MoisturePct')) > 0:
-        profile['moisture_greens'] = _num(
-            meta.get('MoisturePct'))
+    if _amt('MoisturePct', 100.0) > 0:
+        profile['moisture_greens'] = _amt(
+            'MoisturePct', 100.0)
     profile.pop('operator', None)
     _op = _text(meta.get('OperatorName'))
     if _op:

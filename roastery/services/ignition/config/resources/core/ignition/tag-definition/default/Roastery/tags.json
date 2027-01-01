@@ -50,6 +50,14 @@
   {
     "dataType": "Boolean",
     "defaultValue": false,
+    "documentation": "Shade the AUC region on the roast and detail charts after Drop (Artisan AUCshowFlag); display only, junk reads off.",
+    "name": "AucShowArea",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
     "documentation": "AUC guide target from the staged ghost AUC when on; off reads the typed AucTargetFMin. Read by roastery.core.auc_target_fmin.",
     "name": "AucTargetFromBg",
     "tagType": "AtomicTag",
@@ -88,6 +96,14 @@
     "dataType": "String",
     "defaultValue": "",
     "name": "BackgroundLabel",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "",
+    "documentation": "JSON object {CHARGE..COOL: sec} of the staged ghost main events, written by both ghost routes through roastery.core.stage_bg_main_events and cleared with the ghost; absent events read -1 in symbolic expressions.",
+    "name": "BackgroundMainEventsJson",
     "tagType": "AtomicTag",
     "valueSource": "memory"
   },
@@ -164,6 +180,38 @@
     "defaultValue": "BT",
     "documentation": "Bean probe display label; junk reads BT.",
     "name": "BtLabel",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Draw BT curves in Compare (Artisan compareBT); display only, junk reads on.",
+    "name": "CompareShowBt",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Draw event marks in Compare (Artisan compareMainEvents); display only, junk reads off.",
+    "name": "CompareShowEvents",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Draw RoR curves in Compare (Artisan compareDeltaBT); display only, junk reads on.",
+    "name": "CompareShowRor",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": -1.0,
+    "documentation": "Live Cool elapsed seconds; -1 unstamped.",
+    "name": "CoolElapsedSec",
     "tagType": "AtomicTag",
     "valueSource": "memory"
   },
@@ -421,7 +469,7 @@
   {
     "dataType": "Boolean",
     "defaultValue": true,
-    "documentation": "Aid countdown for the ghost Drop event; due prompt always fires.",
+    "documentation": "Aid countdown for the ghost Drop event; independent of the due prompt toggle.",
     "name": "PlaybackAidDrop",
     "tagType": "AtomicTag",
     "valueSource": "memory"
@@ -429,7 +477,7 @@
   {
     "dataType": "Boolean",
     "defaultValue": true,
-    "documentation": "Aid countdown for ghost Fan events; due prompt always fires.",
+    "documentation": "Aid countdown for ghost Fan events; independent of the due prompt toggle.",
     "name": "PlaybackAidFan",
     "tagType": "AtomicTag",
     "valueSource": "memory"
@@ -437,8 +485,40 @@
   {
     "dataType": "Boolean",
     "defaultValue": true,
-    "documentation": "Aid countdown for ghost Heat events; due prompt always fires.",
+    "documentation": "Aid countdown for ghost Heat events; independent of the due prompt toggle.",
     "name": "PlaybackAidHeat",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Int4",
+    "defaultValue": 30,
+    "documentation": "Aid countdown lead seconds for time triggered events, 1 to 60 (Artisan detectBackgroundEventTime); read clamped by roastery.core.playback_aid_lead_sec, junk reads 30. BT triggered warnings count degrees inside a fixed 15 F.",
+    "name": "PlaybackAidLeadSec",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Due prompt for the ghost Drop event; off consumes silently at due. Junk reads on.",
+    "name": "PlaybackDueDrop",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Due prompt for ghost Fan events (Artisan specialeventplayback); off consumes the event silently at due. Read by roastery.core.playback_due_enabled; junk reads on.",
+    "name": "PlaybackDueFan",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Due prompt for ghost Heat events; off consumes silently at due. Junk reads on.",
+    "name": "PlaybackDueHeat",
     "tagType": "AtomicTag",
     "valueSource": "memory"
   },
@@ -469,7 +549,7 @@
   {
     "dataType": "String",
     "defaultValue": "Time",
-    "documentation": "Background playback trigger: Time prompts at ghost elapsed times, BT prompts when live BT reaches the ghost BT recorded at each event (Artisan replayType). Read by roastery.core.playback_trigger_mode; junk reads Time.",
+    "documentation": "Background playback trigger: Time prompts at ghost elapsed times, BT prompts when live BT reaches the ghost BT recorded at each event, Mixed prompts decreasing Fan/Heat changes by BT and the rest by time (Artisan replayType 0, 1, 3). Read by roastery.core.playback_trigger_mode; junk reads Time.",
     "name": "PlaybackTriggerMode",
     "tagType": "AtomicTag",
     "valueSource": "memory"

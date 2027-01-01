@@ -1,28 +1,28 @@
 [
   {
     "dataType": "Float8",
-    "expression": "if({[.]ChargeG} > 0, min(100, max(0, ({[.]ChargeG} - {[.]OutG}) * 100.0 / {[.]ChargeG})), 0)",
+    "expression": "if({[.]ChargeG} > 0 && {[.]ChargeG} <= 1000000000 && {[.]OutG} >= -1000000000 && {[.]OutG} <= 1000000000, min(100, max(0, ({[.]ChargeG} - {[.]OutG}) / {[.]ChargeG} * 100.0)), 0)",
     "name": "ActualLossPct",
     "tagType": "AtomicTag",
     "valueSource": "expr"
   },
   {
     "dataType": "Float8",
-    "expression": "if({[.]BlendTotalG} > 0, {[.]BlendTotalG} * max(0, min(100, {[.]BlendPct1})) / 100.0, 0)",
+    "expression": "if({[.]BlendTotalG} > 0 && {[.]BlendTotalG} <= 1000000000, {[.]BlendTotalG} / 100.0 * max(0, min(100, {[.]BlendPct1})), 0)",
     "name": "BlendG1",
     "tagType": "AtomicTag",
     "valueSource": "expr"
   },
   {
     "dataType": "Float8",
-    "expression": "if({[.]BlendTotalG} > 0, {[.]BlendTotalG} * max(0, min(100, {[.]BlendPct2})) / 100.0, 0)",
+    "expression": "if({[.]BlendTotalG} > 0 && {[.]BlendTotalG} <= 1000000000, {[.]BlendTotalG} / 100.0 * max(0, min(100, {[.]BlendPct2})), 0)",
     "name": "BlendG2",
     "tagType": "AtomicTag",
     "valueSource": "expr"
   },
   {
     "dataType": "Float8",
-    "expression": "if({[.]BlendTotalG} > 0, {[.]BlendTotalG} * max(0, min(100, {[.]BlendPct3})) / 100.0, 0)",
+    "expression": "if({[.]BlendTotalG} > 0 && {[.]BlendTotalG} <= 1000000000, {[.]BlendTotalG} / 100.0 * max(0, min(100, {[.]BlendPct3})), 0)",
     "name": "BlendG3",
     "tagType": "AtomicTag",
     "valueSource": "expr"
@@ -99,14 +99,14 @@
   },
   {
     "dataType": "Float8",
-    "expression": "{[.]ConvOzIn} * 28.349523125",
+    "expression": "if({[.]ConvOzIn} >= -1000000000 && {[.]ConvOzIn} <= 1000000000, {[.]ConvOzIn} * 28.349523125, 0)",
     "name": "ConvGOut",
     "tagType": "AtomicTag",
     "valueSource": "expr"
   },
   {
     "dataType": "Float8",
-    "expression": "{[.]ConvG} / 28.349523125",
+    "expression": "if({[.]ConvG} >= -1000000000 && {[.]ConvG} <= 1000000000, {[.]ConvG} / 28.349523125, 0)",
     "name": "ConvOz",
     "tagType": "AtomicTag",
     "valueSource": "expr"
@@ -120,7 +120,7 @@
   },
   {
     "dataType": "Float8",
-    "expression": "if({[.]ChargeG} > 0, {[.]ChargeG} * (1 - max(0, min(100, {[.]LossPct})) / 100.0), 0)",
+    "expression": "if({[.]ChargeG} > 0 && {[.]ChargeG} <= 1000000000, {[.]ChargeG} * (1 - max(0, min(100, {[.]LossPct})) / 100.0), 0)",
     "name": "ExpectedOutG",
     "tagType": "AtomicTag",
     "valueSource": "expr"
@@ -162,7 +162,7 @@
   },
   {
     "dataType": "Float8",
-    "expression": "({[.]TempF} - 32) * 5.0 / 9.0",
+    "expression": "if({[.]TempF} >= -1000000000 && {[.]TempF} <= 1000000000, ({[.]TempF} - 32) * 5.0 / 9.0, 0)",
     "name": "TempC",
     "tagType": "AtomicTag",
     "valueSource": "expr"
@@ -183,7 +183,7 @@
   },
   {
     "dataType": "Float8",
-    "expression": "{[.]TempCIn} * 9.0 / 5.0 + 32",
+    "expression": "if({[.]TempCIn} >= -1000000000 && {[.]TempCIn} <= 1000000000, {[.]TempCIn} * 9.0 / 5.0 + 32, 0)",
     "name": "TempFOut",
     "tagType": "AtomicTag",
     "valueSource": "expr"

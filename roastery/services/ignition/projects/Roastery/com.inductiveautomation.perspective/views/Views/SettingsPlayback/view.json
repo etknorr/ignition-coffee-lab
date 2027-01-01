@@ -50,7 +50,7 @@
               "name": "PlaybackSectionDesc"
             },
             "props": {
-              "text": "When a background ghost is loaded, its Fan and Heat changes and its Drop prompt on the Roast page, Artisan playback style, each exactly once. By time prompts at the ghost elapsed times. By BT prompts when the live bean temp reaches the ghost temp recorded at each event (the warning counts degrees to go); before the turning point, and for an event with no recorded ghost temp, it falls back to time. Prompts only: nothing is applied automatically, Fan and Heat stay manual. With Fan ramp or Heat ramp on, that warning instead shows the level interpolated between the ghost changes, taken lookahead seconds ahead in By time mode, so it glides to the next level and arrives early; By BT ramps over ghost temp and the lookahead does not apply to a BT triggered event, while an event falling back to time (before the turning point, or no recorded ghost temp) ramps by time with the lookahead. Drop has no level and never ramps. A ramp warning still needs its Fan or Heat warning switch on, and dismissing it silences that event warning only.",
+              "text": "When a background ghost is loaded, its Fan and Heat changes and its Drop prompt on the Roast page, Artisan playback style, each exactly once. By time prompts at the ghost elapsed times. By BT prompts when the live bean temp reaches the ghost temp recorded at each event (the warning counts degrees to go); before the turning point, and for an event with no recorded ghost temp, it falls back to time. Mixed is Artisan replayType 3: a Fan or Heat change down from the ghost level before it prompts by BT, a change up or equal, a first recorded level and Drop prompt by time; the warning counts degrees or seconds to match, and ramps follow the same per event trigger. Prompts only: nothing is applied automatically, Fan and Heat stay manual. With Fan ramp or Heat ramp on, that warning instead shows the level interpolated between the ghost changes, taken lookahead seconds ahead in By time mode, so it glides to the next level and arrives early; By BT ramps over ghost temp and the lookahead does not apply to a BT triggered event (in Mixed, the decreasing changes), while an event falling back to time (before the turning point, or no recorded ghost temp) ramps by time with the lookahead. Drop has no level and never ramps. A ramp warning still needs its Fan or Heat warning switch on, and dismissing it silences that event warning only. The warning lead is how many seconds ahead a time triggered warning starts, 1 to 60, Artisan detectBackgroundEventTime; it starts at the shipped 30 (Artisan defaults to 20). With a ramp on, a time triggered warning starts at the lead plus the ramp lookahead seconds ahead, so the glide shows before the plain warning window. A BT triggered warning still counts degrees inside a fixed 15 F. The due prompt switches gate the prompt at the event moment per kind, Artisan specialeventplayback: with Fan due prompt off, a ghost Fan change is passed over silently when it comes due and later prompts still fire in ghost order, while its warning still counts down if Fan warning is on. Turning a due prompt switch off also takes down a standing prompt of that kind.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -164,6 +164,10 @@
                         {
                           "value": "BT",
                           "label": "By BT (ghost temp)"
+                        },
+                        {
+                          "value": "Mixed",
+                          "label": "Mixed (time/BT)"
                         }
                       ],
                       "value": "Time",
@@ -445,6 +449,343 @@
                   "grow": 1,
                   "shrink": 1,
                   "basis": "140px"
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "PbDueRow"
+            },
+            "props": {
+              "direction": "row",
+              "wrap": "wrap",
+              "style": {
+                "classes": "roast-gap-12"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PbDueFanField"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbDueFanFieldCap"
+                    },
+                    "props": {
+                      "text": "Fan due prompt",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.checkbox",
+                    "meta": {
+                      "name": "PbDueFanCheck"
+                    },
+                    "props": {
+                      "selected": false,
+                      "text": "",
+                      "style": {
+                        "classes": "roast-checkbox"
+                      }
+                    },
+                    "propConfig": {
+                      "props.selected": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/PlaybackDueFan",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackDueFan', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "140px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PbDueHeatField"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbDueHeatFieldCap"
+                    },
+                    "props": {
+                      "text": "Heat due prompt",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.checkbox",
+                    "meta": {
+                      "name": "PbDueHeatCheck"
+                    },
+                    "props": {
+                      "selected": false,
+                      "text": "",
+                      "style": {
+                        "classes": "roast-checkbox"
+                      }
+                    },
+                    "propConfig": {
+                      "props.selected": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/PlaybackDueHeat",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackDueHeat', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "140px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PbDueDropField"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbDueDropFieldCap"
+                    },
+                    "props": {
+                      "text": "Drop due prompt",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.checkbox",
+                    "meta": {
+                      "name": "PbDueDropCheck"
+                    },
+                    "props": {
+                      "selected": false,
+                      "text": "",
+                      "style": {
+                        "classes": "roast-checkbox"
+                      }
+                    },
+                    "propConfig": {
+                      "props.selected": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/PlaybackDueDrop",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackDueDrop', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "140px"
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PbLeadField"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbLeadFieldCap"
+                    },
+                    "props": {
+                      "text": "Warning lead",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "PbLeadRow"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "alignItems": "center",
+                      "wrap": "wrap",
+                      "style": {
+                        "classes": "roast-gap-8"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.input.button",
+                        "meta": {
+                          "name": "PbLeadMinusButton"
+                        },
+                        "props": {
+                          "text": "-",
+                          "style": {
+                            "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                          }
+                        },
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "48px"
+                        },
+                        "events": {
+                          "dom": {
+                            "onClick": {
+                              "scope": "G",
+                              "type": "script",
+                              "config": {
+                                "script": "\timport roastery.core, roastery.batches\n\troastery.core.playback_aid_lead_step(-5)\n"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "PbLeadVal"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "roast-value"
+                          }
+                        },
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "52px"
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/PlaybackAidLeadSec",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false,
+                              "transforms": [
+                                {
+                                  "type": "script",
+                                  "code": "\timport roastery.core\n\treturn roastery.core.playback_aid_lead_label(value)\n"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.button",
+                        "meta": {
+                          "name": "PbLeadPlusButton"
+                        },
+                        "props": {
+                          "text": "+",
+                          "style": {
+                            "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                          }
+                        },
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "48px"
+                        },
+                        "events": {
+                          "dom": {
+                            "onClick": {
+                              "scope": "G",
+                              "type": "script",
+                              "config": {
+                                "script": "\timport roastery.core, roastery.batches\n\troastery.core.playback_aid_lead_step(5)\n"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "220px"
                 }
               }
             ]
