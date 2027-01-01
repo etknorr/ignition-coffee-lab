@@ -219,6 +219,16 @@ PLAN_CORRIDOR_TAG = '[default]Roastery/PlanCorridorF'
 # rides the settings backup as a root special.
 AUC_TARGET_FROM_BG_TAG = (
     '[default]Roastery/AucTargetFromBg')
+# Batch size from the ghost (Artisan
+# setBatchSizeFromBackground): with the toggle on,
+# loading a ghost while no roast is in progress
+# sets the current ChargeWeightG to the ghost
+# batch or profile charge weight. Root memory tag
+# beside AucTargetFromBg, the same UDT reason;
+# default off, junk reads off. It rides the
+# settings backup as a root special.
+BATCH_SIZE_FROM_BG_TAG = (
+    '[default]Roastery/BatchSizeFromBg')
 # HUNT-879 (round 105): AUC LCD delta mode
 # (Artisan AUCdeltaFlag, canvas.py:664 and
 # main.py:7791): the Roast page AUC tile reads
@@ -8079,6 +8089,9 @@ SETTINGS_BACKUP_SPEC += [
     # HUNT-701: root tag special the same way,
     # routed to AUC_TARGET_FROM_BG_TAG.
     ('AucTargetFromBg', 'bool', None, None),
+    # Batch size from ghost toggle, root tag
+    # special routed to BATCH_SIZE_FROM_BG_TAG.
+    ('BatchSizeFromBg', 'bool', None, None),
     # HUNT-731: alarm sets, root tag special
     # routed to ALARM_SETS_TAG.
     ('AlarmSetsJson', 'alarmsets', None, None),
@@ -8192,6 +8205,7 @@ SETTINGS_BACKUP_SPEC += [
 ROOT_SETTING_TAGS = {
     'PlanCorridorF': PLAN_CORRIDOR_TAG,
     'AucTargetFromBg': AUC_TARGET_FROM_BG_TAG,
+    'BatchSizeFromBg': BATCH_SIZE_FROM_BG_TAG,
     'AlarmSetsJson': ALARM_SETS_TAG,
     'PlaybackTriggerMode': PLAYBACK_TRIGGER_TAG,
     'ShowGhostRor': SHOW_GHOST_ROR_TAG,
@@ -15580,6 +15594,45 @@ def bg_phase_temps():
         return (out[0], out[1])
     except:
         return (None, None)
+
+def apply_batch_size_from_bg(grams):
+    """Set the current charge weight from a loaded
+    ghost when the BatchSizeFromBg toggle is on
+    (Artisan setBatchSizeFromBackground: the
+    template profile weight lands on load, and
+    only with no foreground roast in progress).
+    Both ghost routes call this after successful
+    staging with the ghost charge weight in grams.
+    Toggle off, a roast in progress (any State but
+    Idle, so a finished unsaved roast keeps its
+    own weight too), or a junk, zero, missing or
+    out of range weight leaves ChargeWeightG
+    untouched. The 1..2000 g band is the
+    ChargeWeightG form clamp. Returns True when
+    the weight was written."""
+    if isinstance(grams, bool) \
+            or isinstance(grams, basestring) \
+            or not _finite(grams):
+        return False
+    grams = float(grams)
+    if not 1.0 <= grams <= 2000.0:
+        return False
+    try:
+        on = system.tag.readBlocking(
+            [BATCH_SIZE_FROM_BG_TAG])[0].value
+    except:
+        return False
+    if not on:
+        return False
+    try:
+        state = read_members(['State'])['State']
+    except:
+        return False
+    if state != 'Idle':
+        return False
+    write_members([('ChargeWeightG', grams)])
+    return True
+
 
 def stage_bg_phases(dry_sec, fc_sec, drop_sec,
                     dry_temp=None, fc_temp=None):

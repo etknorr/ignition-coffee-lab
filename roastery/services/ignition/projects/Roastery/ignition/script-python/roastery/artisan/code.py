@@ -3727,6 +3727,13 @@ def stage_background_upload(self, event):
         # with its ghost, the batch route rule.
         core.stage_bg_alarms(doc, 'the background file')
         core.dash_bg_deviation()
+        # Batch size from ghost: the profile charge
+        # weight profile_to_batch put in the
+        # document metadata, when the toggle is on
+        # and no roast is in progress.
+        core.apply_batch_size_from_bg(
+            _dict_or(doc.get('metadata'))
+            .get('ChargeWeightG'))
         core.build_overlays()
         # HUNT-1001: staged detail redraws
         # against the new ghost.

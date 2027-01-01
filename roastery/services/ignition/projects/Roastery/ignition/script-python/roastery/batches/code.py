@@ -6509,6 +6509,14 @@ def set_background(self):
         if batch is not None else {},
         'batch %d' % batch_number)
     core.dash_bg_deviation()
+    # Batch size from ghost: the staged batch
+    # document charge weight, when the toggle is
+    # on and no roast is in progress.
+    core.apply_batch_size_from_bg(
+        _dict_or(_dict_or(batch.get('document'))
+                 .get('metadata'))
+        .get('ChargeWeightG')
+        if batch is not None else None)
     core.build_overlays()
     # HUNT-1001: the staged detail redraws
     # against the new ghost, the

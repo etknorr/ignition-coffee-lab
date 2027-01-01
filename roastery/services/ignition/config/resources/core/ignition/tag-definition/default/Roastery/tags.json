@@ -114,6 +114,14 @@
     "valueSource": "memory"
   },
   {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Set the current charge weight from the ghost batch or profile charge weight when a ghost loads and no roast is in progress (Artisan setBatchSizeFromBackground); off never changes charge weight. Read by roastery.core.apply_batch_size_from_bg.",
+    "name": "BatchSizeFromBg",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
     "dataType": "DataSet",
     "name": "BbpSamplesDS",
     "tagType": "AtomicTag",

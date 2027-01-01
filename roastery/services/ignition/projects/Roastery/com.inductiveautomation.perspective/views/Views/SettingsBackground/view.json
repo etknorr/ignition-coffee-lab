@@ -40,7 +40,7 @@
           "name": "BgSectionDesc"
         },
         "props": {
-          "text": "Stage an Artisan .alog file as the ghost curve behind the live roast. The staged background also drives playback prompts and the deviation readout.",
+          "text": "Stage an Artisan .alog file as the ghost curve behind the live roast. The staged background also drives playback prompts and the deviation readout. With Set batch size from ghost on, loading a ghost while no roast is in progress sets the current charge weight to the ghost batch or profile charge weight; a roast already in progress keeps its weight.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -190,6 +190,63 @@
           "style": {
             "classes": "roast-note-sm"
           }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "BgBatchSizeField"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "roast-gap-8"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "BgBatchSizeFieldCap"
+            },
+            "props": {
+              "text": "Set batch size from ghost",
+              "style": {
+                "classes": "roast-form-caption"
+              }
+            }
+          },
+          {
+            "type": "ia.input.checkbox",
+            "meta": {
+              "name": "BgBatchSizeCheck"
+            },
+            "props": {
+              "selected": false,
+              "text": "",
+              "style": {
+                "classes": "roast-checkbox"
+              }
+            },
+            "propConfig": {
+              "props.selected": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BatchSizeFromBg",
+                    "mode": "direct",
+                    "bidirectional": true
+                  },
+                  "bidirectional": true
+                }
+              }
+            }
+          }
+        ],
+        "position": {
+          "grow": 1,
+          "shrink": 1,
+          "basis": "220px"
         }
       }
     ]
