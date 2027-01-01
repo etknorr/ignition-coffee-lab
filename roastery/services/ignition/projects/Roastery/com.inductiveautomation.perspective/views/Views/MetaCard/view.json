@@ -106,7 +106,7 @@
                       "scope": "G",
                       "type": "script",
                       "config": {
-                        "script": "\tsystem.perspective.navigate(page='/settings')\n"
+                        "script": "\tsystem.perspective.navigate(page='/settings/metadata')\n"
                       }
                     }
                   }

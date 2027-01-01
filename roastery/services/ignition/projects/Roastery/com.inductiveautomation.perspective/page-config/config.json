@@ -44,6 +44,23 @@
         ]
       }
     },
+    "/settings/metadata": {
+      "viewPath": "Views/MetadataPage",
+      "docks": {
+        "right": [
+          {
+            "id": "appSettings",
+            "viewPath": "Views/AppSettings",
+            "size": 420,
+            "show": "onDemand",
+            "content": "cover",
+            "anchor": "fixed",
+            "handle": "hide",
+            "resizable": false
+          }
+        ]
+      }
+    },
     "/log": {
       "viewPath": "Views/LogPage",
       "docks": {
