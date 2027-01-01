@@ -1,0 +1,10 @@
+# Used by etknorr/homelab-k3s, which mounts db-init into Postgres.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+configMapGenerator:
+  - name: db-init
+    files:
+      - init/01-roastery-schema.sql
+      - init/02-roastery-app-tables.sql
+generatorOptions:
+  disableNameSuffixHash: true

@@ -1,0 +1,13 @@
+{
+  "scope": "A",
+  "description": "Adds the level that the Stoker API key holds.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}

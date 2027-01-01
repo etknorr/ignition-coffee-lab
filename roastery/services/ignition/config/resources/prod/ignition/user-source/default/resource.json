@@ -1,0 +1,14 @@
+{
+  "scope": "A",
+  "description": "Holds the production admin user.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json",
+    "users.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "scope": "A",
+  "description": "API key for the Stoker agent.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}
