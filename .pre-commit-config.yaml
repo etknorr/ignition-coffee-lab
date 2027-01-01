@@ -21,11 +21,50 @@ repos:
         # exits 1 on warnings alone.
         args: ['--config=.ignition-lint-precommit.json',
                '--ignore-warnings']
+        # Shows the advisories even when the hook passes.
+        verbose: true
   - repo: local
     hooks:
+      # ign-lint reads scripts as Python 3, so this is what catches code Jython rejects.
+      - id: jython
+        name: Jython 2.7 syntax (all Ignition scripts)
+        entry: python scripts/check-jython.py
+        language: python
+        additional_dependencies: [jdk4py==25.0.5.1]
+        files: (/script-python/.*\.py|\.json|scripts/check-jython\.py)$
+        pass_filenames: false
+      # ign-lint only reads views, so the script libraries need their own pass.
+      - id: pylint-libraries
+        name: Undefined names (script libraries)
+        entry: pylint --rcfile=.config/.ignition-pylintrc --disable=all --enable=syntax-error,undefined-variable --additional-builtins=system,roastery,basestring,unicode,unichr,long,xrange
+        language: python
+        additional_dependencies: [pylint==4.2.1]
+        files: /script-python/.*\.py$
       - id: layout
         name: Repository layout
         entry: ./scripts/check-layout.sh
         language: script
         pass_filenames: false
         always_run: true
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-json
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: check-merge-conflict
+      - id: detect-private-key
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [-c, .lint/.yamllint.yml]
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.12.0.1
+    hooks:
+      - id: shellcheck
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.50.1
+    hooks:
+      - id: markdownlint
+        args: [--config, .lint/.markdownlint.json, --ignore-path, .lint/.markdownlintignore]

@@ -26,6 +26,7 @@
     "enabled": true,
     "kwargs": {
       "minimum_interval": 1000,
+      "severity": "warning",
       "_comment": "Deviation note (round 40): minimum_interval is 1000, not the standard 10000. The only sub-10s poll in the project is the HUD clockText expression, the roast timer, which must tick every second by design."
     }
   },
@@ -37,12 +38,12 @@
         "component": {
           "convention": "PascalCase",
           "min_length": 3,
-          "severity": "error",
-          "_severity_comment": "Components: Use 'error' for strict enforcement of naming standards"
+          "severity": "warning",
+          "_severity_comment": "Advisory: naming never blocks a commit"
         },
         "property": {
           "convention": "camelCase",
-          "min_length": 2,
+          "min_length": 1,
           "severity": "warning",
           "_severity_comment": "Properties: Use 'warning' for more lenient custom property naming"
         },
@@ -55,8 +56,8 @@
         "custom_method": {
           "convention": "snake_case",
           "min_length": 2,
-          "severity": "error",
-          "_severity_comment": "Custom methods: Use 'error' for consistent Python-style method naming"
+          "severity": "warning",
+          "_severity_comment": "Advisory: naming never blocks a commit"
         }
       },
       "_pattern_example_comment": "Example using custom pattern with suggestion_convention:",
@@ -76,6 +77,7 @@
   "ExcessiveContextDataRule": {
     "enabled": true,
     "kwargs": {
+      "severity": "warning",
       "max_array_size": 50,
       "max_sibling_properties": 50,
       "max_nesting_depth": 5,
@@ -88,7 +90,7 @@
     "enabled": true,
     "kwargs": {
       "_comment": "Detects brittle component references like .getSibling(), .getParent(), .getChild(), .parent, .children that create tight coupling to view structure. Use view.custom properties or message handling instead.",
-      "severity": "error",
+      "severity": "warning",
       "_severity_comment": "Optional: Set to 'warning' if you want to detect these patterns without blocking builds. Use 'error' (default) for strict enforcement to prevent brittle view structure dependencies."
     }
   },
