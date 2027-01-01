@@ -22334,7 +22334,7 @@ def config_submit(self, event):
 # HUNT-433 (polish round 61): staging the next roast's
 # bean used to mean leaving the Roast page for the
 # full 45 member Settings form (the MetaCard Edit
-# button navigates to /settings). The per roast
+# button navigates to /settings/metadata). The per roast
 # decisions are three: the bean, the charge weight,
 # and the target drop temp (it drives the drop
 # approaching alarm). Quick Stage is a right dock on

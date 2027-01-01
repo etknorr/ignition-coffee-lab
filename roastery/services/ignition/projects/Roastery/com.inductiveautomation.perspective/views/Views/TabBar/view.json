@@ -115,7 +115,7 @@
               "transforms": [
                 {
                   "type": "expression",
-                  "expression": "if ({value} = {this.props.items[1].target}, \"bold\", \"normal\")"
+                  "expression": "if ({value} = {this.props.items[1].target} || {value} = \"/settings/metadata\", \"bold\", \"normal\")"
                 }
               ]
             }
@@ -129,7 +129,7 @@
               "transforms": [
                 {
                   "type": "expression",
-                  "expression": "if ({value} = {this.props.items[1].target}, \"roast-tab-active\", \"\")"
+                  "expression": "if ({value} = {this.props.items[1].target} || {value} = \"/settings/metadata\", \"roast-tab-active\", \"\")"
                 }
               ]
             }

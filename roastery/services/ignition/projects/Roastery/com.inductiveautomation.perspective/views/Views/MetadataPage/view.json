@@ -1,0 +1,229 @@
+{
+  "custom": {},
+  "events": {
+    "system": {
+      "onStartup": {
+        "config": {
+          "script": "\timport roastery.core\n\troastery.core.page_startup(self)\n"
+        },
+        "scope": "G",
+        "type": "script"
+      }
+    }
+  },
+  "params": {},
+  "propConfig": {},
+  "props": {
+    "defaultSize": {
+      "height": 1400,
+      "width": 1100
+    }
+  },
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "meta": {
+                      "name": "Title"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "roast-title"
+                      },
+                      "text": "Batch Metadata"
+                    },
+                    "type": "ia.display.label"
+                  },
+                  {
+                    "meta": {
+                      "name": "Sub"
+                    },
+                    "props": {
+                      "style": {
+                        "classes": "roast-subtitle"
+                      },
+                      "text": "The form below is the same one on the Settings page, without the scroll to reach it."
+                    },
+                    "type": "ia.display.label"
+                  }
+                ],
+                "meta": {
+                  "name": "HeadCol"
+                },
+                "position": {
+                  "basis": "0px",
+                  "grow": 1,
+                  "shrink": 1
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "type": "ia.container.flex"
+              },
+              {
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "config": {
+                        "script": "\timport roastery.core\n\troastery.core.toggle_app_settings(self)\n"
+                      },
+                      "scope": "G",
+                      "type": "script"
+                    }
+                  }
+                },
+                "meta": {
+                  "name": "GearButton"
+                },
+                "position": {
+                  "basis": "40px",
+                  "grow": 0,
+                  "shrink": 0
+                },
+                "props": {
+                  "image": {
+                    "height": 22,
+                    "icon": {
+                      "path": "material/settings"
+                    },
+                    "width": 22
+                  },
+                  "style": {
+                    "classes": "roast-btn roast-btn-ghost roast-gear-btn"
+                  },
+                  "text": ""
+                },
+                "type": "ia.input.button"
+              }
+            ],
+            "meta": {
+              "name": "HeadRow"
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            },
+            "props": {
+              "alignItems": "flex-start",
+              "direction": "row",
+              "style": {
+                "classes": "roast-gap-12"
+              }
+            },
+            "type": "ia.container.flex"
+          },
+          {
+            "children": [
+              {
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "config": {
+                        "script": "\tsystem.perspective.navigate(page='/')\n"
+                      },
+                      "scope": "G",
+                      "type": "script"
+                    }
+                  }
+                },
+                "meta": {
+                  "name": "BackButton"
+                },
+                "props": {
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-ghost roast-back-btn"
+                  },
+                  "text": "Back to Roast"
+                },
+                "type": "ia.input.button"
+              },
+              {
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "config": {
+                        "script": "\tsystem.perspective.navigate(page='/settings')\n"
+                      },
+                      "scope": "G",
+                      "type": "script"
+                    }
+                  }
+                },
+                "meta": {
+                  "name": "AllSettingsButton"
+                },
+                "props": {
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-ghost roast-back-btn"
+                  },
+                  "text": "All Settings"
+                },
+                "type": "ia.input.button"
+              }
+            ],
+            "meta": {
+              "name": "ActionRow"
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "classes": "roast-gap-12"
+              },
+              "wrap": "wrap"
+            },
+            "type": "ia.container.flex"
+          },
+          {
+            "meta": {
+              "name": "SettingsMetadataEmbed"
+            },
+            "position": {
+              "basis": "auto",
+              "grow": 0,
+              "shrink": 0
+            },
+            "props": {
+              "params": {},
+              "path": "Views/SettingsMetadata"
+            },
+            "type": "ia.display.view"
+          }
+        ],
+        "meta": {
+          "name": "Content"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "roast-content roast-gap-12"
+          }
+        },
+        "type": "ia.container.flex"
+      }
+    ],
+    "meta": {
+      "name": "MetadataPageRoot"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "roast-app"
+      }
+    },
+    "type": "ia.container.flex"
+  }
+}
