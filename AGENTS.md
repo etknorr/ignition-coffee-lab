@@ -32,12 +32,6 @@ change to an existing table also needs a migration, so say so in the commit.
 `scripts/check-layout.sh` enforces this in pre-commit and on every push to
 `main`. If it fails, remove the file. Do not change the check.
 
-## Releases
-
-A push to `main` that passes CI and changes `roastery/services/` becomes the
-next version tag. Production runs tags only. CI waits five minutes before
-tagging, so finish pushing a change within that time.
-
 ## Before every commit
 
 1. Pull `main` and edit the current files, not a saved copy.
