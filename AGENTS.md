@@ -15,6 +15,11 @@ runs. A change that only exists in a script never reaches the gateway.
 | UDT | `roastery/services/ignition/config/resources/core/ignition/tag-type-definition/` |
 | Database table | `roastery/services/db/init/` |
 
+Style components with the `roast-*` style classes in
+`com.inductiveautomation.perspective/style-classes/`. Do not put inline styles on
+components. Use `stylesheet.css` only for what a style class cannot do, such as
+`gap`.
+
 When a view or script starts using a new tag, add that tag to the JSON in the
 same commit.
 
