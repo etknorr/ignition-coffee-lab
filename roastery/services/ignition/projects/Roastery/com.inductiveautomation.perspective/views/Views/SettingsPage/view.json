@@ -33,15 +33,32 @@
         },
         "children": [
           {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Title"
+            },
+            "props": {
+              "text": "Settings",
+              "style": {
+                "classes": "roast-title"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
             "type": "ia.container.flex",
             "meta": {
-              "name": "HeadRow"
+              "name": "Tabs"
             },
             "props": {
               "direction": "row",
-              "alignItems": "flex-start",
+              "wrap": "wrap",
               "style": {
-                "classes": "roast-gap-12"
+                "classes": "roast-gap-4"
               }
             },
             "position": {
@@ -51,70 +68,30 @@
             },
             "children": [
               {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "HeadCol"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "Title"
-                    },
-                    "props": {
-                      "text": "Settings",
-                      "style": {
-                        "classes": "roast-title"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "Sub"
-                    },
-                    "props": {
-                      "text": "Standing configuration for the roaster. Changes write live tags and apply immediately.",
-                      "style": {
-                        "classes": "roast-subtitle"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "0px"
-                }
-              },
-              {
                 "type": "ia.input.button",
                 "meta": {
-                  "name": "GearButton"
+                  "name": "ChartTabButton"
                 },
                 "props": {
-                  "text": "",
-                  "image": {
-                    "icon": {
-                      "path": "material/settings"
-                    },
-                    "width": 22,
-                    "height": 22
-                  },
+                  "text": "Chart",
                   "style": {
-                    "classes": "roast-btn roast-btn-ghost roast-gear-btn"
+                    "classes": "roast-settings-tab"
                   }
                 },
                 "position": {
                   "grow": 0,
                   "shrink": 0,
-                  "basis": "40px"
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.custom.settingsTab} = 'chart', 'roast-settings-tab roast-settings-tab-active', 'roast-settings-tab')"
+                      }
+                    }
+                  }
                 },
                 "events": {
                   "dom": {
@@ -122,7 +99,235 @@
                       "scope": "G",
                       "type": "script",
                       "config": {
-                        "script": "\timport roastery.core\n\troastery.core.toggle_app_settings(self)\n"
+                        "script": "\tself.session.custom.settingsTab = 'chart'\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "TargetsTabButton"
+                },
+                "props": {
+                  "text": "Targets",
+                  "style": {
+                    "classes": "roast-settings-tab"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.custom.settingsTab} = 'targets', 'roast-settings-tab roast-settings-tab-active', 'roast-settings-tab')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\tself.session.custom.settingsTab = 'targets'\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "BatchTabButton"
+                },
+                "props": {
+                  "text": "Batch",
+                  "style": {
+                    "classes": "roast-settings-tab"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.custom.settingsTab} = 'batch', 'roast-settings-tab roast-settings-tab-active', 'roast-settings-tab')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\tself.session.custom.settingsTab = 'batch'\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "AlarmsTabButton"
+                },
+                "props": {
+                  "text": "Alarms",
+                  "style": {
+                    "classes": "roast-settings-tab"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.custom.settingsTab} = 'alarms', 'roast-settings-tab roast-settings-tab-active', 'roast-settings-tab')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\tself.session.custom.settingsTab = 'alarms'\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "GhostTabButton"
+                },
+                "props": {
+                  "text": "Ghost",
+                  "style": {
+                    "classes": "roast-settings-tab"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.custom.settingsTab} = 'ghost', 'roast-settings-tab roast-settings-tab-active', 'roast-settings-tab')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\tself.session.custom.settingsTab = 'ghost'\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "SetupTabButton"
+                },
+                "props": {
+                  "text": "Setup",
+                  "style": {
+                    "classes": "roast-settings-tab"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.custom.settingsTab} = 'setup', 'roast-settings-tab roast-settings-tab-active', 'roast-settings-tab')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\tself.session.custom.settingsTab = 'setup'\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "AdvancedTabButton"
+                },
+                "props": {
+                  "text": "Advanced",
+                  "style": {
+                    "classes": "roast-settings-tab"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.custom.settingsTab} = 'advanced', 'roast-settings-tab roast-settings-tab-active', 'roast-settings-tab')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\tself.session.custom.settingsTab = 'advanced'\n"
                       }
                     }
                   }
@@ -133,22 +338,32 @@
           {
             "type": "ia.display.view",
             "meta": {
-              "name": "SettingsRoasterEmbed"
+              "name": "ChartSettingsChart"
             },
             "props": {
-              "path": "Views/SettingsRoaster",
+              "path": "Views/SettingsChart",
               "params": {}
             },
             "position": {
               "grow": 0,
               "shrink": 0,
               "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.settingsTab} = 'chart'"
+                  }
+                }
+              }
             }
           },
           {
             "type": "ia.display.view",
             "meta": {
-              "name": "SettingsTargetsEmbed"
+              "name": "TargetsSettingsTargets"
             },
             "props": {
               "path": "Views/SettingsTargets",
@@ -158,102 +373,22 @@
               "grow": 0,
               "shrink": 0,
               "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.settingsTab} = 'targets'"
+                  }
+                }
+              }
             }
           },
           {
             "type": "ia.display.view",
             "meta": {
-              "name": "SettingsRorEmbed"
-            },
-            "props": {
-              "path": "Views/SettingsRor",
-              "params": {}
-            },
-            "position": {
-              "grow": 0,
-              "shrink": 0,
-              "basis": "auto"
-            }
-          },
-          {
-            "type": "ia.display.view",
-            "meta": {
-              "name": "SettingsAucEmbed"
-            },
-            "props": {
-              "path": "Views/SettingsAuc",
-              "params": {}
-            },
-            "position": {
-              "grow": 0,
-              "shrink": 0,
-              "basis": "auto"
-            }
-          },
-          {
-            "type": "ia.display.view",
-            "meta": {
-              "name": "SettingsProjectionEmbed"
-            },
-            "props": {
-              "path": "Views/SettingsProjection",
-              "params": {}
-            },
-            "position": {
-              "grow": 0,
-              "shrink": 0,
-              "basis": "auto"
-            }
-          },
-          {
-            "type": "ia.display.view",
-            "meta": {
-              "name": "SettingsPlaybackEmbed"
-            },
-            "props": {
-              "path": "Views/SettingsPlayback",
-              "params": {}
-            },
-            "position": {
-              "grow": 0,
-              "shrink": 0,
-              "basis": "auto"
-            }
-          },
-          {
-            "type": "ia.display.view",
-            "meta": {
-              "name": "SettingsDisplayEmbed"
-            },
-            "props": {
-              "path": "Views/SettingsDisplay",
-              "params": {}
-            },
-            "position": {
-              "grow": 0,
-              "shrink": 0,
-              "basis": "auto"
-            }
-          },
-          {
-            "type": "ia.display.view",
-            "meta": {
-              "name": "SettingsAlarmsEmbed"
-            },
-            "props": {
-              "path": "Views/SettingsAlarms",
-              "params": {}
-            },
-            "position": {
-              "grow": 0,
-              "shrink": 0,
-              "basis": "auto"
-            }
-          },
-          {
-            "type": "ia.display.view",
-            "meta": {
-              "name": "SettingsMetadataEmbed"
+              "name": "BatchSettingsMetadata"
             },
             "props": {
               "path": "Views/SettingsMetadata",
@@ -263,27 +398,74 @@
               "grow": 0,
               "shrink": 0,
               "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.settingsTab} = 'batch'"
+                  }
+                }
+              }
             }
           },
           {
             "type": "ia.display.view",
             "meta": {
-              "name": "SettingsCustomsEmbed"
+              "name": "AlarmsSettingsPlayback"
             },
             "props": {
-              "path": "Views/SettingsCustoms",
+              "path": "Views/SettingsPlayback",
+              "params": {
+                "section": "alarms"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.settingsTab} = 'alarms'"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.view",
+            "meta": {
+              "name": "AlarmsSettingsAlarms"
+            },
+            "props": {
+              "path": "Views/SettingsAlarms",
               "params": {}
             },
             "position": {
               "grow": 0,
               "shrink": 0,
               "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.settingsTab} = 'alarms'"
+                  }
+                }
+              }
             }
           },
           {
             "type": "ia.display.view",
             "meta": {
-              "name": "SettingsBackgroundEmbed"
+              "name": "GhostSettingsBackground"
             },
             "props": {
               "path": "Views/SettingsBackground",
@@ -293,6 +475,517 @@
               "grow": 0,
               "shrink": 0,
               "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.settingsTab} = 'ghost'"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.view",
+            "meta": {
+              "name": "GhostSettingsPlayback"
+            },
+            "props": {
+              "path": "Views/SettingsPlayback",
+              "params": {
+                "section": "ghost"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.settingsTab} = 'ghost'"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.view",
+            "meta": {
+              "name": "GhostSettingsDisplay"
+            },
+            "props": {
+              "path": "Views/SettingsDisplay",
+              "params": {
+                "section": "ghost"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.settingsTab} = 'ghost'"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.view",
+            "meta": {
+              "name": "SetupAppSettings"
+            },
+            "props": {
+              "path": "Views/AppSettings",
+              "params": {}
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.settingsTab} = 'setup'"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.view",
+            "meta": {
+              "name": "SetupSettingsRoaster"
+            },
+            "props": {
+              "path": "Views/SettingsRoaster",
+              "params": {}
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.settingsTab} = 'setup'"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.view",
+            "meta": {
+              "name": "SetupSettingsCustoms"
+            },
+            "props": {
+              "path": "Views/SettingsCustoms",
+              "params": {}
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.settingsTab} = 'setup'"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.accordion",
+            "meta": {
+              "name": "AdvancedSections"
+            },
+            "props": {
+              "expansionMode": "single",
+              "orientation": "vertical",
+              "items": [
+                {
+                  "expanded": false,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "text": "Rate of rise math",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsRor",
+                    "viewParams": {},
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                },
+                {
+                  "expanded": false,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "text": "Lead line",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsProjection",
+                    "viewParams": {},
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                },
+                {
+                  "expanded": false,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "text": "Bean temp smoothing",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsPlayback",
+                    "viewParams": {
+                      "section": "smoothing"
+                    },
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                },
+                {
+                  "expanded": false,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "text": "AUC",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsAuc",
+                    "viewParams": {},
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                },
+                {
+                  "expanded": false,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "text": "Line styles",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsDisplay",
+                    "viewParams": {
+                      "section": "lines"
+                    },
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                },
+                {
+                  "expanded": false,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "text": "Bean temp label and axis",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsDisplay",
+                    "viewParams": {
+                      "section": "btaxis"
+                    },
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                },
+                {
+                  "expanded": false,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "text": "Rate of rise axis",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsDisplay",
+                    "viewParams": {
+                      "section": "roraxis"
+                    },
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                },
+                {
+                  "expanded": false,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "text": "Event labels",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsDisplay",
+                    "viewParams": {
+                      "section": "labels"
+                    },
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                },
+                {
+                  "expanded": false,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "text": "Chart formulas",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsDisplay",
+                    "viewParams": {
+                      "section": "formulas"
+                    },
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                }
+              ]
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.settingsTab} = 'advanced'"
+                  }
+                }
+              }
             }
           }
         ]

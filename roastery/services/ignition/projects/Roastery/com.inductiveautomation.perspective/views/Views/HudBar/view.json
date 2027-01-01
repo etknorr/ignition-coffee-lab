@@ -387,41 +387,6 @@
       {
         "type": "ia.input.button",
         "meta": {
-          "name": "GearButton"
-        },
-        "props": {
-          "text": "",
-          "image": {
-            "icon": {
-              "path": "material/settings"
-            },
-            "width": 22,
-            "height": 22
-          },
-          "style": {
-            "classes": "roast-btn roast-btn-ghost roast-gear-btn"
-          }
-        },
-        "position": {
-          "grow": 0,
-          "shrink": 0,
-          "basis": "31px"
-        },
-        "events": {
-          "dom": {
-            "onClick": {
-              "scope": "G",
-              "type": "script",
-              "config": {
-                "script": "\timport roastery.core\n\troastery.core.toggle_app_settings(self)\n"
-              }
-            }
-          }
-        }
-      },
-      {
-        "type": "ia.input.button",
-        "meta": {
           "name": "BrightDarkBtn"
         },
         "props": {
@@ -483,7 +448,7 @@
         "scope": "G",
         "type": "script",
         "config": {
-          "script": "\timport roastery.core\n\troastery.core.init_chart_dark(self)\n\troastery.core.report_brightness(self)\n"
+          "script": "\timport roastery.core\n\troastery.core.report_brightness(self)\n"
         }
       }
     }

@@ -1,0 +1,13 @@
+{
+  "custom": {
+    "chartDark": "unknown",
+    "devZoom": false,
+    "settingsTab": "chart"
+  },
+  "propConfig": {},
+  "props": {
+    "appBar": {
+      "togglePosition": "hidden"
+    }
+  }
+}

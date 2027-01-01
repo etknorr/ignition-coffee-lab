@@ -26,6 +26,21 @@ same commit.
 The SQL in `roastery/services/db/init/` runs only on a database's first start. A
 change to an existing table also needs a migration, so say so in the commit.
 
+## Keep the app simple
+
+Someone is holding a phone next to a hot roaster. Clear beats complete.
+
+- The roast charts show bean temp, rate of rise and the RoR lead line. Any other
+  line, panel or number starts off and gets a switch on the Settings Chart tab.
+- A new setting goes in the tab it belongs to. Formulas, filters and axis options
+  go under Advanced. Do not add a section to another tab for them.
+- Describe a setting in one short sentence. Say what it does for the roast, not
+  how it works or how Artisan does it.
+- One screen has one job. Show planning before Charge, controls during the roast,
+  and the summary after Drop.
+- On a 390 by 664 phone, the chart and the event buttons must fit together
+  without scrolling. Look at the page at that size before you commit.
+
 ## Do not commit
 
 - Python that builds, sets up or verifies the project, such as

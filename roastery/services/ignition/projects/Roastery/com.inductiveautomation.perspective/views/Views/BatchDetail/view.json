@@ -113,7 +113,7 @@
             },
             "props": {
               "direction": "row",
-              "justify": "space-between",
+              "justify": "flex-start",
               "alignItems": "center",
               "style": {
                 "classes": "roast-gap-12 roast-detail-head"
@@ -205,41 +205,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "type": "ia.input.button",
-                "meta": {
-                  "name": "GearButton"
-                },
-                "props": {
-                  "text": "",
-                  "image": {
-                    "icon": {
-                      "path": "material/settings"
-                    },
-                    "width": 22,
-                    "height": 22
-                  },
-                  "style": {
-                    "classes": "roast-btn roast-btn-ghost roast-gear-btn"
-                  }
-                },
-                "position": {
-                  "grow": 0,
-                  "shrink": 0,
-                  "basis": "40px"
-                },
-                "events": {
-                  "dom": {
-                    "onClick": {
-                      "scope": "G",
-                      "type": "script",
-                      "config": {
-                        "script": "\timport roastery.core\n\troastery.core.toggle_app_settings(self)\n"
-                      }
-                    }
-                  }
-                }
               }
             ],
             "position": {
@@ -668,7 +633,7 @@
                   "legend": {
                     "color": "",
                     "elementStyle": {},
-                    "fontSize": 10,
+                    "fontSize": 12,
                     "interactive": true,
                     "orientation": "horizontal",
                     "position": "bottom",
@@ -864,7 +829,7 @@
                         "visible": false
                       },
                       "fillOpacity": 0.0,
-                      "label": "Phase RoR",
+                      "label": "Phase average RoR",
                       "lineStyle": "solid",
                       "lineWidth": 2,
                       "points": {
@@ -1636,7 +1601,7 @@
                     "boundaryGap": false,
                     "field": "t_label",
                     "gridLines": {
-                      "color": "",
+                      "color": "rgba(127,139,155,0.25)",
                       "visible": false,
                       "width": 1
                     },
@@ -1646,7 +1611,7 @@
                       "fontSize": 11,
                       "overflow": "none",
                       "position": "bottom",
-                      "rotation": 30,
+                      "rotation": 0,
                       "visible": true
                     },
                     "max": "auto",
@@ -1686,7 +1651,7 @@
                       "boundaryGap": true,
                       "gridLines": {
                         "visible": true,
-                        "color": "",
+                        "color": "rgba(127,139,155,0.25)",
                         "width": 1
                       },
                       "labels": {
@@ -1694,7 +1659,7 @@
                         "elementStyle": {},
                         "fontSize": 11,
                         "overflow": "none",
-                        "rotation": -90,
+                        "rotation": 0,
                         "visible": true,
                         "width": ""
                       },
@@ -1738,7 +1703,7 @@
                       "boundaryGap": true,
                       "gridLines": {
                         "visible": false,
-                        "color": "",
+                        "color": "rgba(127,139,155,0.25)",
                         "width": 1
                       },
                       "labels": {
@@ -1746,7 +1711,7 @@
                         "elementStyle": {},
                         "fontSize": 11,
                         "overflow": "none",
-                        "rotation": -90,
+                        "rotation": 0,
                         "visible": true,
                         "width": ""
                       },
@@ -1804,7 +1769,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
+                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor} + '|' + toString({[default]Roastery/ShowTargetLines})"
                       },
                       "transforms": [
                         {
@@ -1816,9 +1781,9 @@
                   },
                   "props.xAxis.labels.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -1830,9 +1795,9 @@
                   },
                   "props.xAxis.advanced.axisPointer.label.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -1844,9 +1809,9 @@
                   },
                   "props.yAxis[0].labels.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -1858,9 +1823,9 @@
                   },
                   "props.yAxis[0].title.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -1872,9 +1837,9 @@
                   },
                   "props.yAxis[0].advanced.axisPointer.label.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -1886,9 +1851,9 @@
                   },
                   "props.yAxis[1].labels.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -1900,9 +1865,9 @@
                   },
                   "props.yAxis[1].title.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -1914,9 +1879,9 @@
                   },
                   "props.yAxis[1].advanced.axisPointer.label.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -1928,9 +1893,9 @@
                   },
                   "props.xAxis.advanced.axisPointer.label.backgroundColor": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -1942,9 +1907,9 @@
                   },
                   "props.yAxis[0].advanced.axisPointer.label.backgroundColor": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -1956,9 +1921,9 @@
                   },
                   "props.yAxis[1].advanced.axisPointer.label.backgroundColor": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -2226,6 +2191,44 @@
                         }
                       ]
                     }
+                  },
+                  "props.series[3].visible": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowPhaseRor}"
+                      }
+                    }
+                  },
+                  "props.legend.color": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[2].visible": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowAnalyzer}"
+                      }
+                    }
+                  },
+                  "props.series[4].visible": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowAnalyzer}"
+                      }
+                    }
                   }
                 },
                 "position": {
@@ -2288,7 +2291,7 @@
                   "legend": {
                     "color": "",
                     "elementStyle": {},
-                    "fontSize": 10,
+                    "fontSize": 12,
                     "interactive": true,
                     "orientation": "horizontal",
                     "position": "bottom",
@@ -2484,7 +2487,7 @@
                         "visible": false
                       },
                       "fillOpacity": 0.0,
-                      "label": "Phase RoR",
+                      "label": "Phase average RoR",
                       "lineStyle": "solid",
                       "lineWidth": 2,
                       "points": {
@@ -3256,7 +3259,7 @@
                     "boundaryGap": false,
                     "field": "t_label",
                     "gridLines": {
-                      "color": "",
+                      "color": "rgba(127,139,155,0.25)",
                       "visible": false,
                       "width": 1
                     },
@@ -3266,7 +3269,7 @@
                       "fontSize": 11,
                       "overflow": "none",
                       "position": "bottom",
-                      "rotation": 30,
+                      "rotation": 0,
                       "visible": true
                     },
                     "max": "auto",
@@ -3306,7 +3309,7 @@
                       "boundaryGap": true,
                       "gridLines": {
                         "visible": true,
-                        "color": "",
+                        "color": "rgba(127,139,155,0.25)",
                         "width": 1
                       },
                       "labels": {
@@ -3314,7 +3317,7 @@
                         "elementStyle": {},
                         "fontSize": 11,
                         "overflow": "none",
-                        "rotation": -90,
+                        "rotation": 0,
                         "visible": true,
                         "width": ""
                       },
@@ -3358,7 +3361,7 @@
                       "boundaryGap": true,
                       "gridLines": {
                         "visible": false,
-                        "color": "",
+                        "color": "rgba(127,139,155,0.25)",
                         "width": 1
                       },
                       "labels": {
@@ -3366,7 +3369,7 @@
                         "elementStyle": {},
                         "fontSize": 11,
                         "overflow": "none",
-                        "rotation": -90,
+                        "rotation": 0,
                         "visible": true,
                         "width": ""
                       },
@@ -3424,7 +3427,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
+                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor} + '|' + toString({[default]Roastery/ShowTargetLines})"
                       },
                       "transforms": [
                         {
@@ -3436,9 +3439,9 @@
                   },
                   "props.xAxis.labels.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3450,9 +3453,9 @@
                   },
                   "props.xAxis.advanced.axisPointer.label.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3464,9 +3467,9 @@
                   },
                   "props.yAxis[0].labels.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3478,9 +3481,9 @@
                   },
                   "props.yAxis[0].title.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3492,9 +3495,9 @@
                   },
                   "props.yAxis[0].advanced.axisPointer.label.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3506,9 +3509,9 @@
                   },
                   "props.yAxis[1].labels.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3520,9 +3523,9 @@
                   },
                   "props.yAxis[1].title.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3534,9 +3537,9 @@
                   },
                   "props.yAxis[1].advanced.axisPointer.label.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3548,9 +3551,9 @@
                   },
                   "props.xAxis.advanced.axisPointer.label.backgroundColor": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3562,9 +3565,9 @@
                   },
                   "props.yAxis[0].advanced.axisPointer.label.backgroundColor": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3576,9 +3579,9 @@
                   },
                   "props.yAxis[1].advanced.axisPointer.label.backgroundColor": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3845,6 +3848,44 @@
                           "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('max', 'detail', value)\n"
                         }
                       ]
+                    }
+                  },
+                  "props.series[3].visible": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowPhaseRor}"
+                      }
+                    }
+                  },
+                  "props.legend.color": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[2].visible": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowAnalyzer}"
+                      }
+                    }
+                  },
+                  "props.series[4].visible": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowAnalyzer}"
+                      }
                     }
                   }
                 },
@@ -4515,6 +4556,16 @@
                   "grow": 0,
                   "shrink": 0,
                   "basis": "184px"
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowAnalyzer}"
+                      }
+                    }
+                  }
                 }
               }
             ],
@@ -7994,7 +8045,17 @@
                   }
                 ]
               }
-            ]
+            ],
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/ShowAnalyzer}"
+                  }
+                }
+              }
+            }
           },
           {
             "type": "ia.container.flex",
@@ -8779,6 +8840,16 @@
               "grow": 0,
               "shrink": 0,
               "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/ShowAnalyzer}"
+                  }
+                }
+              }
             }
           },
           {

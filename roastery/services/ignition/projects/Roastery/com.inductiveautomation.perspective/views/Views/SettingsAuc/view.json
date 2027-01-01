@@ -23,22 +23,10 @@
       {
         "type": "ia.display.label",
         "meta": {
-          "name": "AucSectionHead"
-        },
-        "props": {
-          "text": "AUC",
-          "style": {
-            "classes": "roast-section-title"
-          }
-        }
-      },
-      {
-        "type": "ia.display.label",
-        "meta": {
           "name": "AucSectionDesc"
         },
         "props": {
-          "text": "Area under the curve, Artisan style: the integral of bean temp above the base temp from the begin event, in F min (Artisan works in C min; its 640 C min default target equals 1152 F min here). The guide projects when the target is reached at the current rate of rise and shows in the Roast summary. With Target from ghost AUC on, the guide target is the staged ghost AUC instead of the typed target. With LCD delta on, the Roast page AUC tile instead reads the live AUC minus the ghost AUC at the same elapsed second, signed; with no ghost staged it reads dashes. With Show area on, the roast and detail charts shade the AUC region, Artisan AUCshowFlag style: only once Drop exists and never while roasting, from the begin event to Drop above the base, the exact region the AUC integrates (Artisan drawAUC starts at the base crossing after the turning point with a fixed base and ignores the begin event; here the shading follows the integral). The fill follows the raw bean curve the AUC integrates, so under a BT function or display smoothing the drawn BT line can sit apart from the fill top; the tile and the fill always describe the same raw region. The detail chart shades under the definition saved with the batch, so the fill agrees with its AUC tile whatever the standing settings say. The chart tooltip reads the stack pair honestly: Base is the base temp and AUC is the degrees above it. One probe, so there is no ET area.",
+          "text": "Total heat above a base temp, in F min.",
           "style": {
             "classes": "roast-section-desc"
           }

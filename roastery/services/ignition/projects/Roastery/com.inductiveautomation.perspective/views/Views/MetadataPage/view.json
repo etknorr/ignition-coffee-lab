@@ -35,19 +35,7 @@
                       "style": {
                         "classes": "roast-title"
                       },
-                      "text": "Batch Metadata"
-                    },
-                    "type": "ia.display.label"
-                  },
-                  {
-                    "meta": {
-                      "name": "Sub"
-                    },
-                    "props": {
-                      "style": {
-                        "classes": "roast-subtitle"
-                      },
-                      "text": "The form below is the same one on the Settings page, without the scroll to reach it."
+                      "text": "Batch details"
                     },
                     "type": "ia.display.label"
                   }
@@ -67,41 +55,6 @@
                   }
                 },
                 "type": "ia.container.flex"
-              },
-              {
-                "events": {
-                  "dom": {
-                    "onClick": {
-                      "config": {
-                        "script": "\timport roastery.core\n\troastery.core.toggle_app_settings(self)\n"
-                      },
-                      "scope": "G",
-                      "type": "script"
-                    }
-                  }
-                },
-                "meta": {
-                  "name": "GearButton"
-                },
-                "position": {
-                  "basis": "40px",
-                  "grow": 0,
-                  "shrink": 0
-                },
-                "props": {
-                  "image": {
-                    "height": 22,
-                    "icon": {
-                      "path": "material/settings"
-                    },
-                    "width": 22
-                  },
-                  "style": {
-                    "classes": "roast-btn roast-btn-ghost roast-gear-btn"
-                  },
-                  "text": ""
-                },
-                "type": "ia.input.button"
               }
             ],
             "meta": {

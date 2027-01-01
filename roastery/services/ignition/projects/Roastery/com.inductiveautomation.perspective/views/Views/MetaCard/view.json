@@ -37,7 +37,7 @@
               "name": "Heading"
             },
             "props": {
-              "text": "Batch Metadata",
+              "text": "This batch",
               "style": {
                 "classes": "roast-section-title"
               }
@@ -62,13 +62,21 @@
                   "name": "StageButton"
                 },
                 "props": {
-                  "text": "Stage",
+                  "text": "Change bean",
                   "style": {
-                    "classes": "roast-btn roast-btn-sm"
+                    "classes": "roast-btn roast-btn-sm roast-btn-primary"
                   }
                 },
                 "propConfig": {
                   "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/CurrentBatch/State} = 'Idle' || {[default]Roastery/CurrentBatch/State} = 'Complete'"
+                      }
+                    }
+                  },
+                  "position.display": {
                     "binding": {
                       "type": "expr",
                       "config": {
@@ -95,9 +103,9 @@
                   "name": "EditButton"
                 },
                 "props": {
-                  "text": "Edit",
+                  "text": "Details",
                   "style": {
-                    "classes": "roast-btn roast-btn-sm roast-btn-primary"
+                    "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                   }
                 },
                 "events": {
@@ -188,331 +196,6 @@
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "OriginPair"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "OriginCap"
-                },
-                "props": {
-                  "text": "Origin",
-                  "style": {
-                    "classes": "roast-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "V01"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-value"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/Origin",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "128px"
-            }
-          }
-        ]
-      },
-      {
-        "type": "ia.container.flex",
-        "meta": {
-          "name": "Row1"
-        },
-        "props": {
-          "direction": "row",
-          "wrap": "wrap",
-          "style": {
-            "classes": "roast-gap-12"
-          }
-        },
-        "children": [
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "RegionPair"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "RegionCap"
-                },
-                "props": {
-                  "text": "Region",
-                  "style": {
-                    "classes": "roast-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "V10"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-value"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/Region",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "128px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "FarmPair"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "FarmCap"
-                },
-                "props": {
-                  "text": "Farm",
-                  "style": {
-                    "classes": "roast-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "V11"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-value"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/Farm",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "128px"
-            }
-          }
-        ]
-      },
-      {
-        "type": "ia.container.flex",
-        "meta": {
-          "name": "Row2"
-        },
-        "props": {
-          "direction": "row",
-          "wrap": "wrap",
-          "style": {
-            "classes": "roast-gap-12"
-          }
-        },
-        "children": [
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "AltitudePair"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "AltitudeCap"
-                },
-                "props": {
-                  "text": "Altitude",
-                  "style": {
-                    "classes": "roast-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "V20"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-value"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/Altitude",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "128px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "VarietyPair"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "VarietyCap"
-                },
-                "props": {
-                  "text": "Variety",
-                  "style": {
-                    "classes": "roast-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "V21"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-value"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/Variety",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "128px"
-            }
-          }
-        ]
-      },
-      {
-        "type": "ia.container.flex",
-        "meta": {
-          "name": "Row3"
-        },
-        "props": {
-          "direction": "row",
-          "wrap": "wrap",
-          "style": {
-            "classes": "roast-gap-12"
-          }
-        },
-        "children": [
-          {
-            "type": "ia.container.flex",
-            "meta": {
               "name": "ProcessPair"
             },
             "props": {
@@ -565,217 +248,13 @@
               "shrink": 1,
               "basis": "128px"
             }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "HarvestPair"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "HarvestCap"
-                },
-                "props": {
-                  "text": "Harvest",
-                  "style": {
-                    "classes": "roast-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "V31"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-value"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/HarvestYear",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false,
-                      "transforms": [
-                        {
-                          "type": "format",
-                          "formatType": "numeric",
-                          "formatValue": "0"
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "128px"
-            }
           }
         ]
       },
       {
         "type": "ia.container.flex",
         "meta": {
-          "name": "Row4"
-        },
-        "props": {
-          "direction": "row",
-          "wrap": "wrap",
-          "style": {
-            "classes": "roast-gap-12"
-          }
-        },
-        "children": [
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "MoisturePair"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "MoistureCap"
-                },
-                "props": {
-                  "text": "Moisture",
-                  "style": {
-                    "classes": "roast-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "V40"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-value"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/MoisturePct",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false,
-                      "transforms": [
-                        {
-                          "type": "format",
-                          "formatType": "numeric",
-                          "formatValue": "0.0"
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "128px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "DensityPair"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DensityCap"
-                },
-                "props": {
-                  "text": "Density",
-                  "style": {
-                    "classes": "roast-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "V41"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-value"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/DensityGL",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false,
-                      "transforms": [
-                        {
-                          "type": "format",
-                          "formatType": "numeric",
-                          "formatValue": "0"
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "128px"
-            }
-          }
-        ]
-      },
-      {
-        "type": "ia.container.flex",
-        "meta": {
-          "name": "Row5"
+          "name": "Row1"
         },
         "props": {
           "direction": "row",
@@ -803,7 +282,7 @@
                   "name": "ChargeCap"
                 },
                 "props": {
-                  "text": "Charge",
+                  "text": "Charge (g)",
                   "style": {
                     "classes": "roast-caption"
                   }
@@ -851,77 +330,6 @@
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "OperatorPair"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "OperatorCap"
-                },
-                "props": {
-                  "text": "Operator",
-                  "style": {
-                    "classes": "roast-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "V51"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-value"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/OperatorName",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "128px"
-            }
-          }
-        ]
-      },
-      {
-        "type": "ia.container.flex",
-        "meta": {
-          "name": "Row6"
-        },
-        "props": {
-          "direction": "row",
-          "wrap": "wrap",
-          "style": {
-            "classes": "roast-gap-12"
-          }
-        },
-        "children": [
-          {
-            "type": "ia.container.flex",
-            "meta": {
               "name": "StockPair"
             },
             "props": {
@@ -965,6 +373,80 @@
                         {
                           "type": "script",
                           "code": "\timport roastery.batches\n\treturn roastery.batches.stock_line_text()\n"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "128px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Row2"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "GuidePair"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GuideCap"
+                },
+                "props": {
+                  "text": "From last time",
+                  "style": {
+                    "classes": "roast-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "V80"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/CurrentBatch/BeanName} + '|' + {[default]Roastery/CurrentBatch/BatchNumber} + '|' + {[default]Roastery/CurrentBatch/TargetPlanJson} + '|' + {[default]Roastery/CurrentBatch/TargetChargeTempF} + '|' + {[default]Roastery/CurrentBatch/TargetDryEndSec} + '|' + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + '|' + {[default]Roastery/CurrentBatch/TargetFCSec} + '|' + {[default]Roastery/CurrentBatch/TargetFCTempF} + '|' + {[default]Roastery/CurrentBatch/TargetDropSec} + '|' + {[default]Roastery/CurrentBatch/TargetDropTempF} + '|' + {[default]Roastery/HistoryEpoch}"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\timport roastery.batches\n\treturn roastery.batches.charge_guide_text()\n"
                         }
                       ]
                     }
@@ -1055,92 +537,6 @@
                 "expression": "if({[default]Roastery/RoastAgainOutcome} != '', 'roast-gap-12', 'roast-gap-12 roast-hidden')"
               }
             }
-          }
-        }
-      },
-      {
-        "type": "ia.container.flex",
-        "meta": {
-          "name": "Row8"
-        },
-        "props": {
-          "direction": "row",
-          "wrap": "wrap",
-          "style": {
-            "classes": "roast-gap-12"
-          }
-        },
-        "children": [
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "GuidePair"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "GuideCap"
-                },
-                "props": {
-                  "text": "Guide",
-                  "style": {
-                    "classes": "roast-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "V80"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-value"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "expr",
-                      "config": {
-                        "expression": "{[default]Roastery/CurrentBatch/BeanName} + '|' + {[default]Roastery/CurrentBatch/BatchNumber} + '|' + {[default]Roastery/CurrentBatch/TargetPlanJson} + '|' + {[default]Roastery/CurrentBatch/TargetChargeTempF} + '|' + {[default]Roastery/CurrentBatch/TargetDryEndSec} + '|' + {[default]Roastery/CurrentBatch/TargetDryEndTempF} + '|' + {[default]Roastery/CurrentBatch/TargetFCSec} + '|' + {[default]Roastery/CurrentBatch/TargetFCTempF} + '|' + {[default]Roastery/CurrentBatch/TargetDropSec} + '|' + {[default]Roastery/CurrentBatch/TargetDropTempF} + '|' + {[default]Roastery/HistoryEpoch}"
-                      },
-                      "transforms": [
-                        {
-                          "type": "script",
-                          "code": "\timport roastery.batches\n\treturn roastery.batches.charge_guide_text()\n"
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "128px"
-            }
-          }
-        ]
-      },
-      {
-        "type": "ia.display.label",
-        "meta": {
-          "name": "UnitsNote"
-        },
-        "props": {
-          "text": "Moisture in %, density in g/L, charge in g",
-          "style": {
-            "classes": "roast-note-sm"
           }
         }
       }

@@ -602,7 +602,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowMoreReadouts}"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -657,7 +667,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowMoreReadouts}"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -712,7 +732,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowMoreReadouts}"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -767,7 +797,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowMoreReadouts}"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -822,7 +862,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowMoreReadouts}"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -877,7 +927,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowMoreReadouts}"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -932,7 +992,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowMoreReadouts}"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -987,7 +1057,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowMoreReadouts}"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1042,7 +1122,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/BackgroundLabel} != ''"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1097,7 +1187,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/BackgroundLabel} != ''"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1152,7 +1252,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowMoreReadouts}"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1207,7 +1317,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowMoreReadouts}"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1262,7 +1382,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowMoreReadouts}"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",

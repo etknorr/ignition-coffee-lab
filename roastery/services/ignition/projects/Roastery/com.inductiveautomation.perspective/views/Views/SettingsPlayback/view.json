@@ -1,7 +1,13 @@
 {
   "custom": {},
-  "params": {},
-  "propConfig": {},
+  "params": {
+    "section": ""
+  },
+  "propConfig": {
+    "params.section": {
+      "paramDirection": "input"
+    }
+  },
   "props": {
     "defaultSize": {
       "width": 900,
@@ -38,7 +44,7 @@
               "name": "PlaybackSectionHead"
             },
             "props": {
-              "text": "Background Playback",
+              "text": "Ghost prompts",
               "style": {
                 "classes": "roast-section-title"
               }
@@ -50,7 +56,7 @@
               "name": "PlaybackSectionDesc"
             },
             "props": {
-              "text": "When a background ghost is loaded, its Fan and Heat changes and its Drop prompt on the Roast page, Artisan playback style, each exactly once. By time prompts at the ghost elapsed times. By BT prompts when the live bean temp reaches the ghost temp recorded at each event (the warning counts degrees to go); before the turning point, and for an event with no recorded ghost temp, it falls back to time. Mixed is Artisan replayType 3: a Fan or Heat change down from the ghost level before it prompts by BT, a change up or equal, a first recorded level and Drop prompt by time; the warning counts degrees or seconds to match, and ramps follow the same per event trigger. Prompts only: nothing is applied automatically, Fan and Heat stay manual. With Fan ramp or Heat ramp on, that warning instead shows the level interpolated between the ghost changes, taken lookahead seconds ahead in By time mode, so it glides to the next level and arrives early; By BT ramps over ghost temp and the lookahead does not apply to a BT triggered event (in Mixed, the decreasing changes), while an event falling back to time (before the turning point, or no recorded ghost temp) ramps by time with the lookahead. Drop has no level and never ramps. A ramp warning still needs its Fan or Heat warning switch on, and dismissing it silences that event warning only. The warning lead is how many seconds ahead a time triggered warning starts, 1 to 60, Artisan detectBackgroundEventTime; it starts at the shipped 30 (Artisan defaults to 20). With a ramp on, a time triggered warning starts at the lead plus the ramp lookahead seconds ahead, so the glide shows before the plain warning window. A BT triggered warning still counts degrees inside a fixed 15 F. The due prompt switches gate the prompt at the event moment per kind, Artisan specialeventplayback: with Fan due prompt off, a ghost Fan change is passed over silently when it comes due and later prompts still fire in ghost order, while its warning still counts down if Fan warning is on. Turning a due prompt switch off also takes down a standing prompt of that kind.",
+              "text": "Reminds you of the ghost roast's fan, heat and drop changes as they come up. Nothing changes by itself.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1105,7 +1111,7 @@
                       "name": "PbSoundNote"
                     },
                     "props": {
-                      "text": "Sound is visual only for now: prompts show as a banner and do not beep. This switch is saved for when sound works.",
+                      "text": "Prompts are visual only for now.",
                       "style": {
                         "classes": "roast-note"
                       }
@@ -1120,7 +1126,17 @@
               }
             ]
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.section} = '' || {view.params.section} = 'ghost'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1152,7 +1168,7 @@
               "name": "SuggestSectionDesc"
             },
             "props": {
-              "text": "When the live bean temp crosses a phase target temp from the Targets section (Dry End temp, FC temp), the Roast page suggests the event once. Suggestion only: the event is stamped only when you press its normal button, which also clears the suggestion.",
+              "text": "Suggest stamping an event when bean temp reaches its target.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1287,7 +1303,17 @@
               }
             ]
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.section} = '' || {view.params.section} = 'alarms'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1304,22 +1330,10 @@
           {
             "type": "ia.display.label",
             "meta": {
-              "name": "DisplaySectionHead"
-            },
-            "props": {
-              "text": "Display Smoothing",
-              "style": {
-                "classes": "roast-section-title"
-              }
-            }
-          },
-          {
-            "type": "ia.display.label",
-            "meta": {
               "name": "DisplaySectionDesc"
             },
             "props": {
-              "text": "Optional smoothing of the bean temp LINE on the live chart, Artisan smoothETBT style. Display only: stored temps stay raw and the rate of rise is computed from the raw temps exactly as before, at every level.",
+              "text": "Smooths the drawn bean temp line only. Saved data stays raw.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1422,7 +1436,17 @@
               }
             ]
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.section} = '' || {view.params.section} = 'smoothing'"
+              }
+            }
+          }
+        }
       }
     ]
   }

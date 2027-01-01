@@ -1,0 +1,14 @@
+{
+  "base": {
+    "style": {
+      "backgroundColor": "var(--container)",
+      "color": "var(--label)",
+      "fontSize": "14px",
+      "fontWeight": "700",
+      "padding": "0px 16px",
+      "borderStyle": "solid",
+      "borderWidth": "1px",
+      "borderColor": "var(--border)"
+    }
+  }
+}

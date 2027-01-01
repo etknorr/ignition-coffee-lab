@@ -2905,9 +2905,9 @@
               },
               "props.xAxis.labels.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -2919,9 +2919,9 @@
               },
               "props.xAxis.advanced.axisPointer.label.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -2933,9 +2933,9 @@
               },
               "props.yAxis[0].labels.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -2947,9 +2947,9 @@
               },
               "props.yAxis[0].title.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -2961,9 +2961,9 @@
               },
               "props.yAxis[0].advanced.axisPointer.label.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -2975,9 +2975,9 @@
               },
               "props.yAxis[1].labels.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -2989,9 +2989,9 @@
               },
               "props.yAxis[1].title.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3003,9 +3003,9 @@
               },
               "props.yAxis[1].advanced.axisPointer.label.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3017,9 +3017,9 @@
               },
               "props.xAxis.advanced.axisPointer.label.backgroundColor": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3031,9 +3031,9 @@
               },
               "props.yAxis[0].advanced.axisPointer.label.backgroundColor": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3045,9 +3045,9 @@
               },
               "props.yAxis[1].advanced.axisPointer.label.backgroundColor": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3932,9 +3932,9 @@
               },
               "props.xAxis.labels.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3946,9 +3946,9 @@
               },
               "props.xAxis.advanced.axisPointer.label.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3960,9 +3960,9 @@
               },
               "props.yAxis[0].labels.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3974,9 +3974,9 @@
               },
               "props.yAxis[0].title.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3988,9 +3988,9 @@
               },
               "props.yAxis[0].advanced.axisPointer.label.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4002,9 +4002,9 @@
               },
               "props.yAxis[1].labels.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4016,9 +4016,9 @@
               },
               "props.yAxis[1].title.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4030,9 +4030,9 @@
               },
               "props.yAxis[1].advanced.axisPointer.label.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4044,9 +4044,9 @@
               },
               "props.xAxis.advanced.axisPointer.label.backgroundColor": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4058,9 +4058,9 @@
               },
               "props.yAxis[0].advanced.axisPointer.label.backgroundColor": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4072,9 +4072,9 @@
               },
               "props.yAxis[1].advanced.axisPointer.label.backgroundColor": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {

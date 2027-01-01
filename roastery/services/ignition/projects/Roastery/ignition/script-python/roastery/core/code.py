@@ -336,6 +336,13 @@ SHOW_GHOST_ROR_TAG = '[default]Roastery/ShowGhostRor'
 # shipped HUD and RoR tile reading; the BT tile
 # joins the whole number reading until the
 # toggle is switched on. Junk reads off.
+# Chart and panel switches on the Settings Chart tab. Views
+# bind them directly; the library only backs them up.
+DISPLAY_SWITCH_TAGS = dict(
+    (_name, '[default]Roastery/' + _name) for _name in (
+        'ShowBtProjection', 'ShowTargetLines',
+        'ShowPhaseRor', 'ShowAnalyzer',
+        'ShowFanHeatChart', 'ShowMoreReadouts'))
 LCD_DECIMAL_PLACES_TAG = (
     '[default]Roastery/LcdDecimalPlaces')
 # Ghost display options (Artisan background
@@ -5313,18 +5320,8 @@ def alarm_guard_status_text(defs=None):
             shown.append('And %d more guard notes.'
                          % (len(lines) - 6))
         return ' '.join(shown)
-    return ('If Alarm: pick another alarm and this '
-            'alarm arms only after that alarm has '
-            'triggered this roast; tick If Not and '
-            'it arms only while that alarm has not '
-            'triggered. Offset still counts '
-            'from the guard event plus offset, not '
-            'from the If Alarm trigger. Tick '
-            'Relative and the value is a change '
-            'from the guard trigger reading, with '
-            'a positive offset triggering that '
-            'many seconds after the guard, '
-            'whichever comes first.')
+    return ('If Alarm waits for another alarm to trigger '
+            'first. If Not waits while it has not.')
 
 
 def _alarm_guard_note_suffix(defs):
@@ -8138,6 +8135,12 @@ SETTINGS_BACKUP_SPEC += [
     ('ShowGhostAnnotations', 'bool', None, None),
     ('ShowGhostFull', 'bool', None, None),
     ('ShowPhaseBands', 'bool', None, None),
+    ('ShowBtProjection', 'bool', None, None),
+    ('ShowTargetLines', 'bool', None, None),
+    ('ShowPhaseRor', 'bool', None, None),
+    ('ShowAnalyzer', 'bool', None, None),
+    ('ShowFanHeatChart', 'bool', None, None),
+    ('ShowMoreReadouts', 'bool', None, None),
     ('ShowTimeGuide', 'bool', None, None),
     ('PlaybackAidFan', 'bool', None, None),
     ('PlaybackAidHeat', 'bool', None, None),
@@ -8273,6 +8276,7 @@ ROOT_SETTING_TAGS = {
     'BtFunction': BT_FUNCTION_TAG,
     'DeltaBtFunction': DELTA_BT_FUNCTION_TAG,
 }
+ROOT_SETTING_TAGS.update(DISPLAY_SWITCH_TAGS)
 for _kind in ANNO_KINDS:
     for _field in ('Template', 'Show', 'Color',
                    'Width', 'Opacity'):
@@ -12166,6 +12170,10 @@ def _phase_temp_items(temps):
     # Neutral gray, not the amber marker color: these
     # are watermarks, and bright amber on the light
     # panel reads as a marker (HUNT-102 family).
+    # Part of the target curve, so its switch hides them.
+    if not system.tag.readBlocking(
+            [DISPLAY_SWITCH_TAGS['ShowTargetLines']])[0].value:
+        return []
     items = []
     seen = set()
     for temp in temps:
@@ -17714,33 +17722,7 @@ def page_startup(self):
     except:
         pass
     apply_theme(self)
-    init_chart_dark(self)
     report_brightness(self)
-
-
-# ------------------------------------------------ app settings dock
-# Polish round 3, HUNT-32 (Eric, 2026-11-19: "the popups
-# need to be very smooth, instead of real popups this
-# should use css to slide in from the side and slide
-# out"). App Settings was the app's only real popup; it
-# is now a right dock on every page, the BatchEdit
-# slide over pattern: the platform animates the dock in
-# and out, the gear toggles it, and the panel's own Close
-# button slides it away. Every control inside the view is
-# unchanged.
-
-APP_SETTINGS_DOCK = 'appSettings'
-
-
-def toggle_app_settings(self):
-    """Gear buttons: slide the App Settings panel in or
-    out."""
-    system.perspective.toggleDock(APP_SETTINGS_DOCK)
-
-
-def close_app_settings(self):
-    """App Settings Close button: slide the panel out."""
-    system.perspective.closeDock(APP_SETTINGS_DOCK)
 
 
 # ------------------------------------------------ chart dark mode
@@ -17771,10 +17753,12 @@ def close_app_settings(self):
 #   pattern, null safe where a bare expression binding
 #   died on the unset prop in the probe).
 # If the script never runs (Periscope unavailable), pinned
-# modes still work and System keeps today's rendering.
+# modes still work and System draws chart text in a mid
+# gray that reads on both panels.
 
 CHART_TEXT_ON_DARK = '#e2e8f0'
 CHART_TEXT_ON_LIGHT = '#475569'
+CHART_TEXT_UNKNOWN = '#8492a3'
 CHART_POINTER_BG_DARK = '#111827'
 CHART_POINTER_BG_LIGHT = '#f8fafc'
 # Event marker lines and labels (polish round 17): the
@@ -17797,18 +17781,6 @@ BRIGHTNESS_JS = (
     "report(); setTimeout(report, 600); "
     "setTimeout(report, 1800); if (mq.addEventListener) "
     "mq.addEventListener('change', report); }")
-
-
-def init_chart_dark(self):
-    """Default the session's chartDark prop to False so the
-    chart color bindings have a value from the first paint;
-    the brightness report overwrites it a moment later in
-    System mode. Never raises."""
-    try:
-        if self.session.custom.chartDark is None:
-            self.session.custom.chartDark = False
-    except Exception:
-        pass
 
 
 def set_chart_dark(self, dark):
@@ -17858,7 +17830,18 @@ def chart_dark(self):
     if theme == 'light':
         return False
     try:
-        return bool(self.session.custom.chartDark)
+        return self.session.custom.chartDark is True
+    except Exception:
+        return False
+
+
+def chart_dark_known(self):
+    """False in System mode until the client has reported
+    its color scheme."""
+    try:
+        if str(self.session.props.theme) in ('dark', 'light'):
+            return True
+        return self.session.custom.chartDark in (True, False)
     except Exception:
         return False
 
@@ -17867,6 +17850,8 @@ def chart_text_color(self, _value=None):
     """Binding transform: axis label and title color for
     the session's brightness (literal hex; chart props
     never take CSS var() strings)."""
+    if not chart_dark_known(self):
+        return CHART_TEXT_UNKNOWN
     return (CHART_TEXT_ON_DARK if chart_dark(self)
             else CHART_TEXT_ON_LIGHT)
 

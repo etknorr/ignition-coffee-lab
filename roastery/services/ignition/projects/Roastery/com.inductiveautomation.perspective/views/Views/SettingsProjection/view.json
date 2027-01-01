@@ -23,22 +23,10 @@
       {
         "type": "ia.display.label",
         "meta": {
-          "name": "ProjectionSectionHead"
-        },
-        "props": {
-          "text": "Projection",
-          "style": {
-            "classes": "roast-section-title"
-          }
-        }
-      },
-      {
-        "type": "ia.display.label",
-        "meta": {
           "name": "ProjectionSectionDesc"
         },
         "props": {
-          "text": "Where the bean curve is heading, Artisan style: a dashed projection line on the live chart extending two minutes forward from the current bean temp and rate of rise. BT only.",
+          "text": "How the lead line looks ahead. Linear holds the current rate of rise. Quadratic follows its trend.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -57,63 +45,6 @@
           }
         },
         "children": [
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "ProjEnabledField"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "ProjEnabledFieldCap"
-                },
-                "props": {
-                  "text": "Projection on",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.checkbox",
-                "meta": {
-                  "name": "ProjEnabledCheck"
-                },
-                "props": {
-                  "selected": false,
-                  "text": "",
-                  "style": {
-                    "classes": "roast-checkbox"
-                  }
-                },
-                "propConfig": {
-                  "props.selected": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/ProjectionEnabled",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "160px"
-            }
-          },
           {
             "type": "ia.container.flex",
             "meta": {
