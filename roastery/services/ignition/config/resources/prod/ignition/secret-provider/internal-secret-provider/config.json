@@ -1,0 +1,14 @@
+{
+  "profile": {
+    "type": "file"
+  },
+  "settings": {
+    "files": {
+      "db-password": {
+        "description": "Mounted from a Kubernetes Secret.",
+        "filePath": "/run/secrets/roastery/db-password",
+        "fileType": "CLEARTEXT"
+      }
+    }
+  }
+}
