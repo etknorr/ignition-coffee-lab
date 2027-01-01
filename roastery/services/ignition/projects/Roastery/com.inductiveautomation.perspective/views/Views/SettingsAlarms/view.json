@@ -4,9 +4,12 @@
     "alarmCount": 0,
     "alarmIdx": 0,
     "alarmNote": "",
+    "alarmClearArmed": 0,
+    "alarmClearKey": "",
     "alarmSetsLabel": "",
     "alarmSetNote": "",
     "alarmGuardLabel": "",
+    "alarmFileNote": "",
     "showAllCols": false
   },
   "params": {},
@@ -58,7 +61,7 @@
           "name": "AlarmSectionDesc"
         },
         "props": {
-          "text": "Alarm definitions, Artisan style: an alarm arms after its guard event plus the offset, then watches the bean temp, the rate of rise, or the elapsed time. An If Alarm guard adds one more gate: the alarm also waits until the picked alarm has triggered this roast, or with If Not ticked it arms only while that alarm has not triggered, and the offset still counts from the guard event, not from that trigger. Tick Relative and the value is a change from the guard trigger reading, with a positive offset triggering that many seconds after the guard, whichever comes first. Banner alarms show on the Roast page while the condition holds; Message alarms latch until the next charge. Definitions live in one tag and are evaluated by the library on every temp change. Each saved batch stores the table it ran under; Load Ghost Alarms loads the staged ghost batch stored table whole, and BatchDetail Load Alarms does the same for the viewed batch.",
+          "text": "Alarm definitions, Artisan style: an alarm arms after its guard event plus the offset, then watches the bean temp, the rate of rise, or the elapsed time. An If Alarm guard adds one more gate: the alarm also waits until the picked alarm has triggered this roast, or with If Not ticked it arms only while that alarm has not triggered, and the offset still counts from the guard event, not from that trigger. Tick Relative and the value is a change from the guard trigger reading, with a positive offset triggering that many seconds after the guard, whichever comes first. Banner alarms show on the Roast page while the condition holds; Message alarms latch until the next charge. Definitions live in one tag and are evaluated by the library on every temp change. Each saved batch stores the table it ran under; Load Ghost Alarms loads the staged ghost batch stored table whole, and BatchDetail Load Alarms does the same for the viewed batch. Export .alrm writes the live table as an Artisan alarm file with values in degrees F; the file carries no unit, so Artisan must be in F to read it as written, and a .alrm written in C loads its numbers as F. Loading an .alrm or an .alog replaces the live table with the file alarms; rows Roastery cannot represent (an ET source, a program or event action, a COOL guard) are named in the note, never dropped silently, and an Artisan beep has no Roastery equivalent. Name and message share the one Artisan alarm string.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -987,6 +990,124 @@
                   "type": "expr",
                   "config": {
                     "expression": "'Alarms defined: ' + {view.custom.alarmCount}"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "AlarmAllRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-8"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlAllOnButton"
+            },
+            "props": {
+              "text": "All On",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-green"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_all_enabled(self, True)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlAllOffButton"
+            },
+            "props": {
+              "text": "All Off",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_all_enabled(self, False)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlClearAllButton"
+            },
+            "props": {
+              "text": "Clear All",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_clear_all(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlConfirmClearButton"
+            },
+            "props": {
+              "text": "Confirm Clear",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+              }
+            },
+            "propConfig": {
+              "props.enabled": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.alarmClearArmed} > 0"
+                  }
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_clear_all(self, True)\n"
                   }
                 }
               }
@@ -2595,6 +2716,119 @@
                   "type": "property",
                   "config": {
                     "path": "view.custom.alarmSetNote"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "AlFileRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlFileExportButton"
+            },
+            "props": {
+              "text": "Export .alrm",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.artisan.alarm_file_download(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "AlFileLabel"
+            },
+            "props": {
+              "text": "Load alarms from file",
+              "style": {
+                "classes": "roast-note"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.input.fileupload",
+            "meta": {
+              "name": "AlFileUpload"
+            },
+            "props": {
+              "maxUploads": 1,
+              "supportedFileTypes": [
+                "alrm",
+                "alog"
+              ],
+              "fileSizeLimit": 5
+            },
+            "events": {
+              "component": {
+                "onFileReceived": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.artisan\n\troastery.artisan.alarm_file_upload(self, event)\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "170px"
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "AlFileNoteLabel"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "roast-note"
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "220px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.alarmFileNote"
                   }
                 }
               }

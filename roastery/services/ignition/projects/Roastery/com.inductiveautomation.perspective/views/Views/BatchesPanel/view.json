@@ -18,6 +18,8 @@
     "cmpOffB": 0,
     "cmpOffC": 0,
     "cmpFocus": "",
+    "cmpShowBt": true,
+    "cmpShowRor": true,
     "cmpShowMarks": false,
     "cmpMarksA": [],
     "cmpMarksB": [],
@@ -1815,6 +1817,127 @@
       {
         "type": "ia.container.flex",
         "meta": {
+          "name": "CompareKindRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-8"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "CompareKindCap"
+            },
+            "props": {
+              "text": "Curves",
+              "style": {
+                "classes": "roast-form-caption"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "64px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CmpKindBtButton"
+            },
+            "props": {
+              "text": "BT",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpShowBt"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_slot_classes(value)\n"
+                    }
+                  ]
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.toggle_compare_kind(self, 'bt')\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "88px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CmpKindRorButton"
+            },
+            "props": {
+              "text": "RoR",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpShowRor"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_slot_classes(value)\n"
+                    }
+                  ]
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.toggle_compare_kind(self, 'ror')\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "88px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
           "name": "CompareOffsetRow"
         },
         "props": {
@@ -1841,6 +1964,25 @@
               "grow": 0,
               "shrink": 1,
               "basis": "64px"
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', ' offset')\n"
+                    }
+                  ]
+                }
+              }
             }
           },
           {
@@ -2744,7 +2886,7 @@
                     "gap": 6,
                     "position": "middle",
                     "rotation": -90,
-                    "text": "Bean Temp (deg F)",
+                    "text": "BT (deg F)",
                     "visible": true
                   },
                   "visible": true
@@ -3179,6 +3321,74 @@
                   "config": {
                     "path": "view.custom.cmpMarksC"
                   }
+                }
+              },
+              "props.yAxis[0].title.text": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', ' (deg F)')\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[0].label": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'A ', '')\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[2].label": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'B ', '')\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[4].label": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'C ', '')\n"
+                    }
+                  ]
                 }
               }
             },
@@ -3769,7 +3979,7 @@
                     "gap": 6,
                     "position": "middle",
                     "rotation": -90,
-                    "text": "Bean Temp (F)",
+                    "text": "BT (F)",
                     "visible": true
                   },
                   "visible": true
@@ -4204,6 +4414,74 @@
                   "config": {
                     "path": "view.custom.cmpMarksC"
                   }
+                }
+              },
+              "props.yAxis[0].title.text": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', ' (F)')\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[0].label": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'A ', '')\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[2].label": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'B ', '')\n"
+                    }
+                  ]
+                }
+              },
+              "props.series[4].label": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'C ', '')\n"
+                    }
+                  ]
                 }
               }
             },

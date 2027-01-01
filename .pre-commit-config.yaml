@@ -21,3 +21,11 @@ repos:
         # exits 1 on warnings alone.
         args: ['--config=.ignition-lint-precommit.json',
                '--ignore-warnings']
+  - repo: local
+    hooks:
+      - id: layout
+        name: Repository layout
+        entry: ./scripts/check-layout.sh
+        language: script
+        pass_filenames: false
+        always_run: true

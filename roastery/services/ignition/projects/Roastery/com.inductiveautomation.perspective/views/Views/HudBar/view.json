@@ -158,9 +158,28 @@
               "name": "BeanCap"
             },
             "props": {
-              "text": "BEAN F",
+              "text": "BT F",
               "style": {
-                "classes": "roast-hud-cap"
+                "classes": "roast-hud-cap roast-ellipsis"
+              }
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/BtLabel",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false,
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', ' F')\n"
+                    }
+                  ]
+                }
               }
             }
           },
@@ -223,7 +242,7 @@
             "props": {
               "text": "ROR",
               "style": {
-                "classes": "roast-hud-cap"
+                "classes": "roast-hud-cap roast-ellipsis"
               }
             }
           },
@@ -279,7 +298,7 @@
             "props": {
               "text": "TIME",
               "style": {
-                "classes": "roast-hud-cap"
+                "classes": "roast-hud-cap roast-ellipsis"
               }
             },
             "propConfig": {
@@ -342,7 +361,7 @@
             "props": {
               "text": "PHASE",
               "style": {
-                "classes": "roast-hud-cap"
+                "classes": "roast-hud-cap roast-ellipsis"
               }
             }
           },

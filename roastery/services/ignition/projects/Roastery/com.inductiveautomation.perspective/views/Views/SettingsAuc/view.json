@@ -5,7 +5,7 @@
   "props": {
     "defaultSize": {
       "width": 900,
-      "height": 300
+      "height": 360
     }
   },
   "root": {
@@ -38,7 +38,7 @@
           "name": "AucSectionDesc"
         },
         "props": {
-          "text": "Area under the curve, Artisan style: the integral of bean temp above the base temp from the begin event, in F min (Artisan works in C min; its 640 C min default target equals 1152 F min here). The guide projects when the target is reached at the current rate of rise and shows in the Roast summary. With Target from ghost AUC on, the guide target is the staged ghost AUC instead of the typed target. With LCD delta on, the Roast page AUC tile instead reads the live AUC minus the ghost AUC at the same elapsed second, signed; with no ghost staged it reads dashes.",
+          "text": "Area under the curve, Artisan style: the integral of bean temp above the base temp from the begin event, in F min (Artisan works in C min; its 640 C min default target equals 1152 F min here). The guide projects when the target is reached at the current rate of rise and shows in the Roast summary. With Target from ghost AUC on, the guide target is the staged ghost AUC instead of the typed target. With LCD delta on, the Roast page AUC tile instead reads the live AUC minus the ghost AUC at the same elapsed second, signed; with no ghost staged it reads dashes. With Show area on, the roast and detail charts shade the AUC region, Artisan AUCshowFlag style: only once Drop exists and never while roasting, from the begin event to Drop above the base, the exact region the AUC integrates (Artisan drawAUC starts at the base crossing after the turning point with a fixed base and ignores the begin event; here the shading follows the integral). The fill follows the raw bean curve the AUC integrates, so under a BT function or display smoothing the drawn BT line can sit apart from the fill top; the tile and the fill always describe the same raw region. The detail chart shades under the definition saved with the batch, so the fill agrees with its AUC tile whatever the standing settings say. The chart tooltip reads the stack pair honestly: Base is the base temp and AUC is the degrees above it. One probe, so there is no ET area.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -105,7 +105,7 @@
                       "label": "FC start"
                     }
                   ],
-                  "value": "Charge",
+                  "value": "TP",
                   "style": {
                     "classes": "roast-input"
                   }
@@ -117,9 +117,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/AucBegin",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.auc_setting_submit(self, 'AucBegin', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -163,6 +167,10 @@
                 "props": {
                   "value": 0,
                   "format": "0",
+                  "inputBounds": {
+                    "minimum": 100,
+                    "maximum": 500
+                  },
                   "style": {
                     "classes": "roast-input"
                   }
@@ -174,9 +182,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/AucBaseTempF",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.auc_setting_submit(self, 'AucBaseTempF', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -231,9 +243,13 @@
                       "config": {
                         "tagPath": "[default]Roastery/CurrentBatch/AucBaseFromEvent",
                         "mode": "direct",
-                        "bidirectional": true
+                        "bidirectional": false
                       },
-                      "bidirectional": true
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.auc_setting_submit(self, 'AucBaseFromEvent', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -539,6 +555,82 @@
               "grow": 1,
               "shrink": 1,
               "basis": "320px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "AucRow3"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "AucShowAreaField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AucShowAreaFieldCap"
+                },
+                "props": {
+                  "text": "Show area on charts",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.checkbox",
+                "meta": {
+                  "name": "AucShowAreaCheck"
+                },
+                "props": {
+                  "selected": false,
+                  "text": "",
+                  "style": {
+                    "classes": "roast-checkbox"
+                  }
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/AucShowArea",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/AucShowArea', currentValue.value, previousValue.value if previousValue is not None else None, 'auc')\n"
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "220px"
             }
           }
         ]
