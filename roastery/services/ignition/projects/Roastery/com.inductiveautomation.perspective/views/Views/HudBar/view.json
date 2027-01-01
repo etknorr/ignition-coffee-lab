@@ -197,20 +197,10 @@
             "propConfig": {
               "props.text": {
                 "binding": {
-                  "type": "tag",
+                  "type": "expr",
                   "config": {
-                    "tagPath": "[default]Roastery/CurrentBatch/BeanTempF",
-                    "mode": "direct",
-                    "bidirectional": false
-                  },
-                  "bidirectional": false,
-                  "transforms": [
-                    {
-                      "type": "format",
-                      "formatType": "numeric",
-                      "formatValue": "0"
-                    }
-                  ]
+                    "expression": "numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, if({[default]Roastery/LcdDecimalPlaces}, '0.0', '0'))"
+                  }
                 }
               }
             }
@@ -219,7 +209,7 @@
         "position": {
           "grow": 0,
           "shrink": 0,
-          "basis": "48px"
+          "basis": "51px"
         }
       },
       {
@@ -275,7 +265,7 @@
         "position": {
           "grow": 0,
           "shrink": 0,
-          "basis": "34px"
+          "basis": "42px"
         }
       },
       {
@@ -338,7 +328,7 @@
         "position": {
           "grow": 0,
           "shrink": 0,
-          "basis": "66px"
+          "basis": "55px"
         }
       },
       {

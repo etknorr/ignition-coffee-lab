@@ -52,7 +52,7 @@
 /* HUD: fixed widths so readings never shift the row */
 .psc-roast-hud { gap: 2px; }
 .psc-roast-hud-phase { min-width: 92px; max-width: 92px; }
-.psc-roast-hud-clock { min-width: 66px; max-width: 66px; }
+.psc-roast-hud-clock { min-width: 55px; max-width: 55px; }
 
 /* Breakpoints */
 @media (min-width: 900px) {

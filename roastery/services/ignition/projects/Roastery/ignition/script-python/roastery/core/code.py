@@ -328,6 +328,16 @@ PLAYBACK_TRIGGER_TAG = (
 # on; junk reads on and lead 30, the shipped
 # behavior exactly.
 SHOW_GHOST_ROR_TAG = '[default]Roastery/ShowGhostRor'
+# LCD decimal places (Artisan LCDdecimalplaces):
+# on reads the live BT and RoR tiles and the HUD
+# with one decimal, off with whole numbers.
+# Display only; stored temps, RoR math, alarms
+# and playback never read it. Default off, the
+# shipped HUD and RoR tile reading; the BT tile
+# joins the whole number reading until the
+# toggle is switched on. Junk reads off.
+LCD_DECIMAL_PLACES_TAG = (
+    '[default]Roastery/LcdDecimalPlaces')
 # Ghost display options (Artisan background
 # show, BT, events, details and full flags):
 # root memory tags beside ShowGhostRor.
@@ -2847,6 +2857,18 @@ def _publish(member, text):
         write_members([(member, text)])
 
 
+def lcd_decimal_places():
+    """True when the LCD decimal places toggle is
+    on; junk or a faulted read is off, the shipped
+    whole number HUD and RoR tile reading."""
+    try:
+        value = system.tag.readBlocking(
+            [LCD_DECIMAL_PLACES_TAG])[0].value
+    except Exception:
+        return False
+    return value is True
+
+
 def ror_display_text(ror):
     """The HUD RoR reading under Artisan's live display
     convention.
@@ -2879,6 +2901,8 @@ def ror_display_text(ror):
         lo, hi = hi, lo
     if ror < lo or ror > hi:
         return '--'
+    if lcd_decimal_places():
+        return '%.1f' % float(ror)
     return '%d' % int(round(float(ror)))
 
 
@@ -8107,6 +8131,7 @@ SETTINGS_BACKUP_SPEC += [
     ('PlaybackTriggerMode', 'choice',
      ('Time', 'BT', 'Mixed'), None),
     ('ShowGhostRor', 'bool', None, None),
+    ('LcdDecimalPlaces', 'bool', None, None),
     ('ShowGhost', 'bool', None, None),
     ('ShowGhostBt', 'bool', None, None),
     ('ShowGhostEvents', 'bool', None, None),
@@ -8213,6 +8238,7 @@ ROOT_SETTING_TAGS = {
     'AlarmSetsJson': ALARM_SETS_TAG,
     'PlaybackTriggerMode': PLAYBACK_TRIGGER_TAG,
     'ShowGhostRor': SHOW_GHOST_ROR_TAG,
+    'LcdDecimalPlaces': LCD_DECIMAL_PLACES_TAG,
     'ShowGhost': GHOST_DISPLAY_TAGS['show'],
     'ShowGhostBt': GHOST_DISPLAY_TAGS['bt'],
     'ShowGhostEvents': GHOST_DISPLAY_TAGS['events'],
@@ -9081,6 +9107,20 @@ def apply_backup_settings(pairs):
             _ror = read_members(
                 ['RateOfRiseF'])['RateOfRiseF']
             update_live_auc(
+                float(_ror) if _finite(_ror)
+                else None)
+        except:
+            pass
+    # A restored LCD decimal places toggle
+    # reformats the RoR tile and HUD at once; the
+    # BT readings ride expression bindings and
+    # follow the tag on their own. No chart ink
+    # moves, so no curve rebuild rides this.
+    if 'LcdDecimalPlaces' in _restored:
+        try:
+            _ror = read_members(
+                ['RateOfRiseF'])['RateOfRiseF']
+            update_ror_display(
                 float(_ror) if _finite(_ror)
                 else None)
         except:
@@ -19514,6 +19554,20 @@ def display_toggle_submit(self, tag_path, value,
                     _batches.stage_detail(_num)
             except:
                 pass
+        elif rebuild == 'lcd':
+            # The BT tile and HUD ride expression
+            # bindings on the toggle and reformat
+            # on their own; the RoR reading is a
+            # published text, so republish it now
+            # instead of at the next temp tick,
+            # which may never come at Complete
+            # with a quiet source. No chart ink
+            # moves, so no curve rebuild rides it.
+            _ror = read_members(
+                ['RateOfRiseF'])['RateOfRiseF']
+            update_ror_display(
+                float(_ror) if _finite(_ror)
+                else None)
         elif rebuild == 'aid':
             vals = read_members(
                 ['State', 'StartTime', 'BeanTempF'])

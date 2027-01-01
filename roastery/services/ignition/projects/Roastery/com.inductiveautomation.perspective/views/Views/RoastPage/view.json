@@ -5276,7 +5276,7 @@
                           "path": "Views/Tile",
                           "params": {
                             "title": "BT",
-                            "valueText": "0.0",
+                            "valueText": "0",
                             "unit": "deg F",
                             "accent": "#3b82f6"
                           }
@@ -5289,20 +5289,10 @@
                         "propConfig": {
                           "props.params.valueText": {
                             "binding": {
-                              "type": "tag",
+                              "type": "expr",
                               "config": {
-                                "tagPath": "[default]Roastery/CurrentBatch/BeanTempF",
-                                "mode": "direct",
-                                "bidirectional": false
-                              },
-                              "bidirectional": false,
-                              "transforms": [
-                                {
-                                  "type": "format",
-                                  "formatType": "numeric",
-                                  "formatValue": "0.0"
-                                }
-                              ]
+                                "expression": "numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, if({[default]Roastery/LcdDecimalPlaces}, '0.0', '0'))"
+                              }
                             }
                           },
                           "props.params.title": {
@@ -5334,7 +5324,7 @@
                           "path": "Views/Tile",
                           "params": {
                             "title": "Rate of Rise",
-                            "valueText": "0.0",
+                            "valueText": "0",
                             "unit": "F/min",
                             "accent": "#14b8a6"
                           }
@@ -10044,7 +10034,7 @@
                       "path": "Views/Tile",
                       "params": {
                         "title": "BT",
-                        "valueText": "0.0",
+                        "valueText": "0",
                         "unit": "deg F",
                         "accent": "#3b82f6"
                       }
@@ -10057,20 +10047,10 @@
                     "propConfig": {
                       "props.params.valueText": {
                         "binding": {
-                          "type": "tag",
+                          "type": "expr",
                           "config": {
-                            "tagPath": "[default]Roastery/CurrentBatch/BeanTempF",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false,
-                          "transforms": [
-                            {
-                              "type": "format",
-                              "formatType": "numeric",
-                              "formatValue": "0.0"
-                            }
-                          ]
+                            "expression": "numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, if({[default]Roastery/LcdDecimalPlaces}, '0.0', '0'))"
+                          }
                         }
                       },
                       "props.params.title": {
@@ -10102,7 +10082,7 @@
                       "path": "Views/Tile",
                       "params": {
                         "title": "Rate of Rise",
-                        "valueText": "0.0",
+                        "valueText": "0",
                         "unit": "F/min",
                         "accent": "#14b8a6"
                       }

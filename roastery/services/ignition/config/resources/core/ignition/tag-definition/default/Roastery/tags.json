@@ -453,6 +453,14 @@
     "valueSource": "memory"
   },
   {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Show one decimal on the live BT and RoR tiles and HUD; off reads whole numbers, the shipped HUD and RoR tile reading. Display only, junk reads off. Read by roastery.core.ror_display_text and the tile and HUD expression bindings.",
+    "name": "LcdDecimalPlaces",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
     "dataType": "DataSet",
     "name": "LiveCurveDS",
     "tagType": "AtomicTag",
