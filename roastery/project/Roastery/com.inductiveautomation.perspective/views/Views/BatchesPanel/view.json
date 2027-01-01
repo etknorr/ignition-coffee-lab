@@ -18,6 +18,8 @@
     "cmpOffB": 0,
     "cmpOffC": 0,
     "cmpFocus": "",
+    "cmpShowBt": true,
+    "cmpShowRor": true,
     "cmpShowMarks": false,
     "cmpMarksA": [],
     "cmpMarksB": [],
@@ -1800,6 +1802,127 @@
                   "type": "script",
                   "config": {
                     "script": "\timport roastery.batches\n\troastery.batches.toggle_compare_marks(self)\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "88px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CompareKindRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-8"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "CompareKindCap"
+            },
+            "props": {
+              "text": "Curves",
+              "style": {
+                "classes": "roast-form-caption"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "64px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CmpKindBtButton"
+            },
+            "props": {
+              "text": "BT",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpShowBt"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_slot_classes(value)\n"
+                    }
+                  ]
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.toggle_compare_kind(self, 'bt')\n"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 1,
+              "basis": "88px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CmpKindRorButton"
+            },
+            "props": {
+              "text": "RoR",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.custom.cmpShowRor"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\treturn roastery.batches.compare_slot_classes(value)\n"
+                    }
+                  ]
+                }
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.toggle_compare_kind(self, 'ror')\n"
                   }
                 }
               }

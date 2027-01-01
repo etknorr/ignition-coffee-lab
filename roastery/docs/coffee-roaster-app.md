@@ -27850,3 +27850,795 @@ plus standing deferred list. Settled skips
 unchanged: auto CHARGE and DROP, cupping,
 Extraction Yield, Plus cloud, PID and second
 probe. Next HUNT number is HUNT-969.
+
+## Round 111: alarm file import and export,
+hunter fixes HUNT-970 to 983
+
+HUNT-969 builds alarm file import and export.
+Export .alrm in Settings Alarms writes the
+live table as an Artisan alarm file, values in
+degrees F, named in the section copy because
+the file carries no unit: Artisan must be in F
+to read it as written, and a .alrm written in
+C loads its numbers as F. Loading an .alrm or
+an .alog replaces the live table with the file
+alarms; rows Roastery cannot represent (an ET
+source, a program or event action, a COOL
+guard) are named in the note, never dropped
+silently, and an Artisan beep has no Roastery
+equivalent. Name and message share the one
+Artisan alarm string. Junk files refuse by
+name and change nothing; legacy files with
+missing optional arrays load; depth guard
+refuses deep documents by name. Export losses
+are named in the note. The file row sits under
+the alarm editor with the shared gap tokens,
+measured live: export to label 29, row to
+upload 25.5, no overlaps at 360 dark or 320
+light.
+
+Hunter fixes, each reproduced first.
+HUNT-970 projection anchors on the last finite
+drawn point and the tick path is guarded, so
+a function gapping the latest sample cannot
+freeze AUC, alarms, deviation, analyzer, phase
+or stats. HUNT-971 the Clear All arm carries
+the table identity (hash plus junk count) and
+any Settings table write disarms it; a
+same-count changed table refuses and re-arms,
+and unreadable entries are named in the arm
+note. HUNT-972 function-gapped samples gap
+RoR too; the stored probe carry rule stands
+for the identity path. HUNT-973 detail R2 is
+the raw pre-gate RoR in the BT door, the
+delta door and the plotter, matching live;
+the placed RoR column keeps its blanking and
+clip. Verified live on batch 1042 under x+R2,
+(x/2) and plotter R2 times 10. HUNT-974
+parenthesized channel functions gap on
+missing inputs; the bracket sentinel stays
+plotter only. HUNT-975 compiled functions are
+cached per text and local channel functions
+evaluate incrementally, so an appended tick
+evaluates only the new tail: 601 samples,
+111 char function, first 0.179 s, tick 0.003 s,
+exact repeat 0.001 s on the gateway, values
+exact, 300 char cap unchanged. HUNT-976 Clear
+All prunes the latches of the cleared alarm
+identities in every spelling; non-clear edits
+keep the HUNT-255 preservation. HUNT-977 the
+backup sanitizer strips a stored function
+before validating, so an edge-space function
+that applies also backs up. HUNT-978 COOL and
+dCOOL wire live through the new CoolElapsedSec
+root tag, stamped at Cool, cleared on undo
+and event clear, unstamped reads the named
+gap. HUNT-979 the .alog epoch door is sanity
+bounded, 1970 to 2100 with a bounded charge
+offset, and falls through to roastisodate.
+HUNT-980 computed export omits dishonest
+figures from junk stored metadata, amounts
+capped at the computed door and at backup
+restore with notes; sane figures unchanged.
+HUNT-981 the BatchDetail events table uses
+the HTML summary strict door for stamps and
+temps. HUNT-982 HTML summary percents are
+strict, 0 to 100, volume gain 0 to 1000.
+HUNT-983 calculator expression tags carry 1e9
+magnitude doors and calculator_seed caps at
+the metadata amount cap; raw BlendPctSum
+untouched. ActualLossPct arithmetic order
+keeps the exact 8.0 reading inside the doors.
+
+Suite verify_r111_freshhunt.py, 60 checks:
+static guards and scratch build byte
+identical zero exclusions, the HUNT-969 file
+round trip and refusals, every HUNT-970 to
+983 hunter input, detail 1042 function
+verification, geometry 360 dark and 320 light
+with spacing measured live (file row gaps 29
+and 25.5, button labels centered within 1px,
+scroll width equals viewport), lab restore.
+Targeted verify_r111_alrm.py stands at 37 of
+37. Screenshots in ignition-lab/r111-shots,
+dark first. Full battery 148 of 148 green:
+124 first pass, 24 casualties rerun green in
+canonical order from restored seeded baseline
+across repeated VM replacements and trial
+windows. The upload casualties were one real
+checker collision: the new alarm file upload
+sits before the background upload in Settings
+DOM order, so the shared upload helper now
+picks by page and extension, shadows synced.
+Pin moves to new correct behavior, none
+weakened: r11 and r19 junk export omits
+yield and loss, r30 ExpectedOutG door, r39
+event temp strict door shape, r42 seed door.
+Lab clean at close: gateway RUNNING, 7
+batches 1042 to 1048, 101 series, 0 events,
+stock, blends and schedule empty, PressSlots
+empty, custom slots unnamed, defaults
+restored including both functions empty,
+BtLabel BT, BT axis 150 and 520, RorAxisAuto
+off, RoR axis 0 and 47, ramp off, AucLcdDelta
+off, PlaybackTriggerMode Time, SimSeeking
+False, CoolElapsedSec unstamped, alarm sets
+and plotter equations empty, Idle on 1042.
+
+Ranked future queue: ghost event variables
+bCHARGE to bCOOL wiring, mixed playback
+trigger replayType 3, playback per-kind
+due-prompt enable with editable lead, AUC
+Show Area shading, comparator curve-kind
+visibility plus BBP metrics rows, ghost
+display options, designer plan spline degree
+curviness, plotter color picker, all-fits
+comparison plus per-segment RoR-delta metrics
+and ghost similarity R2, MSE and area between
+curves (Artisan curveSimilarity2), fit
+equation string, polyfit axis choice, Rate of
+Change calculator, charge timer countdown,
+alarm insert at row, LCD decimal places, slow
+cooling timer warning, CSV profile import,
+plotter data table export, mark TP toggle,
+interpolation overlay, statistics plain text
+export (check coverage), time axis auto range
+modes (check coverage), phase LCD cycling
+(check coverage), set batch size from
+background (check Roast Again overlap), chanfn
+k and o under auto axis, alarm set load and
+batch alarm load staging follow, fit-to-plan
+scoring past plan end, energy estimate held
+(wattage calibration), summary statistics
+selection held (needs a surface and
+persistence decision), curve image HTML below
+bar. Eric's-call unchanged: HUNT-53/327,
+HUNT-761, profile transposer and ghost
+align-to-event, segment sign-run semantics,
+segment choice persistence, manual nudge, beep
+and wake lock, two-step delete, undo delete,
+plus standing deferred list. Settled skips
+unchanged: auto CHARGE and DROP, cupping,
+Extraction Yield, Plus cloud, PID and second
+probe. Next HUNT number is HUNT-984.
+
+## Round 112: ghost event variables, mixed
+playback trigger, hunter fixes HUNT-986 to 992
+
+HUNT-984 wires the ghost event variables
+bCHARGE to bCOOL. Both ghost staging paths
+now stage the ghost main events into the new
+BackgroundMainEventsJson root tag through a
+strict door (readable stamps only, bool,
+string, negative and astronomical times drop),
+cleared with the ghost, with the BgPhase
+seconds as the fallback when the tag reads
+junk. The variables stand in the plotter and
+in both channel functions: a b index counts
+staged ghost samples, so B2{bFCs} is the ghost
+temp at FC start and b{bFCs} its second, and
+an absent ghost or absent event reads -1 flat
+with a named note, never fabricated; B2 and
+shifted b forms refuse in channel functions.
+Settings Display and BatchDetail copy names
+the variables. HUNT-985 adds Mixed playback,
+Artisan replayType 3: a Fan or Heat change
+down from the standing level prompts by BT, a
+change up or equal prompts by time, and Drop
+prompts by time; the aid counts degrees or
+seconds to match, ramps follow the per event
+trigger, the pre turning point fallback to
+time stands, and Mixed joins the backup strict
+choice (lowercase junk refuses whole).
+Settings Playback copy names replayType 3 and
+the dropdown gains Mixed (time/BT).
+
+Hunter fixes, each reproduced first.
+HUNT-986 a non-ASCII alarm string survives
+the real .alrm upload handler byte exact, no
+mojibake. HUNT-987 .alog and .alrm loss notes
+count loaded rows only: beep, hash comment
+and over 500 shortening are named for loaded
+alarms, and a skipped row losses stay
+uncounted. HUNT-988 trailing garbage or a
+second object after the .alrm closing brace
+refuses by name; trailing whitespace loads.
+HUNT-989 backup restore refreshes the alarm
+editor staging to the restored table, and an
+empty restored table clears it, so a stale
+staged alarm cannot be saved back. HUNT-990
+a byte order mark loads and is named, an
+unpaired surrogate refuses by name, and the
+no-curve .alog note carries one period.
+HUNT-991 the BatchDetail annotated events and
+span take the strict door: bool, string,
+negative and astronomical event times drop,
+and a junk totalSec reads absent so the grid
+floors at 180 s instead of stretching.
+HUNT-992 unreadable alarm table entries are
+named wherever they drop: All On and editor
+Save count the dropped entries, a junk-only
+All Off refuses with the tag untouched, the
+already-state note names junk left unchanged,
+and Clear All arms and completes counting
+unreadable entries, never 0 alarms.
+
+Suite verify_r112_freshhunt.py, 37 checks:
+static guards and scratch build byte
+identical zero exclusions, pure plotter and
+channel ghost indexes with and without a
+staged ghost, staging strict door and
+fallback, live and detail dataset application,
+mixed aid, due and ramp per direction, backup
+strict, every HUNT-986 to 992 hunter input,
+geometry 360 dark and 320 light with spacing
+measured live, lab restore. Screenshots in
+ignition-lab/r112-shots, dark first. Full
+battery 149 of 149 green: 122 first pass, 27
+casualties rerun green in canonical order
+from restored seeded baseline across repeated
+VM replacements and trial windows, including
+the r108 HUNT-925 stale read flake green on
+rerun with no suite change. The early
+casualty block was one tier2 playback fixture
+failure leaving 6 batches and 91 series,
+cascading through the starting point checks
+until the baseline restore. Pin moves to new
+correct behavior, none weakened, shadows
+synced: r27 stage_detail total reads the
+HUNT-991 strict door shape, r95 trigger
+dropdown options Time, BT and Mixed.
+Lab clean at close: gateway RUNNING, 7
+batches 1042 to 1048, 101 series, 0 events,
+stock, blends and schedule empty, PressSlots
+empty, custom slots unnamed, defaults
+restored including both functions empty,
+BtLabel BT, BT axis 150 and 520, RorAxisAuto
+off, RoR axis 0 and 47, PlaybackTriggerMode
+Time, SimSeeking False, CoolElapsedSec -1,
+alarm sets and plotter equations empty, ghost
+cleared including BackgroundMainEventsJson,
+Idle on 1042.
+
+Ranked future queue: playback per-kind
+due-prompt enable with editable lead first,
+AUC Show Area shading, comparator curve-kind
+visibility plus BBP metrics rows, ghost
+display options, designer plan spline degree
+curviness, plotter color picker, all-fits
+comparison plus per-segment RoR-delta metrics
+and ghost similarity R2, MSE and area between
+curves (Artisan curveSimilarity2), fit
+equation string, polyfit axis choice, Rate of
+Change calculator, charge timer countdown,
+alarm insert at row, LCD decimal places, slow
+cooling timer warning, CSV profile import,
+plotter data table export, mark TP toggle,
+interpolation overlay, statistics plain text
+export (check coverage), time axis auto range
+modes (check coverage), phase LCD cycling
+(check coverage), set batch size from
+background (check Roast Again overlap), chanfn
+k and o under auto axis, alarm set load and
+batch alarm load staging follow, fit-to-plan
+scoring past plan end, energy estimate held
+(wattage calibration), summary statistics
+selection held (needs a surface and
+persistence decision), curve image HTML below
+bar. Eric's-call unchanged: HUNT-53/327,
+HUNT-761, profile transposer and ghost
+align-to-event, segment sign-run semantics,
+segment choice persistence, manual nudge, beep
+and wake lock, two-step delete, undo delete,
+plus standing deferred list. Settled skips
+unchanged: auto CHARGE and DROP, cupping,
+Extraction Yield, Plus cloud, PID and second
+probe. Next HUNT number is HUNT-993.
+
+## Round 113: playback per-kind due prompt
+enable with editable lead, HUNT-993, hunter
+fixes HUNT-994 to 1010
+
+HUNT-993 gates the playback due prompt per
+kind and makes the aid lead editable. Artisan
+splits the two: specialeventplayback per event
+type gates the replay itself while
+specialeventplaybackaid gates only the warning
+(background.py Playback group, canvas.py
+playbackevent, where an event is marked
+processed whether or not its type replays), and
+detectBackgroundEventTime is the aid lead
+seconds (etimeSpinBox range 1 to 60). Roastery
+keeps the split with the prompt as its replay,
+Fan and Heat never written: PlaybackDueFan,
+PlaybackDueHeat and PlaybackDueDrop default on,
+and a kind switched off is consumed silently at
+its due moment in ghost order, the scan
+continuing so a later due prompt fires in the
+same evaluation and a later countdown shows.
+Behind a blocker (an aid dismissed earlier
+event, a BT event beyond its degree lead) it
+waits like every due event. The warning stays
+independent: a kind can count down and never
+prompt due, or prompt due with no warning.
+Turning a due switch off takes down a standing
+prompt of that kind at once, the HUNT-408
+shape, and the queue behind it fires; another
+kind off leaves it standing. PlaybackAidLeadSec
+defaults to the shipped 30, not Artisan's 20,
+so shipped behavior is exact at defaults; junk
+reads 30, a finite value clamps to 1 to 60, the
+Settings stepper moves in 5 s steps and
+re-evaluates so a standing countdown follows
+the new lead both ways, and the ramp widened
+window (lead plus lookahead, HUNT-891) follows
+the editable lead. Deviations named in Settings
+copy: the lead governs time triggered events
+only, a BT triggered warning still counts
+degrees inside the fixed 15 F (HUNT-745), and
+the default lead is 30 where Artisan defaults
+to 20. All four tags ride the settings backup
+as root specials; a file lead outside 1 to 60
+or a non-bool due value refuses whole, and a
+stored out of range lead sanitizes clamped so
+the app backup restores itself. Settings
+Background Playback gains the Fan, Heat and
+Drop due prompt checkboxes and the Warning lead
+stepper, native buttons, existing classes only.
+
+AUC Show Area shading was not built this round
+and stays at the queue top: Artisan drawAUC
+shades the polygon from the base crossing to
+DROP only when not recording and DROP exists,
+which here needs a new dataset column in both
+the LiveCurveDS and DetailDS producers, chart
+series in the verbatim roast and detail views,
+and an area baseline the canvas fill does not
+expose (it fills to the axis floor, below the
+AUC base). That is not honestly small beside
+HUNT-993.
+
+Hunter fixes HUNT-994 to 1010, all
+reproduced candidates fixed. HUNT-994: the
+120 s nearest ghost sample tolerance applies
+inside the ghost span too, so a ghost event
+in a curve hole reads -1 instead of claiming
+a sample 270 s away, and the note names a
+staged event with no sample within 120 s
+instead of claiming none was staged.
+HUNT-995: foreground event stamps read
+through the strict _bg_main_sec door in the
+plotter and both detail event doors, and a
+foreground event far outside the span reads
+-1 like its b twin instead of clamping onto
+an end sample. HUNT-996: Mixed direction
+reads off the ghost from level, not the
+standing level, so following or overshooting
+a change no longer flips its trigger basis;
+Settings copy names the ghost level.
+HUNT-997: firstKnown events prompt by time
+in Mixed, direction unknown. HUNT-998: a
+Drop due by time in Mixed prompts past a
+decreasing BT event that never crosses, aid
+dismissed and junk live temp included;
+Fan and Heat keep ghost order. HUNT-999:
+the widened time ramp glide shows past a BT
+beyond lead event, the HUNT-891 rationale,
+while plain countdowns behind it wait.
+HUNT-1000: a ghost main events dict with no
+readable stamp falls back to the BgPhase
+seconds instead of suppressing them.
+HUNT-1001: clear_background, set_background
+and stage_background_upload restage the
+selected detail, the plotter_submit shape,
+so BatchDetail plotter columns follow the
+ghost. HUNT-1002: backup plan metadata
+amounts validate at the sanitizer caps
+(shared BACKUP_AMOUNT_CAPS) and refuse
+whole; the app backup still restores
+because the sanitizer drops over-cap
+amounts on write with a note. HUNT-1003:
+curve_points coerces t, ror, fan and heat
+through finite non-bool doors, junk t rows
+skip, junk ror and levels read None,
+fractional t rounds to the nearest second
+(the grid_bucket rule) and fractional
+levels read None, never silent truncation.
+HUNT-1004: _fan_heat_series bisects event
+times and builds the trace in one pass.
+HUNT-1005: alog export top level amounts
+take the computed _amt caps, mode gates C
+or F else F, and samplinginterval gates
+finite positive else the median delta.
+HUNT-1006: event temp derivation dedupes
+duplicate seconds last-wins, the house
+rule. HUNT-1007: sanitized notes cap at 20
+notes of 500 chars in plan and sanitizer,
+and blend component names cap at the name
+limit in both. HUNT-1008: alarm string name
+truncation past 200 chars and empty alarm
+strings name themselves at load, and the
+distinct name export note no longer fires
+when the name is the message cut to the
+name limit. HUNT-1009: duplicate JSON keys
+in a .alrm refuse by name. HUNT-1010:
+fractional plotter index, round digits and
+bit arguments refuse and gap the point with
+a note instead of truncating or rounding
+onto a sample the equation did not name.
+The r105 stale bDRY pins moved to the wired
+behavior (HUNT-984): unstaged bDRY draws -1
+flat and names itself absent.
+
+Suite verify_r113_freshhunt.py, 44 checks:
+static guards and scratch build byte identical
+zero exclusions, shipped defaults exact, lead
+10 and 60 windows, junk and clamp doors,
+stepper clamps with a standing countdown
+following both ways, due off consumption with
+aid on, both off, same evaluation next prompt,
+Drop due off, standing prompt clear, BT mode
+consumption with the fixed degree lead, blocked
+due off waiting in ghost order, ramp window
+over the editable lead, backup strict carry and
+junk refusal, one check per hunter fix
+HUNT-994 to 1010 (ghost hole and staged
+wording, foreground junk stamps, fractional
+plotter args, BgPhase fallback, Mixed
+direction, firstKnown by time, Drop past a
+stuck BT event, widened glide past BT
+beyond, detail restage on ghost clear,
+set and upload, backup amount refusal and
+message flood caps, curve_points junk
+cells, duplicate second dedupe, fan heat
+bisect shapes, alog export caps and gates,
+alrm long and empty string notes, duplicate
+alrm keys), geometry 360 dark and 320 light
+with spacing measured live (caption to stepper
+8 px, minus to plus 68 px, button labels
+centered within 1 px, max offset 0), lab
+restore. Screenshots in ignition-lab/r113-shots,
+dark first. Directly affected suites rerun:
+r98 22 of 22, r104 31 of 31, r112 37 of 37
+and r111_alrm 37 of 37 green; r105 44 of 44
+green after its stale
+pins moved (bDRY to the HUNT-984 wired
+behavior, and the relative Time alarm note
+pin to HUNT-918, found beside it). Battery
+pin moves to new correct behavior, none
+weakened, shadows synced: r16 density and
+r21 density_roasted and sub-zero temp pins
+to the HUNT-1005 _amt and _amt_range export
+doors, r25 trace label pin to the HUNT-1004
+bisect last press maps, r106 BT order pin to
+the HUNT-999 widened glide past a BT beyond
+lead event. Full battery 150 of 150 green:
+132 first pass, 18 casualties rerun green in
+canonical order from restored seeded baseline
+across repeated VM replacements and trial
+windows, including the r108 HUNT-925 and 926
+stale read flake green on its second rerun
+with no suite change. Lab clean at close: gateway
+RUNNING, 7 batches 1042 to 1048, 101 series, 0
+events, PressSlots empty, PlaybackDueFan, Heat
+and Drop on, PlaybackAidLeadSec 30, aid toggles
+on, ramp off, lookahead 0, PlaybackTriggerMode
+Time, AucLcdDelta off, annotation, BtLabel,
+axis, RorAxis and symbolic defaults restored,
+CoolElapsedSec -1, BackgroundMainEventsJson
+cleared, SimSeeking False, Idle on 1042.
+
+Ranked future queue: AUC Show Area shading
+first, comparator curve-kind visibility plus
+BBP metrics rows, ghost display options,
+designer plan spline degree curviness, plotter
+color picker, all-fits comparison plus
+per-segment RoR-delta metrics and ghost
+similarity R2, MSE and area between curves
+(Artisan curveSimilarity2), fit equation
+string, polyfit axis choice, Rate of Change
+calculator, charge timer countdown, alarm
+insert at row, LCD decimal places, slow cooling
+timer warning, CSV profile import, plotter data
+table export, mark TP toggle, interpolation
+overlay, statistics plain text export (check
+coverage), time axis auto range modes (check
+coverage), phase LCD cycling (check coverage),
+set batch size from background (check Roast
+Again overlap), chanfn k and o under auto axis,
+alarm set load and batch alarm load staging
+follow, fit-to-plan scoring past plan end,
+energy estimate held (wattage calibration),
+summary statistics selection held (needs a
+surface and persistence decision), curve image
+HTML below bar. Eric's-call unchanged:
+HUNT-53/327, HUNT-761, profile transposer and
+ghost align-to-event, segment sign-run
+semantics, segment choice persistence, manual
+nudge, beep and wake lock, two-step delete,
+undo delete, plus standing deferred list.
+Settled skips unchanged: auto CHARGE and DROP,
+cupping, Extraction Yield, Plus cloud, PID and
+second probe. Next HUNT number is HUNT-1011.
+
+## Round 114: AUC Show Area shading,
+HUNT-1011, hunter fixes HUNT-1012 to 1020
+
+HUNT-1011 builds AUC Show Area shading, the
+round 113 queue top. Artisan AUCshowFlag and
+drawAUC shade the AUC polygon at alpha 0.3 in
+the aucarea palette color (#767676), only when
+not recording and DROP exists. Roastery shades
+the exact AUC integral region, begin event to
+Drop above the resolved base, on the roast and
+detail charts. The canvas area fill runs to the
+axis floor with no baseline property, so the
+region ships as a stacked aucBase plus aucArea
+pair: the base column fills invisibly to the
+resolved base and the area column stacks the
+height above it, which draws the same polygon
+Artisan draws. LiveCurveDS grows 30 to 32
+columns and DetailDS 17 to 19, the pair last
+in both. The root tag AucShowArea defaults
+False, so shipped behavior is exact at
+defaults, and it rides the settings backup
+strict like the other AUC settings. Settings
+AUC gains the Show area on charts toggle, and
+the begin, base and base-from-event submits
+take strict doors. The comparator curve-kind
+and BBP work was not built this round: it
+needs toggles, backup carry and UI of its own
+and stays at the queue top.
+
+Hunter fixes HUNT-1012 to 1020, all
+reproduced candidates fixed. HUNT-1012: in
+Mixed playback a Drop due by time prompts past
+a due-blocked Fan or Heat event and past a
+showing BT countdown, and due-off kinds are
+consumed silently behind either; Fan and Heat
+keep ghost order otherwise, no countdown shows
+behind a due-blocked event (HUNT-758), and a
+Drop countdown behind a beyond-lead blocker
+still waits (HUNT-891), only a due Drop jumps.
+HUNT-1013: a standing due prompt clears when
+its kind due switch turns off outside Roasting
+too (Dropped, Cooling, Complete, Idle); other
+kind off, aid off and unreadable text leave it
+standing. HUNT-1014: the aid lead stepper
+lands on the 1, 5, 10 to 60 grid, off-grid
+restored values step to the next grid value,
+clamps unchanged. HUNT-1015: Settings lead
+copy names the ramp exception, a time
+triggered ramp warning starts at the lead plus
+the ramp lookahead seconds ahead. HUNT-1016:
+compare RMSE caps point times to the house
+0 to 7200 span, clamps shift, and iterates
+covered brackets only, so a restored span to
+2147483647 scores in milliseconds with the
+exact normal-data result unchanged.
+HUNT-1017: the ghost AUC target applies the
+HUNT-892 coverage rule over the full begin to
+drop span, 120 s brackets at both ends, and
+falls back to the typed target on a partial
+or holed ghost. HUNT-1018: a container
+computed AUCbegin in an imported profile reads
+the fallback begin instead of a raw TypeError.
+HUNT-1019: restore collapsed-series notes cap
+at 20 with a count summary, the sanitized
+notes shape. HUNT-1020: the calculator prints
+a tiny nonzero result in less-than form at
+the displayed precision instead of a fabricated
+zero, genuine zero unchanged; named parity
+deviation, Artisan prints 0 there. Battery
+also caught the new auc series visible
+bindings written with a word operator instead
+of the expression operator, quality overlays
+on all three chart pages; fixed in the builder
+and guarded in the suite.
+
+Suite verify_r114_freshhunt.py, 55 checks:
+static guards and scratch build byte identical
+zero exclusions, shipped defaults exact, AUC
+pair columns and shading region exact on both
+datasets, toggle and strict submit doors,
+backup strict carry, one check per hunter fix
+HUNT-1012 to 1020 (Mixed Drop past blocker and
+countdown with due-off and junk variants,
+standing prompt clear outside Roasting, lead
+grid steps, ramp lead copy, bounded compare
+RMSE at the int32 span, ghost coverage
+fallback, container AUCbegin, collapsed notes
+cap, calculator less-than form), geometry 360
+dark and 320 light with spacing measured live
+(caption to checkbox 8 px, left offset 0,
+button labels centered within 1 px, max offset
+0, no quality overlays on any touched view),
+lab restore. Screenshots in
+ignition-lab/r114-shots, dark first. Battery
+pin moves to new correct behavior, none
+weakened, shadows synced: dataset column pins
+to 32 and 19 (r86, r89, r104, r105, r110,
+r112, r51, r84, r91), tier3b band series list
+gains the auc pair, builder literal strips in
+r41, r42, r43 and r44 drop the auc pair,
+palette and stack group, r104 plot series
+slice shifts past the pair, and the r89 ghost
+AUC fixture ships dense under the HUNT-1017
+coverage rule with its 1180 target unchanged.
+Full battery 151 of 151 green: 134 first pass,
+17 casualties rerun green in canonical order
+from restored seeded baseline across repeated
+VM replacements, including the r14_ui 2 px inner scroller flake green on its second rerun with no suite change. Lab
+clean at close: gateway RUNNING, 7 batches
+1042 to 1048, 101 series, 0 events, PressSlots
+empty, AucShowArea off, PlaybackDueFan, Heat
+and Drop on, PlaybackAidLeadSec 30, AucLcdDelta
+off, BtLabel BT, axis 150 to 520, RorAxis 0 to
+47, functions empty, CoolElapsedSec -1,
+BackgroundMainEventsJson cleared, SimSeeking
+False, custom slots unnamed, Idle on 1042.
+
+Ranked future queue: comparator curve-kind
+visibility plus BBP metrics rows first (not
+built, needs toggles, backup and UI), ghost
+display options, designer plan spline degree
+curviness, plotter color picker, all-fits
+comparison plus per-segment RoR-delta metrics
+and ghost similarity R2, MSE and area between
+curves (Artisan curveSimilarity2), fit
+equation string, polyfit axis choice, Rate of
+Change calculator, charge timer countdown,
+alarm insert at row, LCD decimal places, slow
+cooling timer warning, CSV profile import,
+plotter data table export, mark TP toggle,
+interpolation overlay, statistics plain text
+export (check coverage), time axis auto range
+modes (check coverage), phase LCD cycling
+(check coverage), set batch size from
+background (check Roast Again overlap), chanfn
+k and o under auto axis, alarm set load and
+batch alarm load staging follow, fit-to-plan
+scoring past plan end, energy estimate held
+(wattage calibration), summary statistics
+selection held (needs a surface and
+persistence decision), curve image HTML below
+bar. Eric's-call unchanged: HUNT-53/327,
+HUNT-761, profile transposer and ghost
+align-to-event, segment sign-run semantics,
+segment choice persistence, manual nudge, beep
+and wake lock, two-step delete, undo delete,
+plus standing deferred list. Settled skips
+unchanged: auto CHARGE and DROP, cupping,
+Extraction Yield, Plus cloud, PID and second
+probe. Next HUNT number is HUNT-1021.
+
+## Round 115: comparator curve-kind visibility
+and BBP metrics rows, HUNT-1021, hunter fixes
+HUNT-1022 to 1033
+
+HUNT-1021 builds comparator curve-kind
+visibility (Artisan compareBT, compareDeltaBT
+and compareMainEvents; ET and DeltaET have no
+channel on this single probe roaster and are
+skipped) plus BBP metrics rows. CompareShowBt
+and CompareShowRor default on and
+CompareShowEvents defaults off, the shipped
+drawing, all riding the settings backup
+strict. Hidden kinds null their columns and
+name themselves in the caption; metrics and
+RMSE keep every kind. Roastery stores no
+pre-charge series per batch, only BBP metrics,
+so compareBBP maps to BBP time, low, low@, in
+and out rows in the metrics table instead of a
+BBP curve segment, named deviation.
+
+Hunter fixes HUNT-1022 to 1033, all reproduced
+candidates fixed. HUNT-1022: AUC shading
+buckets cap at the house 7200 s span and the
+live Drop stamp reads the strict door, so a
+junk span cannot hang the curve rebuild; the
+bucket interpolation bisects. HUNT-1023:
+shading buckets only inside the sampled stack
+window and the auc pair never extends the
+grid, so no flat fabricated area past the
+samples. HUNT-1024: shading follows the raw
+bean curve the AUC tile integrates, not the
+BtFunction or display smoothed drawn line;
+Settings names the drawn line sitting apart
+under a function. HUNT-1025: Drop rebuilds
+the live curve after the State write, so the
+fill lands at Drop with no next tick.
+HUNT-1026: compare, detail and live sample
+seconds cap at 0 to 7200 and the compare
+caption names samples outside the span not
+drawn. HUNT-1027: the detail legend pair
+labels shorten to Base and AUC and the detail
+legend font drops to 10, keeping two legend
+rows clear of the x tick labels at 360 and
+320 px; an empty label invents Series 15,
+proven live, and there is no per-series
+legend exclusion in the canvas schema.
+HUNT-1028: a from-event AUC basis with a
+readable begin event temp ignores baseF, so
+a baseF-only difference no longer stars;
+baseF still counts on the junk temp fallback.
+HUNT-1029: detail AUC tile and shading read
+event stamps through one strict door; junk
+string, bool or over-cap stamps count for
+neither, and the legacy end second reads
+strict. HUNT-1030: the AUC base submit
+refuses outside 100 to 500 F whole with a
+toast and the field carries the same bounds.
+HUNT-1031: a hidden compare slot dashes its
+metrics Offset row. HUNT-1032: settings
+restore at Complete recomputes the AUC tile
+under the restored definition. HUNT-1033: a
+foreground plotter event with no sample
+within 120 s reads -1 with a note, the ghost
+rule.
+
+Suite verify_r115_freshhunt.py, 44 checks:
+static guards and scratch build byte identical
+zero exclusions, comparator kinds and BBP rows
+live and pure, one check per hunter fix
+HUNT-1022 to 1033, geometry 360 dark and 320
+light with spacing measured live (Curves
+caption to BT 8 px and BT to RoR 8 px, button
+labels centered max offset 0, scroll width
+equals viewport, no quality overlays on log,
+detail and roast), lab restore. Screenshots
+in ignition-lab/r115-shots, dark first.
+Annotation reference lines draw over the AUC
+fill on the seeded roast chart, inspected
+live. Full battery 152 of 152 green: 120
+first pass, 32 casualties rerun green in
+canonical order from restored seeded baseline
+across four VM replacements and trial windows.
+Pin moves to new correct behavior, none
+weakened, shadows synced: validator style
+binding for the kind buttons, r10/r12
+extraction shims, r40 glitch tail rows under
+the 7200 cap, r41 to r43 legend font strip,
+r58 compare points pin, r97 kind tag reset,
+r114 legend labels Base and AUC. Lab clean
+at close: gateway RUNNING, 7 batches 1042 to
+1048, 101 series, 0 events, PressSlots empty,
+CompareShowBt and Ror on, Events off,
+AucShowArea and AucLcdDelta off, BtLabel BT,
+axis 150 to 520, RorAxis 0 to 47, functions
+empty, SimSeeking False, custom slots
+unnamed, Idle on 1042.
+
+Ranked future queue: ghost display options
+first, designer plan spline degree curviness,
+plotter color picker, all-fits comparison plus
+per-segment RoR-delta metrics and ghost
+similarity R2, MSE and area between curves
+(Artisan curveSimilarity2), fit equation
+string, polyfit axis choice, Rate of Change
+calculator, charge timer countdown, alarm
+insert at row, LCD decimal places, slow
+cooling timer warning, CSV profile import,
+plotter data table export, mark TP toggle,
+interpolation overlay, statistics plain text
+export (check coverage), time axis auto range
+modes (check coverage), phase LCD cycling
+(check coverage), set batch size from
+background (check Roast Again overlap), chanfn
+k and o under auto axis, alarm set load and
+batch alarm load staging follow, fit-to-plan
+scoring past plan end, energy estimate held
+(wattage calibration), summary statistics
+selection held (needs a surface and
+persistence decision), curve image HTML below
+bar, Roast Report PDF and foreground/background
+swap (check coverage, low value). Eric's-call
+unchanged: HUNT-53/327, HUNT-761, profile
+transposer and ghost align-to-event, segment
+sign-run semantics, segment choice
+persistence, manual nudge, beep and wake lock,
+two-step delete, undo delete, plus standing
+deferred list. Settled skips unchanged: auto
+CHARGE and DROP, cupping, Extraction Yield,
+Plus cloud, PID and second probe. Next HUNT
+number is HUNT-1034.
