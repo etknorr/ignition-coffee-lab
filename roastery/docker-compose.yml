@@ -1,6 +1,6 @@
 ---
 x-ignition-common: &ignition-common
-  image: &ignition-image inductiveautomation/ignition:2027.2.0-beta1
+  image: &ignition-image inductiveautomation/ignition:2027.2.0-beta5
   depends_on:
     db:
       condition: service_healthy

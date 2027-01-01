@@ -42,13 +42,21 @@ the gateway too.
 | `services/ignition/projects/Roastery/` | Perspective views, style classes, named queries and script library |
 | `services/ignition/config/resources/core/` | Shared gateway config: tags, UDTs, database, historian, theme |
 | `services/ignition/config/resources/dev/` | Dev only config: the `RoasterSim` simulator device |
-| `services/ignition/config/resources/prod/` | Prod only config |
+| `services/ignition/config/resources/prod/` | Prod only config: permissions, admin user, Stoker API key and database password source |
 | `services/db/init/` | SQL that runs on the database's first start |
 | `services/mqtt/` | Broker config |
-| `prod/` | Draft Kubernetes manifests |
 
 Edit the project in the Designer. Changes appear in these directories with no
 export step.
+
+## Production
+
+The gateway at `https://roastery.k3s.knorr.casa` runs in `prod` mode. Stoker syncs
+it from `main` within a minute or two of a push. Its deployment lives in
+`etknorr/homelab-k3s` under `workloads/roastery`.
+
+The `prod` collection holds only hashes of the admin password and API key. The
+secrets themselves come from SOPS in `etknorr/homelab`.
 
 ## Styling
 
