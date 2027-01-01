@@ -6518,6 +6518,7 @@ def set_background(self):
         .get('ChargeWeightG')
         if batch is not None else None)
     core.build_overlays()
+    core.update_analyzer()
     # HUNT-1001: the staged detail redraws
     # against the new ghost, the
     # plotter_submit shape.
@@ -6762,10 +6763,20 @@ def align_compare_slots(slot_data, align_key):
         # lacking the event, the reference included, so this
         # branch only falls back the reference time.
         ref_t = 0.0
+    _ref_missing = ref['events'].get(align_key) is None
     shifts = {}
     for sd in slot_data:
         own = sd['events'].get(align_key)
-        if own is None:
+        if _ref_missing:
+            # Charge alignment for every slot, as
+            # the caption states; aligning another
+            # slot's event onto the reference
+            # charge shifted its whole curve.
+            own = 0.0
+            if sd is ref:
+                fallbacks.append(
+                    (sd['slot'], sd['number']))
+        elif own is None:
             own = 0.0
             fallbacks.append((sd['slot'], sd['number']))
         shifts[sd['slot']] = core.grid_bucket(own - ref_t)

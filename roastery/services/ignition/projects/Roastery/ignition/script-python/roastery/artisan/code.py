@@ -3735,6 +3735,7 @@ def stage_background_upload(self, event):
             _dict_or(doc.get('metadata'))
             .get('ChargeWeightG'))
         core.build_overlays()
+        core.update_analyzer()
         # HUNT-1001: staged detail redraws
         # against the new ghost.
         core._restage_selected_detail()

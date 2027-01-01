@@ -6099,6 +6099,10 @@ def clear_background(self=None):
     # stands, it never read the ghost.
     _clear_stale_suggestion()
     build_overlays()
+    # The live analyzer ghost fields follow the
+    # staged ghost at once; at Idle or Complete
+    # no temp tick may ever refresh them.
+    update_analyzer()
     # HUNT-1001: the detail plotter read the
     # cleared ghost; restage it like
     # plotter_submit does.
@@ -12099,6 +12103,12 @@ def _live_chart_span(evs):
     ds = system.tag.readBlocking([LIVE_DS])[0].value
     if ds is not None and ds.rowCount > 0:
         span = (ds.rowCount - 1) * AXIS_GRID_STEP_SEC
+    if span > 0:
+        # The staged grid is the axis. A ghost
+        # stamp past its end cannot draw, and
+        # counting it inflated the label gap
+        # until on-chart labels dropped.
+        return span
     for _ev in evs:
         b = grid_bucket(_ev[0])
         if b > span:
@@ -18736,6 +18746,14 @@ def drop():
                        ('TurningPointTempF',
                         float(_tpv['_TpMinTempF']))])
         build_marks()
+    # TP may only finalize here, so the AUC
+    # integral recomputes now; otherwise the
+    # live tile dashes and an immediate save
+    # stores a zero beside the real headline.
+    try:
+        update_live_auc(None)
+    except:
+        pass
     write_members([('State', 'Dropped'), ('Mode', 'Cool')])
     # HUNT-620 (round 83): the projection line dies
     # at Drop. Nothing rewrote it after the state
@@ -22854,4 +22872,11 @@ def main_startup(self):
     # dev zoom prop so the axis bindings read a value
     # from the first paint.
     init_dev_zoom(self)
+    # Analyzer ghost fields read the staged
+    # ghost from first paint, not a stale pair
+    # left by an earlier session.
+    try:
+        update_analyzer()
+    except:
+        pass
     apply_theme(self)
