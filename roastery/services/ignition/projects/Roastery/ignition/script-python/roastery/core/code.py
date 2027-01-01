@@ -9081,6 +9081,12 @@ def apply_backup_settings(pairs):
             build_live_curve()
         except:
             pass
+        # A restored ghost display toggle moves
+        # the analyzer ghost fields with the ink.
+        try:
+            update_analyzer()
+        except:
+            pass
         try:
             import roastery.batches as _batches
             _num = int(system.tag.readBlocking(
@@ -15051,14 +15057,19 @@ def _mmss(sec):
     return '%02d:%02d' % (sec // 60, sec % 60)
 
 
-def analyzer_values(points, rors, t_sec):
+def analyzer_values(points, rors, t_sec, ghost_shown=True):
     """Analyzer readout values at one elapsed time (item 13):
     BT and RoR interpolated over the curve's own samples and
     its one RoR implementation output, ghost BT interpolated
     over the staged background, and the deviation between
     them. points: [(t, bt)], rors: [(t, ror_or_None)] aligned
     with points. Returns a dict with None where a value does
-    not exist at that time."""
+    not exist at that time. ghost_shown False dashes the
+    ghost and deviation fields: the live readout follows the
+    ghost display toggles, the same rule the delta strip
+    follows, so hiding the ghost never leaves its numbers
+    describing hidden ink. The detail readout keeps the
+    default and always reads the staged ghost."""
     # HUNT-271 (polish round 41): the working pairs are
     # filtered to finite values before interpolation.
     # A NaN or Infinity sample (a probe glitch on the
@@ -15079,7 +15090,8 @@ def analyzer_values(points, rors, t_sec):
     ror = interp_covered(ror_pairs, float(t_sec)) \
         if ror_pairs else None
     bg = interp_covered(background_points(),
-                        float(t_sec))
+                        float(t_sec)) \
+        if ghost_shown else None
     return {'t': float(t_sec), 'bt': bt, 'ror': ror, 'bg': bg,
             'dev': (bt - bg) if (bt is not None and bg is not None)
             else None}
@@ -15134,8 +15146,17 @@ def update_analyzer():
     sec = read_members(['AnalyzerSec'])['AnalyzerSec']
     t = pts[-1][0] if sec is None or int(sec) < 0 else float(sec)
     t = max(pts[0][0], min(pts[-1][0], t))
+    # The ghost fields follow Show and BT, and
+    # Show Full off clips them to the ghost
+    # CHARGE to DROP window, matching the ink
+    # and the delta strip on the same chart.
+    _ghost_shown = ghost_display_on('show') \
+        and ghost_display_on('bt') \
+        and (ghost_display_on('full')
+             or ghost_in_window(t, ghost_window()))
     _analyzer_write(_live_analyzer_paths(),
-                    analyzer_values(pts, rors, t))
+                    analyzer_values(pts, rors, t,
+                                    _ghost_shown))
 
 
 def analyzer_step(delta):
@@ -19429,6 +19450,15 @@ def display_toggle_submit(self, tag_path, value,
                     vals['BeanTempF'], elapsed)
         else:
             build_live_curve()
+            # A ghost display toggle also moves
+            # the analyzer ghost fields; refresh
+            # them now instead of at the next
+            # temp tick, which may never come
+            # at Idle with a quiet source.
+            try:
+                update_analyzer()
+            except:
+                pass
     except:
         pass
     return True
