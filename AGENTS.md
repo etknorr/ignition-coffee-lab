@@ -37,6 +37,25 @@ change to an existing table also needs a migration, so say so in the commit.
 `scripts/check-layout.sh` enforces this in pre-commit and on every push to
 `main`. If it fails, remove the file. Do not change the check.
 
+## Python for Ignition is Jython 2.7
+
+Write code that is valid in both Python 2.7 and Python 3. The gateway runs
+Jython 2.7, and ign-lint reads the same scripts as Python 3. So no f-strings,
+type hints, `nonlocal` or keyword-only arguments, and always `print(...)` and
+`except Error as e`.
+
+| Hook | Checks |
+| --- | --- |
+| `ign-lint` | Views: naming, component references, polling and script errors |
+| `jython` | Every library, view, tag and UDT script compiles in Jython 2.7 |
+| `pylint-libraries` | Script libraries use no undefined names |
+| `layout` | Files are where this page says |
+| Others | JSON, YAML, Markdown, shell scripts, private keys and merge markers |
+
+CI runs the same hooks. Only real breakage fails: bad syntax, undefined names and
+references to missing components. Naming findings are advice and never block a
+commit, so follow them where it makes sense. If a hook fails, fix the code.
+
 ## Before every commit
 
 1. Pull `main` and edit the current files, not a saved copy.
