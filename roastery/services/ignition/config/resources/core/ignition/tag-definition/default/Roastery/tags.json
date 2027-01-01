@@ -643,6 +643,46 @@
   {
     "dataType": "Boolean",
     "defaultValue": true,
+    "documentation": "Draw the staged ghost on the live chart; off hides the ghost BT, RoR, event and annotation lines. Display only, playback and deviation math unchanged.",
+    "name": "ShowGhost",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Draw ghost main event lines (charge to cool) on the live chart; display only, junk reads off.",
+    "name": "ShowGhostAnnotations",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Draw the ghost BT line on the live chart; display only, junk reads on.",
+    "name": "ShowGhostBt",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Draw ghost Fan and Heat change lines on the live chart; display only, junk reads off.",
+    "name": "ShowGhostEvents",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
+    "documentation": "Draw the whole staged ghost curve including its cooling tail past Drop; off clips the ghost at its Drop. Display only, junk reads on.",
+    "name": "ShowGhostFull",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": true,
     "documentation": "Draw the ghost RoR line on the live chart; display only, deviation math unchanged. Read by roastery.core.build_live_curve.",
     "name": "ShowGhostRor",
     "tagType": "AtomicTag",

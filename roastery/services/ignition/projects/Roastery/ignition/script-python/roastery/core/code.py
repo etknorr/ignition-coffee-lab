@@ -318,6 +318,25 @@ PLAYBACK_TRIGGER_TAG = (
 # on; junk reads on and lead 30, the shipped
 # behavior exactly.
 SHOW_GHOST_ROR_TAG = '[default]Roastery/ShowGhostRor'
+# Ghost display options (Artisan background
+# show, BT, events, details and full flags):
+# root memory tags beside ShowGhostRor.
+# Show, BT and Full default on, the shipped
+# drawing; Events and Annotations default
+# off, ghost lines never drew. Display only:
+# playback, deviation and phase math keep
+# reading the staged ghost either way. The
+# bean minus ghost delta strip follows Show
+# and BT, so hiding the ghost never leaves
+# its delta describing hidden ink.
+GHOST_DISPLAY_TAGS = {
+    'show': '[default]Roastery/ShowGhost',
+    'bt': '[default]Roastery/ShowGhostBt',
+    'events': '[default]Roastery/ShowGhostEvents',
+    'annotations':
+        '[default]Roastery/ShowGhostAnnotations',
+    'full': '[default]Roastery/ShowGhostFull'}
+GHOST_DISPLAY_DEFAULT_ON = ('show', 'bt', 'full')
 SHOW_PHASE_BANDS_TAG = (
     '[default]Roastery/ShowPhaseBands')
 # HUNT-815 (round 101): live time guide line
@@ -8054,6 +8073,11 @@ SETTINGS_BACKUP_SPEC += [
     ('PlaybackTriggerMode', 'choice',
      ('Time', 'BT', 'Mixed'), None),
     ('ShowGhostRor', 'bool', None, None),
+    ('ShowGhost', 'bool', None, None),
+    ('ShowGhostBt', 'bool', None, None),
+    ('ShowGhostEvents', 'bool', None, None),
+    ('ShowGhostAnnotations', 'bool', None, None),
+    ('ShowGhostFull', 'bool', None, None),
     ('ShowPhaseBands', 'bool', None, None),
     ('ShowTimeGuide', 'bool', None, None),
     ('PlaybackAidFan', 'bool', None, None),
@@ -8154,6 +8178,12 @@ ROOT_SETTING_TAGS = {
     'AlarmSetsJson': ALARM_SETS_TAG,
     'PlaybackTriggerMode': PLAYBACK_TRIGGER_TAG,
     'ShowGhostRor': SHOW_GHOST_ROR_TAG,
+    'ShowGhost': GHOST_DISPLAY_TAGS['show'],
+    'ShowGhostBt': GHOST_DISPLAY_TAGS['bt'],
+    'ShowGhostEvents': GHOST_DISPLAY_TAGS['events'],
+    'ShowGhostAnnotations':
+        GHOST_DISPLAY_TAGS['annotations'],
+    'ShowGhostFull': GHOST_DISPLAY_TAGS['full'],
     'ShowPhaseBands': SHOW_PHASE_BANDS_TAG,
     'ShowTimeGuide': SHOW_TIME_GUIDE_TAG,
     'PlaybackAidFan': PLAYBACK_AID_TAGS['Fan'],
@@ -9036,6 +9066,10 @@ def apply_backup_settings(pairs):
             'BtAxisMinF', 'BtAxisMaxF',
             'RorAxisAuto', 'RorAxisMin',
             'RorAxisMax', 'ShowGhostRor',
+            'ShowGhost', 'ShowGhostBt',
+            'ShowGhostEvents',
+            'ShowGhostAnnotations',
+            'ShowGhostFull',
             'ShowPhaseBands',
             # HUNT-1011: the Show Area toggle and
             # the AUC begin and base it shades
@@ -12256,7 +12290,8 @@ def event_reference_lines(self=None):
     scales with it past the 720 s calibration point, so
     the pixel clearance the 55 s gap bought at twelve
     minutes is the clearance it keeps at thirty."""
-    evs = _live_events(annotate=True, self=self)
+    evs = _live_events(annotate=True, self=self) \
+        + ghost_ref_events()
     span = _live_chart_span(evs)
     vals = read_members(['TargetDryEndTempF',
                          'TargetFCTempF',
@@ -12285,7 +12320,8 @@ def event_reference_lines_compact(self=None):
     phase line, so nothing is lost. HUNT-392: the span is
     the chart's real span and the gap scales with it past
     720 s, as on the desktop variant."""
-    evs = _live_events(annotate=True, self=self)
+    evs = _live_events(annotate=True, self=self) \
+        + ghost_ref_events()
     span = _live_chart_span(evs)
     vals = read_members(['TargetDryEndTempF',
                          'TargetFCTempF',
@@ -13732,6 +13768,141 @@ def compare_kind_on(kind):
     except:
         return False
     return v is True
+
+
+def ghost_display_on(kind):
+    """One ghost display toggle ('show', 'bt',
+    'events', 'annotations' or 'full') shown
+    or not. Show, BT and Full are default-on
+    toggles (only an explicit False reads
+    off); Events and Annotations are
+    default-off (only an explicit True reads
+    on), the shipped drawing. An unknown kind
+    reads on, so a junk call hides nothing,
+    the compare_kind_on rule."""
+    tag = GHOST_DISPLAY_TAGS.get(kind)
+    if tag is None:
+        return True
+    if kind in GHOST_DISPLAY_DEFAULT_ON:
+        return _root_bool_on(tag)
+    try:
+        v = system.tag.readBlocking([tag])[0].value
+    except:
+        return False
+    return v is True
+
+
+def ghost_window():
+    """The ghost CHARGE to DROP window (lo, hi)
+    the Show Full off clip reads. Lo is the
+    staged ghost CHARGE second, 0 when none
+    is staged (ghost seconds are charge
+    relative). Hi is the staged ghost DROP
+    second, else the BackgroundDropSec
+    staging, else None for no top clip: a
+    ghost with no readable Drop clips nothing
+    at the top instead of hiding its tail on
+    a guess. A Drop at or before Charge is
+    junk staging and also reads no top clip."""
+    main = background_main_events()
+    lo = main.get('CHARGE')
+    lo = float(lo) if lo is not None else 0.0
+    hi = main.get('DROP')
+    if hi is None:
+        try:
+            drop = system.tag.readBlocking(
+                [BACKGROUND_DROP_TAG])[0].value
+        except:
+            drop = None
+        hi = _bg_main_sec(drop)
+        if hi is not None and hi <= 0:
+            hi = None
+    if hi is not None and float(hi) <= lo:
+        hi = None
+    return (lo, float(hi) if hi is not None else None)
+
+
+def ghost_in_window(sec, window):
+    """One ghost second inside the CHARGE to
+    DROP window, bounds inclusive. Junk
+    seconds read outside. Pure."""
+    if isinstance(sec, bool) \
+            or isinstance(sec, basestring) \
+            or not _finite(sec):
+        return False
+    lo, hi = window
+    return float(sec) >= lo \
+        and (hi is None or float(sec) <= hi)
+
+
+def ghost_ref_events():
+    """Ghost reference line events for the
+    roast chart as (sec, label, style)
+    tuples, the _live_events annotate shape,
+    so one _ref_items call shares the top
+    band label clearance across live and
+    ghost lines; a crowded label drops and
+    its line stays. Annotations are the
+    staged ghost main events, G CHARGE to
+    G COOL. Events are the staged ghost Fan
+    and Heat changes, G Fan 6 style; the
+    ghost Drop is a main event, so it draws
+    under Annotations, and ghost custom
+    stamps are not staged, so none draw.
+    Both default off, the shipped chart. The
+    master Show off draws neither, and Show
+    Full off clips both to the ghost CHARGE
+    to DROP window. Gray dashed lines,
+    thinner and fainter than the live amber,
+    so a ghost line never reads as a live
+    stamp. Strict doors: a junk second, kind
+    or level stages no line."""
+    if not ghost_display_on('show'):
+        return []
+    want_anno = ghost_display_on('annotations')
+    want_events = ghost_display_on('events')
+    if not want_anno and not want_events:
+        return []
+    window = None
+    if not ghost_display_on('full'):
+        window = ghost_window()
+    out = []
+    if want_anno:
+        main = background_main_events()
+        style = {'color': '#64748b', 'width': 1.5,
+                 'opacity': 0.7}
+        for name, _key in BG_MAIN_EVENT_KEYS:
+            sec = main.get(name)
+            if sec is None:
+                continue
+            if window is not None and not \
+                    ghost_in_window(sec, window):
+                continue
+            out.append((float(sec), 'G ' + name,
+                        dict(style)))
+    if want_events:
+        style = {'color': '#64748b', 'width': 1,
+                 'opacity': 0.5}
+        for ev in background_events():
+            kind = ev.get('kind')
+            if kind not in ('Fan', 'Heat'):
+                continue
+            sec = _bg_main_sec(ev.get('t'))
+            level = ev.get('level')
+            if sec is None or isinstance(level, bool) \
+                    or isinstance(level, basestring) \
+                    or not _finite(level) \
+                    or float(level) != int(float(level)) \
+                    or not 1 <= int(float(level)) <= 9:
+                continue
+            if window is not None and not \
+                    ghost_in_window(sec, window):
+                continue
+            out.append((float(sec),
+                        'G %s %d' % (kind,
+                                     int(float(level))),
+                        dict(style)))
+    return out
 
 
 def playback_aid_enabled(kind):
@@ -15728,8 +15899,23 @@ def build_live_curve():
     # HUNT-779: display toggles omit the ink,
     # never the math; columns stay in place
     # drawing nulls so the dataset shape holds.
-    _show_bg_ror = _root_bool_on(SHOW_GHOST_ROR_TAG)
-    for path, cols in ((BACKGROUND_DS, ('bg',)),
+    # The ghost display toggles gate the same
+    # merge. Show off hides BT and RoR, BT off
+    # hides the BT column alone, and Show Full
+    # off clips both columns to the ghost
+    # CHARGE to DROP window in the merge loop
+    # below. Defaults draw the shipped columns
+    # exactly.
+    _show_ghost = ghost_display_on('show')
+    _show_bg_bt = _show_ghost \
+        and ghost_display_on('bt')
+    _show_bg_ror = _show_ghost \
+        and _root_bool_on(SHOW_GHOST_ROR_TAG)
+    _ghost_window = None
+    if _show_ghost and not ghost_display_on('full'):
+        _ghost_window = ghost_window()
+    for path, cols in ((BACKGROUND_DS, ('bg',)
+                        if _show_bg_bt else ()),
                        (BGROR_DS, ('bgRor',)
                         if _show_bg_ror else ()),
                        (TARGET_DS, ('plan', 'planHi',
@@ -15763,9 +15949,19 @@ def build_live_curve():
                     # HUNT-934: ghost and plan RoR
                     # draw true and gap outside the
                     # set axis, like the live RoR.
-                    put((long(t.getTime())
-                         - AXIS_BASE_MS) / 1000.0,
-                        col, float(v))
+                    _sec = (long(t.getTime())
+                            - AXIS_BASE_MS) / 1000.0
+                    # Show Full off clips the
+                    # ghost columns to the ghost
+                    # CHARGE to DROP window; plan
+                    # columns never clip.
+                    if col in ('bg', 'bgRor') \
+                            and _ghost_window \
+                            is not None and not \
+                            ghost_in_window(
+                                _sec, _ghost_window):
+                        continue
+                    put(_sec, col, float(v))
     # Phase bands (Tier 3 item 16, polish round 1 item 1):
     # each band contributes ONLY its two boundary seconds.
     # The band series run connectNulls, so the two points
@@ -15789,8 +15985,21 @@ def build_live_curve():
     # smoothing the drawn bean read a spike 50 F
     # lower and the strip and tile gave opposite
     # signs at the same second.
-    placed['bgDelta'] = ghost_delta_points(
-        raw_bean, background_points())
+    # The delta strip follows Show and BT, and
+    # Show Full off clips its ghost pairs to
+    # the same window, so the strip never
+    # describes ghost ink the chart hides.
+    if _show_bg_bt:
+        _delta_pairs = background_points()
+        if _ghost_window is not None:
+            _delta_pairs = [
+                _p for _p in _delta_pairs
+                if ghost_in_window(_p[0],
+                                   _ghost_window)]
+        placed['bgDelta'] = ghost_delta_points(
+            raw_bean, _delta_pairs)
+    else:
+        placed['bgDelta'] = {}
     # HUNT-864: math plotter slots over the recorded
     # samples. Equations read the standing tag; an
     # empty slot places nothing and its series hides
