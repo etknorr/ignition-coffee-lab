@@ -124,7 +124,7 @@ def static_checks():
           "'planHi', 'planLo', 'planRor', 'bgDelta',"
           in core
           and "'phaseRor', 'rorProj', 'plot1', 'plot2'," in core
-          and "'plot8', 'plot9']" in core)
+          and "'aucBase', 'aucArea']" in core)
     check('HUNT-694 static: no or -1 stamp reads '
           'remain in core',
           'or -1) < 0' not in core)
@@ -555,7 +555,15 @@ rc.write_members([('AucTargetFMin', 100.0)])
 # HUNT-701 ghost target.
 system.tag.writeBlocking(
     [rc.BACKGROUND_JSON, rc.BACKGROUND_DROP_TAG],
-    ['[[0, 250], [600, 410]]', 600.0])
+    # HUNT-1017 (round 114): ghost coverage
+    # needs brackets of 120s or less over the
+    # full begin to drop span, so the same
+    # linear ghost ships dense; integral and
+    # the 1180 target are unchanged.
+    ['[[0, 250], [60, 266], [120, 282], '
+     '[180, 298], [240, 314], [300, 330], '
+     '[360, 346], [420, 362], [480, 378], '
+     '[540, 394], [600, 410]]', 600.0])
 vals = rc.read_members(['AucBegin', 'AucBaseTempF',
                         'AucBaseFromEvent',
                         'AucTargetFMin', 'ChargeTempF',
@@ -652,12 +660,13 @@ RESULT = res
           and out['no_ghost_target'] == 100.0, out)
     # HUNT-934 pin move: phase average 48.0 draws
     # true past the old 47 clamp.
-    check('HUNT-698 live: LiveCurveDS 30 cols, '
+    check('HUNT-698 live: LiveCurveDS 32 cols '
+          '(r114 pin move), '
           'phaseRor steps draw true and agree',
-          len(out['live_cols']) == 30
+          len(out['live_cols']) == 32
           and out['live_cols'][19] == 'phaseRor'
           and out['live_cols'][20] == 'rorProj'
-          and out['live_cols'][-1] == 'plot9'
+          and out['live_cols'][-1] == 'aucArea'
           and out['live_phase'][0] is None
           and abs(out['live_phase'][1] - 48.0) < 0.01
           and abs(out['live_phase'][2]
@@ -735,8 +744,8 @@ RESULT = res
           'steps agree with phase table',
           out['staged'] is True
           and out['cols'][6:8] == ['phaseRor', 'fitRor']
-          and out['cols'][-1] == 'plot9'
-          and len(out['cols']) == 17
+          and out['cols'][-1] == 'aucArea'
+          and len(out['cols']) == 19
           and out['phase'][0] is None
           and abs(out['phase'][1] - 85.0 / 4.5) < 0.01
           and abs(out['phase'][2]

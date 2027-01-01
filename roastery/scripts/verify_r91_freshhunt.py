@@ -73,12 +73,12 @@ def static_checks():
               'def _ror_segments(rors, samples=3, '
               'delta=1.08)')))
     check('HUNT-712 static: core carries RoR projection, '
-          'LIVE_COLS 30 plot9 last (r104)',
+          'LIVE_COLS 32 aucArea last (r114)',
           all(n in core for n in (
               'HUNT-712', 'def ror_projection_points(',
               'def _projection_setup(',
               "'phaseRor', 'rorProj', 'plot1', 'plot2',",
-              "'plot8', 'plot9']")))
+              "'plot8', 'plot9', 'aucBase', 'aucArea']")))
     detail = json.load(open(VIEWS + '/BatchDetail/view.json'))
     check('HUNT-710/711 static: session props default '
           'dry, dry, std',
@@ -278,11 +278,11 @@ RESULT = res
           'the BT projection integrates', agree,
           (bt[:3], rp[:3]))
     check('HUNT-712 pure: linear RoR projection flat, '
-          'disabled empty, cols 30',
+          'disabled empty, cols 32',
           all(abs(v - out['ror_lin'][0][1]) < 1e-9
               for _t, v in out['ror_lin'])
           and out['ror_off'] == []
-          and out['live_cols'] == [30, 'plot9', 30], out)
+          and out['live_cols'] == [32, 'aucArea', 32], out)
 
 
 GEO_JS = """() => {

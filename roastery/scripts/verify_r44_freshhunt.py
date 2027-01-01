@@ -349,15 +349,21 @@ def static_checks():
                     x for x in node['props']['series']
                     if x.get('value') != 'rorProj'
                     and not str(x.get('value'))
-                    .startswith('plot')]
+                    .startswith('plot')
+                    and x.get('value') not in (
+                        'aucBase', 'aucArea')]
                 _ap = node['props'].get('appearance') or {}
                 pal = _ap.get('colorPalette')
-                if pal and len(pal) == 24:
+                if pal and len(pal) == 26:
                     _ap['colorPalette'] = pal[:14]
                 _pc = node.get('propConfig') or {}
                 for _k in list(_pc):
                     if '.visible' in _k:
                         del _pc[_k]
+                # HUNT-1011: AUC stack group is
+                # builder-appended too.
+                if node['props'].get('stackGroups'):
+                    node['props']['stackGroups'] = []
             # HUNT-905: BT label bindings and default
             # label text are builder applied.
             _pc2 = node.get('propConfig') or {}

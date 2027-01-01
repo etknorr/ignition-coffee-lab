@@ -227,7 +227,9 @@ def static_checks():
                             x for x in
                             node['props']['series']
                             if not str(x.get('value'))
-                            .startswith('plot')]
+                            .startswith('plot')
+                            and x.get('value') not in (
+                                'aucBase', 'aucArea')]
                         _pc = node.get('propConfig') or {}
                         for _k in list(_pc):
                             if '.visible' in _k:
@@ -235,8 +237,21 @@ def static_checks():
                         _ap = node['props'].get(
                             'appearance') or {}
                         _pal = _ap.get('colorPalette')
-                        if _pal and len(_pal) == 13:
+                        if _pal and len(_pal) == 15:
                             _ap['colorPalette'] = _pal[:4]
+                        # HUNT-1011: builder appends
+                        # the AUC stack group too.
+                        # HUNT-1027 (round 115):
+                        # builder drops the detail
+                        # legend font to 10.
+                        _lg = node['props'].get(
+                            'legend') or {}
+                        if _lg.get('fontSize') == 10:
+                            _lg['fontSize'] = 12
+                        if node['props'].get(
+                                'stackGroups'):
+                            node['props'][
+                                'stackGroups'] = []
                     if nm == 'SegmentCard':
                         node['position']['basis'] = '696px'
                     if nm == 'SegmentSummary':

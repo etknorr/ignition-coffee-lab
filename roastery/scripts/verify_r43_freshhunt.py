@@ -374,16 +374,24 @@ def static_checks():
                             node['props']['series']
                             if x.get('value') != 'rorProj'
                             and not str(x.get('value'))
-                            .startswith('plot')]
+                            .startswith('plot')
+                            and x.get('value') not in (
+                                'aucBase', 'aucArea')]
                         _ap = node['props'].get(
                             'appearance') or {}
                         pal = _ap.get('colorPalette')
-                        if pal and len(pal) == 24:
+                        if pal and len(pal) == 26:
                             _ap['colorPalette'] = pal[:14]
                         _pc = node.get('propConfig') or {}
                         for _k in list(_pc):
                             if '.visible' in _k:
                                 del _pc[_k]
+                        # HUNT-1011: AUC stack group
+                        # is builder-appended too.
+                        if node['props'].get(
+                                'stackGroups'):
+                            node['props'][
+                                'stackGroups'] = []
                     # HUNT-905: BT label bindings and
                     # default label text are builder
                     # applied; strip and restore.
@@ -438,7 +446,9 @@ def static_checks():
                             x for x in
                             node['props']['series']
                             if not str(x.get('value'))
-                            .startswith('plot')]
+                            .startswith('plot')
+                            and x.get('value') not in (
+                                'aucBase', 'aucArea')]
                         _pc = node.get('propConfig') or {}
                         for _k in list(_pc):
                             if '.visible' in _k:
@@ -446,8 +456,21 @@ def static_checks():
                         _ap = node['props'].get(
                             'appearance') or {}
                         _pal = _ap.get('colorPalette')
-                        if _pal and len(_pal) == 13:
+                        if _pal and len(_pal) == 15:
                             _ap['colorPalette'] = _pal[:4]
+                        # HUNT-1027 (round 115):
+                        # builder drops the detail
+                        # legend font to 10.
+                        _lg = node['props'].get(
+                            'legend') or {}
+                        if _lg.get('fontSize') == 10:
+                            _lg['fontSize'] = 12
+                        # HUNT-1011: builder appends
+                        # the AUC stack group too.
+                        if node['props'].get(
+                                'stackGroups'):
+                            node['props'][
+                                'stackGroups'] = []
                     if nm == 'SegmentCard':
                         node['position']['basis'] = '696px'
                     if nm == 'SegmentSummary':
