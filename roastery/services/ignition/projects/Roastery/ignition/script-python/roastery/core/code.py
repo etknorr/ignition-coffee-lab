@@ -2103,41 +2103,58 @@ def _decay_weights(n):
     return [float(i + 1) for i in range(n)]
 
 
-def _decay_avg_tail(values, weights):
-    if not values:
-        return None
-    if not weights:
-        # A filter set to 0 can yield an empty weight list (the
-        # delta filter at UI 0: round(1/2) is 0 under CPython's
-        # round-half-even; Jython rounds it to 1). Empty weights
-        # mean no smoothing, never a division by zero.
-        return values[-1]
-    w = weights[-len(values):] if len(values) < len(weights) else weights
-    seg = values[-len(w):]
-    num = 0.0
-    den = 0.0
-    for v, wi in zip(seg, w):
-        num += v * wi
-        den += wi
-    return num / den
-
-
 def _decay_smooth_series(values, weights):
-    # HUNT-932 (round 108): _decay_avg_tail reads
-    # only the last len(weights) values, so hand
-    # it that tail slice instead of copying the
-    # whole prefix per sample (quadratic on a
-    # 7200 point curve). The slice is exactly
-    # the segment the tail average already took,
-    # so every value is unchanged.
+    """Trailing decay-weighted average of a series.
+
+    The weights are the linear ramp _decay_weights
+    builds, oldest lightest, so each output is a
+    windowed sum that two sliding sums (of the
+    values and of index times value) answer in
+    constant time per sample. That keeps smoothing a long
+    curve linear in its length instead of
+    length times window, which matters because
+    the live curve rebuilds every tick. Early
+    samples take the tail of the ramp, exactly
+    as a short window always has. Empty weights
+    (a filter set to 0) mean no smoothing.
+    """
+    if not weights:
+        return list(values)
+    span = len(weights)
+    if weights != _decay_weights(span):
+        # Not the linear ramp: keep the direct
+        # weighted average rather than assume.
+        out = []
+        for i in range(len(values)):
+            lo = i + 1 - span
+            if lo < 0:
+                lo = 0
+            seg = values[lo:i + 1]
+            w = weights[-len(seg):]
+            num = 0.0
+            den = 0.0
+            for v, wi in zip(seg, w):
+                num += v * wi
+                den += wi
+            out.append(num / den if den else seg[-1])
+        return out
+    full_den = span * (span + 1) / 2.0
     out = []
-    span = len(weights) if weights else 1
+    window_sum = 0.0
+    window_weighted = 0.0
     for i in range(len(values)):
-        lo = i + 1 - span
-        if lo < 0:
-            lo = 0
-        out.append(_decay_avg_tail(
-            values[lo:i + 1], weights))
+        v = values[i]
+        window_sum += v
+        window_weighted += i * v
+        if i >= span:
+            old_v = values[i - span]
+            window_sum -= old_v
+            window_weighted -= (i - span) * old_v
+            den = full_den
+        else:
+            den = full_den - (span - i - 1) * (span - i) / 2.0
+        num = window_weighted + (span - i) * window_sum
+        out.append(num / den)
     return out
 
 
