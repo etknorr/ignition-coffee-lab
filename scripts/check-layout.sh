@@ -16,9 +16,9 @@ reject() {
   fi
 }
 
-reject "Python is only allowed in Ignition script libraries, the Pico firmware and other/:" < <(
+reject "Python is only allowed in Ignition script libraries, the Pico firmware, other/ and scripts/check-jython.py:" < <(
   git ls-files -- '*.py' |
-    grep -vE '^(raspberry-pi-pico|other)/|/projects/[^/]+/ignition/script-python/.+/code\.py$' || true
+    grep -vE '^(raspberry-pi-pico|other)/|^scripts/check-jython\.py$|/projects/[^/]+/ignition/script-python/.+/code\.py$' || true
 )
 
 reject "Unexpected path under roastery/. Ignition files belong in roastery/services/ignition/:" < <(

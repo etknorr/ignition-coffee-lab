@@ -28,7 +28,7 @@ screen /dev/tty.usbmodem* 115200
 ### Linting
 
 ```bash
-pre-commit run --all-files  # yaml, markdown, trailing whitespace checks
+pre-commit run --all-files  # AGENTS.md lists what it checks
 ```
 
 ## Architecture

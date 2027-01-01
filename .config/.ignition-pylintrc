@@ -186,6 +186,16 @@ disable=
         import-outside-toplevel,
         multiple-imports,
 
+        # ========================================
+        # Style only - this lint is a guard rail, not a style gate
+        # ========================================
+        line-too-long,
+        too-many-lines,
+        missing-module-docstring,
+        missing-class-docstring,
+        missing-function-docstring,
+        inconsistent-quotes,
+
 [REPORTS]
 
 # Set the output format. Available formats are text, parseable, colorized, msvs

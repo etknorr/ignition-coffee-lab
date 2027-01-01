@@ -7,3 +7,4 @@ ignore: |
 rules:
   line-length: false
   truthy: false
+  document-start: disable
