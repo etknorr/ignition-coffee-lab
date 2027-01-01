@@ -815,6 +815,15 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
             'both ghost routes through '
             'roastery.core.stage_bg_alarms and cleared '
             'with the ghost.'),
+    # HUNT-984 (round 112): staged ghost main
+    # event seconds for bCHARGE..bCOOL.
+    mem('BackgroundMainEventsJson', 'String', '',
+        doc='JSON object {CHARGE..COOL: sec} of the '
+            'staged ghost main events, written by '
+            'both ghost routes through '
+            'roastery.core.stage_bg_main_events and '
+            'cleared with the ghost; absent events '
+            'read -1 in symbolic expressions.'),
     mem('BackgroundEventsJson', 'String', '',
         doc='Tier 2 item 11: playback events of the staged '
             'background (JSON list of {t, kind, level, bt}), '
@@ -988,13 +997,16 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
             'typed AucTargetFMin. Read by '
             'roastery.core.auc_target_fmin.'),
     # HUNT-745 (round 95): playback trigger mode.
+    # HUNT-985 (round 112): Mixed, replayType 3.
     mem('PlaybackTriggerMode', 'String', 'Time',
         doc='Background playback trigger: Time prompts '
             'at ghost elapsed times, BT prompts when '
             'live BT reaches the ghost BT recorded at '
-            'each event (Artisan replayType). Read by '
-            'roastery.core.playback_trigger_mode; junk '
-            'reads Time.'),
+            'each event, Mixed prompts decreasing '
+            'Fan/Heat changes by BT and the rest by '
+            'time (Artisan replayType 0, 1, 3). Read '
+            'by roastery.core.playback_trigger_mode; '
+            'junk reads Time.'),
     # HUNT-779/780 (round 98): display/aid toggles.
     mem('ShowGhostRor', 'Boolean', True,
         doc='Draw the ghost RoR line on the live '
@@ -1013,13 +1025,40 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
             'Read by roastery.core.time_guide_items.'),
     mem('PlaybackAidFan', 'Boolean', True,
         doc='Aid countdown for ghost Fan events; '
-            'due prompt always fires.'),
+            'independent of the due prompt toggle.'),
     mem('PlaybackAidHeat', 'Boolean', True,
         doc='Aid countdown for ghost Heat events; '
-            'due prompt always fires.'),
+            'independent of the due prompt toggle.'),
     mem('PlaybackAidDrop', 'Boolean', True,
         doc='Aid countdown for the ghost Drop '
-            'event; due prompt always fires.'),
+            'event; independent of the due prompt '
+            'toggle.'),
+    # HUNT-993 (round 113): due prompt toggles
+    # and editable aid lead. Defaults on and 30
+    # preserve shipped behavior; junk reads on
+    # and 30, lead clamps 1 to 60.
+    mem('PlaybackDueFan', 'Boolean', True,
+        doc='Due prompt for ghost Fan events '
+            '(Artisan specialeventplayback); off '
+            'consumes the event silently at due. '
+            'Read by roastery.core.'
+            'playback_due_enabled; junk reads on.'),
+    mem('PlaybackDueHeat', 'Boolean', True,
+        doc='Due prompt for ghost Heat events; '
+            'off consumes silently at due. Junk '
+            'reads on.'),
+    mem('PlaybackDueDrop', 'Boolean', True,
+        doc='Due prompt for the ghost Drop '
+            'event; off consumes silently at due. '
+            'Junk reads on.'),
+    mem('PlaybackAidLeadSec', 'Int4', 30,
+        doc='Aid countdown lead seconds for time '
+            'triggered events, 1 to 60 (Artisan '
+            'detectBackgroundEventTime); read '
+            'clamped by roastery.core.'
+            'playback_aid_lead_sec, junk reads 30. '
+            'BT triggered warnings count degrees '
+            'inside a fixed 15 F.'),
     # HUNT-878 (round 105): playback ramp toggles
     # and lookahead. Default off and 0, the
     # shipped step warnings; junk reads off and 0.
@@ -1042,6 +1081,34 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
         doc='AUC tile reads live minus ghost AUC '
             'at the same elapsed second when on; '
             'junk reads off.'),
+    # HUNT-1011 (round 114): AUC Show Area
+    # shading (Artisan AUCshowFlag). Default off
+    # preserves the shipped charts; junk reads
+    # off. Read by roastery.core.auc_show_area_on
+    # and both dataset producers.
+    mem('AucShowArea', 'Boolean', False,
+        doc='Shade the AUC region on the roast '
+            'and detail charts after Drop '
+            '(Artisan AUCshowFlag); display only, '
+            'junk reads off.'),
+    # HUNT-1021 (round 115): comparator
+    # curve-kind visibility (Artisan compareBT,
+    # compareDeltaBT, compareMainEvents).
+    # BT/RoR default on, junk reads on; Events
+    # default off, junk reads off. Read by
+    # roastery.core.compare_kind_on.
+    mem('CompareShowBt', 'Boolean', True,
+        doc='Draw BT curves in Compare '
+            '(Artisan compareBT); display only, '
+            'junk reads on.'),
+    mem('CompareShowRor', 'Boolean', True,
+        doc='Draw RoR curves in Compare '
+            '(Artisan compareDeltaBT); display '
+            'only, junk reads on.'),
+    mem('CompareShowEvents', 'Boolean', False,
+        doc='Draw event marks in Compare '
+            '(Artisan compareMainEvents); '
+            'display only, junk reads off.'),
     mem('AucDeltaText', 'String', '--',
         doc='Signed live minus ghost AUC text, '
             'written by roastery.core.'
@@ -1136,6 +1203,13 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
     mem('DeltaBtFunction', 'String', '',
         doc='RoR symbolic function; empty is '
             'identity.'),
+    # HUNT-978 (round 111): live Cool stamp for
+    # COOL/dCOOL channel and plotter variables.
+    # -1 unstamped; cool() writes, Undo Cool and
+    # event clears reset.
+    mem('CoolElapsedSec', 'Float8', -1.0,
+        doc='Live Cool elapsed seconds; -1 '
+            'unstamped.'),
     mem('EditorCreateMode', 'Boolean', False,
         doc='Slide over editor mode: True creates a manual batch.'),
     mem('DetailDocJson', 'String', '',
@@ -1148,6 +1222,10 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
     # are edited. Added live on the gateway by a folder import
     # at Roastery/Calculator; this entry keeps a full tag
     # rebuild equivalent.
+    # HUNT-983 (round 111): every older calculator
+    # expression carries the 1e9 magnitude door
+    # (CALC_INPUT_MAX); huge inputs overflowed to
+    # inf. BlendPctSum stays the raw sum, settled.
     {'name': 'Calculator', 'tagType': 'Folder', 'tags': [
         mem('ChargeG', 'Float8', 200.0),
         mem('LossPct', 'Float8', 15.0),
@@ -1165,7 +1243,7 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
          # the ActualLossPct guard shape (HUNT-82): a
          # non-positive charge reads an expected out
          # of 0.
-         'expression': 'if({[.]ChargeG} > 0, {[.]ChargeG} * (1 - max(0, min(100, {[.]LossPct})) / 100.0), 0)'},
+         'expression': 'if({[.]ChargeG} > 0 && {[.]ChargeG} <= 1000000000, {[.]ChargeG} * (1 - max(0, min(100, {[.]LossPct})) / 100.0), 0)'},
         {'name': 'ExpectedOutOz', 'tagType': 'AtomicTag',
          'valueSource': 'expr', 'dataType': 'Float8',
          'expression': '{[.]ExpectedOutG} / 28.349523125'},
@@ -1177,25 +1255,25 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
          # read a loss over 100 percent; Artisan's
          # weight_loss caps at 100, when the roasted weight
          # is 0).
-         'expression': 'if({[.]ChargeG} > 0, min(100, max(0, '
-                       '({[.]ChargeG} - {[.]OutG}) * 100.0 / '
-                       '{[.]ChargeG})), 0)'},
+         'expression': 'if({[.]ChargeG} > 0 && {[.]ChargeG} <= 1000000000 && {[.]OutG} >= -1000000000 && {[.]OutG} <= 1000000000, min(100, max(0, '
+                       '({[.]ChargeG} - {[.]OutG}) / {[.]ChargeG} * 100.0'
+                       ')), 0)'},
         mem('TempF', 'Float8', 415.0),
         {'name': 'TempC', 'tagType': 'AtomicTag',
          'valueSource': 'expr', 'dataType': 'Float8',
-         'expression': '({[.]TempF} - 32) * 5.0 / 9.0'},
+         'expression': 'if({[.]TempF} >= -1000000000 && {[.]TempF} <= 1000000000, ({[.]TempF} - 32) * 5.0 / 9.0, 0)'},
         mem('TempCIn', 'Float8', 200.0),
         {'name': 'TempFOut', 'tagType': 'AtomicTag',
          'valueSource': 'expr', 'dataType': 'Float8',
-         'expression': '{[.]TempCIn} * 9.0 / 5.0 + 32'},
+         'expression': 'if({[.]TempCIn} >= -1000000000 && {[.]TempCIn} <= 1000000000, {[.]TempCIn} * 9.0 / 5.0 + 32, 0)'},
         mem('ConvG', 'Float8', 200.0),
         {'name': 'ConvOz', 'tagType': 'AtomicTag',
          'valueSource': 'expr', 'dataType': 'Float8',
-         'expression': '{[.]ConvG} / 28.349523125'},
+         'expression': 'if({[.]ConvG} >= -1000000000 && {[.]ConvG} <= 1000000000, {[.]ConvG} / 28.349523125, 0)'},
         mem('ConvOzIn', 'Float8', 7.0),
         {'name': 'ConvGOut', 'tagType': 'AtomicTag',
          'valueSource': 'expr', 'dataType': 'Float8',
-         'expression': '{[.]ConvOzIn} * 28.349523125'},
+         'expression': 'if({[.]ConvOzIn} >= -1000000000 && {[.]ConvOzIn} <= 1000000000, {[.]ConvOzIn} * 28.349523125, 0)'},
         # Polish round 41: blend calculator (the Artisan
         # mapping's unreproduced blend calculator, in the
         # standalone form; Artisan's own blend UI is the
@@ -1211,17 +1289,17 @@ INSTANCE_FOLDER = {'name': 'Roastery', 'tagType': 'Folder', 'tags': [
         mem('BlendPct1', 'Float8', 50.0),
         {'name': 'BlendG1', 'tagType': 'AtomicTag',
          'valueSource': 'expr', 'dataType': 'Float8',
-         'expression': 'if({[.]BlendTotalG} > 0, {[.]BlendTotalG} * max(0, min(100, {[.]BlendPct1})) / 100.0, 0)'},
+         'expression': 'if({[.]BlendTotalG} > 0 && {[.]BlendTotalG} <= 1000000000, {[.]BlendTotalG} / 100.0 * max(0, min(100, {[.]BlendPct1})), 0)'},
         mem('BlendName2', 'String', ''),
         mem('BlendPct2', 'Float8', 50.0),
         {'name': 'BlendG2', 'tagType': 'AtomicTag',
          'valueSource': 'expr', 'dataType': 'Float8',
-         'expression': 'if({[.]BlendTotalG} > 0, {[.]BlendTotalG} * max(0, min(100, {[.]BlendPct2})) / 100.0, 0)'},
+         'expression': 'if({[.]BlendTotalG} > 0 && {[.]BlendTotalG} <= 1000000000, {[.]BlendTotalG} / 100.0 * max(0, min(100, {[.]BlendPct2})), 0)'},
         mem('BlendName3', 'String', ''),
         mem('BlendPct3', 'Float8', 0.0),
         {'name': 'BlendG3', 'tagType': 'AtomicTag',
          'valueSource': 'expr', 'dataType': 'Float8',
-         'expression': 'if({[.]BlendTotalG} > 0, {[.]BlendTotalG} * max(0, min(100, {[.]BlendPct3})) / 100.0, 0)'},
+         'expression': 'if({[.]BlendTotalG} > 0 && {[.]BlendTotalG} <= 1000000000, {[.]BlendTotalG} / 100.0 * max(0, min(100, {[.]BlendPct3})), 0)'},
         {'name': 'BlendPctSum', 'tagType': 'AtomicTag',
          'valueSource': 'expr', 'dataType': 'Float8',
          'expression': '{[.]BlendPct1} + {[.]BlendPct2} + {[.]BlendPct3}'},
@@ -1340,6 +1418,11 @@ BBP_COLS = [('t_offset_sec', 'java.lang.Double'),
 # detail dataset's seven with fit and phaseRor), so a
 # fresh rebuild's tags match what the library publishes
 # from the first write on.
+# HUNT-1011: both shapes carry the full library
+# column lists (LiveCurveDS 32 with plot1 to
+# plot9 and the aucBase/aucArea stack pair,
+# DetailDS 19 the same way); this copy had
+# drifted to 21 and 8.
 LIVE_COLS = [('t_stamp', 'java.util.Date'), ('t_label', 'java.lang.String'),
              ('t_sec', 'java.lang.Integer'), ('bean', 'java.lang.Double'),
              ('ror', 'java.lang.Double'), ('fan', 'java.lang.Double'),
@@ -1356,13 +1439,35 @@ LIVE_COLS = [('t_stamp', 'java.util.Date'), ('t_label', 'java.lang.String'),
              ('planRor', 'java.lang.Double'),
              ('bgDelta', 'java.lang.Double'),
              ('phaseRor', 'java.lang.Double'),
-             ('rorProj', 'java.lang.Double')]
+             ('rorProj', 'java.lang.Double'),
+             ('plot1', 'java.lang.Double'),
+             ('plot2', 'java.lang.Double'),
+             ('plot3', 'java.lang.Double'),
+             ('plot4', 'java.lang.Double'),
+             ('plot5', 'java.lang.Double'),
+             ('plot6', 'java.lang.Double'),
+             ('plot7', 'java.lang.Double'),
+             ('plot8', 'java.lang.Double'),
+             ('plot9', 'java.lang.Double'),
+             ('aucBase', 'java.lang.Double'),
+             ('aucArea', 'java.lang.Double')]
 DETAIL_COLS = [('t_stamp', 'java.util.Date'), ('t_label', 'java.lang.String'),
                ('t_sec', 'java.lang.Integer'), ('bt', 'java.lang.Double'),
                ('ror', 'java.lang.Double'),
                ('fit', 'java.lang.Double'),
                ('phaseRor', 'java.lang.Double'),
-               ('fitRor', 'java.lang.Double')]
+               ('fitRor', 'java.lang.Double'),
+               ('plot1', 'java.lang.Double'),
+               ('plot2', 'java.lang.Double'),
+               ('plot3', 'java.lang.Double'),
+               ('plot4', 'java.lang.Double'),
+               ('plot5', 'java.lang.Double'),
+               ('plot6', 'java.lang.Double'),
+               ('plot7', 'java.lang.Double'),
+               ('plot8', 'java.lang.Double'),
+               ('plot9', 'java.lang.Double'),
+               ('aucBase', 'java.lang.Double'),
+               ('aucArea', 'java.lang.Double')]
 
 def main():
     # ---- 0. stash the current RoastLog rows (seed migration source)

@@ -279,8 +279,10 @@ def static_computed_for():
           'weight_loss' not in c, c)
     check('HUNT-79 over green defects loss reads 4.0',
           c.get('roast_defects_loss') == 4.0, c)
-    check('HUNT-79 over green total_yield is 240.0 g, not a pct',
-          c.get('total_yield') == 240.0, c)
+    # HUNT-980 pin move: over-green junk omits
+    # total_yield instead of exporting 240.0.
+    check('HUNT-79/980 over green total_yield omitted',
+          c.get('total_yield') is None, c)
     check('HUNT-79 over green total_loss is absent, not -25.0',
           'total_loss' not in c, c)
     # HUNT-94 (harness, no app change): the AUC expectations
@@ -760,10 +762,22 @@ def upload(page, path):
     after the component is clicked (proven in the Artisan
     rounds); click until one input exists, then set files."""
     comps = page.locator('[data-component="ia.input.fileupload"]')
-    for i in range(comps.count()):
+    # HUNT-969 checker maintenance: Settings carries the
+    # alarm file upload before the background one, and
+    # the Log page carries Artisan import before backup
+    # restore. Pick by page and extension: Settings
+    # background and Log backup are last, Log import is
+    # first.
+    _ext = path.rsplit('.', 1)[-1].lower()
+    _rev = ('/settings' in page.url or _ext == 'json')
+    _order = range(comps.count() - 1, -1, -1) if _rev \
+        else range(comps.count())
+    for i in _order:
         if page.locator('input[type="file"]').count() > 0:
             break
         try:
+            comps.nth(i).scroll_into_view_if_needed(
+                timeout=4000)
             comps.nth(i).click(timeout=4000)
         except Exception:
             pass

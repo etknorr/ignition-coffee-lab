@@ -106,7 +106,9 @@ def extract_fn(path, name):
             # HUNT-916 pin move: auc_between and
             # _auc_range read the shared exact
             # segment helper; extraction carries it.
-            ns = {}
+            # HUNT-1022 (round 115): auc_area_columns
+            # guards strings with the Jython basestring.
+            ns = {'basestring': str}
             if name in ('auc_between', '_auc_range'):
                 seg = extract_fn(CORE, 'auc_segment')
                 ns['auc_segment'] = seg

@@ -813,7 +813,10 @@ def fixer_checks():
           == 'In 70s: Heat ramp 6.2 to 6'
           and out['a1_due_order'][0]
           == 'Background: Heat 6'
-          and out['a1_bt_order'][0] == '', out)
+          # HUNT-999 pin move: the widened time ramp
+          # glide shows past a BT beyond lead event.
+          and out['a1_bt_order'][0]
+          == 'In 80s: Fan ramp 6.8 to 7', out)
     check('HUNT-894 BT fallback ramps by time, '
           'BT triggered does not widen',
           out['a4_pre_tp'][0]

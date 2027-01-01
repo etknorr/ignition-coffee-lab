@@ -451,11 +451,12 @@ RESULT = 1
 """)
     back = detail_cols()
     check('HUNT-952 detail: clear restores the '
-          'shipped dataset exactly, cols 17',
+          'shipped dataset exactly, cols 19 '
+          '(r114 pin move)',
           fn_tags() == ['', '']
           and back['bt'] == base['bt']
           and back['ror'] == base['ror']
-          and len(back['cols']) == 17,
+          and len(back['cols']) == 19,
           (fn_tags(), len(back['cols'])))
     # Live producer over injected samples.
     probe(FAKE + """
@@ -488,7 +489,7 @@ RESULT = 1
                   - max(live_base['ror']) / 2.0) < 0.6
           and live_back['bean'] == live_base['bean']
           and live_back['ror'] == live_base['ror']
-          and len(live_base['cols']) == 30,
+          and len(live_base['cols']) == 32,
           (max(live_base['bean']), max(live_fn['bean']),
            max(live_base['ror']), max(live_fn['ror'])))
     targeted_recover()

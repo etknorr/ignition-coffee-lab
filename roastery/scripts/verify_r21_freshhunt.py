@@ -207,15 +207,19 @@ def static_checks():
               not in text
               and 'float(v) if _finite(v)' in text)
     for tag, text in (('artisan', a), ('builder', bd)):
+        # HUNT-1005 pin move: _amt cap door.
         check('HUNT-156: density_roasted rebuilt (%s)'
               % tag, "profile['density_roasted'] = [\n"
-              "            _num(meta.get("
-              "'RoastedDensityGL')), 'g'," in text
+              "            _amt('RoastedDensityGL', "
+              "2000.0)," in text
               and 'volume_out > 0:\n        profile'
               "['density_roasted']" not in text)
+        # HUNT-1005 pin move: _amt_range doors keep
+        # sub-zero temps, gated on recorded (non-zero).
         check('HUNT-157: sub-zero temps export (%s)' % tag,
-              "_num(meta.get('AmbientTempF')) != 0" in text
-              and "_num(meta.get('GreensTempF')) != 0"
+              "_amt_range('AmbientTempF', -50.0, 140.0)"
+              in text
+              and "_amt_range('GreensTempF', -50.0, 700.0)"
               in text)
     for tag, text in (('stylesheet', css),
                       ('builder', bd)):

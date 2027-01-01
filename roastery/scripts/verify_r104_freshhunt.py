@@ -110,7 +110,7 @@ def static_checks():
                   for b in btns)
           and all(len(c) == 1
                   and [s['label'] for s in
-                       c[0]['props']['series'][-9:]]
+                       c[0]['props']['series'][-11:-2]]
                   == ['P%d' % i
                       for i in range(1, 10)]
                   for c in charts)
@@ -125,7 +125,7 @@ def static_checks():
           'P1 to P9 series',
           len(rcharts) == 2
           and all([s['value'] for s in
-                   c['props']['series'][-9:]]
+                   c['props']['series'][-11:-2]]
                   == ['plot%d' % i
                       for i in range(1, 10)]
                   for c in rcharts))
@@ -487,9 +487,9 @@ def live_checks():
           'staged, hidden slot empty, backup '
           'carries equations, validator refuses '
           'junk',
-          out['detail_cols'][-9:]
+          out['detail_cols'][-11:-2]
           == ['plot%d' % i for i in range(1, 10)]
-          and len(out['detail_cols']) == 17
+          and len(out['detail_cols']) == 19
           and out['detail_plot1']
           and abs(out['detail_plot1'][0][1]
                   - 193.4) < 1.0
@@ -524,8 +524,8 @@ def live_checks():
           'carries plot columns, reset_batch runs',
           out['empty_live_cols'] == out['detail_cols'][:0]
           + out['empty_live_cols']
-          and len(out['empty_live_cols']) == 30
-          and out['empty_live_cols'][-9:]
+          and len(out['empty_live_cols']) == 32
+          and out['empty_live_cols'][-11:-2]
           == ['plot%d' % i for i in range(1, 10)]
           and out['reset_ok'] is True,
           out['empty_live_cols'])

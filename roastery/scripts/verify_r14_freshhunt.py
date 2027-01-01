@@ -695,10 +695,22 @@ def delete_batch_ui(pg, number):
 
 def upload(page, path):
     comps = page.locator('[data-component="ia.input.fileupload"]')
-    for i in range(comps.count()):
+    # HUNT-969 checker maintenance: Settings carries the
+    # alarm file upload before the background one, and
+    # the Log page carries Artisan import before backup
+    # restore. Pick by page and extension: Settings
+    # background and Log backup are last, Log import is
+    # first.
+    _ext = path.rsplit('.', 1)[-1].lower()
+    _rev = ('/settings' in page.url or _ext == 'json')
+    _order = range(comps.count() - 1, -1, -1) if _rev \
+        else range(comps.count())
+    for i in _order:
         if page.locator('input[type="file"]').count() > 0:
             break
         try:
+            comps.nth(i).scroll_into_view_if_needed(
+                timeout=4000)
             comps.nth(i).click(timeout=4000)
         except Exception:
             pass
