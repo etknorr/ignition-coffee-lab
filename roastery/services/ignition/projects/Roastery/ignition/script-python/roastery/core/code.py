@@ -12061,14 +12061,12 @@ def _ref_items(evs, top_gap=55.0, mid_gap=45.0, mid_top_gap=45.0,
             'value': axis_label(sec),
             'orientation': 'vertical',
             'label': {'visible': vis, 'position': 'end',
-                      'text': lbl, 'color': _color,
+                      'format': lbl, 'color': _color,
                       'fontSize': 11, 'elementStyle': {}},
-            'line': {'color': _color,
-                     'width': (_style or {}).get(
-                         'width', 1.5),
-                     'type': 'dashed',
-                     'opacity': (_style or {}).get(
-                         'opacity', 0.9)}})
+            'color': _color,
+            'lineWidth': (_style or {}).get('width', 1.5),
+            'lineStyle': 'dashed',
+            'opacity': (_style or {}).get('opacity', 0.9)})
     if line_gap is not None:
         kept = []
         for sec, item in zip(secs, items):
@@ -12140,11 +12138,10 @@ def _phase_temp_items(temps):
             'value': float(temp),
             'orientation': 'horizontal',
             'label': {'visible': False, 'position': 'end',
-                      'text': '', 'color': '#94a3b8',
+                      'format': '', 'color': '#94a3b8',
                       'fontSize': 11, 'elementStyle': {}},
-            'line': {'color': '#94a3b8',
-                     'width': 1, 'type': 'dotted',
-                     'opacity': 0.35}})
+            'color': '#94a3b8', 'lineWidth': 1,
+            'lineStyle': 'dotted', 'opacity': 0.35})
     return items
 
 
@@ -12231,19 +12228,19 @@ def analyzer_mark_items(self=None, evs=None, top_gap=55.0):
         _text = which
         if _bucket in _seen_buckets:
             _prev = _seen_buckets[_bucket]
-            _prev['label']['text'] = 'A/B'
+            _prev['label']['format'] = 'A/B'
             _vis = False
         _item = {
             'value': axis_label(grid_bucket(sec)),
             'orientation': 'vertical',
             'label': {'visible': _vis,
                       'position': 'end',
-                      'text': _text,
+                      'format': _text,
                       'color': '#a855f7',
                       'fontSize': 11,
                       'elementStyle': {}},
-            'line': {'color': '#a855f7', 'width': 1.5,
-                     'type': 'dashed', 'opacity': 0.9}}
+            'color': '#a855f7', 'lineWidth': 1.5,
+            'lineStyle': 'dashed', 'opacity': 0.9}
         _seen_buckets[_bucket] = _item
         items.append(_item)
     return items
@@ -12309,16 +12306,33 @@ def time_guide_items(self=None):
             'value': axis_label(bucket),
             'orientation': 'vertical',
             'label': {'visible': False,
-                      'position': 'end', 'text': '',
+                      'position': 'end', 'format': '',
                       'color': color, 'fontSize': 11,
                       'elementStyle': {}},
-            'line': {'color': color, 'width': 1,
-                     'type': 'solid',
-                     'opacity': 0.5}}]
+            'color': color, 'lineWidth': 1,
+            'lineStyle': 'solid', 'opacity': 0.5}]
     except:
         # Bare except: a guide read fault costs the
         # guide line, never the event markers.
         return []
+
+
+def _sized_markers(items):
+    """Give every live chart reference line the Settings
+    marker size at both ends. The chart component keeps
+    the endpoint size on each line, so a binding on one
+    shared property cannot reach it. A junk or missing
+    size leaves the component default of 4."""
+    size = read_members(['DispMarkerSize'])['DispMarkerSize']
+    if isinstance(size, bool) or not _finite(size) \
+            or float(size) <= 0:
+        return items
+    for item in items:
+        item['endpoints'] = {
+            'visible': True,
+            'start': {'size': int(size), 'shape': 'circle'},
+            'end': {'size': int(size), 'shape': 'circle'}}
+    return items
 
 
 def event_reference_lines(self=None):
@@ -12343,7 +12357,7 @@ def event_reference_lines(self=None):
     vals = read_members(['TargetDryEndTempF',
                          'TargetFCTempF',
                          'TargetDropTempF'])
-    return _ref_items(evs, top_gap=max(55.0,
+    return _sized_markers(_ref_items(evs, top_gap=max(55.0,
                                        55.0 * span / 720.0),
                       color=mark_color(self),
                       span_sec=span, plot_px=500) \
@@ -12353,7 +12367,7 @@ def event_reference_lines(self=None):
              vals['TargetDropTempF']]) \
         + analyzer_mark_items(
             self, evs, max(55.0, 55.0 * span / 720.0)) \
-        + time_guide_items(self)
+        + time_guide_items(self))
 
 
 def event_reference_lines_compact(self=None):
@@ -12373,7 +12387,7 @@ def event_reference_lines_compact(self=None):
     vals = read_members(['TargetDryEndTempF',
                          'TargetFCTempF',
                          'TargetDropTempF'])
-    return _ref_items(evs, top_gap=max(175.0,
+    return _sized_markers(_ref_items(evs, top_gap=max(175.0,
                                        175.0 * span / 720.0),
                       color=mark_color(self),
                       span_sec=span, plot_px=200) \
@@ -12383,7 +12397,7 @@ def event_reference_lines_compact(self=None):
              vals['TargetDropTempF']]) \
         + analyzer_mark_items(
             self, evs, max(175.0, 175.0 * span / 720.0)) \
-        + time_guide_items(self)
+        + time_guide_items(self))
 
 
 def append_curve_sample(elapsed, t_stamp, temp, ror, fan, heat):
@@ -15502,16 +15516,15 @@ def analyzer_mark(self, which):
 # phase band shading (item 16).
 #
 # Item 15 lives mostly in the chart prop bindings (the Settings
-# Display tags bind straight onto the canvas series line width,
-# line type, RoR area opacity and reference line endpoint size in
-# the view), because series props are view data. The defaults on
+# Display tags bind straight onto the series lineWidth, lineStyle
+# and RoR fillOpacity in the view; _sized_markers puts the marker
+# size on each reference line), because series props are view data. The defaults on
 # those tags (BT width 3 solid, RoR width 2 solid, ghost width 2
 # solid, RoR fill off, marker size 4) reproduce the pre Tier 3
 # look exactly. What the library owns for item 15 is the RoR fill
-# and band AREA data below: the canvas line component honors a
-# series area block (proven live in the 2026-11-17 probe round:
-# a line series with an area block fills exactly like the area
-# component), and the band series are dataset columns, composed
+# and band AREA data below: the charts that shade are canvas area
+# charts, whose series carry fillColor and fillOpacity (0 draws a
+# plain line), and the band series are dataset columns, composed
 # here like every other overlay.
 #
 # Item 16 phase bands: the canvas line chart exposes no markArea

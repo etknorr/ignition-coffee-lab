@@ -8096,12 +8096,12 @@ def compare_event_marks(info, shown, focus=''):
             'label': {'visible':
                       visible.get((sec, lbl), False),
                       'position': 'end',
-                      'text': lbl, 'color': color,
+                      'format': lbl, 'color': color,
                       'fontSize': 11,
                       'elementStyle': {}},
-            'line': {'color': color, 'width': 1,
-                     'type': 'dashed',
-                     'opacity': opacity}})
+            'color': color, 'lineWidth': 1,
+            'lineStyle': 'dashed',
+            'opacity': opacity})
     return out
 
 
