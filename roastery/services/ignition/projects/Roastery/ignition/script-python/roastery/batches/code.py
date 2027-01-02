@@ -6410,9 +6410,8 @@ def arm_delete(self):
     if number <= 0:
         return
     self.view.custom.confirmDelete = True
-    self.view.custom.selNote = ('Delete batch %d, its curve and its '
-                                'press log? Press Confirm Delete to '
-                                'proceed.' % number)
+    self.view.custom.selNote = ('Delete batch %d? '
+                                'This cannot be undone.' % number)
 
 
 def cancel_delete(self):

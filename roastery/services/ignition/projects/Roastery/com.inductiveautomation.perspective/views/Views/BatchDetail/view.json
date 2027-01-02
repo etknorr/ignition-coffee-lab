@@ -400,6 +400,121 @@
           {
             "type": "ia.container.flex",
             "meta": {
+              "name": "ConfirmRow"
+            },
+            "props": {
+              "direction": "row",
+              "wrap": "wrap",
+              "justify": "space-between",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-banner-danger roast-gap-12 roast-hidden"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "ConfirmLabel"
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "200px"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-confirm-text"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.selNote"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "ConfirmDeleteButton"
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "props": {
+                  "text": "Confirm Delete",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-charge"
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.core, roastery.batches\n\troastery.batches.confirm_detail_delete(self)\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "CancelDeleteButton"
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "props": {
+                  "text": "Cancel",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-on-danger"
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.core, roastery.batches\n\troastery.batches.cancel_delete(self)\n"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.confirmDelete}, 'roast-banner-danger roast-gap-12', 'roast-banner-danger roast-gap-12 roast-hidden')"
+                  }
+                }
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
               "name": "MoreActionRow"
             },
             "props": {
@@ -650,121 +765,6 @@
                   "type": "expr",
                   "config": {
                     "expression": "if({view.custom.showMoreActions}, 'roast-gap-12 roast-detail-actions', 'roast-gap-12 roast-detail-actions roast-hidden')"
-                  }
-                }
-              }
-            },
-            "position": {
-              "grow": 0,
-              "shrink": 0,
-              "basis": "auto"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "ConfirmRow"
-            },
-            "props": {
-              "direction": "row",
-              "wrap": "wrap",
-              "justify": "space-between",
-              "alignItems": "center",
-              "style": {
-                "classes": "roast-banner-danger roast-gap-12 roast-hidden"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "ConfirmLabel"
-                },
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "200px"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-banner-text"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "property",
-                      "config": {
-                        "path": "view.custom.selNote"
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "type": "ia.input.button",
-                "meta": {
-                  "name": "ConfirmDeleteButton"
-                },
-                "position": {
-                  "grow": 0,
-                  "shrink": 0,
-                  "basis": "auto"
-                },
-                "props": {
-                  "text": "Confirm Delete",
-                  "style": {
-                    "classes": "roast-btn roast-btn-sm roast-btn-charge"
-                  }
-                },
-                "events": {
-                  "dom": {
-                    "onClick": {
-                      "scope": "G",
-                      "type": "script",
-                      "config": {
-                        "script": "\timport roastery.core, roastery.batches\n\troastery.batches.confirm_detail_delete(self)\n"
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "type": "ia.input.button",
-                "meta": {
-                  "name": "CancelDeleteButton"
-                },
-                "position": {
-                  "grow": 0,
-                  "shrink": 0,
-                  "basis": "auto"
-                },
-                "props": {
-                  "text": "Cancel",
-                  "style": {
-                    "classes": "roast-btn roast-btn-sm roast-btn-ghost"
-                  }
-                },
-                "events": {
-                  "dom": {
-                    "onClick": {
-                      "scope": "G",
-                      "type": "script",
-                      "config": {
-                        "script": "\timport roastery.core, roastery.batches\n\troastery.batches.cancel_delete(self)\n"
-                      }
-                    }
-                  }
-                }
-              }
-            ],
-            "propConfig": {
-              "props.style.classes": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "if({view.custom.confirmDelete}, 'roast-banner-danger roast-gap-12', 'roast-banner-danger roast-gap-12 roast-hidden')"
                   }
                 }
               }
