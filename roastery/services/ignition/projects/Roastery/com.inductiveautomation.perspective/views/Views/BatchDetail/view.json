@@ -743,7 +743,7 @@
                 "props": {
                   "text": "Cancel",
                   "style": {
-                    "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                    "classes": "roast-btn roast-btn-sm roast-btn-banner"
                   }
                 },
                 "events": {
