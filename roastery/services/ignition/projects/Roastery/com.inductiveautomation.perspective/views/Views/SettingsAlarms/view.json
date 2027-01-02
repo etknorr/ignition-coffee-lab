@@ -12,7 +12,8 @@
     "alarmFileNote": "",
     "alarmEditorOpen": false,
     "alarmEditorTitle": "",
-    "alarmMoreOpen": false
+    "alarmMoreOpen": false,
+    "alarmFilesOpen": false
   },
   "params": {},
   "propConfig": {},
@@ -1462,386 +1463,590 @@
       {
         "type": "ia.container.flex",
         "meta": {
-          "name": "AlSetRow"
+          "name": "AlFilesWrap"
         },
         "props": {
-          "direction": "row",
-          "alignItems": "flex-end",
-          "wrap": "wrap",
+          "direction": "column",
           "style": {
-            "classes": "roast-gap-12"
+            "classes": "roast-gap-10"
           }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
         },
         "children": [
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "AlSetNameField"
+              "name": "AlFilesButtonRow"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "AlSetNameFieldCap"
-                },
-                "props": {
-                  "text": "Alarm set name",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.text-field",
-                "meta": {
-                  "name": "AlSetNameIn"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/AlarmEditor/SetName",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "200px"
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "AlSetSaveButton"
-            },
-            "props": {
-              "text": "Save Set",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-primary"
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_set_save(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "AlSetLoadButton"
-            },
-            "props": {
-              "text": "Load Set",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_set_load(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "AlSetDeleteButton"
-            },
-            "props": {
-              "text": "Delete Set",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_set_delete(self)\n"
-                  }
-                }
-              }
-            }
-          }
-        ],
-        "propConfig": {
-          "position.display": {
-            "binding": {
-              "type": "expr",
-              "config": {
-                "expression": "!{view.custom.alarmEditorOpen}"
-              }
-            }
-          }
-        }
-      },
-      {
-        "type": "ia.container.flex",
-        "meta": {
-          "name": "AlGhostRow"
-        },
-        "props": {
-          "direction": "row",
-          "alignItems": "center",
-          "wrap": "wrap",
-          "style": {
-            "classes": "roast-gap-12"
-          }
-        },
-        "children": [
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "AlGhostButton"
-            },
-            "props": {
-              "text": "Alarms from Ghost",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarms_from_ghost(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "AlGhostLoadButton"
-            },
-            "props": {
-              "text": "Load Ghost Alarms",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-green"
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarms_load_from_ghost(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.display.label",
-            "meta": {
-              "name": "AlSetsLabel"
-            },
-            "props": {
-              "text": "",
-              "style": {
-                "classes": "roast-note"
-              }
-            },
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "0px"
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.alarmSetsLabel"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.display.label",
-            "meta": {
-              "name": "AlSetNoteLabel"
-            },
-            "props": {
-              "text": "",
-              "style": {
-                "classes": "roast-note-success"
-              }
-            },
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "0px"
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.alarmSetNote"
-                  }
-                }
-              }
-            }
-          }
-        ],
-        "propConfig": {
-          "position.display": {
-            "binding": {
-              "type": "expr",
-              "config": {
-                "expression": "!{view.custom.alarmEditorOpen}"
-              }
-            }
-          }
-        }
-      },
-      {
-        "type": "ia.container.flex",
-        "meta": {
-          "name": "AlFileRow"
-        },
-        "props": {
-          "direction": "row",
-          "alignItems": "center",
-          "wrap": "wrap",
-          "style": {
-            "classes": "roast-gap-12"
-          }
-        },
-        "children": [
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "AlFileExportButton"
-            },
-            "props": {
-              "text": "Export .alrm",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.artisan.alarm_file_download(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.display.label",
-            "meta": {
-              "name": "AlFileLabel"
-            },
-            "props": {
-              "text": "Load alarms from file",
-              "style": {
-                "classes": "roast-note"
+                "classes": ""
               }
             },
             "position": {
               "grow": 0,
               "shrink": 0,
-              "basis": "150px"
-            }
-          },
-          {
-            "type": "ia.input.fileupload",
-            "meta": {
-              "name": "AlFileUpload"
+              "basis": "auto"
             },
-            "props": {
-              "maxUploads": 1,
-              "supportedFileTypes": [
-                "alrm",
-                "alog"
-              ],
-              "fileSizeLimit": 5
-            },
-            "events": {
-              "component": {
-                "onFileReceived": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.artisan\n\troastery.artisan.alarm_file_upload(self, event)\n"
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "AlFilesButton"
+                },
+                "props": {
+                  "text": "Save and load alarms",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\tself.view.custom.alarmFilesOpen = not self.view.custom.alarmFilesOpen\n"
+                      }
+                    }
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({view.custom.alarmFilesOpen}, 'Close save and load', 'Save and load alarms')"
+                      }
+                    }
                   }
                 }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "AlFilesSection"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-10"
               }
             },
             "position": {
               "grow": 0,
-              "shrink": 1,
-              "basis": "170px"
-            }
-          },
-          {
-            "type": "ia.display.label",
-            "meta": {
-              "name": "AlFileNoteLabel"
+              "shrink": 0,
+              "basis": "auto"
             },
-            "props": {
-              "text": "",
-              "style": {
-                "classes": "roast-note"
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AlSetHelp"
+                },
+                "props": {
+                  "text": "Save your alarms as a named set. Loading a set replaces all your alarms.",
+                  "style": {
+                    "classes": "roast-note"
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "AlSetRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "flex-end",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "roast-gap-12"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "AlSetNameField"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "AlSetNameFieldCap"
+                        },
+                        "props": {
+                          "text": "Alarm set name",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.text-field",
+                        "meta": {
+                          "name": "AlSetNameIn"
+                        },
+                        "props": {
+                          "text": "",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/AlarmEditor/SetName",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "200px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "AlSetSaveButton"
+                    },
+                    "props": {
+                      "text": "Save set",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-primary"
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_set_save(self)\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "AlSetLoadButton"
+                    },
+                    "props": {
+                      "text": "Load set",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_set_load(self)\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "AlSetDeleteButton"
+                    },
+                    "props": {
+                      "text": "Delete set",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_set_delete(self)\n"
+                          }
+                        }
+                      }
+                    }
+                  }
+                ],
+                "propConfig": {}
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AlSetsLabel"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-note"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.alarmSetsLabel"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "AlGhostSection"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "AlGhostMake"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "alignItems": "center",
+                      "wrap": "wrap",
+                      "style": {
+                        "classes": "roast-switch-row roast-gap-8"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "AlGhostMakeText"
+                        },
+                        "props": {
+                          "text": "Adds dry end, first crack and drop alarms at the ghost times. Your other alarms stay.",
+                          "style": {
+                            "classes": "roast-note"
+                          }
+                        },
+                        "position": {
+                          "grow": 1,
+                          "shrink": 1,
+                          "basis": "240px"
+                        }
+                      },
+                      {
+                        "type": "ia.input.button",
+                        "meta": {
+                          "name": "AlGhostButton"
+                        },
+                        "props": {
+                          "text": "Make alarms from ghost times",
+                          "style": {
+                            "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                          }
+                        },
+                        "events": {
+                          "dom": {
+                            "onClick": {
+                              "scope": "G",
+                              "type": "script",
+                              "config": {
+                                "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarms_from_ghost(self)\n"
+                              }
+                            }
+                          }
+                        },
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "AlGhostUse"
+                    },
+                    "props": {
+                      "direction": "row",
+                      "alignItems": "center",
+                      "wrap": "wrap",
+                      "style": {
+                        "classes": "roast-switch-row roast-gap-8"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 0,
+                      "basis": "auto"
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "AlGhostUseText"
+                        },
+                        "props": {
+                          "text": "Replaces all your alarms with the ones saved with the ghost.",
+                          "style": {
+                            "classes": "roast-note"
+                          }
+                        },
+                        "position": {
+                          "grow": 1,
+                          "shrink": 1,
+                          "basis": "240px"
+                        }
+                      },
+                      {
+                        "type": "ia.input.button",
+                        "meta": {
+                          "name": "AlGhostLoadButton"
+                        },
+                        "props": {
+                          "text": "Use the ghost's alarms",
+                          "style": {
+                            "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                          }
+                        },
+                        "events": {
+                          "dom": {
+                            "onClick": {
+                              "scope": "G",
+                              "type": "script",
+                              "config": {
+                                "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarms_load_from_ghost(self)\n"
+                              }
+                            }
+                          }
+                        },
+                        "position": {
+                          "grow": 0,
+                          "shrink": 0,
+                          "basis": "auto"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/BackgroundLabel} != ''"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "AlFileRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "alignItems": "center",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "roast-gap-12"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.input.button",
+                    "meta": {
+                      "name": "AlFileExportButton"
+                    },
+                    "props": {
+                      "text": "Save to a file",
+                      "style": {
+                        "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                      }
+                    },
+                    "events": {
+                      "dom": {
+                        "onClick": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.core, roastery.batches\n\troastery.artisan.alarm_file_download(self)\n"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "AlFileLabel"
+                    },
+                    "props": {
+                      "text": "Load a file (replaces all your alarms)",
+                      "style": {
+                        "classes": "roast-note"
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 1,
+                      "basis": "240px"
+                    }
+                  },
+                  {
+                    "type": "ia.input.fileupload",
+                    "meta": {
+                      "name": "AlFileUpload"
+                    },
+                    "props": {
+                      "maxUploads": 1,
+                      "supportedFileTypes": [
+                        "alrm",
+                        "alog"
+                      ],
+                      "fileSizeLimit": 5
+                    },
+                    "events": {
+                      "component": {
+                        "onFileReceived": {
+                          "scope": "G",
+                          "type": "script",
+                          "config": {
+                            "script": "\timport roastery.artisan\n\troastery.artisan.alarm_file_upload(self, event)\n"
+                          }
+                        }
+                      }
+                    },
+                    "position": {
+                      "grow": 0,
+                      "shrink": 1,
+                      "basis": "170px"
+                    }
+                  }
+                ],
+                "propConfig": {}
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AlSetNoteLabel"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-note-success"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.alarmSetNote"
+                      }
+                    }
+                  },
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.custom.alarmSetNote} != ''"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AlFileNoteLabel"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-note"
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "220px"
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.alarmFileNote"
+                      }
+                    }
+                  },
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.custom.alarmFileNote} != ''"
+                      }
+                    }
+                  }
+                }
               }
-            },
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "220px"
-            },
+            ],
             "propConfig": {
-              "props.text": {
+              "position.display": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "view.custom.alarmFileNote"
+                    "expression": "{view.custom.alarmFilesOpen}"
                   }
                 }
               }

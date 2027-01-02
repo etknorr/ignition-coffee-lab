@@ -8395,8 +8395,7 @@ def alarms_load_from_ghost(self):
         raw = ''
     if not raw or not isinstance(raw, basestring):
         _alarm_set_note(
-            self, 'No ghost loaded; use Use as '
-            'Ghost on a batch first.')
+            self, 'No ghost loaded. Load one first.')
         return
     try:
         staged = system.util.jsonDecode(raw)
