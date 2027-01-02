@@ -3502,7 +3502,7 @@ def blend_editor_save(self):
     name = _blend_editor_name()
     if not name:
         self.view.custom.blendNote = (
-            'Type a blend name first, then Save Blend.')
+            'Type a blend name first, then tap Save blend.')
         return
     paths = [CALC_TAG + '/BlendTotalG']
     for i in (1, 2, 3):

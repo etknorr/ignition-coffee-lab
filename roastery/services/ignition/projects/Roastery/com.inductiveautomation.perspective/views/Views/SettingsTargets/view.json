@@ -855,7 +855,7 @@
               "name": "TpResetButton"
             },
             "props": {
-              "text": "Reset to Four Points",
+              "text": "Reset to four points",
               "style": {
                 "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
@@ -1106,7 +1106,7 @@
               "name": "TpSaveButton"
             },
             "props": {
-              "text": "Save Point",
+              "text": "Save point",
               "style": {
                 "classes": "roast-btn roast-btn-sm roast-btn-primary"
               }
@@ -1129,7 +1129,7 @@
               "name": "TpAddButton"
             },
             "props": {
-              "text": "Add Point",
+              "text": "Add as new point",
               "style": {
                 "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
@@ -1162,7 +1162,7 @@
               "name": "TpDeleteButton"
             },
             "props": {
-              "text": "Delete Point",
+              "text": "Delete point",
               "style": {
                 "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
               }
