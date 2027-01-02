@@ -195,7 +195,7 @@
                       "name": "BtProjectionTitle"
                     },
                     "props": {
-                      "text": "Bean temp projection",
+                      "text": "Bean temp guide",
                       "style": {
                         "classes": "roast-value-strong"
                       }
@@ -207,7 +207,7 @@
                       "name": "BtProjectionHint"
                     },
                     "props": {
-                      "text": "Where bean temp is heading. Needs the lead line on.",
+                      "text": "Where bean temp is heading; needs the lead line on.",
                       "style": {
                         "classes": "roast-note-sm"
                       }
@@ -494,7 +494,7 @@
                       "name": "BandsHint"
                     },
                     "props": {
-                      "text": "Colors the background by roast phase.",
+                      "text": "Colors the chart by roast phase.",
                       "style": {
                         "classes": "roast-note-sm"
                       }
@@ -634,7 +634,7 @@
                       "name": "AnalyzerHint"
                     },
                     "props": {
-                      "text": "Step through the curve, compare points, fit and plot.",
+                      "text": "Step through the curve and compare points.",
                       "style": {
                         "classes": "roast-note-sm"
                       }

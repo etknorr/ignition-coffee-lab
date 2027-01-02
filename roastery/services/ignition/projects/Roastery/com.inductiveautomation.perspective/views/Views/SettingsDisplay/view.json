@@ -533,24 +533,13 @@
                   "name": "DispFillField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "DispFillFieldCap"
-                    },
-                    "props": {
-                      "text": "Fill under RoR",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -574,6 +563,18 @@
                           },
                           "bidirectional": true
                         }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DispFillFieldCap"
+                    },
+                    "props": {
+                      "text": "Fill under RoR",
+                      "style": {
+                        "classes": "roast-form-caption"
                       }
                     }
                   }
@@ -710,7 +711,7 @@
                       "options": [
                         {
                           "value": "m:ss",
-                          "label": "Artisan (m:ss)"
+                          "label": "m:ss"
                         },
                         {
                           "value": "mm:ss",
@@ -839,24 +840,13 @@
                   "name": "DispTimeGuideField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "DispTimeGuideFieldCap"
-                    },
-                    "props": {
-                      "text": "Time guide line",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -882,6 +872,18 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DispTimeGuideFieldCap"
+                    },
+                    "props": {
+                      "text": "Time guide line",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
                   }
                 ],
                 "position": {
@@ -896,24 +898,13 @@
                   "name": "DispLcdDecimalField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "DispLcdDecimalFieldCap"
-                    },
-                    "props": {
-                      "text": "LCD decimal places",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -941,6 +932,18 @@
                           "enabled": true,
                           "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/LcdDecimalPlaces', currentValue.value, previousValue.value if previousValue is not None else None, 'lcd')\n"
                         }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DispLcdDecimalFieldCap"
+                    },
+                    "props": {
+                      "text": "Decimal places",
+                      "style": {
+                        "classes": "roast-form-caption"
                       }
                     }
                   }
@@ -983,7 +986,7 @@
               "name": "BtAxisSectionDesc"
             },
             "props": {
-              "text": "Name the bean probe and set its temperature range on the charts.",
+              "text": "Name the bean probe and set its temp range on the charts.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1020,7 +1023,7 @@
                       "name": "BtLabelFieldCap"
                     },
                     "props": {
-                      "text": "BT label",
+                      "text": "Bean temp label",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -1290,7 +1293,7 @@
               "name": "RorAxisSectionDesc"
             },
             "props": {
-              "text": "Range of the rate of rise axis. Auto fits the top to the curve after the roast.",
+              "text": "Range of the rate of rise axis; Auto fits it after the roast.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1315,24 +1318,13 @@
                   "name": "RorAxisAutoField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "RorAxisAutoFieldCap"
-                    },
-                    "props": {
-                      "text": "Auto max",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -1360,6 +1352,18 @@
                           "enabled": true,
                           "script": "\timport roastery.core\n\troastery.core.ror_axis_auto_submit(self, currentValue.value)\n"
                         }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "RorAxisAutoFieldCap"
+                    },
+                    "props": {
+                      "text": "Auto max",
+                      "style": {
+                        "classes": "roast-form-caption"
                       }
                     }
                   }
@@ -1640,7 +1644,7 @@
               "name": "SymbolicSectionDesc"
             },
             "props": {
-              "text": "Formulas that change the drawn lines only. x is the value, t is seconds since Charge. Example: x + 10. Leave empty for the normal chart.",
+              "text": "Formulas change the drawn lines only, with x as the value and t as seconds since Charge.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1677,7 +1681,7 @@
                       "name": "BtFunctionFieldCap"
                     },
                     "props": {
-                      "text": "BT function Y(x)",
+                      "text": "Bean temp function",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -1690,7 +1694,7 @@
                     },
                     "props": {
                       "text": "",
-                      "placeholder": "Empty: identity",
+                      "placeholder": "Empty: same value",
                       "style": {
                         "classes": "roast-input"
                       }
@@ -1738,7 +1742,7 @@
                       "name": "DeltaBtFunctionFieldCap"
                     },
                     "props": {
-                      "text": "RoR function Y(x)",
+                      "text": "RoR function",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -1751,7 +1755,7 @@
                     },
                     "props": {
                       "text": "",
-                      "placeholder": "Empty: identity",
+                      "placeholder": "Empty: same value",
                       "style": {
                         "classes": "roast-input"
                       }
@@ -1921,7 +1925,7 @@
               "name": "AnnoSectionDesc"
             },
             "props": {
-              "text": "Labels for fan, heat and custom events. Templates can use {value}, {BT}, {RoR}, {time} and {DTR}. Leave empty for the normal label.",
+              "text": "Labels for fan, heat and custom events, using {value}, {BT}, {RoR}, {time} or {DTR}.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1946,24 +1950,13 @@
                   "name": "FanAnnoShowField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "FanAnnoShowFieldCap"
-                    },
-                    "props": {
-                      "text": "Fan show",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -1987,6 +1980,18 @@
                           },
                           "bidirectional": true
                         }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "FanAnnoShowFieldCap"
+                    },
+                    "props": {
+                      "text": "Fan show",
+                      "style": {
+                        "classes": "roast-form-caption"
                       }
                     }
                   }
@@ -2028,7 +2033,7 @@
                     },
                     "props": {
                       "text": "",
-                      "placeholder": "Empty: shipped label",
+                      "placeholder": "Empty: normal label",
                       "style": {
                         "classes": "roast-input"
                       }
@@ -2363,24 +2368,13 @@
                   "name": "HeatAnnoShowField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "HeatAnnoShowFieldCap"
-                    },
-                    "props": {
-                      "text": "Heat show",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -2404,6 +2398,18 @@
                           },
                           "bidirectional": true
                         }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HeatAnnoShowFieldCap"
+                    },
+                    "props": {
+                      "text": "Heat show",
+                      "style": {
+                        "classes": "roast-form-caption"
                       }
                     }
                   }
@@ -2445,7 +2451,7 @@
                     },
                     "props": {
                       "text": "",
-                      "placeholder": "Empty: shipped label",
+                      "placeholder": "Empty: normal label",
                       "style": {
                         "classes": "roast-input"
                       }
@@ -2780,24 +2786,13 @@
                   "name": "CustomAnnoShowField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "CustomAnnoShowFieldCap"
-                    },
-                    "props": {
-                      "text": "Custom show",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -2821,6 +2816,18 @@
                           },
                           "bidirectional": true
                         }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomAnnoShowFieldCap"
+                    },
+                    "props": {
+                      "text": "Custom show",
+                      "style": {
+                        "classes": "roast-form-caption"
                       }
                     }
                   }
@@ -2862,7 +2869,7 @@
                     },
                     "props": {
                       "text": "",
-                      "placeholder": "Empty: shipped label",
+                      "placeholder": "Empty: normal label",
                       "style": {
                         "classes": "roast-input"
                       }
@@ -3310,24 +3317,13 @@
                   "name": "BgPhaseToggleField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "BgPhaseToggleFieldCap"
-                    },
-                    "props": {
-                      "text": "Use ghost phases",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -3351,6 +3347,18 @@
                           },
                           "bidirectional": true
                         }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "BgPhaseToggleFieldCap"
+                    },
+                    "props": {
+                      "text": "Use ghost phases",
+                      "style": {
+                        "classes": "roast-form-caption"
                       }
                     }
                   }
@@ -3379,7 +3387,7 @@
                       "name": "BgPhaseStagedFieldCap"
                     },
                     "props": {
-                      "text": "Staged ghost phases",
+                      "text": "Ghost phases",
                       "style": {
                         "classes": "roast-form-caption"
                       }

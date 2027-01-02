@@ -1089,7 +1089,7 @@
               "name": "BgDevCap"
             },
             "props": {
-              "text": "Deviation vs background",
+              "text": "Deviation vs ghost",
               "style": {
                 "classes": "roast-caption"
               }
@@ -1154,7 +1154,7 @@
               "name": "BgRorDevCap"
             },
             "props": {
-              "text": "RoR deviation vs background",
+              "text": "RoR deviation vs ghost",
               "style": {
                 "classes": "roast-caption"
               }
@@ -1464,7 +1464,7 @@
                 "props": {
                   "text": "Discard Unsaved",
                   "style": {
-                    "classes": "roast-btn roast-btn-reset"
+                    "classes": "roast-btn roast-btn-ghost"
                   }
                 },
                 "position": {

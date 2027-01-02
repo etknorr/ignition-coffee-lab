@@ -53,7 +53,7 @@
           "name": "CalcNote"
         },
         "props": {
-          "text": "Yield, conversions, volume and blends. Charge and weight out start from the last batch you opened. Edit any input and the readouts update.",
+          "text": "Yield, conversions, volume and blends from the last batch you opened.",
           "style": {
             "classes": "roast-note-sm"
           }
@@ -479,7 +479,7 @@
           "name": "ConvertNote"
         },
         "props": {
-          "text": "Pick the units. Swap From and To to go the other way.",
+          "text": "Pick the units; swap From and To to go the other way.",
           "style": {
             "classes": "roast-note-sm"
           }
@@ -1340,7 +1340,7 @@
           "name": "VolumeCalcNote"
         },
         "props": {
-          "text": "Weigh what fills the unit volume, green and roasted. Green volume uses the charge weight above, roasted uses the weight out.",
+          "text": "Weigh what fills the unit volume, green and roasted.",
           "style": {
             "classes": "roast-note-sm"
           }
@@ -2491,7 +2491,7 @@
           "name": "BlendRecipesNote"
         },
         "props": {
-          "text": "Save the blend above under a name and recall it here any time.",
+          "text": "Save this blend under a name to recall it later.",
           "style": {
             "classes": "roast-note-sm"
           }
@@ -2546,6 +2546,14 @@
               "type": "property",
               "config": {
                 "path": "view.custom.blendsDs"
+              }
+            }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.custom.blendsCount} > 0"
               }
             }
           }
@@ -2679,7 +2687,7 @@
             "props": {
               "text": "Recall",
               "style": {
-                "classes": "roast-btn roast-btn-sm"
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
             },
             "events": {
@@ -2702,7 +2710,7 @@
             "props": {
               "text": "Delete",
               "style": {
-                "classes": "roast-btn roast-btn-sm"
+                "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
               }
             },
             "events": {

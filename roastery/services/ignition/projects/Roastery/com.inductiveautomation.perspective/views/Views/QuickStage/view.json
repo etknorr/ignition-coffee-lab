@@ -39,7 +39,7 @@
           "name": "Title"
         },
         "props": {
-          "text": "Stage Next Roast",
+          "text": "Set up next roast",
           "style": {
             "classes": "roast-title-sm"
           }
@@ -54,7 +54,7 @@
           "name": "HelpNote"
         },
         "props": {
-          "text": "Bean, charge weight and target drop temp for the next roast. Changing the bean clears the old bean details (origin, region, farm, altitude, variety, process, moisture, density); use Edit on the Batch Metadata card for the full form.",
+          "text": "Bean, charge weight and target drop temp for the next roast.",
           "style": {
             "classes": "roast-note"
           }

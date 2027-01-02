@@ -63,7 +63,7 @@
           "name": "AlarmSectionDesc"
         },
         "props": {
-          "text": "Get a banner or message when bean temp, rate of rise or time reaches a value. Tap an alarm to edit it.",
+          "text": "Get a banner or message at a set bean temp, rate of rise or time.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -129,7 +129,7 @@
             {
               "field": "cond",
               "header": {
-                "title": "Cond"
+                "title": "If"
               },
               "width": 46
             },
@@ -177,6 +177,14 @@
               "type": "property",
               "config": {
                 "path": "view.custom.alarmsDs"
+              }
+            }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.custom.alarmCount} > 0"
               }
             }
           }
@@ -332,7 +340,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({view.custom.showAllCols}, 'roast-table-sm roast-hidden', 'roast-table-sm')"
+                    "expression": "if({view.custom.alarmCount} = 0 || {view.custom.showAllCols}, 'roast-table-sm roast-hidden', 'roast-table-sm')"
                   }
                 }
               }
@@ -414,7 +422,7 @@
                 {
                   "field": "cond",
                   "header": {
-                    "title": "Cond"
+                    "title": "If"
                   },
                   "width": 46
                 },
@@ -469,7 +477,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({view.custom.showAllCols}, 'roast-table-sm', 'roast-table-sm roast-hidden')"
+                    "expression": "if({view.custom.alarmCount} = 0 || !{view.custom.showAllCols}, 'roast-table-sm roast-hidden', 'roast-table-sm')"
                   }
                 }
               }
@@ -504,7 +512,7 @@
           "name": "AlarmEmptyLabel"
         },
         "props": {
-          "text": "No alarms defined. Add one below.",
+          "text": "No alarms yet; add one below.",
           "style": {
             "classes": "roast-note-sm"
           }
@@ -603,7 +611,7 @@
             "props": {
               "text": "All On",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-green"
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
             },
             "events": {
@@ -649,7 +657,7 @@
             "props": {
               "text": "Clear All",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+                "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
               }
             },
             "events": {
@@ -915,24 +923,13 @@
               "name": "AlEnabledField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "AlEnabledFieldCap"
-                },
-                "props": {
-                  "text": "Enabled",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -956,6 +953,18 @@
                       },
                       "bidirectional": true
                     }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AlEnabledFieldCap"
+                },
+                "props": {
+                  "text": "Enabled",
+                  "style": {
+                    "classes": "roast-form-caption"
                   }
                 }
               }
@@ -1908,24 +1917,13 @@
               "name": "AlGuardNegField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "AlGuardNegFieldCap"
-                },
-                "props": {
-                  "text": "If Not",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -1951,6 +1949,18 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AlGuardNegFieldCap"
+                },
+                "props": {
+                  "text": "If Not",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
               }
             ],
             "position": {
@@ -1965,24 +1975,13 @@
               "name": "AlGuardRelField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "AlGuardRelFieldCap"
-                },
-                "props": {
-                  "text": "Relative",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -2006,6 +2005,18 @@
                       },
                       "bidirectional": true
                     }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AlGuardRelFieldCap"
+                },
+                "props": {
+                  "text": "Relative",
+                  "style": {
+                    "classes": "roast-form-caption"
                   }
                 }
               }
@@ -2100,7 +2111,7 @@
             "props": {
               "text": "Add as New",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-green"
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
             },
             "events": {
@@ -2123,7 +2134,7 @@
             "props": {
               "text": "Delete Alarm",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+                "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
               }
             },
             "events": {
@@ -2274,7 +2285,7 @@
             "props": {
               "text": "Load Set",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-green"
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
             },
             "events": {
@@ -2297,7 +2308,7 @@
             "props": {
               "text": "Delete Set",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+                "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
               }
             },
             "events": {

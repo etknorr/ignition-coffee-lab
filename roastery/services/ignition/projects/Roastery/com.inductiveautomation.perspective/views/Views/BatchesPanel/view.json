@@ -4,7 +4,7 @@
     "selLabel": "",
     "selNote": "Tap a batch to open it.",
     "confirmDelete": false,
-    "importNote": "Choose an Artisan .alog file to add that roast to the log.",
+    "importNote": "Choose a .alog file to add that roast to the log.",
     "cmpA": 0,
     "cmpB": 0,
     "cmpC": 0,
@@ -27,9 +27,9 @@
     "showAllCols": false,
     "compareRefLines": [],
     "stockDs": null,
-    "stockNote": "Set, add to, or remove stock for the bean named in the editor row.",
+    "stockNote": "Set, add to, or remove stock for the bean in the editor row.",
     "schedDs": null,
-    "schedNote": "Add a bean to the list, then select a row to roast it, check it off, or remove it.",
+    "schedNote": "Add a bean, then pick a row to roast it.",
     "schedSelId": 0,
     "schedSelLabel": "",
     "batchesCount": 0,
@@ -38,7 +38,7 @@
     "stockCount": 0,
     "schedCount": 0,
     "schedSelDone": false,
-    "backupNote": "Back up the whole log to one file, or stage a backup file and restore it.",
+    "backupNote": "Back up the whole log to one file, or restore it from a backup.",
     "backupText": "",
     "backupName": ""
   },
@@ -256,7 +256,7 @@
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "{session.custom.logTab} = 'batches'"
+                "expression": "{session.custom.logTab} = 'batches' && !({view.custom.batchesCount} = 0 || ({view.custom.filterText} != '' && {view.custom.batchesShown} = 0))"
               }
             }
           }
@@ -284,7 +284,7 @@
           "name": "BatchEmptyLabel"
         },
         "props": {
-          "text": "No batches yet. Save a roast or import an .alog file to add one.",
+          "text": "No batches yet; save a roast or import a .alog file.",
           "style": {
             "classes": "roast-note-sm roast-cols-full"
           }
@@ -455,7 +455,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({view.custom.showAllCols}, 'roast-table roast-hidden', 'roast-table')"
+                    "expression": "if(({view.custom.batchesCount} = 0 || ({view.custom.filterText} != '' && {view.custom.batchesShown} = 0)) || {view.custom.showAllCols}, 'roast-table roast-hidden', 'roast-table')"
                   }
                 }
               }
@@ -596,7 +596,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({view.custom.showAllCols}, 'roast-table', 'roast-table roast-hidden')"
+                    "expression": "if(({view.custom.batchesCount} = 0 || ({view.custom.filterText} != '' && {view.custom.batchesShown} = 0)) || !{view.custom.showAllCols}, 'roast-table roast-hidden', 'roast-table')"
                   }
                 }
               }
@@ -624,7 +624,7 @@
               "name": "BatchEmptyLabelPhone"
             },
             "props": {
-              "text": "No batches yet. Save a roast or import an .alog file to add one.",
+              "text": "No batches yet; save a roast or import a .alog file.",
               "style": {
                 "classes": "roast-note-sm"
               }
@@ -777,7 +777,7 @@
               "name": "ImportLabel"
             },
             "props": {
-              "text": "Artisan import",
+              "text": "Import .alog",
               "style": {
                 "classes": "roast-note"
               }
@@ -844,7 +844,7 @@
               "name": "ImportNote"
             },
             "props": {
-              "text": "Choose an Artisan .alog file to add that roast to the log.",
+              "text": "Choose a .alog file to add that roast to the log.",
               "style": {
                 "classes": "roast-note"
               }
@@ -990,7 +990,7 @@
             "props": {
               "text": "Restore Backup",
               "style": {
-                "classes": "roast-btn roast-btn-sm"
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
             },
             "events": {
@@ -1062,7 +1062,7 @@
               "name": "BackupNote"
             },
             "props": {
-              "text": "Back up the whole log to one file, or stage a backup file and restore it.",
+              "text": "Back up the whole log to one file, or restore it from a backup.",
               "style": {
                 "classes": "roast-note"
               }
@@ -1935,7 +1935,7 @@
               "name": "CompareOffsetCap"
             },
             "props": {
-              "text": "BT offset",
+              "text": "Bean temp offset",
               "style": {
                 "classes": "roast-form-caption"
               }
@@ -2347,8 +2347,11 @@
                 },
                 "backgroundColor": "",
                 "colorPalette": [
+                  "#3b82f6",
+                  "#3b82f6",
                   "#f97316",
-                  "#14b8a6",
+                  "#f97316",
+                  "#8b5cf6",
                   "#8b5cf6"
                 ]
               },
@@ -2387,7 +2390,7 @@
                     },
                     "yAxis": 0
                   },
-                  "color": "#f97316",
+                  "color": "#3b82f6",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -2399,7 +2402,7 @@
                   },
                   "label": "A BT",
                   "lineStyle": "solid",
-                  "lineWidth": 2,
+                  "lineWidth": 3,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2441,7 +2444,7 @@
                     },
                     "yAxis": 1
                   },
-                  "color": "#f97316",
+                  "color": "#3b82f6",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -2453,7 +2456,7 @@
                   },
                   "label": "A RoR",
                   "lineStyle": "dashed",
-                  "lineWidth": 1,
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2495,7 +2498,7 @@
                     },
                     "yAxis": 0
                   },
-                  "color": "#14b8a6",
+                  "color": "#f97316",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -2507,7 +2510,7 @@
                   },
                   "label": "B BT",
                   "lineStyle": "solid",
-                  "lineWidth": 2,
+                  "lineWidth": 3,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2549,7 +2552,7 @@
                     },
                     "yAxis": 1
                   },
-                  "color": "#14b8a6",
+                  "color": "#f97316",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -2561,7 +2564,7 @@
                   },
                   "label": "B RoR",
                   "lineStyle": "dashed",
-                  "lineWidth": 1,
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2615,7 +2618,7 @@
                   },
                   "label": "C BT",
                   "lineStyle": "solid",
-                  "lineWidth": 2,
+                  "lineWidth": 3,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2669,7 +2672,7 @@
                   },
                   "label": "C RoR",
                   "lineStyle": "dashed",
-                  "lineWidth": 1,
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2762,7 +2765,7 @@
                 "boundaryGap": false,
                 "field": "t_label",
                 "gridLines": {
-                  "color": "",
+                  "color": "rgba(127,139,155,0.25)",
                   "visible": false,
                   "width": 1
                 },
@@ -2772,7 +2775,7 @@
                   "fontSize": 11,
                   "overflow": "none",
                   "position": "bottom",
-                  "rotation": 30,
+                  "rotation": 0,
                   "visible": true
                 },
                 "max": "auto",
@@ -2812,15 +2815,15 @@
                   "boundaryGap": true,
                   "gridLines": {
                     "visible": true,
-                    "color": "",
+                    "color": "rgba(127,139,155,0.25)",
                     "width": 1
                   },
                   "labels": {
                     "color": "",
                     "elementStyle": {},
-                    "fontSize": 11,
+                    "fontSize": "",
                     "overflow": "none",
-                    "rotation": -90,
+                    "rotation": 0,
                     "visible": true,
                     "width": ""
                   },
@@ -2828,7 +2831,7 @@
                   "min": 120,
                   "ticks": {
                     "displayInside": false,
-                    "majorSplit": 6,
+                    "majorSplit": 3,
                     "minorSplit": 0,
                     "visible": true
                   },
@@ -2864,15 +2867,15 @@
                   "boundaryGap": true,
                   "gridLines": {
                     "visible": false,
-                    "color": "",
+                    "color": "rgba(127,139,155,0.25)",
                     "width": 1
                   },
                   "labels": {
                     "color": "",
                     "elementStyle": {},
-                    "fontSize": 11,
+                    "fontSize": "",
                     "overflow": "none",
-                    "rotation": -90,
+                    "rotation": 0,
                     "visible": true,
                     "width": ""
                   },
@@ -3374,8 +3377,11 @@
                 },
                 "backgroundColor": "",
                 "colorPalette": [
+                  "#3b82f6",
+                  "#3b82f6",
                   "#f97316",
-                  "#14b8a6",
+                  "#f97316",
+                  "#8b5cf6",
                   "#8b5cf6"
                 ]
               },
@@ -3414,7 +3420,7 @@
                     },
                     "yAxis": 0
                   },
-                  "color": "#f97316",
+                  "color": "#3b82f6",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -3426,7 +3432,7 @@
                   },
                   "label": "A BT",
                   "lineStyle": "solid",
-                  "lineWidth": 2,
+                  "lineWidth": 3,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3468,7 +3474,7 @@
                     },
                     "yAxis": 1
                   },
-                  "color": "#f97316",
+                  "color": "#3b82f6",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -3480,7 +3486,7 @@
                   },
                   "label": "A RoR",
                   "lineStyle": "dashed",
-                  "lineWidth": 1,
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3522,7 +3528,7 @@
                     },
                     "yAxis": 0
                   },
-                  "color": "#14b8a6",
+                  "color": "#f97316",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -3534,7 +3540,7 @@
                   },
                   "label": "B BT",
                   "lineStyle": "solid",
-                  "lineWidth": 2,
+                  "lineWidth": 3,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3576,7 +3582,7 @@
                     },
                     "yAxis": 1
                   },
-                  "color": "#14b8a6",
+                  "color": "#f97316",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -3588,7 +3594,7 @@
                   },
                   "label": "B RoR",
                   "lineStyle": "dashed",
-                  "lineWidth": 1,
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3642,7 +3648,7 @@
                   },
                   "label": "C BT",
                   "lineStyle": "solid",
-                  "lineWidth": 2,
+                  "lineWidth": 3,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3696,7 +3702,7 @@
                   },
                   "label": "C RoR",
                   "lineStyle": "dashed",
-                  "lineWidth": 1,
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3789,7 +3795,7 @@
                 "boundaryGap": false,
                 "field": "t_label",
                 "gridLines": {
-                  "color": "",
+                  "color": "rgba(127,139,155,0.25)",
                   "visible": false,
                   "width": 1
                 },
@@ -3799,7 +3805,7 @@
                   "fontSize": 11,
                   "overflow": "none",
                   "position": "bottom",
-                  "rotation": 30,
+                  "rotation": 0,
                   "visible": true
                 },
                 "max": "auto",
@@ -3839,15 +3845,15 @@
                   "boundaryGap": true,
                   "gridLines": {
                     "visible": true,
-                    "color": "",
+                    "color": "rgba(127,139,155,0.25)",
                     "width": 1
                   },
                   "labels": {
                     "color": "",
                     "elementStyle": {},
-                    "fontSize": 11,
+                    "fontSize": "",
                     "overflow": "none",
-                    "rotation": -90,
+                    "rotation": 0,
                     "visible": true,
                     "width": ""
                   },
@@ -3855,7 +3861,7 @@
                   "min": 120,
                   "ticks": {
                     "displayInside": false,
-                    "majorSplit": 6,
+                    "majorSplit": 3,
                     "minorSplit": 0,
                     "visible": true
                   },
@@ -3891,15 +3897,15 @@
                   "boundaryGap": true,
                   "gridLines": {
                     "visible": false,
-                    "color": "",
+                    "color": "rgba(127,139,155,0.25)",
                     "width": 1
                   },
                   "labels": {
                     "color": "",
                     "elementStyle": {},
-                    "fontSize": 11,
+                    "fontSize": "",
                     "overflow": "none",
-                    "rotation": -90,
+                    "rotation": 0,
                     "visible": true,
                     "width": ""
                   },
@@ -4509,7 +4515,7 @@
           "name": "StockHelp"
         },
         "props": {
-          "text": "Green coffee on hand, in grams. Saving a roast deducts its charge weight from the row for the same bean name. Batches shows how many full charges the grams make at the charge weight set on the Roast page.",
+          "text": "Green coffee on hand, in grams; saving a roast takes its charge weight off the stock.",
           "style": {
             "classes": "roast-note-sm"
           }
@@ -4588,7 +4594,7 @@
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "{session.custom.logTab} = 'stock'"
+                "expression": "{session.custom.logTab} = 'stock' && {view.custom.stockCount} > 0"
               }
             }
           }
@@ -4605,7 +4611,7 @@
           "name": "StockEmptyLabel"
         },
         "props": {
-          "text": "No beans in stock yet. Add one below.",
+          "text": "No beans in stock yet; add one below.",
           "style": {
             "classes": "roast-note-sm"
           }
@@ -4787,7 +4793,7 @@
             "props": {
               "text": "Add",
               "style": {
-                "classes": "roast-btn roast-btn-sm"
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
             },
             "events": {
@@ -4810,7 +4816,7 @@
             "props": {
               "text": "Remove",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+                "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
               }
             },
             "events": {
@@ -4895,7 +4901,7 @@
           "name": "SchedHelp"
         },
         "props": {
-          "text": "The to-roast list. Roast starts a fresh roast set up for the selected row and checks it off.",
+          "text": "Roast starts a fresh roast for the picked row and checks it off.",
           "style": {
             "classes": "roast-note-sm"
           }
@@ -4982,7 +4988,7 @@
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "{session.custom.logTab} = 'stock'"
+                "expression": "{session.custom.logTab} = 'stock' && {view.custom.schedCount} > 0"
               }
             }
           }
@@ -5010,7 +5016,7 @@
           "name": "SchedEmptyLabel"
         },
         "props": {
-          "text": "Nothing scheduled. Add a bean below.",
+          "text": "Nothing scheduled; add a bean below.",
           "style": {
             "classes": "roast-note-sm"
           }
@@ -5297,7 +5303,7 @@
             "props": {
               "text": "Done",
               "style": {
-                "classes": "roast-btn roast-btn-sm"
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
             },
             "events": {
@@ -5330,7 +5336,7 @@
             "props": {
               "text": "Remove",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+                "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
               }
             },
             "events": {

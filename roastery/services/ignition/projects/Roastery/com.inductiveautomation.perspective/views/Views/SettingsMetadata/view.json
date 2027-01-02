@@ -51,7 +51,7 @@
           "name": "MetadataSectionDesc"
         },
         "props": {
-          "text": "Details of the current batch. New batches start from these values. Save each section on its own.",
+          "text": "Details of the current batch; new batches start from these.",
           "style": {
             "classes": "roast-section-desc"
           }

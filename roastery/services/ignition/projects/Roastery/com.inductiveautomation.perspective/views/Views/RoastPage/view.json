@@ -313,7 +313,7 @@
                                 },
                                 {
                                   "input": "Roasting",
-                                  "output": "#dc2626"
+                                  "output": "#d97706"
                                 },
                                 {
                                   "input": "Dropped",
@@ -449,7 +449,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, '#991b1b', 'rgba(0,0,0,0)')"
+                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, '#92400e', 'rgba(0,0,0,0)')"
                   }
                 }
               },
@@ -1530,7 +1530,7 @@
                                 "visible": false
                               },
                               "fillOpacity": 0.0,
-                              "label": "Background BT",
+                              "label": "Ghost BT",
                               "lineStyle": "solid",
                               "lineWidth": 2,
                               "points": {
@@ -1585,7 +1585,7 @@
                                 "visible": false
                               },
                               "fillOpacity": 0.0,
-                              "label": "Background RoR",
+                              "label": "Ghost RoR",
                               "lineStyle": "solid",
                               "lineWidth": 2,
                               "points": {
@@ -1810,7 +1810,7 @@
                                 "visible": false
                               },
                               "fillOpacity": 0.0,
-                              "label": "Bean temp projection",
+                              "label": "Bean temp guide",
                               "lineStyle": "dashed",
                               "lineWidth": 2,
                               "points": {
@@ -3512,7 +3512,7 @@
                               "transforms": [
                                 {
                                   "type": "script",
-                                  "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'Background ', '')\n"
+                                  "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'Ghost ', '')\n"
                                 }
                               ]
                             }
@@ -3761,7 +3761,7 @@
                           "name": "ProjectionLine"
                         },
                         "props": {
-                          "text": "Proj: --",
+                          "text": "Guide: --",
                           "style": {
                             "classes": "roast-stats-line"
                           }
@@ -5722,7 +5722,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, '#991b1b', 'rgba(0,0,0,0)')"
+                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, '#92400e', 'rgba(0,0,0,0)')"
                   }
                 }
               },
@@ -6408,7 +6408,7 @@
                             "visible": false
                           },
                           "fillOpacity": 0.0,
-                          "label": "Background BT",
+                          "label": "Ghost BT",
                           "lineStyle": "solid",
                           "lineWidth": 2,
                           "points": {
@@ -6463,7 +6463,7 @@
                             "visible": false
                           },
                           "fillOpacity": 0.0,
-                          "label": "Background RoR",
+                          "label": "Ghost RoR",
                           "lineStyle": "solid",
                           "lineWidth": 2,
                           "points": {
@@ -6688,7 +6688,7 @@
                             "visible": false
                           },
                           "fillOpacity": 0.0,
-                          "label": "Bean temp projection",
+                          "label": "Bean temp guide",
                           "lineStyle": "dashed",
                           "lineWidth": 2,
                           "points": {
@@ -8390,7 +8390,7 @@
                           "transforms": [
                             {
                               "type": "script",
-                              "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'Background ', '')\n"
+                              "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'Ghost ', '')\n"
                             }
                           ]
                         }
@@ -8639,7 +8639,7 @@
                       "name": "ProjectionLine"
                     },
                     "props": {
-                      "text": "Proj: --",
+                      "text": "Guide: --",
                       "style": {
                         "classes": "roast-stats-line"
                       }

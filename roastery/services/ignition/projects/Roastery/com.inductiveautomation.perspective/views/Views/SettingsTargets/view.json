@@ -55,7 +55,7 @@
           "name": "TargetSectionDesc"
         },
         "props": {
-          "text": "The roast you are aiming for. Times are m:ss after Charge.",
+          "text": "The roast you are aiming for, with times as m:ss after Charge.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -907,7 +907,7 @@
               "name": "CorridorNote"
             },
             "props": {
-              "text": "Half width of the band around the target plan line, 1 to 15 F.",
+              "text": "How far the band reaches around the target line, 1 to 15 F.",
               "style": {
                 "classes": "roast-note-sm"
               }
@@ -921,7 +921,7 @@
           "name": "DesignerHead"
         },
         "props": {
-          "text": "Custom plan",
+          "text": "Target points",
           "style": {
             "classes": "roast-section-title roast-section-div"
           }
@@ -933,7 +933,7 @@
           "name": "DesignerDesc"
         },
         "props": {
-          "text": "Shape the target curve point by point. Tap a point to edit it. Reset goes back to the four targets above.",
+          "text": "Shape the target curve point by point; tap a point to edit it.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -993,6 +993,14 @@
                 "path": "view.custom.targetPlanDs"
               }
             }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.custom.targetPlanCount} > 0"
+              }
+            }
           }
         },
         "position": {
@@ -1018,7 +1026,7 @@
           "name": "PlanEmptyLabel"
         },
         "props": {
-          "text": "No plan points. Press Reset for the default four.",
+          "text": "No plan points; press Reset for the default four.",
           "style": {
             "classes": "roast-note-sm"
           }
@@ -1353,7 +1361,7 @@
             "props": {
               "text": "Add Point",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-green"
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
             },
             "events": {
@@ -1376,7 +1384,7 @@
             "props": {
               "text": "Delete Point",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+                "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
               }
             },
             "events": {

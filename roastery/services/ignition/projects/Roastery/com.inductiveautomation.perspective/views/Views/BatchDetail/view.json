@@ -62,7 +62,9 @@
     "plotEq9": "",
     "plotNote": "",
     "segAnalysisOffset": 180,
-    "segFitOffset": 180
+    "segFitOffset": 180,
+    "eventsCount": 0,
+    "metaCount": 0
   },
   "params": {},
   "propConfig": {},
@@ -430,7 +432,7 @@
                   "name": "PlanFromCurveButton"
                 },
                 "props": {
-                  "text": "Plan from Curve",
+                  "text": "Plan from curve",
                   "style": {
                     "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                   }
@@ -650,7 +652,7 @@
               "justify": "space-between",
               "alignItems": "center",
               "style": {
-                "classes": "roast-banner roast-gap-12 roast-hidden"
+                "classes": "roast-banner-danger roast-gap-12 roast-hidden"
               }
             },
             "children": [
@@ -743,7 +745,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({view.custom.confirmDelete}, 'roast-banner roast-gap-12', 'roast-banner roast-gap-12 roast-hidden')"
+                    "expression": "if({view.custom.confirmDelete}, 'roast-banner-danger roast-gap-12', 'roast-banner-danger roast-gap-12 roast-hidden')"
                   }
                 }
               }
@@ -5345,12 +5347,42 @@
                         "path": "view.custom.eventsDs"
                       }
                     }
+                  },
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.custom.eventsCount} > 0"
+                      }
+                    }
                   }
                 },
                 "position": {
                   "grow": 0,
                   "shrink": 0,
                   "basis": "250px"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "EventsEmptyLabel"
+                },
+                "props": {
+                  "text": "No events recorded.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({view.custom.eventsCount} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+                      }
+                    }
+                  }
                 }
               }
             ],
@@ -5998,7 +6030,7 @@
                       "name": "SimCap"
                     },
                     "props": {
-                      "text": "BT similarity vs ghost",
+                      "text": "Bean temp match vs ghost",
                       "style": {
                         "classes": "roast-kv-cap"
                       }
@@ -6135,12 +6167,42 @@
                         "path": "view.custom.metaDs"
                       }
                     }
+                  },
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.custom.metaCount} > 0"
+                      }
+                    }
                   }
                 },
                 "position": {
                   "grow": 0,
                   "shrink": 0,
                   "basis": "250px"
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "MetaEmptyLabel"
+                },
+                "props": {
+                  "text": "No batch details recorded.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({view.custom.metaCount} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+                      }
+                    }
+                  }
                 }
               },
               {
@@ -6745,7 +6807,7 @@
                   "name": "SegmentHead"
                 },
                 "props": {
-                  "text": "Segment Analysis",
+                  "text": "Phase analysis",
                   "style": {
                     "classes": "roast-section-title"
                   }
@@ -7018,7 +7080,7 @@
                       "name": "SegSplineButton"
                     },
                     "props": {
-                      "text": "Spline",
+                      "text": "Smooth curve",
                       "style": {
                         "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                       }
@@ -7695,7 +7757,7 @@
                   "name": "SegmentOffsetNote"
                 },
                 "props": {
-                  "text": "Offsets outside 0 to 3600 s reset to 180.",
+                  "text": "Offsets outside 0 to 3600 s go back to 180.",
                   "style": {
                     "classes": "roast-note"
                   }
@@ -8156,7 +8218,7 @@
                       "name": "SegmentSplineButtonsCaption"
                     },
                     "props": {
-                      "text": "Spline",
+                      "text": "Smooth curve",
                       "style": {
                         "classes": "roast-note"
                       }
@@ -8638,7 +8700,7 @@
                   "name": "PlotterHead"
                 },
                 "props": {
-                  "text": "Math Plotter",
+                  "text": "Plotter",
                   "style": {
                     "classes": "roast-section-title"
                   }
@@ -8655,7 +8717,7 @@
                   "name": "PlotterDesc"
                 },
                 "props": {
-                  "text": "Artisan P1 to P9 equations over Y2 (BT), R2 (RoR), B2 (ghost), t and earlier slots. bCHARGE to bCOOL index the staged ghost events (-1 when absent), so B2{bFCs} is the ghost temp at FC start. R2*k+o maps the RoR axis onto the BT axis. $ hides a slot, # comments it out. A slot with no line names why below.",
+                  "text": "Plot extra lines from bean temp, RoR and the ghost.",
                   "style": {
                     "classes": "roast-note"
                   }
@@ -9433,7 +9495,7 @@
                   "name": "PressHead"
                 },
                 "props": {
-                  "text": "Captured Button Presses",
+                  "text": "Button presses",
                   "style": {
                     "classes": "roast-section-title"
                   }
@@ -9445,7 +9507,7 @@
                   "name": "PressNote"
                 },
                 "props": {
-                  "text": "One row per control press, captured when it happened. This is the audit trail behind the events above.",
+                  "text": "Every control press, in the order it happened.",
                   "style": {
                     "classes": "roast-note-sm"
                   }

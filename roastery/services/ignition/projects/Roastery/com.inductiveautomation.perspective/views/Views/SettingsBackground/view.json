@@ -40,7 +40,7 @@
           "name": "BgSectionDesc"
         },
         "props": {
-          "text": "Draw an earlier roast behind the live one. Load an Artisan .alog here, or open a batch in the Log and pick Use as Ghost.",
+          "text": "Draw an earlier roast behind the live one.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -66,7 +66,7 @@
               "name": "BgFileLabel"
             },
             "props": {
-              "text": "Background .alog",
+              "text": "Ghost .alog",
               "style": {
                 "classes": "roast-note"
               }
@@ -150,7 +150,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/BackgroundLabel} != '', 'Staged: ' + {[default]Roastery/BackgroundLabel}, 'No background staged')"
+                    "expression": "if({[default]Roastery/BackgroundLabel} != '', 'Ghost: ' + {[default]Roastery/BackgroundLabel}, 'No ghost loaded')"
                   }
                 }
               }
@@ -199,24 +199,13 @@
               "name": "DispGhostShowField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DispGhostShowFieldCap"
-                },
-                "props": {
-                  "text": "Ghost show",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -246,6 +235,18 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DispGhostShowFieldCap"
+                },
+                "props": {
+                  "text": "Ghost show",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
               }
             ],
             "position": {
@@ -260,24 +261,13 @@
               "name": "DispGhostBtField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DispGhostBtFieldCap"
-                },
-                "props": {
-                  "text": "Ghost BT line",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -307,6 +297,18 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DispGhostBtFieldCap"
+                },
+                "props": {
+                  "text": "Ghost bean temp line",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
               }
             ],
             "position": {
@@ -321,24 +323,13 @@
               "name": "DispGhostRorField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DispGhostRorFieldCap"
-                },
-                "props": {
-                  "text": "Ghost RoR line",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -368,6 +359,18 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DispGhostRorFieldCap"
+                },
+                "props": {
+                  "text": "Ghost RoR line",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
               }
             ],
             "position": {
@@ -382,24 +385,13 @@
               "name": "DispGhostEventsField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DispGhostEventsFieldCap"
-                },
-                "props": {
-                  "text": "Ghost events",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -429,6 +421,18 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DispGhostEventsFieldCap"
+                },
+                "props": {
+                  "text": "Ghost events",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
               }
             ],
             "position": {
@@ -443,24 +447,13 @@
               "name": "DispGhostAnnoField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DispGhostAnnoFieldCap"
-                },
-                "props": {
-                  "text": "Ghost annotations",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -490,6 +483,18 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DispGhostAnnoFieldCap"
+                },
+                "props": {
+                  "text": "Ghost annotations",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
               }
             ],
             "position": {
@@ -504,24 +509,13 @@
               "name": "DispGhostFullField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DispGhostFullFieldCap"
-                },
-                "props": {
-                  "text": "Ghost full curve",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -551,6 +545,18 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DispGhostFullFieldCap"
+                },
+                "props": {
+                  "text": "Ghost full curve",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
               }
             ],
             "position": {
@@ -572,24 +578,13 @@
           "name": "BgBatchSizeField"
         },
         "props": {
-          "direction": "column",
+          "direction": "row",
           "style": {
             "classes": "roast-gap-8"
-          }
+          },
+          "alignItems": "center"
         },
         "children": [
-          {
-            "type": "ia.display.label",
-            "meta": {
-              "name": "BgBatchSizeFieldCap"
-            },
-            "props": {
-              "text": "Set batch size from ghost",
-              "style": {
-                "classes": "roast-form-caption"
-              }
-            }
-          },
           {
             "type": "ia.input.checkbox",
             "meta": {
@@ -613,6 +608,18 @@
                   },
                   "bidirectional": true
                 }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "BgBatchSizeFieldCap"
+            },
+            "props": {
+              "text": "Set batch size from ghost",
+              "style": {
+                "classes": "roast-form-caption"
               }
             }
           }
