@@ -5362,8 +5362,7 @@ def alarm_guard_status_text(defs=None):
             shown.append('And %d more guard notes.'
                          % (len(lines) - 6))
         return ' '.join(shown)
-    return ('If Alarm waits for another alarm to trigger '
-            'first; If Not waits while it has not.')
+    return ''
 
 
 def _alarm_guard_note_suffix(defs):
@@ -6627,7 +6626,117 @@ def alarm_editor_load(self, idx):
                            ALARM_SOURCES))])
 
 
+ALARM_SOURCE_WORDS = {'BT': 'bean temp',
+                      'RoR': 'rate of rise',
+                      'Time': 'roast time'}
+ALARM_COND_WORDS = {'>=': 'reaches', '<=': 'drops to',
+                    '==': 'is exactly', '!=': 'is not'}
+ALARM_GUARD_WORDS = {
+    'Charge': 'Charge', 'TP': 'the turning point',
+    'Dry End': 'dry end', 'FC Start': 'first crack',
+    'FC End': 'the end of first crack',
+    'SC Start': 'second crack',
+    'SC End': 'the end of second crack', 'Drop': 'Drop'}
+
+
+def _alarm_row_dicts(ds):
+    """The alarms table dataset as a list of dicts, empty
+    when there is none yet."""
+    try:
+        return [dict((c, ds.getValueAt(i, c))
+                     for c in ALARM_EDITOR_COLS)
+                for i in range(ds.getRowCount())]
+    except AttributeError:
+        return []
+
+
+def alarm_rows(ds):
+    """Settings Alarms list: one row per alarm with its
+    condition as a sentence."""
+    out = []
+    for r in _alarm_row_dicts(ds):
+        unit = {'BT': ' F', 'RoR': ' F/min'}.get(
+            r['source'], '')
+        text = 'When %s %s %s%s' % (
+            ALARM_SOURCE_WORDS.get(r['source'],
+                                   r['source']),
+            ALARM_COND_WORDS.get(r['cond'], r['cond']),
+            r['valueText'], unit)
+        late = r['offsetSec'] not in (None, 0)
+        if r['guard'] in ALARM_GUARD_WORDS:
+            text += ', %s%s' % (
+                ('from %s after ' % r['offsetText'])
+                if late else 'after ',
+                ALARM_GUARD_WORDS[r['guard']])
+        elif late:
+            text += ', from %s' % r['offsetText']
+        if r['guardAlarm']:
+            text += ', if alarm: %s' % r['guardAlarm']
+        out.append({'idx': r['idx'] - 1,
+                    'title': '%d. %s' % (
+                        r['idx'],
+                        r['name'] or r['message']
+                        or 'Alarm'),
+                    'sentence': text + '.',
+                    'on': bool(r['enabled'])})
+    return out
+
+
+def alarm_pick_options(ds):
+    """Choices for an alarm that waits on another alarm.
+    Keep (-2) holds a pick whose alarm is gone."""
+    return ([{'value': -1, 'label': 'Does not matter'},
+             {'value': -2,
+              'label': 'Keep the missing alarm'}]
+            + [{'value': r['idx'] - 1,
+                'label': '%d. %s' % (r['idx'],
+                                     r['name'] or 'Alarm')}
+               for r in _alarm_row_dicts(ds)])
+
+
+def alarm_row_action(self, payload):
+    """Edit, Copy or the on switch of one alarm row."""
+    idx = int(payload['idx'])
+    act = payload['act']
+    defs = alarm_definitions()
+    if not 0 <= idx < len(defs):
+        return
+    if act == 'edit':
+        self.view.custom.alarmNote = ''
+        alarm_editor_load(self, idx)
+        _alarm_editor_show(
+            self, 'Edit alarm %d' % (idx + 1))
+    elif act == 'copy':
+        self.view.custom.alarmNote = ''
+        alarm_editor_load(self, idx)
+        system.tag.writeBlocking(
+            [ALARM_EDITOR + '/Idx',
+             ALARM_EDITOR + '/Name'],
+            [len(defs), (_text(defs[idx].get('name'))
+                         + ' copy').strip()])
+        self.view.custom.alarmIdx = len(defs)
+        _alarm_editor_show(self, 'New alarm')
+    elif act in ('on', 'off'):
+        defs[idx]['enabled'] = act == 'on'
+        junk = _save_alarm_defs(self, defs)
+        self.view.custom.alarmNote = (
+            'Alarm %d is %s.' % (idx + 1, act)
+            + _alarm_guard_note_suffix(defs)
+            + _alarm_junk_dropped_note(junk))
+
+
 def _alarm_editor_show(self, title):
+    """Open the editor. More conditions starts open only
+    when this alarm already uses one of them."""
+    vals = system.tag.readBlocking(
+        [ALARM_EDITOR + '/' + n for n in (
+            'Guard', 'OffsetSec', 'GuardAlarmIdx',
+            'Action')])
+    self.view.custom.alarmMoreOpen = (
+        vals[0].value not in (None, 'None')
+        or vals[1].value not in (None, 0)
+        or vals[2].value not in (None, -1)
+        or vals[3].value == 'Message')
     self.view.custom.alarmEditorTitle = title
     self.view.custom.alarmEditorOpen = True
 
@@ -6645,26 +6754,6 @@ def alarm_editor_load_idx(self):
             self, 'Edit alarm %d' % (idx + 1))
 
 
-def alarm_row_pick(self, event):
-    """Alarms table row click: open the editor on
-    that alarm. The table # column is 1-based, the
-    editor index 0-based."""
-    row = getattr(event, 'value', None)
-    raw = None
-    try:
-        if row is not None:
-            raw = row.get('idx')
-    except Exception:
-        raw = None
-    if isinstance(raw, bool) or not _finite(raw):
-        return
-    idx = int(float(raw)) - 1
-    if 0 <= idx < len(alarm_definitions()):
-        alarm_editor_load(self, idx)
-        _alarm_editor_show(
-            self, 'Edit alarm %d' % (idx + 1))
-
-
 def alarm_editor_new(self):
     """Add alarm: open the editor blank. The staged
     index sits one past the last alarm, so Save adds
@@ -6674,6 +6763,7 @@ def alarm_editor_new(self):
     system.tag.writeBlocking(
         [ALARM_EDITOR + '/Idx'],
         [len(alarm_definitions())])
+    self.view.custom.alarmIdx = len(alarm_definitions())
     self.view.custom.alarmNote = ''
     _alarm_editor_show(self, 'New alarm')
 
@@ -6832,13 +6922,13 @@ def _alarm_from_editor(self, defs, self_idx):
                       'unreadable; pick a guard alarm '
                       'or choose No alarm guard.')
     if guard_neg and guard_idx == -1:
-        return None, ('If Not needs a guard alarm; '
-                      'pick a guard alarm or untick '
-                      'If Not.')
+        return None, ('Pick the other alarm first, or '
+                      'turn off Only if it has not '
+                      'gone off.')
     if guard_rel and guard_idx == -1:
-        return None, ('Relative needs a guard alarm; '
-                      'pick a guard alarm or untick '
-                      'Relative.')
+        return None, ('Pick the other alarm first, or '
+                      'turn off Count from that '
+                      'alarm.')
     guard_pair = ('', '')
     if guard_idx == -2:
         # HUNT-832: keep with no staged pair at
@@ -6899,7 +6989,9 @@ def _alarm_from_editor(self, defs, self_idx):
                 _text(target.get('name')).replace(
                     u'\x00', '').strip()[:200]
                 or 'Alarm')
-    entry = {'name': name or 'Alarm',
+    entry = {'name': name or _text(
+                d.get('Message')).replace(
+                u'\x00', '').strip()[:200] or 'Alarm',
             'enabled': bool(d.get('Enabled')),
             'guard': _enum('Guard', 'None', ALARM_GUARDS),
             'offsetSec': max(-86400,
@@ -7029,7 +7121,22 @@ def _save_alarm_defs(self, defs):
     return junk
 
 
+def _alarm_editor_moved(self):
+    """True, with a note, when another screen has opened a
+    different alarm since this one did. The editor fields are
+    shared, so saving or deleting now would hit that alarm."""
+    if _alarm_editor_idx(self) == self.view.custom.alarmIdx:
+        return False
+    note = ('Another screen opened a different alarm. '
+            'Tap Cancel, then open yours again.')
+    self.view.custom.alarmNote = note
+    show_toast(self, note, 'warning')
+    return True
+
+
 def alarm_editor_save(self):
+    if _alarm_editor_moved(self):
+        return
     if self.view.custom.alarmEditorTitle == 'New alarm':
         alarm_editor_add(self)
         return
@@ -7141,6 +7248,8 @@ def _alarm_identical_survival_note(defs, key):
 
 
 def alarm_editor_delete(self):
+    if _alarm_editor_moved(self):
+        return
     defs = alarm_definitions()
     idx = _alarm_editor_idx(self)
     if 0 <= idx < len(defs):
@@ -7207,7 +7316,7 @@ def alarm_all_enabled(self, enabled):
                    else 's were'))
         else:
             self.view.custom.alarmNote = (
-                'No alarms yet; add one below.')
+                'No alarms yet.')
         return
     changed = 0
     for a in defs:
@@ -7390,13 +7499,13 @@ def alarm_clear_all(self, confirm=False):
         except:
             pass
         note = ('Clear all %d alarms? Press Confirm '
-                'Clear to clear the alarms; named '
+                'clear to clear the alarms; named '
                 'alarm sets are kept.' % len(defs))
         if junk and not defs:
             # HUNT-992: a junk-only clear names
             # what it clears, not 0 alarms.
             note = ('Clear %d unreadable table '
-                    'entr%s; press Confirm Clear '
+                    'entr%s; press Confirm clear '
                     'to clear the alarms; named '
                     'alarm sets are kept.'
                     % (junk,
@@ -7404,14 +7513,14 @@ def alarm_clear_all(self, confirm=False):
         elif junk:
             note = ('Clear all %d alarms and %d '
                     'unreadable alarm row%s? Press '
-                    'Confirm Clear to clear the '
+                    'Confirm clear to clear the '
                     'alarms; named alarm sets are '
                     'kept.'
                     % (len(defs), junk,
                        '' if junk == 1 else 's'))
         if confirm is True and armed:
             note = ('The alarm table changed since '
-                    'Clear All was pressed; nothing '
+                    'Clear all was pressed; nothing '
                     'was cleared; ' + note)
         self.view.custom.alarmNote = note
         return False
