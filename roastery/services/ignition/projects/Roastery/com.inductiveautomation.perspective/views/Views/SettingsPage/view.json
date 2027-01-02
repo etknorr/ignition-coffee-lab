@@ -655,13 +655,171 @@
             }
           },
           {
-            "type": "ia.display.view",
+            "type": "ia.display.accordion",
             "meta": {
-              "name": "CalculatorsSettingsCalculators"
+              "name": "CalculatorSections"
             },
             "props": {
-              "path": "Views/SettingsCalculators",
-              "params": {}
+              "expansionMode": "single",
+              "orientation": "vertical",
+              "items": [
+                {
+                  "expanded": true,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "text": "Yield",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsCalculators",
+                    "viewParams": {
+                      "section": "yield"
+                    },
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                },
+                {
+                  "expanded": false,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "text": "Convert units",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsCalculators",
+                    "viewParams": {
+                      "section": "convert"
+                    },
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                },
+                {
+                  "expanded": false,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "text": "Volume",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsCalculators",
+                    "viewParams": {
+                      "section": "volume"
+                    },
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                },
+                {
+                  "expanded": false,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
+                      "text": "Blends",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsCalculators",
+                    "viewParams": {
+                      "section": "blend"
+                    },
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                }
+              ]
             },
             "position": {
               "grow": 0,
