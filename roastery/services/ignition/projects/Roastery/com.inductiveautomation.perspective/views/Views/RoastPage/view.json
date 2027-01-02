@@ -742,7 +742,8 @@
                             "title": "Fan",
                             "valueText": "5",
                             "unit": "/ 9",
-                            "accent": "#3b82f6"
+                            "accent": "#3b82f6",
+                            "trend": "fan"
                           }
                         },
                         "position": {
@@ -783,7 +784,8 @@
                             "title": "Heat",
                             "valueText": "5",
                             "unit": "/ 9",
-                            "accent": "#ef4444"
+                            "accent": "#ef4444",
+                            "trend": "heat"
                           }
                         },
                         "position": {
@@ -5836,6 +5838,117 @@
                       "type": "expr",
                       "config": {
                         "expression": "{[default]Roastery/CurrentBatch/State} = 'Idle'"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "ReadingsRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "style": {
+                    "classes": "roast-gap-8 roast-flexmin"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.view",
+                    "meta": {
+                      "name": "BeanTile"
+                    },
+                    "props": {
+                      "path": "Views/Tile",
+                      "params": {
+                        "title": "BT",
+                        "valueText": "0",
+                        "unit": "deg F",
+                        "accent": "#3b82f6"
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    },
+                    "propConfig": {
+                      "props.params.valueText": {
+                        "binding": {
+                          "type": "expr",
+                          "config": {
+                            "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, '--', numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, if({[default]Roastery/LcdDecimalPlaces}, '0.0', '0')))"
+                          }
+                        }
+                      },
+                      "props.params.title": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/BtLabel",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, '', '')\n"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "children": []
+                  },
+                  {
+                    "type": "ia.display.view",
+                    "meta": {
+                      "name": "RorTile"
+                    },
+                    "props": {
+                      "path": "Views/Tile",
+                      "params": {
+                        "title": "Rate of Rise",
+                        "valueText": "0",
+                        "unit": "F/min",
+                        "accent": "#14b8a6"
+                      }
+                    },
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
+                    },
+                    "propConfig": {
+                      "props.params.valueText": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/CurrentBatch/RateOfRiseDisplayText",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false
+                        }
+                      }
+                    },
+                    "children": []
+                  }
+                ],
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/CurrentBatch/State} = 'Roasting'"
                       }
                     }
                   }

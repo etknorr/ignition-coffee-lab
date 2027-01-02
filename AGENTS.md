@@ -38,8 +38,10 @@ Someone is holding a phone next to a hot roaster. Clear beats complete.
   how it works or how Artisan does it.
 - One screen has one job. Show planning before Charge, controls during the roast,
   and the summary after Drop.
-- On a 390 by 664 phone, the chart and the event buttons must fit together
-  without scrolling. Look at the page at that size before you commit.
+- During a roast the phone is mostly a remote for the computer across the table.
+  On a 390 by 664 phone, the bean temp, rate of rise, fan, heat and event buttons
+  must fit together without scrolling. The chart goes below them. Look at the page
+  at that size before you commit.
 
 ## Do not commit
 

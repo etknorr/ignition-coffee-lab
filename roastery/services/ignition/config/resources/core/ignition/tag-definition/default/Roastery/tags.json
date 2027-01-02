@@ -467,6 +467,13 @@
     "valueSource": "memory"
   },
   {
+    "dataType": "DataSet",
+    "documentation": "Fan and heat levels over the current roast, for the small trend lines on the Roast page tiles. Written by roastery.core.build_trends.",
+    "name": "TrendDS",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
     "dataType": "String",
     "defaultValue": "Dry -- · Mai -- · Dev --",
     "documentation": "Live phase gain and average RoR line text (roastery.core.update_phase_gain_line), shown under the projection line on the Roast page.",

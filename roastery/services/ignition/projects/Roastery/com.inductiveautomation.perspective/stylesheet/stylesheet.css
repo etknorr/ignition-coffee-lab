@@ -22,6 +22,9 @@
 .psc-roast-btn-compact { min-height: 28px; }
 .psc-roast-btn-dock, .psc-roast-btn-dock-lead { height: 44px; min-width: 0; }
 .psc-roast-dock-repeater { min-height: 44px; }
+/* On the phone dock the roast buttons are big enough to tap without looking */
+.psc-roast-controldock .psc-roast-dock-repeater .psc-roast-btn { height: 60px; }
+.psc-roast-controldock .psc-roast-btn-step { min-height: 52px; }
 .psc-roast-banner .psc-roast-btn { white-space: nowrap; flex-shrink: 0; }
 .psc-roast-note-success, .psc-roast-note-error, .psc-roast-note-editor { min-height: 18px; }
 .psc-roast-seg { box-sizing: border-box; min-width: 0; }
@@ -76,7 +79,12 @@
   .psc-roast-app-phone { flex-direction: row !important; }
   .psc-roast-app-phone > .psc-roast-dockcol { flex: 0 0 250px !important; overflow: auto; }
   .psc-roast-dockcol .psc-roast-steppers { flex-direction: column !important; gap: 4px; }
-  .psc-roast-dockcol .psc-roast-steppers > * { flex: 0 0 auto !important; }
+  .psc-roast-dockcol .psc-roast-steppers > * { flex: 0 0 auto !important; flex-direction: row !important; }
+  .psc-roast-dockcol .psc-roast-steppers > * > * { flex: 1 1 0 !important; }
+  .psc-roast-dockcol .psc-roast-dock-repeater .psc-roast-btn { height: 44px; }
+  .psc-roast-dockcol .psc-roast-btn-step { min-height: 44px; }
+  .psc-roast-dockcol .psc-roast-card-sm { flex-direction: row !important; align-items: center !important; padding: 4px 8px; }
+  .psc-roast-dockcol .psc-roast-accent-bar, .psc-roast-dockcol .psc-roast-trend, .psc-roast-dockcol .psc-roast-unit { display: none !important; }
   .psc-roast-app-phone .psc-roast-chart-phone { flex-basis: 232px !important; height: 232px; }
   .psc-roast-app-phone > .psc-roast-overlay-alarm-sm { position: absolute; top: 54px; left: 0; right: 250px; margin: 0; }
   .psc-roast-app-phone > .psc-roast-overlay-prompt-sm { right: 250px; }

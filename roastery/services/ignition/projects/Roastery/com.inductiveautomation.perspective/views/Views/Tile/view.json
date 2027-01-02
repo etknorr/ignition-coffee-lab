@@ -5,7 +5,8 @@
     "valueText": "0.0",
     "unit": "",
     "accent": "#0c7bb3",
-    "valueClass": "roast-value-lg"
+    "valueClass": "roast-value-lg",
+    "trend": ""
   },
   "propConfig": {
     "params.title": {
@@ -21,6 +22,9 @@
       "paramDirection": "input"
     },
     "params.valueClass": {
+      "paramDirection": "input"
+    },
+    "params.trend": {
       "paramDirection": "input"
     }
   },
@@ -135,6 +139,107 @@
                   "type": "property",
                   "config": {
                     "path": "view.params.valueClass"
+                  }
+                }
+              },
+              "position.grow": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.params.trend} = '', 1, 0)"
+                  }
+                }
+              },
+              "position.basis": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.params.trend} = '', '0px', 'auto')"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.canvas-charts.sparkline",
+            "meta": {
+              "name": "TrendLine"
+            },
+            "props": {
+              "data": [],
+              "connectNulls": false,
+              "scale": {
+                "min": 1,
+                "max": 9
+              },
+              "markers": {
+                "last": {
+                  "visible": true,
+                  "size": 6,
+                  "label": {
+                    "visible": false
+                  }
+                }
+              },
+              "style": {
+                "classes": "roast-trend"
+              },
+              "tooltip": {
+                "enabled": false
+              },
+              "appearance": {
+                "lineWidth": 2,
+                "animation": {
+                  "enabled": false
+                }
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px",
+              "align": "stretch"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.params.trend} != ''"
+                  }
+                }
+              },
+              "props.data": {
+                "binding": {
+                  "type": "expr-struct",
+                  "config": {
+                    "struct": {
+                      "trends": "{[default]Roastery/TrendDS}",
+                      "column": "{view.params.trend}"
+                    },
+                    "waitOnAll": true
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.trend_values(value['trends'], value['column'])\n"
+                    }
+                  ]
+                }
+              },
+              "props.appearance.color": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.params.accent"
+                  }
+                }
+              },
+              "props.markers.last.fillColor": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.params.accent"
                   }
                 }
               }
