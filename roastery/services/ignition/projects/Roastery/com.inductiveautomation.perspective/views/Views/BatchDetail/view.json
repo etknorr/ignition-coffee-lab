@@ -480,7 +480,7 @@
                 "props": {
                   "text": "Cancel",
                   "style": {
-                    "classes": "roast-btn roast-btn-sm roast-btn-on-danger"
+                    "classes": "roast-btn roast-btn-sm roast-btn-banner"
                   }
                 },
                 "events": {
