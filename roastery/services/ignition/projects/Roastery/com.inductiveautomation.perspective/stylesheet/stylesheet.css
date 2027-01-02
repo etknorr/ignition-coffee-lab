@@ -82,7 +82,8 @@
 
 /* Breakpoints */
 @media (min-width: 900px) {
-  .docked-view-top, .psc-roast-cols-phone { display: none !important; }
+  .psc-roast-cols-phone, .docked-view-top:not(:has(.psc-roast-hud-live)) { display: none !important; }
+  body:has(.psc-roast-hud-live) .psc-roast-content { padding-top: 70px; }
 }
 @media (min-width: 900px) and (max-width: 1199.98px) {
   .psc-roast-overlay-alarm-lg { left: 20px; }
