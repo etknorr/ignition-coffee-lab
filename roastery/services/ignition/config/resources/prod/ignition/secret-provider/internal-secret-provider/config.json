@@ -8,6 +8,11 @@
         "description": "Mounted from a Kubernetes Secret.",
         "filePath": "/run/secrets/roastery/db-password",
         "fileType": "CLEARTEXT"
+      },
+      "keycloak-client-secret": {
+        "description": "Mounted from a Kubernetes Secret.",
+        "filePath": "/run/secrets/roastery/keycloak-client-secret",
+        "fileType": "CLEARTEXT"
       }
     }
   }

@@ -42,7 +42,8 @@ the gateway too.
 | `services/ignition/projects/Roastery/` | Perspective views, style classes, named queries and script library |
 | `services/ignition/config/resources/core/` | Shared gateway config: tags, UDTs, database, historian, theme |
 | `services/ignition/config/resources/dev/` | Dev only config: the `RoasterSim` simulator device |
-| `services/ignition/config/resources/prod/` | Prod only config: permissions, admin user, Stoker API key and database password source |
+| `services/ignition/config/resources/prod/` | Prod only config: permissions, sign-in, admin user, Stoker API key and secret sources |
+| `services/ignition/projects-prod/` | Prod only project files. Stoker adds them to the project, and they make the app require sign-in |
 | `services/db/init/` | SQL that runs on the database's first start |
 | `services/mqtt/` | Broker config |
 
@@ -57,6 +58,14 @@ it from `main` within a minute or two of a push. Its deployment lives in
 
 The `prod` collection holds only hashes of the admin password and API key. The
 secrets themselves come from SOPS in `etknorr/homelab`.
+
+People sign in through Keycloak. Any user in the realm can open the app. Members of
+the Keycloak group `admins` also get the gateway and the Designer. The local `admin`
+user still works for the gateway when Keycloak is down.
+
+Two files in `projects-prod/` are named `data.bin` because Ignition only reads that
+name. If `session-permissions` cannot be read, Ignition opens the app to everyone, so
+check in a private window that it still asks you to sign in after changing it.
 
 ## Styling
 

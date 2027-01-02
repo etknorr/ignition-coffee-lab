@@ -9,6 +9,10 @@
               {
                 "children": [],
                 "name": "Administrator"
+              },
+              {
+                "children": [],
+                "name": "admins"
               }
             ],
             "name": "Roles"
@@ -24,7 +28,7 @@
   },
   "allowDesignerSSO": false,
   "allowUserAdmin": false,
-  "designerAuthStrategy": "CLASSIC",
+  "designerAuthStrategy": "IDENTITY_PROVIDER",
   "designerAuthTokenInactivityTimeout": 10,
   "designerAuthTokenTimeToLive": 0,
   "designerPermissions": {
@@ -36,6 +40,10 @@
               {
                 "children": [],
                 "name": "Administrator"
+              },
+              {
+                "children": [],
+                "name": "admins"
               }
             ],
             "name": "Roles"
@@ -59,6 +67,10 @@
               {
                 "children": [],
                 "name": "Administrator"
+              },
+              {
+                "children": [],
+                "name": "admins"
               }
             ],
             "name": "Roles"
@@ -74,6 +86,9 @@
   },
   "systemAuthProfile": "default",
   "systemIdentityProviders": [
+    {
+      "name": "keycloak"
+    },
     {
       "name": "default"
     }
@@ -92,6 +107,10 @@
               {
                 "children": [],
                 "name": "Administrator"
+              },
+              {
+                "children": [],
+                "name": "admins"
               }
             ],
             "name": "Roles"
