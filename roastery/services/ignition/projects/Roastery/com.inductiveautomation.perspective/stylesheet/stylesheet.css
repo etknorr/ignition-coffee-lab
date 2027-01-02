@@ -4,7 +4,7 @@
    positioning, visibility and rules for elements inside a component. */
 
 /* Gaps */
-.psc-roast-cell { gap: 2px; }
+.psc-roast-event { gap: 2px; }
 .psc-roast-gap-4 { gap: 4px; }
 .psc-roast-gap-8, .psc-roast-section-div, .psc-roast-controldock { gap: 8px; }
 .psc-roast-gap-10, .psc-roast-header { gap: 10px; }
@@ -36,7 +36,7 @@
 .psc-roast-table .ia_table__cell .content, .psc-roast-table-sm .ia_table__cell .content { display: block; }
 
 /* Visibility */
-.psc-roast-hidden, .psc-roast-cell-hidden { display: none !important; }
+.psc-roast-hidden { display: none !important; }
 .psc-roast-reserve { visibility: hidden !important; }
 .psc-roast-brightness-probe { opacity: 0.01; overflow: hidden; pointer-events: none; }
 

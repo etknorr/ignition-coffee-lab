@@ -33,9 +33,9 @@
     },
     "props": {
       "direction": "column",
-      "alignItems": "center",
+      "alignItems": "flex-start",
       "style": {
-        "classes": "roast-cell"
+        "classes": "roast-event"
       }
     },
     "children": [
