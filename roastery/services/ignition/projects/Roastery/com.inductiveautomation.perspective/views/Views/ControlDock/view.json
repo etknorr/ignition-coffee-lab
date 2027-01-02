@@ -86,11 +86,12 @@
               "name": "FanStepper"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "alignItems": "center",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "justify": "space-between"
             },
             "children": [
               {
@@ -127,7 +128,7 @@
                     "props": {
                       "text": "-",
                       "style": {
-                        "classes": "roast-btn roast-btn-step-lg roast-btn-reset"
+                        "classes": "roast-btn roast-btn-step roast-btn-ghost"
                       }
                     },
                     "events": {
@@ -144,7 +145,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "54px"
+                      "basis": "48px"
                     }
                   },
                   {
@@ -161,7 +162,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "44px"
+                      "basis": "40px"
                     },
                     "propConfig": {
                       "props.text": {
@@ -192,7 +193,7 @@
                     "props": {
                       "text": "+",
                       "style": {
-                        "classes": "roast-btn roast-btn-step-lg roast-btn-blue"
+                        "classes": "roast-btn roast-btn-step roast-btn-ghost"
                       }
                     },
                     "events": {
@@ -209,16 +210,21 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "54px"
+                      "basis": "48px"
                     }
                   }
-                ]
+                ],
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                }
               }
             ],
             "position": {
               "grow": 1,
               "shrink": 1,
-              "basis": "150px"
+              "basis": "0px"
             }
           },
           {
@@ -227,11 +233,12 @@
               "name": "HeatStepper"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "alignItems": "center",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "justify": "space-between"
             },
             "children": [
               {
@@ -268,7 +275,7 @@
                     "props": {
                       "text": "-",
                       "style": {
-                        "classes": "roast-btn roast-btn-step-lg roast-btn-reset"
+                        "classes": "roast-btn roast-btn-step roast-btn-ghost"
                       }
                     },
                     "events": {
@@ -285,7 +292,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "54px"
+                      "basis": "48px"
                     }
                   },
                   {
@@ -302,7 +309,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "44px"
+                      "basis": "40px"
                     },
                     "propConfig": {
                       "props.text": {
@@ -333,7 +340,7 @@
                     "props": {
                       "text": "+",
                       "style": {
-                        "classes": "roast-btn roast-btn-step-lg roast-btn-charge"
+                        "classes": "roast-btn roast-btn-step roast-btn-ghost"
                       }
                     },
                     "events": {
@@ -350,16 +357,21 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "54px"
+                      "basis": "48px"
                     }
                   }
-                ]
+                ],
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                }
               }
             ],
             "position": {
               "grow": 1,
               "shrink": 1,
-              "basis": "150px"
+              "basis": "0px"
             }
           }
         ]
@@ -384,7 +396,7 @@
             "props": {
               "text": "Undo Stamp",
               "style": {
-                "classes": "roast-btn roast-btn-reset roast-btn-nowrap"
+                "classes": "roast-btn-compact roast-btn-ghost roast-btn-nowrap"
               }
             },
             "propConfig": {
@@ -442,7 +454,7 @@
                 "props": {
                   "text": "Abort Roast",
                   "style": {
-                    "classes": "roast-btn roast-btn-reset roast-btn-nowrap roast-hidden"
+                    "classes": "roast-btn-compact roast-btn-ghost roast-btn-nowrap roast-hidden"
                   }
                 },
                 "propConfig": {
@@ -458,7 +470,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && !{[default]Roastery/AbortArmed}, 'roast-btn roast-btn-reset roast-btn-nowrap', 'roast-btn roast-btn-reset roast-btn-nowrap roast-hidden')"
+                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && !{[default]Roastery/AbortArmed}, 'roast-btn-compact roast-btn-ghost roast-btn-nowrap', 'roast-btn-compact roast-btn-ghost roast-btn-nowrap roast-hidden')"
                       }
                     }
                   }
@@ -488,7 +500,7 @@
                 "props": {
                   "text": "Confirm Abort",
                   "style": {
-                    "classes": "roast-btn roast-btn-charge roast-btn-nowrap roast-hidden"
+                    "classes": "roast-btn-compact roast-btn-charge roast-btn-nowrap roast-hidden"
                   }
                 },
                 "propConfig": {
@@ -504,7 +516,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && {[default]Roastery/AbortArmed}, 'roast-btn roast-btn-charge roast-btn-nowrap', 'roast-btn roast-btn-charge roast-btn-nowrap roast-hidden')"
+                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && {[default]Roastery/AbortArmed}, 'roast-btn-compact roast-btn-charge roast-btn-nowrap', 'roast-btn-compact roast-btn-charge roast-btn-nowrap roast-hidden')"
                       }
                     }
                   }
@@ -533,7 +545,17 @@
               "basis": "0px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/CurrentBatch/State} != 'Idle'"
+              }
+            }
+          }
+        }
       }
     ]
   },

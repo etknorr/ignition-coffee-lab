@@ -61,7 +61,7 @@
           "name": "AlarmSectionDesc"
         },
         "props": {
-          "text": "Alarm definitions, Artisan style: an alarm arms after its guard event plus the offset, then watches the bean temp, the rate of rise, or the elapsed time. An If Alarm guard adds one more gate: the alarm also waits until the picked alarm has triggered this roast, or with If Not ticked it arms only while that alarm has not triggered, and the offset still counts from the guard event, not from that trigger. Tick Relative and the value is a change from the guard trigger reading, with a positive offset triggering that many seconds after the guard, whichever comes first. Banner alarms show on the Roast page while the condition holds; Message alarms latch until the next charge. Definitions live in one tag and are evaluated by the library on every temp change. Each saved batch stores the table it ran under; Load Ghost Alarms loads the staged ghost batch stored table whole, and BatchDetail Load Alarms does the same for the viewed batch. Export .alrm writes the live table as an Artisan alarm file with values in degrees F; the file carries no unit, so Artisan must be in F to read it as written, and a .alrm written in C loads its numbers as F. Loading an .alrm or an .alog replaces the live table with the file alarms; rows Roastery cannot represent (an ET source, a program or event action, a COOL guard) are named in the note, never dropped silently, and an Artisan beep has no Roastery equivalent. Name and message share the one Artisan alarm string.",
+          "text": "Get a banner or message when bean temp, rate of rise or time reaches a value.",
           "style": {
             "classes": "roast-section-desc"
           }

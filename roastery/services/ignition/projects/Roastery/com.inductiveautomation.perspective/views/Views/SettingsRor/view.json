@@ -23,22 +23,10 @@
       {
         "type": "ia.display.label",
         "meta": {
-          "name": "RorSectionHead"
-        },
-        "props": {
-          "text": "Rate of Rise",
-          "style": {
-            "classes": "roast-section-title"
-          }
-        }
-      },
-      {
-        "type": "ia.display.label",
-        "meta": {
           "name": "RorSectionDesc"
         },
         "props": {
-          "text": "Artisan parameters. The span and filters apply live and to saved batches; smooth spikes and the clip apply to saved batches, ghosts and compare only. Saved batches are re-checked with these settings when they are loaded as a detail or a ghost. Defaults are Artisan 5.0.0 defaults: span 20 s, curve filter 1, delta filter 3, smooth spikes on, clip -18 to 81 F/min.",
+          "text": "How the rate of rise is calculated and smoothed. The defaults suit most roasts.",
           "style": {
             "classes": "roast-section-desc"
           }

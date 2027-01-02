@@ -1,0 +1,867 @@
+{
+  "custom": {},
+  "params": {},
+  "propConfig": {},
+  "props": {
+    "defaultSize": {
+      "width": 900,
+      "height": 400
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "SettingsChartRoot"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "roast-gap-16"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "LinesCard"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "roast-card"
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "LinesCardHead"
+            },
+            "props": {
+              "text": "Lines on the chart",
+              "style": {
+                "classes": "roast-section-title"
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "LinesCardDesc"
+            },
+            "props": {
+              "text": "Bean temp and rate of rise are always shown.",
+              "style": {
+                "classes": "roast-section-desc roast-card-desc"
+              }
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "LeadRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "LeadText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "LeadTitle"
+                    },
+                    "props": {
+                      "text": "RoR lead line",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "LeadHint"
+                    },
+                    "props": {
+                      "text": "Where the rate of rise is heading over the next two minutes.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "LeadSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/CurrentBatch/ProjectionEnabled",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BtProjectionRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "BtProjectionText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "BtProjectionTitle"
+                    },
+                    "props": {
+                      "text": "Bean temp projection",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "BtProjectionHint"
+                    },
+                    "props": {
+                      "text": "Where bean temp is heading. Needs the lead line on.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "BtProjectionSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowBtProjection",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  },
+                  "props.enabled": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/CurrentBatch/ProjectionEnabled}"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "TargetRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "TargetText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "TargetTitle"
+                    },
+                    "props": {
+                      "text": "Target curve",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "TargetHint"
+                    },
+                    "props": {
+                      "text": "The plan from the Targets tab, with its allowed band.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "TargetSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowTargetLines",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "PhaseRorRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PhaseRorText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PhaseRorTitle"
+                    },
+                    "props": {
+                      "text": "Phase averages",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PhaseRorHint"
+                    },
+                    "props": {
+                      "text": "Average rate of rise in each phase.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "PhaseRorSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowPhaseRor",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BandsRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "BandsText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "BandsTitle"
+                    },
+                    "props": {
+                      "text": "Phase shading",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "BandsHint"
+                    },
+                    "props": {
+                      "text": "Colors the background by roast phase.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "BandsSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowPhaseBands",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowPhaseBands', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "ToolsCard"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "roast-card"
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "ToolsCardHead"
+            },
+            "props": {
+              "text": "Extra panels",
+              "style": {
+                "classes": "roast-section-title"
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "ToolsCardDesc"
+            },
+            "props": {
+              "text": "Shown around the chart on the Roast page.",
+              "style": {
+                "classes": "roast-section-desc roast-card-desc"
+              }
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "AnalyzerRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "AnalyzerText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "AnalyzerTitle"
+                    },
+                    "props": {
+                      "text": "Curve analyzer",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "AnalyzerHint"
+                    },
+                    "props": {
+                      "text": "Step through the curve, compare points, fit and plot.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "AnalyzerSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowAnalyzer",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "FanHeatRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "FanHeatText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "FanHeatTitle"
+                    },
+                    "props": {
+                      "text": "Fan and heat history",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "FanHeatHint"
+                    },
+                    "props": {
+                      "text": "A second chart of your fan and heat changes.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "FanHeatSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowFanHeatChart",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "ReadoutsRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "ReadoutsText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ReadoutsTitle"
+                    },
+                    "props": {
+                      "text": "More numbers",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "ReadoutsHint"
+                    },
+                    "props": {
+                      "text": "Turning point, AUC, deviation, yield and density.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "ReadoutsSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowMoreReadouts",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

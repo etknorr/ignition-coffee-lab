@@ -5,8 +5,14 @@
     "rorAxisNote": "",
     "chanfnNote": ""
   },
-  "params": {},
-  "propConfig": {},
+  "params": {
+    "section": ""
+  },
+  "propConfig": {
+    "params.section": {
+      "paramDirection": "input"
+    }
+  },
   "props": {
     "defaultSize": {
       "width": 900,
@@ -40,22 +46,10 @@
           {
             "type": "ia.display.label",
             "meta": {
-              "name": "DisplaySectionHead"
-            },
-            "props": {
-              "text": "Curve Display",
-              "style": {
-                "classes": "roast-section-title"
-              }
-            }
-          },
-          {
-            "type": "ia.display.label",
-            "meta": {
               "name": "DisplaySectionDesc"
             },
             "props": {
-              "text": "How the live curves are drawn, Artisan CurveStyles style: line width and style per curve, an optional fill under the rate of rise curve, and the size of the event markers on the bean curve. Colors do not change here; they stay the app palette in both themes. The time axis on every chart (Roast, batch detail, compare) reads elapsed time since Charge, formatted here as m:ss like Artisan or padded mm:ss; the labels are true elapsed in any browser timezone. Tick spacing adapts to the chart width on its own, the way Artisan fits its grid to the window, so there is no spacing setting. The compare chart aligns its curves on the event chosen here (Artisan alignEvent: Charge, Dry End, First Crack start and end, Second Crack start and end, Drop); the same choice sits on the Log compare row, and both set the same alignment. The time guide line is the vertical line at the live elapsed time on the roast chart while a roast runs, Artisan style; display only. LCD decimal places chooses one decimal or whole numbers on the live BT and RoR tiles and the HUD, Artisan style; display only, the stored temps and RoR math never change.",
+              "text": "Line width, line style and time format.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -842,128 +836,6 @@
               {
                 "type": "ia.container.flex",
                 "meta": {
-                  "name": "DispGhostRorField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "DispGhostRorFieldCap"
-                    },
-                    "props": {
-                      "text": "Ghost RoR line",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "DispGhostRorCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/ShowGhostRor",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostRor', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "150px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "DispBandsField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "DispBandsFieldCap"
-                    },
-                    "props": {
-                      "text": "Phase bands",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "DispBandsCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/ShowPhaseBands",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowPhaseBands', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
                   "name": "DispTimeGuideField"
                 },
                 "props": {
@@ -1080,328 +952,18 @@
                 }
               }
             ]
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "DispGhostRow"
-            },
-            "props": {
-              "direction": "row",
-              "wrap": "wrap",
-              "style": {
-                "classes": "roast-gap-12"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "DispGhostShowField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "DispGhostShowFieldCap"
-                    },
-                    "props": {
-                      "text": "Ghost show",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "DispGhostShowCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/ShowGhost",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhost', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "DispGhostBtField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "DispGhostBtFieldCap"
-                    },
-                    "props": {
-                      "text": "Ghost BT line",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "DispGhostBtCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/ShowGhostBt",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostBt', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "DispGhostEventsField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "DispGhostEventsFieldCap"
-                    },
-                    "props": {
-                      "text": "Ghost events",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "DispGhostEventsCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/ShowGhostEvents",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostEvents', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "DispGhostAnnoField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "DispGhostAnnoFieldCap"
-                    },
-                    "props": {
-                      "text": "Ghost annotations",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "DispGhostAnnoCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/ShowGhostAnnotations",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostAnnotations', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "DispGhostFullField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "DispGhostFullFieldCap"
-                    },
-                    "props": {
-                      "text": "Ghost full curve",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "DispGhostFullCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/ShowGhostFull",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostFull', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
-              }
-            ]
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.section} = '' || {view.params.section} = 'lines'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1418,22 +980,10 @@
           {
             "type": "ia.display.label",
             "meta": {
-              "name": "BtAxisSectionHead"
-            },
-            "props": {
-              "text": "BT Label and Axis",
-              "style": {
-                "classes": "roast-section-title"
-              }
-            }
-          },
-          {
-            "type": "ia.display.label",
-            "meta": {
               "name": "BtAxisSectionDesc"
             },
             "props": {
-              "text": "Rename the bean probe label, Artisan BTname style: it reads on the chart axis titles, the legend series names, the main tile, the analyzer, similarity and compare offset captions and the event suggestion. Edits redraw the bound surfaces live; the compare and segment summaries pick the label up on their next recompute. Empty resets to BT. Labels cap at 12 characters, letters, numbers, spaces, hyphens and underscores only. There is one probe, so there is no ET label to rename. The axis range sets the BT axis on the roast and detail charts live; a curve outside the range gaps where it leaves the axis, because the chart drops segments past the edge instead of clipping them, while the tiles, analyzer and stored data keep the true values and the phase bands fill to the axis max. The compare chart stays at 120 to 490 whatever range is set here, so offset curves still fit. Alarm sources, plotter variables and .alog keys stay BT whatever the label says.",
+              "text": "Name the bean probe and set its temperature range on the charts.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1710,7 +1260,17 @@
               }
             ]
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.section} = '' || {view.params.section} = 'btaxis'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1727,22 +1287,10 @@
           {
             "type": "ia.display.label",
             "meta": {
-              "name": "RorAxisSectionHead"
-            },
-            "props": {
-              "text": "Rate of Rise Axis",
-              "style": {
-                "classes": "roast-section-title"
-              }
-            }
-          },
-          {
-            "type": "ia.display.label",
-            "meta": {
               "name": "RorAxisSectionDesc"
             },
             "props": {
-              "text": "Set the RoR axis on the roast and detail charts, Artisan delta axis style, BT RoR only because there is one probe. Manual is the shipped 0 to 47 F/min. Auto fits only the max, to the highest drawn BT RoR from Charge on plus 1, ghost RoR included on the roast chart and the saved curve on the detail chart; while a roast is live the auto max holds at 47 so the axis never moves mid-roast, and with no curve drawn it reads 47. Editing the max by hand turns auto off; editing the min leaves auto on. A curve outside the set range gaps where it leaves the axis, because the chart drops segments past the edge instead of clipping them, while the tiles, analyzer and stored data keep the true values; plan, phase, fit and projection RoR do not count toward the auto fit and can gap past it. The compare chart stays at 0 to 40 whatever is set here.",
+              "text": "Range of the rate of rise axis. Auto fits the top to the curve after the roast.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -2062,7 +1610,17 @@
               }
             ]
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.section} = '' || {view.params.section} = 'roraxis'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -2079,22 +1637,10 @@
           {
             "type": "ia.display.label",
             "meta": {
-              "name": "SymbolicSectionHead"
-            },
-            "props": {
-              "text": "BT and RoR Symbolic Functions",
-              "style": {
-                "classes": "roast-section-title"
-              }
-            }
-          },
-          {
-            "type": "ia.display.label",
-            "meta": {
               "name": "SymbolicSectionDesc"
             },
             "props": {
-              "text": "Transform the drawn curves, Artisan BTfunction and DeltaBTfunction style. Empty is identity, the shipped chart. In the BT function x and Y2 are the raw bean temp and R2 the raw rate of rise, for example x + 10 or (x - 32) * 5 / 9; the drawn RoR then derives from the transformed BT. In the RoR function x and R2 are the rate of rise before the function and Y2 the drawn BT, for example x / 2 for a 30 second rate; the display limits and the auto RoR axis read the transformed RoR. t is seconds since Charge, k and o map the RoR axis onto the BT axis, and the math functions match the plotter. The event indexes CHARGE to COOL and the ghost event indexes bCHARGE to bCOOL stand too: a b index counts staged ghost samples and reads -1 when no ghost or no such ghost event is staged. Only the drawn BT and RoR on the roast and detail charts change, live and saved alike, and the plotter reads them as Y2 and R2. Stored samples, tiles, analyzer, alarms, AUC, phase step, event temps, the ghost and compare keep the raw probe values; Artisan instead transforms at recording and keeps no raw channel. There is one probe, so there is no ET function. Functions cap at 300 characters; a sample that cannot evaluate gaps. Editing mid-roast redraws the series only, nothing moves.",
+              "text": "Formulas that change the drawn lines only. x is the value, t is seconds since Charge. Example: x + 10. Leave empty for the normal chart.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -2345,7 +1891,17 @@
               }
             ]
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.section} = '' || {view.params.section} = 'formulas'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -2362,22 +1918,10 @@
           {
             "type": "ia.display.label",
             "meta": {
-              "name": "AnnoSectionHead"
-            },
-            "props": {
-              "text": "Event Annotations",
-              "style": {
-                "classes": "roast-section-title"
-              }
-            }
-          },
-          {
-            "type": "ia.display.label",
-            "meta": {
               "name": "AnnoSectionDesc"
             },
             "props": {
-              "text": "How Fan presses, Heat presses and custom event stamps are labeled on the roast and detail charts, Artisan special event annotation style. Fan and Heat markers start hidden and custom labels start shown, which is the shipped chart; show off drops the marker line and label for every kind; an empty template keeps the shipped label (FAN 6, HEAT 6, the custom name). A template can use {value}, {BT}, {RoR}, {time}, {DTR}, {descr} and {type}, or the Artisan fields ~E, ~Y2, ~R2, ~dCHARGE_ms, ~dFCs_ms, ~preFCs_ms, ~DTR, ~descr and ~type, with math like ~E*10 and value maps like {7High|5Mid}. Text in single quotes shows before FC start, in double quotes after it, and in backticks inside 90 s before it. There is one probe, so ET fields ({ET}, ~Y1, ~R1) read --. Custom events have no level, so {value} reads -- for them. Labels cap at 32 characters and crowded labels drop rather than overlap. Templates cap at 120 characters.",
+              "text": "Labels for fan, heat and custom events. Templates can use {value}, {BT}, {RoR}, {time} and {DTR}. Leave empty for the normal label.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -3699,7 +3243,17 @@
               }
             ]
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.section} = '' || {view.params.section} = 'labels'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -3719,7 +3273,7 @@
               "name": "BgPhaseSectionHead"
             },
             "props": {
-              "text": "Phases From Background",
+              "text": "Phases from ghost",
               "style": {
                 "classes": "roast-section-title"
               }
@@ -3731,7 +3285,7 @@
               "name": "BgPhaseSectionDesc"
             },
             "props": {
-              "text": "Phase bands shade the live chart behind the curves (Drying, Maillard, Development, Cooling), following the stamped phases and the targets for the phase still ahead. With this option on, the bands and the phase bar follow the loaded ghost phase boundaries instead of the saved targets. The saved target values are never overwritten; clearing the ghost clears the staged boundaries.",
+              "text": "Use the ghost roast's phase times instead of your targets.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -3868,7 +3422,17 @@
               }
             ]
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.section} = '' || {view.params.section} = 'ghost'"
+              }
+            }
+          }
+        }
       }
     ]
   }

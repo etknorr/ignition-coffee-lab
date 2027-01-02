@@ -1,0 +1,14 @@
+{
+  "base": {
+    "style": {
+      "backgroundColor": "transparent",
+      "color": "var(--neutral-70)",
+      "fontSize": "11px",
+      "fontWeight": "600",
+      "padding": "4px 0px",
+      "borderStyle": "none",
+      "borderRadius": "0px",
+      "cursor": "pointer"
+    }
+  }
+}

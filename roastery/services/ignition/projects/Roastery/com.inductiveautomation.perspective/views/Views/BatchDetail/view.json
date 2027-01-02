@@ -113,7 +113,7 @@
             },
             "props": {
               "direction": "row",
-              "justify": "space-between",
+              "justify": "flex-start",
               "alignItems": "center",
               "style": {
                 "classes": "roast-gap-12 roast-detail-head"
@@ -205,41 +205,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "type": "ia.input.button",
-                "meta": {
-                  "name": "GearButton"
-                },
-                "props": {
-                  "text": "",
-                  "image": {
-                    "icon": {
-                      "path": "material/settings"
-                    },
-                    "width": 22,
-                    "height": 22
-                  },
-                  "style": {
-                    "classes": "roast-btn roast-btn-ghost roast-gear-btn"
-                  }
-                },
-                "position": {
-                  "grow": 0,
-                  "shrink": 0,
-                  "basis": "40px"
-                },
-                "events": {
-                  "dom": {
-                    "onClick": {
-                      "scope": "G",
-                      "type": "script",
-                      "config": {
-                        "script": "\timport roastery.core\n\troastery.core.toggle_app_settings(self)\n"
-                      }
-                    }
-                  }
-                }
               }
             ],
             "position": {
@@ -615,7 +580,7 @@
             },
             "children": [
               {
-                "type": "ia.canvas-charts.line",
+                "type": "ia.canvas-charts.area",
                 "meta": {
                   "name": "DetailChart"
                 },
@@ -668,7 +633,7 @@
                   "legend": {
                     "color": "",
                     "elementStyle": {},
-                    "fontSize": 10,
+                    "fontSize": 12,
                     "interactive": true,
                     "orientation": "horizontal",
                     "position": "bottom",
@@ -678,8 +643,6 @@
                   "series": [
                     {
                       "advanced": {
-                        "connectNulls": true,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -690,6 +653,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#3b82f6",
+                      "connectNulls": true,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -698,12 +663,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "BT",
-                      "line": {
-                        "type": "solid",
-                        "width": 3,
-                        "color": "#3b82f6"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 3,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -726,25 +689,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": true,
+                      "step": "",
                       "value": "bt",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": true,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -755,6 +708,8 @@
                         },
                         "yAxis": 1
                       },
+                      "color": "#14b8a6",
+                      "connectNulls": true,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -763,12 +718,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "Rate of Rise",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#14b8a6"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -791,25 +744,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": true,
+                      "step": "",
                       "value": "ror",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": true,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -820,6 +763,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#8b5cf6",
+                      "connectNulls": true,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -828,12 +773,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "Fit",
-                      "line": {
-                        "type": "dashed",
-                        "width": 2,
-                        "color": "#8b5cf6"
-                      },
+                      "lineStyle": "dashed",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -856,25 +799,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": true,
+                      "step": "",
                       "value": "fit",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "start",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -885,6 +818,8 @@
                         },
                         "yAxis": 1
                       },
+                      "color": "#db2777",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -893,12 +828,10 @@
                         "position": "top",
                         "visible": false
                       },
-                      "label": "Phase RoR",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#db2777"
-                      },
+                      "fillOpacity": 0.0,
+                      "label": "Phase average RoR",
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -921,25 +854,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "start",
                       "value": "phaseRor",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": true,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -950,6 +873,8 @@
                         },
                         "yAxis": 1
                       },
+                      "color": "#14b8a6",
+                      "connectNulls": true,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -958,12 +883,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "Fit RoR",
-                      "line": {
-                        "type": "dashed",
-                        "width": 2,
-                        "color": "#14b8a6"
-                      },
+                      "lineStyle": "dashed",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -986,25 +909,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": true,
+                      "step": "",
                       "value": "fitRor",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -1015,6 +928,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#f472b6",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -1023,12 +938,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P1",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#f472b6"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -1051,25 +964,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot1",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -1080,6 +983,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#a78bfa",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -1088,12 +993,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P2",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#a78bfa"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -1116,25 +1019,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot2",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -1145,6 +1038,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#34d399",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -1153,12 +1048,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P3",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#34d399"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -1181,25 +1074,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot3",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -1210,6 +1093,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#fbbf24",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -1218,12 +1103,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P4",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#fbbf24"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -1246,25 +1129,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot4",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -1275,6 +1148,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#38bdf8",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -1283,12 +1158,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P5",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#38bdf8"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -1311,25 +1184,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot5",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -1340,6 +1203,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#fb7185",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -1348,12 +1213,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P6",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#fb7185"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -1376,25 +1239,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot6",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -1405,6 +1258,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#a3e635",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -1413,12 +1268,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P7",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#a3e635"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -1441,25 +1294,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot7",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -1470,6 +1313,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#e879f9",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -1478,12 +1323,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P8",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#e879f9"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -1506,25 +1349,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot8",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -1535,6 +1368,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#facc15",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -1543,12 +1378,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P9",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#facc15"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -1571,25 +1404,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot9",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": true,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -1600,6 +1423,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#767676",
+                      "connectNulls": true,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -1608,12 +1433,15 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillColor": "#767676",
+                      "fillOpacity": 0.0,
+                      "fillStyle": "solid",
+                      "gradientEnd": "",
+                      "gradientMode": "fade",
+                      "gradientStart": "#767676",
                       "label": "Base",
-                      "line": {
-                        "type": "solid",
-                        "width": 0,
-                        "color": "#767676"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 0,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -1636,33 +1464,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "aucBase",
-                      "visible": true,
-                      "area": {
-                        "fillStyle": "solid",
-                        "color": "#767676",
-                        "opacity": 0.0,
-                        "gradientMode": "fade",
-                        "gradientStart": "#767676",
-                        "gradientEnd": ""
-                      }
+                      "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": true,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -1673,6 +1483,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#767676",
+                      "connectNulls": true,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -1681,12 +1493,15 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillColor": "#767676",
+                      "fillOpacity": 0.3,
+                      "fillStyle": "solid",
+                      "gradientEnd": "",
+                      "gradientMode": "fade",
+                      "gradientStart": "#767676",
                       "label": "AUC",
-                      "line": {
-                        "type": "solid",
-                        "width": 0,
-                        "color": "#767676"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 0,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -1709,28 +1524,12 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "aucArea",
-                      "visible": true,
-                      "area": {
-                        "fillStyle": "solid",
-                        "color": "#767676",
-                        "opacity": 0.3,
-                        "gradientMode": "fade",
-                        "gradientStart": "#767676",
-                        "gradientEnd": ""
-                      }
+                      "visible": true
                     }
                   ],
                   "stackGroups": [
@@ -1802,7 +1601,7 @@
                     "boundaryGap": false,
                     "field": "t_label",
                     "gridLines": {
-                      "color": "",
+                      "color": "rgba(127,139,155,0.25)",
                       "visible": false,
                       "width": 1
                     },
@@ -1812,7 +1611,7 @@
                       "fontSize": 11,
                       "overflow": "none",
                       "position": "bottom",
-                      "rotation": 30,
+                      "rotation": 0,
                       "visible": true
                     },
                     "max": "auto",
@@ -1852,7 +1651,7 @@
                       "boundaryGap": true,
                       "gridLines": {
                         "visible": true,
-                        "color": "",
+                        "color": "rgba(127,139,155,0.25)",
                         "width": 1
                       },
                       "labels": {
@@ -1860,10 +1659,9 @@
                         "elementStyle": {},
                         "fontSize": 11,
                         "overflow": "none",
-                        "rotation": -90,
+                        "rotation": 0,
                         "visible": true,
-                        "width": null,
-                        "gap": 2
+                        "width": ""
                       },
                       "max": 520,
                       "min": 150,
@@ -1905,7 +1703,7 @@
                       "boundaryGap": true,
                       "gridLines": {
                         "visible": false,
-                        "color": "",
+                        "color": "rgba(127,139,155,0.25)",
                         "width": 1
                       },
                       "labels": {
@@ -1913,10 +1711,9 @@
                         "elementStyle": {},
                         "fontSize": 11,
                         "overflow": "none",
-                        "rotation": -90,
+                        "rotation": 0,
                         "visible": true,
-                        "width": null,
-                        "gap": 2
+                        "width": ""
                       },
                       "max": 47,
                       "min": 0,
@@ -1940,15 +1737,17 @@
                       "position": "right"
                     }
                   ],
-                  "zoom": {
-                    "axis": "x",
-                    "backgroundColor": "",
-                    "enabled": false,
-                    "height": 30,
-                    "type": "slider",
-                    "width": 30,
-                    "xPosition": "bottom",
-                    "yPosition": "right"
+                  "interaction": {
+                    "zoom": {
+                      "axis": "x",
+                      "backgroundColor": "",
+                      "enabled": false,
+                      "height": 30,
+                      "type": "slider",
+                      "width": 30,
+                      "xPosition": "bottom",
+                      "yPosition": "right"
+                    }
                   },
                   "style": {
                     "classes": "roast-chart roast-cols-full"
@@ -1970,7 +1769,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
+                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor} + '|' + toString({[default]Roastery/ShowTargetLines})"
                       },
                       "transforms": [
                         {
@@ -1982,9 +1781,9 @@
                   },
                   "props.xAxis.labels.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -1996,9 +1795,9 @@
                   },
                   "props.xAxis.advanced.axisPointer.label.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -2010,9 +1809,9 @@
                   },
                   "props.yAxis[0].labels.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -2024,9 +1823,9 @@
                   },
                   "props.yAxis[0].title.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -2038,9 +1837,9 @@
                   },
                   "props.yAxis[0].advanced.axisPointer.label.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -2052,9 +1851,9 @@
                   },
                   "props.yAxis[1].labels.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -2066,9 +1865,9 @@
                   },
                   "props.yAxis[1].title.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -2080,9 +1879,9 @@
                   },
                   "props.yAxis[1].advanced.axisPointer.label.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -2094,9 +1893,9 @@
                   },
                   "props.xAxis.advanced.axisPointer.label.backgroundColor": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -2108,9 +1907,9 @@
                   },
                   "props.yAxis[0].advanced.axisPointer.label.backgroundColor": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -2122,9 +1921,9 @@
                   },
                   "props.yAxis[1].advanced.axisPointer.label.backgroundColor": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -2392,6 +2191,44 @@
                         }
                       ]
                     }
+                  },
+                  "props.series[3].visible": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowPhaseRor}"
+                      }
+                    }
+                  },
+                  "props.legend.color": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[2].visible": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowAnalyzer}"
+                      }
+                    }
+                  },
+                  "props.series[4].visible": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowAnalyzer}"
+                      }
+                    }
                   }
                 },
                 "position": {
@@ -2401,7 +2238,7 @@
                 }
               },
               {
-                "type": "ia.canvas-charts.line",
+                "type": "ia.canvas-charts.area",
                 "meta": {
                   "name": "DetailChartPhone"
                 },
@@ -2454,7 +2291,7 @@
                   "legend": {
                     "color": "",
                     "elementStyle": {},
-                    "fontSize": 10,
+                    "fontSize": 12,
                     "interactive": true,
                     "orientation": "horizontal",
                     "position": "bottom",
@@ -2464,8 +2301,6 @@
                   "series": [
                     {
                       "advanced": {
-                        "connectNulls": true,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -2476,6 +2311,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#3b82f6",
+                      "connectNulls": true,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -2484,12 +2321,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "BT",
-                      "line": {
-                        "type": "solid",
-                        "width": 3,
-                        "color": "#3b82f6"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 3,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -2512,25 +2347,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": true,
+                      "step": "",
                       "value": "bt",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": true,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -2541,6 +2366,8 @@
                         },
                         "yAxis": 1
                       },
+                      "color": "#14b8a6",
+                      "connectNulls": true,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -2549,12 +2376,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "Rate of Rise",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#14b8a6"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -2577,25 +2402,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": true,
+                      "step": "",
                       "value": "ror",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": true,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -2606,6 +2421,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#8b5cf6",
+                      "connectNulls": true,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -2614,12 +2431,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "Fit",
-                      "line": {
-                        "type": "dashed",
-                        "width": 2,
-                        "color": "#8b5cf6"
-                      },
+                      "lineStyle": "dashed",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -2642,25 +2457,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": true,
+                      "step": "",
                       "value": "fit",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "start",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -2671,6 +2476,8 @@
                         },
                         "yAxis": 1
                       },
+                      "color": "#db2777",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -2679,12 +2486,10 @@
                         "position": "top",
                         "visible": false
                       },
-                      "label": "Phase RoR",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#db2777"
-                      },
+                      "fillOpacity": 0.0,
+                      "label": "Phase average RoR",
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -2707,25 +2512,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "start",
                       "value": "phaseRor",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": true,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -2736,6 +2531,8 @@
                         },
                         "yAxis": 1
                       },
+                      "color": "#14b8a6",
+                      "connectNulls": true,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -2744,12 +2541,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "Fit RoR",
-                      "line": {
-                        "type": "dashed",
-                        "width": 2,
-                        "color": "#14b8a6"
-                      },
+                      "lineStyle": "dashed",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -2772,25 +2567,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": true,
+                      "step": "",
                       "value": "fitRor",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -2801,6 +2586,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#f472b6",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -2809,12 +2596,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P1",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#f472b6"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -2837,25 +2622,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot1",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -2866,6 +2641,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#a78bfa",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -2874,12 +2651,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P2",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#a78bfa"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -2902,25 +2677,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot2",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -2931,6 +2696,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#34d399",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -2939,12 +2706,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P3",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#34d399"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -2967,25 +2732,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot3",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -2996,6 +2751,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#fbbf24",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -3004,12 +2761,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P4",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#fbbf24"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -3032,25 +2787,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot4",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -3061,6 +2806,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#38bdf8",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -3069,12 +2816,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P5",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#38bdf8"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -3097,25 +2842,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot5",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -3126,6 +2861,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#fb7185",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -3134,12 +2871,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P6",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#fb7185"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -3162,25 +2897,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot6",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -3191,6 +2916,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#a3e635",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -3199,12 +2926,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P7",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#a3e635"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -3227,25 +2952,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot7",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -3256,6 +2971,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#e879f9",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -3264,12 +2981,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P8",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#e879f9"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -3292,25 +3007,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot8",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": false,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -3321,6 +3026,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#facc15",
+                      "connectNulls": false,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -3329,12 +3036,10 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillOpacity": 0.0,
                       "label": "P9",
-                      "line": {
-                        "type": "solid",
-                        "width": 2,
-                        "color": "#facc15"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 2,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -3357,25 +3062,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "plot9",
                       "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": true,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -3386,6 +3081,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#767676",
+                      "connectNulls": true,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -3394,12 +3091,15 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillColor": "#767676",
+                      "fillOpacity": 0.0,
+                      "fillStyle": "solid",
+                      "gradientEnd": "",
+                      "gradientMode": "fade",
+                      "gradientStart": "#767676",
                       "label": "Base",
-                      "line": {
-                        "type": "solid",
-                        "width": 0,
-                        "color": "#767676"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 0,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -3422,33 +3122,15 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "aucBase",
-                      "visible": true,
-                      "area": {
-                        "fillStyle": "solid",
-                        "color": "#767676",
-                        "opacity": 0.0,
-                        "gradientMode": "fade",
-                        "gradientStart": "#767676",
-                        "gradientEnd": ""
-                      }
+                      "visible": true
                     },
                     {
                       "advanced": {
-                        "connectNulls": true,
-                        "step": "",
                         "tooltip": {
                           "enabled": true,
                           "formatter": {
@@ -3459,6 +3141,8 @@
                         },
                         "yAxis": 0
                       },
+                      "color": "#767676",
+                      "connectNulls": true,
                       "dataLabels": {
                         "color": "",
                         "elementStyle": {},
@@ -3467,12 +3151,15 @@
                         "position": "top",
                         "visible": false
                       },
+                      "fillColor": "#767676",
+                      "fillOpacity": 0.3,
+                      "fillStyle": "solid",
+                      "gradientEnd": "",
+                      "gradientMode": "fade",
+                      "gradientStart": "#767676",
                       "label": "AUC",
-                      "line": {
-                        "type": "solid",
-                        "width": 0,
-                        "color": "#767676"
-                      },
+                      "lineStyle": "solid",
+                      "lineWidth": 0,
                       "points": {
                         "fillColor": "",
                         "outlineColor": "transparent",
@@ -3495,28 +3182,12 @@
                             "easing": "cubicOut"
                           }
                         },
-                        "endpoints": {
-                          "points": [
-                            {
-                              "shape": "circle",
-                              "size": 4
-                            }
-                          ],
-                          "visible": true
-                        },
                         "items": []
                       },
                       "smooth": false,
+                      "step": "",
                       "value": "aucArea",
-                      "visible": true,
-                      "area": {
-                        "fillStyle": "solid",
-                        "color": "#767676",
-                        "opacity": 0.3,
-                        "gradientMode": "fade",
-                        "gradientStart": "#767676",
-                        "gradientEnd": ""
-                      }
+                      "visible": true
                     }
                   ],
                   "stackGroups": [
@@ -3588,7 +3259,7 @@
                     "boundaryGap": false,
                     "field": "t_label",
                     "gridLines": {
-                      "color": "",
+                      "color": "rgba(127,139,155,0.25)",
                       "visible": false,
                       "width": 1
                     },
@@ -3598,7 +3269,7 @@
                       "fontSize": 11,
                       "overflow": "none",
                       "position": "bottom",
-                      "rotation": 30,
+                      "rotation": 0,
                       "visible": true
                     },
                     "max": "auto",
@@ -3638,7 +3309,7 @@
                       "boundaryGap": true,
                       "gridLines": {
                         "visible": true,
-                        "color": "",
+                        "color": "rgba(127,139,155,0.25)",
                         "width": 1
                       },
                       "labels": {
@@ -3646,10 +3317,9 @@
                         "elementStyle": {},
                         "fontSize": 11,
                         "overflow": "none",
-                        "rotation": -90,
+                        "rotation": 0,
                         "visible": true,
-                        "width": null,
-                        "gap": 2
+                        "width": ""
                       },
                       "max": 520,
                       "min": 150,
@@ -3691,7 +3361,7 @@
                       "boundaryGap": true,
                       "gridLines": {
                         "visible": false,
-                        "color": "",
+                        "color": "rgba(127,139,155,0.25)",
                         "width": 1
                       },
                       "labels": {
@@ -3699,10 +3369,9 @@
                         "elementStyle": {},
                         "fontSize": 11,
                         "overflow": "none",
-                        "rotation": -90,
+                        "rotation": 0,
                         "visible": true,
-                        "width": null,
-                        "gap": 2
+                        "width": ""
                       },
                       "max": 47,
                       "min": 0,
@@ -3726,15 +3395,17 @@
                       "position": "right"
                     }
                   ],
-                  "zoom": {
-                    "axis": "x",
-                    "backgroundColor": "",
-                    "enabled": false,
-                    "height": 30,
-                    "type": "slider",
-                    "width": 30,
-                    "xPosition": "bottom",
-                    "yPosition": "right"
+                  "interaction": {
+                    "zoom": {
+                      "axis": "x",
+                      "backgroundColor": "",
+                      "enabled": false,
+                      "height": 30,
+                      "type": "slider",
+                      "width": 30,
+                      "xPosition": "bottom",
+                      "yPosition": "right"
+                    }
                   },
                   "style": {
                     "classes": "roast-chart roast-cols-phone"
@@ -3756,7 +3427,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor}"
+                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor} + '|' + toString({[default]Roastery/ShowTargetLines})"
                       },
                       "transforms": [
                         {
@@ -3768,9 +3439,9 @@
                   },
                   "props.xAxis.labels.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3782,9 +3453,9 @@
                   },
                   "props.xAxis.advanced.axisPointer.label.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3796,9 +3467,9 @@
                   },
                   "props.yAxis[0].labels.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3810,9 +3481,9 @@
                   },
                   "props.yAxis[0].title.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3824,9 +3495,9 @@
                   },
                   "props.yAxis[0].advanced.axisPointer.label.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3838,9 +3509,9 @@
                   },
                   "props.yAxis[1].labels.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3852,9 +3523,9 @@
                   },
                   "props.yAxis[1].title.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3866,9 +3537,9 @@
                   },
                   "props.yAxis[1].advanced.axisPointer.label.color": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3880,9 +3551,9 @@
                   },
                   "props.xAxis.advanced.axisPointer.label.backgroundColor": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3894,9 +3565,9 @@
                   },
                   "props.yAxis[0].advanced.axisPointer.label.backgroundColor": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -3908,9 +3579,9 @@
                   },
                   "props.yAxis[1].advanced.axisPointer.label.backgroundColor": {
                     "binding": {
-                      "type": "property",
+                      "type": "expr",
                       "config": {
-                        "path": "session.custom.chartDark"
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                       },
                       "transforms": [
                         {
@@ -4177,6 +3848,44 @@
                           "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('max', 'detail', value)\n"
                         }
                       ]
+                    }
+                  },
+                  "props.series[3].visible": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowPhaseRor}"
+                      }
+                    }
+                  },
+                  "props.legend.color": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\treturn roastery.core.chart_text_color(self, value)\n"
+                        }
+                      ]
+                    }
+                  },
+                  "props.series[2].visible": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowAnalyzer}"
+                      }
+                    }
+                  },
+                  "props.series[4].visible": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowAnalyzer}"
+                      }
                     }
                   }
                 },
@@ -4847,6 +4556,16 @@
                   "grow": 0,
                   "shrink": 0,
                   "basis": "184px"
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/ShowAnalyzer}"
+                      }
+                    }
+                  }
                 }
               }
             ],
@@ -8326,7 +8045,17 @@
                   }
                 ]
               }
-            ]
+            ],
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/ShowAnalyzer}"
+                  }
+                }
+              }
+            }
           },
           {
             "type": "ia.container.flex",
@@ -9111,6 +8840,16 @@
               "grow": 0,
               "shrink": 0,
               "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/ShowAnalyzer}"
+                  }
+                }
+              }
             }
           },
           {

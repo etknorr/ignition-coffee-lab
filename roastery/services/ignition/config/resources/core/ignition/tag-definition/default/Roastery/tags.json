@@ -468,7 +468,7 @@
   },
   {
     "dataType": "String",
-    "defaultValue": "Dry -- \u00b7 Mai -- \u00b7 Dev --",
+    "defaultValue": "Dry -- · Mai -- · Dev --",
     "documentation": "Live phase gain and average RoR line text (roastery.core.update_phase_gain_line), shown under the projection line on the Roast page.",
     "name": "PhaseGainLineText",
     "tagType": "AtomicTag",
@@ -658,6 +658,30 @@
   },
   {
     "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Show the curve analyzer under the roast and detail charts.",
+    "name": "ShowAnalyzer",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Draw the bean temp projection on the live chart. Needs ProjectionEnabled. Display only.",
+    "name": "ShowBtProjection",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Show the fan and heat history chart on the Roast page.",
+    "name": "ShowFanHeatChart",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
     "defaultValue": true,
     "documentation": "Draw the staged ghost on the live chart; off hides the ghost BT, RoR, event and annotation lines. Display only, playback and deviation math unchanged.",
     "name": "ShowGhost",
@@ -706,9 +730,33 @@
   },
   {
     "dataType": "Boolean",
-    "defaultValue": true,
+    "defaultValue": false,
+    "documentation": "Show the extra tiles, stats lines and summary rows on the Roast page.",
+    "name": "ShowMoreReadouts",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
     "documentation": "Shade phase bands on the live chart; display only. Read by roastery.core.build_live_curve.",
     "name": "ShowPhaseBands",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Draw the average RoR of each phase on the roast and detail charts. Display only.",
+    "name": "ShowPhaseRor",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
+    "documentation": "Draw the target curve, its band and the target RoR on the live chart. Display only.",
+    "name": "ShowTargetLines",
     "tagType": "AtomicTag",
     "valueSource": "memory"
   },

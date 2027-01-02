@@ -2357,8 +2357,6 @@
               "series": [
                 {
                   "advanced": {
-                    "connectNulls": true,
-                    "step": "",
                     "tooltip": {
                       "enabled": true,
                       "formatter": {
@@ -2369,6 +2367,8 @@
                     },
                     "yAxis": 0
                   },
+                  "color": "#f97316",
+                  "connectNulls": true,
                   "dataLabels": {
                     "color": "",
                     "elementStyle": {},
@@ -2378,11 +2378,8 @@
                     "visible": false
                   },
                   "label": "A BT",
-                  "line": {
-                    "type": "solid",
-                    "width": 2,
-                    "color": "#f97316"
-                  },
+                  "lineStyle": "solid",
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2405,25 +2402,15 @@
                         "easing": "cubicOut"
                       }
                     },
-                    "endpoints": {
-                      "points": [
-                        {
-                          "shape": "circle",
-                          "size": 4
-                        }
-                      ],
-                      "visible": true
-                    },
                     "items": []
                   },
                   "smooth": true,
+                  "step": "",
                   "value": "btA",
                   "visible": true
                 },
                 {
                   "advanced": {
-                    "connectNulls": true,
-                    "step": "",
                     "tooltip": {
                       "enabled": true,
                       "formatter": {
@@ -2434,6 +2421,8 @@
                     },
                     "yAxis": 1
                   },
+                  "color": "#f97316",
+                  "connectNulls": true,
                   "dataLabels": {
                     "color": "",
                     "elementStyle": {},
@@ -2443,11 +2432,8 @@
                     "visible": false
                   },
                   "label": "A RoR",
-                  "line": {
-                    "type": "dashed",
-                    "width": 1,
-                    "color": "#f97316"
-                  },
+                  "lineStyle": "dashed",
+                  "lineWidth": 1,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2470,25 +2456,15 @@
                         "easing": "cubicOut"
                       }
                     },
-                    "endpoints": {
-                      "points": [
-                        {
-                          "shape": "circle",
-                          "size": 4
-                        }
-                      ],
-                      "visible": true
-                    },
                     "items": []
                   },
                   "smooth": true,
+                  "step": "",
                   "value": "rorA",
                   "visible": true
                 },
                 {
                   "advanced": {
-                    "connectNulls": true,
-                    "step": "",
                     "tooltip": {
                       "enabled": true,
                       "formatter": {
@@ -2499,6 +2475,8 @@
                     },
                     "yAxis": 0
                   },
+                  "color": "#14b8a6",
+                  "connectNulls": true,
                   "dataLabels": {
                     "color": "",
                     "elementStyle": {},
@@ -2508,11 +2486,8 @@
                     "visible": false
                   },
                   "label": "B BT",
-                  "line": {
-                    "type": "solid",
-                    "width": 2,
-                    "color": "#14b8a6"
-                  },
+                  "lineStyle": "solid",
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2535,25 +2510,15 @@
                         "easing": "cubicOut"
                       }
                     },
-                    "endpoints": {
-                      "points": [
-                        {
-                          "shape": "circle",
-                          "size": 4
-                        }
-                      ],
-                      "visible": true
-                    },
                     "items": []
                   },
                   "smooth": true,
+                  "step": "",
                   "value": "btB",
                   "visible": true
                 },
                 {
                   "advanced": {
-                    "connectNulls": true,
-                    "step": "",
                     "tooltip": {
                       "enabled": true,
                       "formatter": {
@@ -2564,6 +2529,8 @@
                     },
                     "yAxis": 1
                   },
+                  "color": "#14b8a6",
+                  "connectNulls": true,
                   "dataLabels": {
                     "color": "",
                     "elementStyle": {},
@@ -2573,11 +2540,8 @@
                     "visible": false
                   },
                   "label": "B RoR",
-                  "line": {
-                    "type": "dashed",
-                    "width": 1,
-                    "color": "#14b8a6"
-                  },
+                  "lineStyle": "dashed",
+                  "lineWidth": 1,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2600,25 +2564,15 @@
                         "easing": "cubicOut"
                       }
                     },
-                    "endpoints": {
-                      "points": [
-                        {
-                          "shape": "circle",
-                          "size": 4
-                        }
-                      ],
-                      "visible": true
-                    },
                     "items": []
                   },
                   "smooth": true,
+                  "step": "",
                   "value": "rorB",
                   "visible": true
                 },
                 {
                   "advanced": {
-                    "connectNulls": true,
-                    "step": "",
                     "tooltip": {
                       "enabled": true,
                       "formatter": {
@@ -2629,6 +2583,8 @@
                     },
                     "yAxis": 0
                   },
+                  "color": "#8b5cf6",
+                  "connectNulls": true,
                   "dataLabels": {
                     "color": "",
                     "elementStyle": {},
@@ -2638,11 +2594,8 @@
                     "visible": false
                   },
                   "label": "C BT",
-                  "line": {
-                    "type": "solid",
-                    "width": 2,
-                    "color": "#8b5cf6"
-                  },
+                  "lineStyle": "solid",
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2665,25 +2618,15 @@
                         "easing": "cubicOut"
                       }
                     },
-                    "endpoints": {
-                      "points": [
-                        {
-                          "shape": "circle",
-                          "size": 4
-                        }
-                      ],
-                      "visible": true
-                    },
                     "items": []
                   },
                   "smooth": true,
+                  "step": "",
                   "value": "btC",
                   "visible": true
                 },
                 {
                   "advanced": {
-                    "connectNulls": true,
-                    "step": "",
                     "tooltip": {
                       "enabled": true,
                       "formatter": {
@@ -2694,6 +2637,8 @@
                     },
                     "yAxis": 1
                   },
+                  "color": "#8b5cf6",
+                  "connectNulls": true,
                   "dataLabels": {
                     "color": "",
                     "elementStyle": {},
@@ -2703,11 +2648,8 @@
                     "visible": false
                   },
                   "label": "C RoR",
-                  "line": {
-                    "type": "dashed",
-                    "width": 1,
-                    "color": "#8b5cf6"
-                  },
+                  "lineStyle": "dashed",
+                  "lineWidth": 1,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2730,18 +2672,10 @@
                         "easing": "cubicOut"
                       }
                     },
-                    "endpoints": {
-                      "points": [
-                        {
-                          "shape": "circle",
-                          "size": 4
-                        }
-                      ],
-                      "visible": true
-                    },
                     "items": []
                   },
                   "smooth": true,
+                  "step": "",
                   "value": "rorC",
                   "visible": true
                 }
@@ -2868,8 +2802,7 @@
                     "overflow": "none",
                     "rotation": -90,
                     "visible": true,
-                    "width": null,
-                    "gap": 2
+                    "width": ""
                   },
                   "max": 490,
                   "min": 120,
@@ -2921,8 +2854,7 @@
                     "overflow": "none",
                     "rotation": -90,
                     "visible": true,
-                    "width": null,
-                    "gap": 2
+                    "width": ""
                   },
                   "max": 40,
                   "min": 0,
@@ -2946,15 +2878,17 @@
                   "position": "right"
                 }
               ],
-              "zoom": {
-                "axis": "x",
-                "backgroundColor": "",
-                "enabled": false,
-                "height": 30,
-                "type": "slider",
-                "width": 30,
-                "xPosition": "bottom",
-                "yPosition": "right"
+              "interaction": {
+                "zoom": {
+                  "axis": "x",
+                  "backgroundColor": "",
+                  "enabled": false,
+                  "height": 30,
+                  "type": "slider",
+                  "width": 30,
+                  "xPosition": "bottom",
+                  "yPosition": "right"
+                }
               },
               "style": {
                 "classes": "roast-chart roast-cols-full"
@@ -2971,9 +2905,9 @@
               },
               "props.xAxis.labels.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -2985,9 +2919,9 @@
               },
               "props.xAxis.advanced.axisPointer.label.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -2999,9 +2933,9 @@
               },
               "props.yAxis[0].labels.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3013,9 +2947,9 @@
               },
               "props.yAxis[0].title.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3027,9 +2961,9 @@
               },
               "props.yAxis[0].advanced.axisPointer.label.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3041,9 +2975,9 @@
               },
               "props.yAxis[1].labels.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3055,9 +2989,9 @@
               },
               "props.yAxis[1].title.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3069,9 +3003,9 @@
               },
               "props.yAxis[1].advanced.axisPointer.label.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3083,9 +3017,9 @@
               },
               "props.xAxis.advanced.axisPointer.label.backgroundColor": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3097,9 +3031,9 @@
               },
               "props.yAxis[0].advanced.axisPointer.label.backgroundColor": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3111,9 +3045,9 @@
               },
               "props.yAxis[1].advanced.axisPointer.label.backgroundColor": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -3131,7 +3065,7 @@
                   }
                 }
               },
-              "props.series[0].line.width": {
+              "props.series[0].lineWidth": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -3145,7 +3079,7 @@
                   ]
                 }
               },
-              "props.series[0].line.color": {
+              "props.series[0].color": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -3159,7 +3093,7 @@
                   ]
                 }
               },
-              "props.series[1].line.width": {
+              "props.series[1].lineWidth": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -3173,7 +3107,7 @@
                   ]
                 }
               },
-              "props.series[1].line.color": {
+              "props.series[1].color": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -3187,7 +3121,7 @@
                   ]
                 }
               },
-              "props.series[2].line.width": {
+              "props.series[2].lineWidth": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -3201,7 +3135,7 @@
                   ]
                 }
               },
-              "props.series[2].line.color": {
+              "props.series[2].color": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -3215,7 +3149,7 @@
                   ]
                 }
               },
-              "props.series[3].line.width": {
+              "props.series[3].lineWidth": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -3229,7 +3163,7 @@
                   ]
                 }
               },
-              "props.series[3].line.color": {
+              "props.series[3].color": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -3243,7 +3177,7 @@
                   ]
                 }
               },
-              "props.series[4].line.width": {
+              "props.series[4].lineWidth": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -3257,7 +3191,7 @@
                   ]
                 }
               },
-              "props.series[4].line.color": {
+              "props.series[4].color": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -3271,7 +3205,7 @@
                   ]
                 }
               },
-              "props.series[5].line.width": {
+              "props.series[5].lineWidth": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -3285,7 +3219,7 @@
                   ]
                 }
               },
-              "props.series[5].line.color": {
+              "props.series[5].color": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -3450,8 +3384,6 @@
               "series": [
                 {
                   "advanced": {
-                    "connectNulls": true,
-                    "step": "",
                     "tooltip": {
                       "enabled": true,
                       "formatter": {
@@ -3462,6 +3394,8 @@
                     },
                     "yAxis": 0
                   },
+                  "color": "#f97316",
+                  "connectNulls": true,
                   "dataLabels": {
                     "color": "",
                     "elementStyle": {},
@@ -3471,11 +3405,8 @@
                     "visible": false
                   },
                   "label": "A BT",
-                  "line": {
-                    "type": "solid",
-                    "width": 2,
-                    "color": "#f97316"
-                  },
+                  "lineStyle": "solid",
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3498,25 +3429,15 @@
                         "easing": "cubicOut"
                       }
                     },
-                    "endpoints": {
-                      "points": [
-                        {
-                          "shape": "circle",
-                          "size": 4
-                        }
-                      ],
-                      "visible": true
-                    },
                     "items": []
                   },
                   "smooth": true,
+                  "step": "",
                   "value": "btA",
                   "visible": true
                 },
                 {
                   "advanced": {
-                    "connectNulls": true,
-                    "step": "",
                     "tooltip": {
                       "enabled": true,
                       "formatter": {
@@ -3527,6 +3448,8 @@
                     },
                     "yAxis": 1
                   },
+                  "color": "#f97316",
+                  "connectNulls": true,
                   "dataLabels": {
                     "color": "",
                     "elementStyle": {},
@@ -3536,11 +3459,8 @@
                     "visible": false
                   },
                   "label": "A RoR",
-                  "line": {
-                    "type": "dashed",
-                    "width": 1,
-                    "color": "#f97316"
-                  },
+                  "lineStyle": "dashed",
+                  "lineWidth": 1,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3563,25 +3483,15 @@
                         "easing": "cubicOut"
                       }
                     },
-                    "endpoints": {
-                      "points": [
-                        {
-                          "shape": "circle",
-                          "size": 4
-                        }
-                      ],
-                      "visible": true
-                    },
                     "items": []
                   },
                   "smooth": true,
+                  "step": "",
                   "value": "rorA",
                   "visible": true
                 },
                 {
                   "advanced": {
-                    "connectNulls": true,
-                    "step": "",
                     "tooltip": {
                       "enabled": true,
                       "formatter": {
@@ -3592,6 +3502,8 @@
                     },
                     "yAxis": 0
                   },
+                  "color": "#14b8a6",
+                  "connectNulls": true,
                   "dataLabels": {
                     "color": "",
                     "elementStyle": {},
@@ -3601,11 +3513,8 @@
                     "visible": false
                   },
                   "label": "B BT",
-                  "line": {
-                    "type": "solid",
-                    "width": 2,
-                    "color": "#14b8a6"
-                  },
+                  "lineStyle": "solid",
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3628,25 +3537,15 @@
                         "easing": "cubicOut"
                       }
                     },
-                    "endpoints": {
-                      "points": [
-                        {
-                          "shape": "circle",
-                          "size": 4
-                        }
-                      ],
-                      "visible": true
-                    },
                     "items": []
                   },
                   "smooth": true,
+                  "step": "",
                   "value": "btB",
                   "visible": true
                 },
                 {
                   "advanced": {
-                    "connectNulls": true,
-                    "step": "",
                     "tooltip": {
                       "enabled": true,
                       "formatter": {
@@ -3657,6 +3556,8 @@
                     },
                     "yAxis": 1
                   },
+                  "color": "#14b8a6",
+                  "connectNulls": true,
                   "dataLabels": {
                     "color": "",
                     "elementStyle": {},
@@ -3666,11 +3567,8 @@
                     "visible": false
                   },
                   "label": "B RoR",
-                  "line": {
-                    "type": "dashed",
-                    "width": 1,
-                    "color": "#14b8a6"
-                  },
+                  "lineStyle": "dashed",
+                  "lineWidth": 1,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3693,25 +3591,15 @@
                         "easing": "cubicOut"
                       }
                     },
-                    "endpoints": {
-                      "points": [
-                        {
-                          "shape": "circle",
-                          "size": 4
-                        }
-                      ],
-                      "visible": true
-                    },
                     "items": []
                   },
                   "smooth": true,
+                  "step": "",
                   "value": "rorB",
                   "visible": true
                 },
                 {
                   "advanced": {
-                    "connectNulls": true,
-                    "step": "",
                     "tooltip": {
                       "enabled": true,
                       "formatter": {
@@ -3722,6 +3610,8 @@
                     },
                     "yAxis": 0
                   },
+                  "color": "#8b5cf6",
+                  "connectNulls": true,
                   "dataLabels": {
                     "color": "",
                     "elementStyle": {},
@@ -3731,11 +3621,8 @@
                     "visible": false
                   },
                   "label": "C BT",
-                  "line": {
-                    "type": "solid",
-                    "width": 2,
-                    "color": "#8b5cf6"
-                  },
+                  "lineStyle": "solid",
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3758,25 +3645,15 @@
                         "easing": "cubicOut"
                       }
                     },
-                    "endpoints": {
-                      "points": [
-                        {
-                          "shape": "circle",
-                          "size": 4
-                        }
-                      ],
-                      "visible": true
-                    },
                     "items": []
                   },
                   "smooth": true,
+                  "step": "",
                   "value": "btC",
                   "visible": true
                 },
                 {
                   "advanced": {
-                    "connectNulls": true,
-                    "step": "",
                     "tooltip": {
                       "enabled": true,
                       "formatter": {
@@ -3787,6 +3664,8 @@
                     },
                     "yAxis": 1
                   },
+                  "color": "#8b5cf6",
+                  "connectNulls": true,
                   "dataLabels": {
                     "color": "",
                     "elementStyle": {},
@@ -3796,11 +3675,8 @@
                     "visible": false
                   },
                   "label": "C RoR",
-                  "line": {
-                    "type": "dashed",
-                    "width": 1,
-                    "color": "#8b5cf6"
-                  },
+                  "lineStyle": "dashed",
+                  "lineWidth": 1,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3823,18 +3699,10 @@
                         "easing": "cubicOut"
                       }
                     },
-                    "endpoints": {
-                      "points": [
-                        {
-                          "shape": "circle",
-                          "size": 4
-                        }
-                      ],
-                      "visible": true
-                    },
                     "items": []
                   },
                   "smooth": true,
+                  "step": "",
                   "value": "rorC",
                   "visible": true
                 }
@@ -3961,8 +3829,7 @@
                     "overflow": "none",
                     "rotation": -90,
                     "visible": true,
-                    "width": null,
-                    "gap": 2
+                    "width": ""
                   },
                   "max": 490,
                   "min": 120,
@@ -4014,8 +3881,7 @@
                     "overflow": "none",
                     "rotation": -90,
                     "visible": true,
-                    "width": null,
-                    "gap": 2
+                    "width": ""
                   },
                   "max": 40,
                   "min": 0,
@@ -4039,15 +3905,17 @@
                   "position": "right"
                 }
               ],
-              "zoom": {
-                "axis": "x",
-                "backgroundColor": "",
-                "enabled": false,
-                "height": 30,
-                "type": "slider",
-                "width": 30,
-                "xPosition": "bottom",
-                "yPosition": "right"
+              "interaction": {
+                "zoom": {
+                  "axis": "x",
+                  "backgroundColor": "",
+                  "enabled": false,
+                  "height": 30,
+                  "type": "slider",
+                  "width": 30,
+                  "xPosition": "bottom",
+                  "yPosition": "right"
+                }
               },
               "style": {
                 "classes": "roast-chart roast-cols-phone"
@@ -4064,9 +3932,9 @@
               },
               "props.xAxis.labels.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4078,9 +3946,9 @@
               },
               "props.xAxis.advanced.axisPointer.label.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4092,9 +3960,9 @@
               },
               "props.yAxis[0].labels.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4106,9 +3974,9 @@
               },
               "props.yAxis[0].title.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4120,9 +3988,9 @@
               },
               "props.yAxis[0].advanced.axisPointer.label.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4134,9 +4002,9 @@
               },
               "props.yAxis[1].labels.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4148,9 +4016,9 @@
               },
               "props.yAxis[1].title.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4162,9 +4030,9 @@
               },
               "props.yAxis[1].advanced.axisPointer.label.color": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4176,9 +4044,9 @@
               },
               "props.xAxis.advanced.axisPointer.label.backgroundColor": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4190,9 +4058,9 @@
               },
               "props.yAxis[0].advanced.axisPointer.label.backgroundColor": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4204,9 +4072,9 @@
               },
               "props.yAxis[1].advanced.axisPointer.label.backgroundColor": {
                 "binding": {
-                  "type": "property",
+                  "type": "expr",
                   "config": {
-                    "path": "session.custom.chartDark"
+                    "expression": "toString({session.props.theme}) + '|' + toString({session.custom.chartDark})"
                   },
                   "transforms": [
                     {
@@ -4224,7 +4092,7 @@
                   }
                 }
               },
-              "props.series[0].line.width": {
+              "props.series[0].lineWidth": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -4238,7 +4106,7 @@
                   ]
                 }
               },
-              "props.series[0].line.color": {
+              "props.series[0].color": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -4252,7 +4120,7 @@
                   ]
                 }
               },
-              "props.series[1].line.width": {
+              "props.series[1].lineWidth": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -4266,7 +4134,7 @@
                   ]
                 }
               },
-              "props.series[1].line.color": {
+              "props.series[1].color": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -4280,7 +4148,7 @@
                   ]
                 }
               },
-              "props.series[2].line.width": {
+              "props.series[2].lineWidth": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -4294,7 +4162,7 @@
                   ]
                 }
               },
-              "props.series[2].line.color": {
+              "props.series[2].color": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -4308,7 +4176,7 @@
                   ]
                 }
               },
-              "props.series[3].line.width": {
+              "props.series[3].lineWidth": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -4322,7 +4190,7 @@
                   ]
                 }
               },
-              "props.series[3].line.color": {
+              "props.series[3].color": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -4336,7 +4204,7 @@
                   ]
                 }
               },
-              "props.series[4].line.width": {
+              "props.series[4].lineWidth": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -4350,7 +4218,7 @@
                   ]
                 }
               },
-              "props.series[4].line.color": {
+              "props.series[4].color": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -4364,7 +4232,7 @@
                   ]
                 }
               },
-              "props.series[5].line.width": {
+              "props.series[5].lineWidth": {
                 "binding": {
                   "type": "property",
                   "config": {
@@ -4378,7 +4246,7 @@
                   ]
                 }
               },
-              "props.series[5].line.color": {
+              "props.series[5].color": {
                 "binding": {
                   "type": "property",
                   "config": {

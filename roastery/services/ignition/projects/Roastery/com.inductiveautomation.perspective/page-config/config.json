@@ -5,16 +5,6 @@
       "docks": {
         "right": [
           {
-            "id": "appSettings",
-            "viewPath": "Views/AppSettings",
-            "size": 420,
-            "show": "onDemand",
-            "content": "cover",
-            "anchor": "fixed",
-            "handle": "hide",
-            "resizable": false
-          },
-          {
             "id": "quickStage",
             "viewPath": "Views/QuickStage",
             "size": 340,
@@ -28,38 +18,10 @@
       }
     },
     "/settings": {
-      "viewPath": "Views/SettingsPage",
-      "docks": {
-        "right": [
-          {
-            "id": "appSettings",
-            "viewPath": "Views/AppSettings",
-            "size": 420,
-            "show": "onDemand",
-            "content": "cover",
-            "anchor": "fixed",
-            "handle": "hide",
-            "resizable": false
-          }
-        ]
-      }
+      "viewPath": "Views/SettingsPage"
     },
     "/settings/metadata": {
-      "viewPath": "Views/MetadataPage",
-      "docks": {
-        "right": [
-          {
-            "id": "appSettings",
-            "viewPath": "Views/AppSettings",
-            "size": 420,
-            "show": "onDemand",
-            "content": "cover",
-            "anchor": "fixed",
-            "handle": "hide",
-            "resizable": false
-          }
-        ]
-      }
+      "viewPath": "Views/MetadataPage"
     },
     "/log": {
       "viewPath": "Views/LogPage",
@@ -69,16 +31,6 @@
             "id": "batchEditor",
             "viewPath": "Views/BatchEdit",
             "size": 480,
-            "show": "onDemand",
-            "content": "cover",
-            "anchor": "fixed",
-            "handle": "hide",
-            "resizable": false
-          },
-          {
-            "id": "appSettings",
-            "viewPath": "Views/AppSettings",
-            "size": 420,
             "show": "onDemand",
             "content": "cover",
             "anchor": "fixed",
@@ -96,16 +48,6 @@
             "id": "batchEditor",
             "viewPath": "Views/BatchEdit",
             "size": 480,
-            "show": "onDemand",
-            "content": "cover",
-            "anchor": "fixed",
-            "handle": "hide",
-            "resizable": false
-          },
-          {
-            "id": "appSettings",
-            "viewPath": "Views/AppSettings",
-            "size": 420,
             "show": "onDemand",
             "content": "cover",
             "anchor": "fixed",

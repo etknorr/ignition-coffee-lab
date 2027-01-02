@@ -23,18 +23,6 @@
       {
         "type": "ia.display.label",
         "meta": {
-          "name": "AppSettingsTitle"
-        },
-        "props": {
-          "text": "App Settings",
-          "style": {
-            "classes": "roast-title-sm"
-          }
-        }
-      },
-      {
-        "type": "ia.display.label",
-        "meta": {
           "name": "ThemeHead"
         },
         "props": {
@@ -220,32 +208,9 @@
           "name": "ThemeNote"
         },
         "props": {
-          "text": "System follows the device: the app uses the light or dark look your phone or computer is using, and changes with it. Light and Dark pin that look. The choice is remembered for the next session.",
+          "text": "System follows your phone or computer.",
           "style": {
             "classes": "roast-section-desc"
-          }
-        }
-      },
-      {
-        "type": "ia.input.button",
-        "meta": {
-          "name": "CloseButton"
-        },
-        "props": {
-          "text": "Close",
-          "style": {
-            "classes": "roast-btn roast-btn-ghost"
-          }
-        },
-        "events": {
-          "dom": {
-            "onClick": {
-              "scope": "G",
-              "type": "script",
-              "config": {
-                "script": "\timport roastery.core\n\troastery.core.close_app_settings(self)\n"
-              }
-            }
           }
         }
       }

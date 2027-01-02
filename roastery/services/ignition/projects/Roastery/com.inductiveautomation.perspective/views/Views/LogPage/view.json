@@ -70,18 +70,6 @@
                         "classes": "roast-title"
                       }
                     }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "Sub"
-                    },
-                    "props": {
-                      "text": "Previous batches in the database. Select one for its detail, the editor, or a ghost overlay.",
-                      "style": {
-                        "classes": "roast-subtitle"
-                      }
-                    }
                   }
                 ],
                 "position": {
@@ -141,41 +129,6 @@
                       "type": "script",
                       "config": {
                         "script": "\timport roastery.core, roastery.batches\n\troastery.batches.open_editor(self, create=True)\n"
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "type": "ia.input.button",
-                "meta": {
-                  "name": "GearButton"
-                },
-                "props": {
-                  "text": "",
-                  "image": {
-                    "icon": {
-                      "path": "material/settings"
-                    },
-                    "width": 22,
-                    "height": 22
-                  },
-                  "style": {
-                    "classes": "roast-btn roast-btn-ghost roast-gear-btn"
-                  }
-                },
-                "position": {
-                  "grow": 0,
-                  "shrink": 0,
-                  "basis": "40px"
-                },
-                "events": {
-                  "dom": {
-                    "onClick": {
-                      "scope": "G",
-                      "type": "script",
-                      "config": {
-                        "script": "\timport roastery.core\n\troastery.core.toggle_app_settings(self)\n"
                       }
                     }
                   }

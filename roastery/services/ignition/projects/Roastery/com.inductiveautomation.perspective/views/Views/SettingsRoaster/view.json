@@ -26,7 +26,7 @@
           "name": "RoasterSectionHead"
         },
         "props": {
-          "text": "Roaster",
+          "text": "Temperature source",
           "style": {
             "classes": "roast-section-title"
           }
@@ -38,7 +38,7 @@
           "name": "RoasterSectionDesc"
         },
         "props": {
-          "text": "Where the bean temperature comes from. Switching the active source switches the feed the app reads, live.",
+          "text": "Where the bean temperature comes from.",
           "style": {
             "classes": "roast-section-desc"
           }

@@ -53,7 +53,7 @@
           "name": "TargetSectionDesc"
         },
         "props": {
-          "text": "The target profile the deviation tile and target curve follow, and the phase bar targets. Phase durations drive the phase bar directly; the DTR target is the development share of the total roast.",
+          "text": "The roast you are aiming for. Times are seconds after Charge.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -925,7 +925,7 @@
           "name": "DesignerHead"
         },
         "props": {
-          "text": "Target Plan Designer",
+          "text": "Custom plan",
           "style": {
             "classes": "roast-section-title roast-section-div"
           }
@@ -937,7 +937,7 @@
           "name": "DesignerDesc"
         },
         "props": {
-          "text": "Edit the plan point by point. Times must be strictly increasing and the first point stays at 0 sec; an out of order save is rejected and nothing changes. The fields above seed the default plan (four points) and the Reset button returns to them. With a longer plan stored, the Dry end and First crack fields above are the suggestion thresholds only.",
+          "text": "Shape the target curve point by point. Reset goes back to the four targets above.",
           "style": {
             "classes": "roast-section-desc"
           }

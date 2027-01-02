@@ -39,7 +39,7 @@
           "name": "MetadataSectionHead"
         },
         "props": {
-          "text": "Batch Metadata Defaults",
+          "text": "Current batch",
           "style": {
             "classes": "roast-section-title"
           }
@@ -51,7 +51,7 @@
           "name": "MetadataSectionDesc"
         },
         "props": {
-          "text": "These values live on the current batch tags: they are the defaults a new batch starts with, and editing them during a roast edits the running batch. A saved batch is edited from the Log tab instead (slide over editor).",
+          "text": "Details of the current batch. New batches start from these values.",
           "style": {
             "classes": "roast-section-desc"
           }

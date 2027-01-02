@@ -1,0 +1,26 @@
+{
+  "base": {
+    "style": {
+      "backgroundColor": "transparent",
+      "color": "var(--neutral-70)",
+      "fontSize": "14px",
+      "fontWeight": "600",
+      "padding": "8px 14px",
+      "borderStyle": "none",
+      "borderRadius": "16px",
+      "cursor": "pointer"
+    }
+  },
+  "variants": [
+    {
+      "media": {
+        "feature": "maxWidth",
+        "value": "560px"
+      },
+      "style": {
+        "padding": "8px 10px",
+        "fontSize": "13px"
+      }
+    }
+  ]
+}

@@ -28,7 +28,7 @@
           "name": "BgSectionHead"
         },
         "props": {
-          "text": "Background Profile",
+          "text": "Ghost roast",
           "style": {
             "classes": "roast-section-title"
           }
@@ -40,7 +40,7 @@
           "name": "BgSectionDesc"
         },
         "props": {
-          "text": "Stage an Artisan .alog file as the ghost curve behind the live roast. The staged background also drives playback prompts and the deviation readout. With Set batch size from ghost on, loading a ghost while no roast is in progress sets the current charge weight to the ghost batch or profile charge weight; a roast already in progress keeps its weight.",
+          "text": "Draw an earlier roast behind the live one. Load an Artisan .alog here, or pick Use as Ghost on a batch in the Log.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -181,15 +181,389 @@
         }
       },
       {
-        "type": "ia.display.label",
+        "type": "ia.container.flex",
         "meta": {
-          "name": "BgLogNote"
+          "name": "DispGhostRow"
         },
         "props": {
-          "text": "A saved batch can also be staged as the background from the Log page (Use as Ghost on a batch detail).",
+          "direction": "row",
+          "wrap": "wrap",
           "style": {
-            "classes": "roast-note-sm"
+            "classes": "roast-gap-12"
           }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "DispGhostShowField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DispGhostShowFieldCap"
+                },
+                "props": {
+                  "text": "Ghost show",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.checkbox",
+                "meta": {
+                  "name": "DispGhostShowCheck"
+                },
+                "props": {
+                  "selected": false,
+                  "text": "",
+                  "style": {
+                    "classes": "roast-checkbox"
+                  }
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowGhost",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhost', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "140px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "DispGhostBtField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DispGhostBtFieldCap"
+                },
+                "props": {
+                  "text": "Ghost BT line",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.checkbox",
+                "meta": {
+                  "name": "DispGhostBtCheck"
+                },
+                "props": {
+                  "selected": false,
+                  "text": "",
+                  "style": {
+                    "classes": "roast-checkbox"
+                  }
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowGhostBt",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostBt', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "140px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "DispGhostRorField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DispGhostRorFieldCap"
+                },
+                "props": {
+                  "text": "Ghost RoR line",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.checkbox",
+                "meta": {
+                  "name": "DispGhostRorCheck"
+                },
+                "props": {
+                  "selected": false,
+                  "text": "",
+                  "style": {
+                    "classes": "roast-checkbox"
+                  }
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowGhostRor",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostRor', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "DispGhostEventsField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DispGhostEventsFieldCap"
+                },
+                "props": {
+                  "text": "Ghost events",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.checkbox",
+                "meta": {
+                  "name": "DispGhostEventsCheck"
+                },
+                "props": {
+                  "selected": false,
+                  "text": "",
+                  "style": {
+                    "classes": "roast-checkbox"
+                  }
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowGhostEvents",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostEvents', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "140px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "DispGhostAnnoField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DispGhostAnnoFieldCap"
+                },
+                "props": {
+                  "text": "Ghost annotations",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.checkbox",
+                "meta": {
+                  "name": "DispGhostAnnoCheck"
+                },
+                "props": {
+                  "selected": false,
+                  "text": "",
+                  "style": {
+                    "classes": "roast-checkbox"
+                  }
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowGhostAnnotations",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostAnnotations', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "140px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "DispGhostFullField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DispGhostFullFieldCap"
+                },
+                "props": {
+                  "text": "Ghost full curve",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.checkbox",
+                "meta": {
+                  "name": "DispGhostFullCheck"
+                },
+                "props": {
+                  "selected": false,
+                  "text": "",
+                  "style": {
+                    "classes": "roast-checkbox"
+                  }
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowGhostFull",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostFull', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "140px"
+            }
+          }
+        ],
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
         }
       },
       {
@@ -244,9 +618,9 @@
           }
         ],
         "position": {
-          "grow": 1,
-          "shrink": 1,
-          "basis": "220px"
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
         }
       }
     ]
