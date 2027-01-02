@@ -17,6 +17,7 @@
 .psc-roast-btn, .psc-roast-btn-compact { align-items: center; justify-content: center; }
 .psc-roast-btn { min-height: 44px; }
 .psc-roast-tab-btn { height: 100%; min-height: 0; max-width: 160px; gap: 2px; box-shadow: none; }
+.psc-roast-nav-btn { height: 40px; min-height: 0; gap: 8px; box-shadow: none; }
 .psc-roast-settings-tab { min-height: 40px; box-shadow: none; }
 .psc-roast-btn-step { min-height: 44px; }
 .psc-roast-btn-compact { min-height: 28px; }
@@ -51,8 +52,8 @@
   position: absolute; left: 0; right: 0; z-index: 40; pointer-events: none; }
 .psc-roast-overlay-alarm-sm { position: relative; z-index: 40; pointer-events: none; height: 38px; margin-top: -38px; }
 .psc-roast-overlay-prompt-sm { top: 54px; height: 56px; }
-.psc-roast-overlay-alarm-lg { top: 14px; height: 38px; left: 280px; right: 600px; border-radius: 6px; }
-.psc-roast-overlay-prompt-lg { position: fixed; top: auto; bottom: 74px; left: 20px; right: 440px; height: 56px; }
+.psc-roast-overlay-alarm-lg { top: 70px; height: 38px; left: 280px; right: 600px; border-radius: 6px; }
+.psc-roast-overlay-prompt-lg { position: fixed; top: auto; bottom: 20px; left: 20px; right: 440px; height: 56px; }
 .psc-roast-overlay-prompt-sm button, .psc-roast-overlay-prompt-lg button { pointer-events: auto; }
 
 .psc-roast-overlay-prompt-sm button { color: #ffffff; border-color: #ffffff; }
@@ -84,14 +85,22 @@
 
 /* Breakpoints */
 @media (min-width: 900px) {
-  .psc-roast-cols-phone, .docked-view-top:not(:has(.psc-roast-hud-live)) { display: none !important; }
+  .psc-roast-cols-phone, .docked-view-bottom:has(.psc-roast-tabbar) { display: none !important; }
+  .psc-roast-topdock-hud:not(:has(.psc-roast-hud-live)) { display: none !important; }
+  /* A page has one top dock, so it holds both bars and covers the page. */
+  .docked-view-top { height: 56px !important; }
+  .docked-view-top:has(.psc-roast-hud-live) { height: 110px !important; }
+  .psc-roast-app { box-sizing: border-box; padding-top: 56px; }
+  /* Perspective still reserves room for the hidden bottom bar. */
+  .center.view-parent:has(.psc-roast-app) { margin-bottom: 0 !important; max-height: 100% !important; }
+  .docked-view-right { top: 56px !important; height: calc(100% - 56px) !important; }
   body:has(.psc-roast-hud-live) .psc-roast-content { padding-top: 70px; }
 }
 @media (min-width: 900px) and (max-width: 1199.98px) {
   .psc-roast-overlay-alarm-lg { left: 20px; }
 }
 @media (max-width: 899.98px) {
-  .psc-roast-cols-full { display: none !important; }
+  .psc-roast-cols-full, .psc-roast-topdock-bar { display: none !important; }
 }
 @media (max-width: 599.98px) {
   .psc-roast-hud { gap: 0; }
