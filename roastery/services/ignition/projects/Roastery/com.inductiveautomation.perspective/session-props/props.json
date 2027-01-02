@@ -3,7 +3,11 @@
     "chartDark": "unknown",
     "devZoom": false,
     "settingsTab": "chart",
-    "logTab": "batches"
+    "logTab": "batches",
+    "editorCreate": false,
+    "editorBatchNumber": 0,
+    "logSelected": 0,
+    "logFilter": ""
   },
   "propConfig": {},
   "props": {

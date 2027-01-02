@@ -5252,7 +5252,7 @@ def build_alog_text(batch_number):
 def export_download(self):
     """BatchDetail Export button (thin): download the stored
     batch as an Artisan .alog file."""
-    number = system.tag.readBlocking([batches.SELECTED_TAG])[0].value
+    number = batches.screen_batch_number(self)
     if not number:
         return
     # HUNT-959: a named refusal (deep legacy

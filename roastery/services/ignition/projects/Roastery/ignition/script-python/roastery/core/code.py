@@ -86,14 +86,13 @@ LIVE_COLS = ['t_stamp', 't_label', 't_sec', 'bean', 'ror',
              'phaseRor', 'rorProj', 'plot1', 'plot2',
              'plot3', 'plot4', 'plot5', 'plot6', 'plot7',
              'plot8', 'plot9', 'aucBase', 'aucArea']
-SELECTED_TAG = '[default]Roastery/SelectedBatchNumber'
 # HUNT-434 (polish round 61): the Roast Again staging
 # pair. RoastAgainSource is the source batch number a
 # Roast Again templated from (0 = no staging live);
 # RoastAgainOutcome is its outcome line, computed by
 # roastery.batches.roast_again_outcome_text at
-# template time. Root memory tags beside
-# SelectedBatchNumber, not CurrentBatch UDT members,
+# template time. Root memory tags at the root,
+# not CurrentBatch UDT members,
 # so the 208 member UDT is untouched. Cleared by
 # reset_batch, by a landed save, and by deleting the
 # source batch.
@@ -103,7 +102,7 @@ ROAST_AGAIN_OUTCOME_TAG = '[default]Roastery/RoastAgainOutcome'
 # LastBackupAt is when the last whole-log backup download
 # succeeded (null until the first one); LastBackupBatchCount
 # is how many batches that backup carried. Root memory tags
-# beside SelectedBatchNumber, the RoastAgainSource
+# at the root, the RoastAgainSource
 # precedent, so the 208 member UDT is untouched. Written
 # only by roastery.batches.backup_download on success; the
 # BatchesPanel backup row reads them for its freshness line.
@@ -118,7 +117,7 @@ LAST_BACKUP_COUNT_TAG = '[default]Roastery/LastBackupBatchCount'
 # distinct Discard Unsaved button enables from it, so a
 # replayed starter click can never confirm its own
 # discard (the HUNT-27 platform behavior). Root memory
-# beside SelectedBatchNumber, the RoastAgainSource
+# at the root, the RoastAgainSource
 # precedent, so the 208 member UDT is untouched.
 DISCARD_UNSAVED_ARMED_TAG = (
     '[default]Roastery/DiscardUnsavedArmed')
@@ -547,7 +546,6 @@ DELTA_BT_FUNCTION_TAG = (
 # the live stamp: cool() writes the elapsed,
 # Undo Cool and every event clear reset it to -1.
 COOL_ELAPSED_TAG = '[default]Roastery/CoolElapsedSec'
-ROR_DETAIL_DS = '[default]Roastery/DetailDS'
 NQ_EVENTS_INSERT = 'Roastery/Events/InsertPress'
 NQ_EVENTS_SELECT_BY_COUNTER = 'Roastery/Events/SelectByCounter'
 NQ_EVENTS_SELECT_BY_BATCH = 'Roastery/Events/SelectByBatch'
@@ -6138,20 +6136,16 @@ def clear_roast_again_outcome(reset_levels=False):
 
 
 def _restage_selected_detail():
-    """HUNT-1001: restage the selected detail
-    batch, the plotter_submit shape, so a ghost
-    clear or restage redraws the detail plotter
-    columns (B2, bCHARGE..bCOOL) beside the live
-    overlays instead of leaving the previous
-    ghost drawn on BatchDetail. A fault costs
-    the refresh, never the ghost change that
-    already landed."""
+    """Ask every open detail page to
+    restage its own batch, so a ghost clear or
+    restage redraws the detail plotter columns
+    (B2, bCHARGE..bCOOL) beside the live overlays
+    instead of leaving the previous ghost drawn on
+    BatchDetail. A fault costs the refresh, never
+    the ghost change that already landed."""
     try:
         import roastery.batches as _batches
-        _num = int(system.tag.readBlocking(
-            [SELECTED_TAG])[0].value or 0)
-        if _num > 0:
-            _batches.stage_detail(_num)
+        _batches.detail_refresh_broadcast()
     except:
         pass
 
@@ -9591,10 +9585,7 @@ def apply_backup_settings(pairs):
             pass
         try:
             import roastery.batches as _batches
-            _num = int(system.tag.readBlocking(
-                [SELECTED_TAG])[0].value or 0)
-            if _num > 0:
-                _batches.stage_detail(_num)
+            _batches.detail_refresh_broadcast()
         except:
             pass
     # HUNT-989: a restored alarm table refreshes
@@ -11323,10 +11314,7 @@ def _axis_refresh():
         pass
     try:
         import roastery.batches as _batches
-        _num = int(system.tag.readBlocking(
-            [SELECTED_TAG])[0].value or 0)
-        if _num > 0:
-            _batches.stage_detail(_num)
+        _batches.detail_refresh_broadcast()
     except:
         pass
 
@@ -11459,25 +11447,27 @@ def ror_axis_settings():
     return (auto is True, pair[0], pair[1])
 
 
-def _ror_axis_dmax(chart):
+def _ror_axis_dmax(chart, detail_ds=None):
     """The max drawn BT RoR from Charge on for
     one chart, or None: the live ror and ghost
     bgRor columns of LiveCurveDS for the roast
     chart (Artisan foreground plus background),
-    the saved ror column of DetailDS for the
-    detail chart. Rows before Charge (t_sec
+    the saved ror column of the detail view's own
+    grid for the detail chart. Rows before Charge (t_sec
     under 0) never count, the calcAutoDelta
     window start; plan, phase and projection
     RoR never count, only measured BT RoR.
     Junk cells are skipped, never coerced."""
     if chart == 'detail':
-        path, cols = ROR_DETAIL_DS, ('ror',)
+        cols = ('ror',)
+        ds = detail_ds
     else:
-        path, cols = LIVE_DS, ('ror', 'bgRor')
-    try:
-        ds = system.tag.readBlocking([path])[0].value
-    except:
-        return None
+        cols = ('ror', 'bgRor')
+        try:
+            ds = system.tag.readBlocking(
+                [LIVE_DS])[0].value
+        except:
+            return None
     if ds is None:
         return None
     best = None
@@ -11528,7 +11518,7 @@ def _ror_axis_fit(auto, lo, hi, chart, dmax):
                     max(floor, fitted)))
 
 
-def ror_axis_pair(chart='roast'):
+def ror_axis_pair(chart='roast', detail_ds=None):
     """The effective RoR axis range for one
     chart as (min, max). Manual reads the
     standing pair. Auto keeps the standing
@@ -11542,7 +11532,8 @@ def ror_axis_pair(chart='roast'):
     auto, lo, hi = ror_axis_settings()
     return _ror_axis_fit(
         auto, lo, hi, chart,
-        _ror_axis_dmax(chart) if auto else None)
+        _ror_axis_dmax(chart, detail_ds)
+        if auto else None)
 
 
 def ror_axis_pair_for(chart, pair_lists):
@@ -11581,7 +11572,7 @@ def ror_axis_pair_for(chart, pair_lists):
 
 
 def ror_axis_bound(which, chart='roast',
-                   value=None):
+                   value=None, detail_ds=None):
     """Binding transform for the chart RoR
     yAxis min and max: the effective bound
     for that chart. The trigger carries every
@@ -11589,7 +11580,7 @@ def ror_axis_bound(which, chart='roast',
     junk pair, a repair edit, a mode flip or
     a new curve redraws both bounds in an
     open session, the HUNT-924 rule."""
-    pair = ror_axis_pair(chart)
+    pair = ror_axis_pair(chart, detail_ds)
     return pair[0] if which == 'min' else pair[1]
 
 
@@ -12043,7 +12034,7 @@ def _chanfn_note(self, msg):
 def _chanfn_refresh():
     """A function edit redraws both charts at
     once: the live curve rebuilds and the
-    staged detail restages, the plotter_submit
+    detail pages restage, the plotter_submit
     shape. Layout never moves; only the drawn
     series values change, mid-roast included.
     A fault costs the refresh, never the edit
@@ -12054,10 +12045,7 @@ def _chanfn_refresh():
         pass
     try:
         import roastery.batches as _batches
-        _num = int(system.tag.readBlocking(
-            [SELECTED_TAG])[0].value or 0)
-        if _num > 0:
-            _batches.stage_detail(_num)
+        _batches.detail_refresh_broadcast()
     except:
         pass
 
@@ -20079,10 +20067,7 @@ def display_toggle_submit(self, tag_path, value,
             build_live_curve()
             try:
                 import roastery.batches as _batches
-                _num = int(system.tag.readBlocking(
-                    [SELECTED_TAG])[0].value or 0)
-                if _num > 0:
-                    _batches.stage_detail(_num)
+                _batches.detail_refresh_broadcast()
             except:
                 pass
         elif rebuild == 'lcd':

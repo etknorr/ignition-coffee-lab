@@ -1,6 +1,15 @@
 {
   "custom": {
     "batchNumber": 0,
+    "detailDs": null,
+    "detailMarksDs": null,
+    "detailDocJson": "",
+    "analyzerSec": -1,
+    "analyzerTimeText": "--:--",
+    "analyzerBtText": "--",
+    "analyzerRorText": "--",
+    "analyzerBgText": "--",
+    "analyzerDevText": "--",
     "titleText": "",
     "subText": "",
     "dTotal": "--",
@@ -66,8 +75,18 @@
     "eventsCount": 0,
     "metaCount": 0
   },
-  "params": {},
-  "propConfig": {},
+  "params": {
+    "batchNumber": 0
+  },
+  "propConfig": {
+    "params.batchNumber": {
+      "paramDirection": "input",
+      "onChange": {
+        "enabled": true,
+        "script": "\tif currentValue.value != previousValue.value:\n\t\timport roastery.batches\n\t\troastery.batches.detail_startup(self)\n"
+      }
+    }
+  },
   "props": {
     "defaultSize": {
       "width": 1440,
@@ -2015,20 +2034,17 @@
                 "propConfig": {
                   "props.data": {
                     "binding": {
-                      "type": "tag",
+                      "type": "property",
                       "config": {
-                        "tagPath": "[default]Roastery/DetailDS",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
+                        "path": "view.custom.detailDs"
+                      }
                     }
                   },
                   "props.series[0].referenceLines.items": {
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor} + '|' + toString({[default]Roastery/ShowTargetLines})"
+                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB}) + '|' + toString({view.custom.batchNumber}) + '|' + {view.custom.detailDocJson} + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor} + '|' + toString({[default]Roastery/ShowTargetLines})"
                       },
                       "transforms": [
                         {
@@ -2427,12 +2443,12 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + toString(len({[default]Roastery/DetailDS})) + '|' + toString({[default]Roastery/SelectedBatchNumber}) + '|' + {[default]Roastery/DetailDocJson}"
+                        "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + toString({view.custom.batchNumber}) + '|' + {view.custom.detailDocJson}"
                       },
                       "transforms": [
                         {
                           "type": "script",
-                          "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('min', 'detail', value)\n"
+                          "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('min', 'detail', value, self.view.custom.detailDs)\n"
                         }
                       ]
                     }
@@ -2441,12 +2457,12 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + toString(len({[default]Roastery/DetailDS})) + '|' + toString({[default]Roastery/SelectedBatchNumber}) + '|' + {[default]Roastery/DetailDocJson}"
+                        "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + toString({view.custom.batchNumber}) + '|' + {view.custom.detailDocJson}"
                       },
                       "transforms": [
                         {
                           "type": "script",
-                          "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('max', 'detail', value)\n"
+                          "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('max', 'detail', value, self.view.custom.detailDs)\n"
                         }
                       ]
                     }
@@ -3673,20 +3689,17 @@
                 "propConfig": {
                   "props.data": {
                     "binding": {
-                      "type": "tag",
+                      "type": "property",
                       "config": {
-                        "tagPath": "[default]Roastery/DetailDS",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
+                        "path": "view.custom.detailDs"
+                      }
                     }
                   },
                   "props.series[0].referenceLines.items": {
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB} + len({[default]Roastery/DetailMarksDS})) + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor} + '|' + toString({[default]Roastery/ShowTargetLines})"
+                        "expression": "toString({view.custom.analyzerMarkA} + {view.custom.analyzerMarkB}) + '|' + toString({view.custom.batchNumber}) + '|' + {view.custom.detailDocJson} + '|' + toString({[default]Roastery/FanAnnoShow}) + '|' + toString({[default]Roastery/FanAnnoWidth}) + '|' + toString({[default]Roastery/FanAnnoOpacity}) + '|' + toString({[default]Roastery/HeatAnnoShow}) + '|' + toString({[default]Roastery/HeatAnnoWidth}) + '|' + toString({[default]Roastery/HeatAnnoOpacity}) + '|' + toString({[default]Roastery/CustomAnnoShow}) + '|' + toString({[default]Roastery/CustomAnnoWidth}) + '|' + toString({[default]Roastery/CustomAnnoOpacity}) + toString(0) + '|' + {[default]Roastery/FanAnnoTemplate} + '|' + {[default]Roastery/FanAnnoColor} + '|' + {[default]Roastery/HeatAnnoTemplate} + '|' + {[default]Roastery/HeatAnnoColor} + '|' + {[default]Roastery/CustomAnnoTemplate} + '|' + {[default]Roastery/CustomAnnoColor} + '|' + toString({[default]Roastery/ShowTargetLines})"
                       },
                       "transforms": [
                         {
@@ -4085,12 +4098,12 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + toString(len({[default]Roastery/DetailDS})) + '|' + toString({[default]Roastery/SelectedBatchNumber}) + '|' + {[default]Roastery/DetailDocJson}"
+                        "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + toString({view.custom.batchNumber}) + '|' + {view.custom.detailDocJson}"
                       },
                       "transforms": [
                         {
                           "type": "script",
-                          "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('min', 'detail', value)\n"
+                          "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('min', 'detail', value, self.view.custom.detailDs)\n"
                         }
                       ]
                     }
@@ -4099,12 +4112,12 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + toString(len({[default]Roastery/DetailDS})) + '|' + toString({[default]Roastery/SelectedBatchNumber}) + '|' + {[default]Roastery/DetailDocJson}"
+                        "expression": "toString({[default]Roastery/RorAxisAuto}) + '|' + toString({[default]Roastery/RorAxisMin}) + '|' + toString({[default]Roastery/RorAxisMax}) + '|' + {[default]Roastery/BtFunction} + '|' + {[default]Roastery/DeltaBtFunction} + '|' + toString({view.custom.batchNumber}) + '|' + {view.custom.detailDocJson}"
                       },
                       "transforms": [
                         {
                           "type": "script",
-                          "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('max', 'detail', value)\n"
+                          "code": "\timport roastery.core\n\treturn roastery.core.ror_axis_bound('max', 'detail', value, self.view.custom.detailDs)\n"
                         }
                       ]
                     }
@@ -4269,7 +4282,7 @@
                               "scope": "G",
                               "type": "script",
                               "config": {
-                                "script": "\timport roastery.core, roastery.batches\n\troastery.batches.detail_analyzer_step(-10)\n"
+                                "script": "\timport roastery.core, roastery.batches\n\troastery.batches.detail_analyzer_step(self, -10)\n"
                               }
                             }
                           }
@@ -4299,13 +4312,10 @@
                         "propConfig": {
                           "props.text": {
                             "binding": {
-                              "type": "tag",
+                              "type": "property",
                               "config": {
-                                "tagPath": "[default]Roastery/DetailAnalyzer/TimeText",
-                                "mode": "direct",
-                                "bidirectional": false
-                              },
-                              "bidirectional": false
+                                "path": "view.custom.analyzerTimeText"
+                              }
                             }
                           }
                         }
@@ -4337,7 +4347,7 @@
                               "scope": "G",
                               "type": "script",
                               "config": {
-                                "script": "\timport roastery.core, roastery.batches\n\troastery.batches.detail_analyzer_step(10)\n"
+                                "script": "\timport roastery.core, roastery.batches\n\troastery.batches.detail_analyzer_step(self, 10)\n"
                               }
                             }
                           }
@@ -4375,7 +4385,7 @@
                               "scope": "G",
                               "type": "script",
                               "config": {
-                                "script": "\timport roastery.core, roastery.batches\n\troastery.batches.detail_analyzer_latest()\n"
+                                "script": "\timport roastery.core, roastery.batches\n\troastery.batches.detail_analyzer_latest(self)\n"
                               }
                             }
                           }
@@ -4462,13 +4472,10 @@
                             "propConfig": {
                               "props.text": {
                                 "binding": {
-                                  "type": "tag",
+                                  "type": "property",
                                   "config": {
-                                    "tagPath": "[default]Roastery/DetailAnalyzer/BtText",
-                                    "mode": "direct",
-                                    "bidirectional": false
-                                  },
-                                  "bidirectional": false
+                                    "path": "view.custom.analyzerBtText"
+                                  }
                                 }
                               }
                             }
@@ -4518,13 +4525,10 @@
                             "propConfig": {
                               "props.text": {
                                 "binding": {
-                                  "type": "tag",
+                                  "type": "property",
                                   "config": {
-                                    "tagPath": "[default]Roastery/DetailAnalyzer/RorText",
-                                    "mode": "direct",
-                                    "bidirectional": false
-                                  },
-                                  "bidirectional": false
+                                    "path": "view.custom.analyzerRorText"
+                                  }
                                 }
                               }
                             }
@@ -4574,13 +4578,10 @@
                             "propConfig": {
                               "props.text": {
                                 "binding": {
-                                  "type": "tag",
+                                  "type": "property",
                                   "config": {
-                                    "tagPath": "[default]Roastery/DetailAnalyzer/BgText",
-                                    "mode": "direct",
-                                    "bidirectional": false
-                                  },
-                                  "bidirectional": false
+                                    "path": "view.custom.analyzerBgText"
+                                  }
                                 }
                               }
                             }
@@ -4630,13 +4631,10 @@
                             "propConfig": {
                               "props.text": {
                                 "binding": {
-                                  "type": "tag",
+                                  "type": "property",
                                   "config": {
-                                    "tagPath": "[default]Roastery/DetailAnalyzer/DevText",
-                                    "mode": "direct",
-                                    "bidirectional": false
-                                  },
-                                  "bidirectional": false
+                                    "path": "view.custom.analyzerDevText"
+                                  }
                                 }
                               }
                             }
@@ -9610,7 +9608,7 @@
       "messageHandlers": [
         {
           "messageType": "roastery-detail-refresh",
-          "script": "\timport roastery.batches\n\troastery.batches.detail_startup(self)\n",
+          "script": "\timport roastery.batches\n\troastery.batches.detail_refresh_message(self, payload)\n",
           "sessionScope": true,
           "pageScope": true,
           "viewScope": false
