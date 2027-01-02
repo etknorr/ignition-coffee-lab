@@ -1492,7 +1492,7 @@ def discard_unsaved(self):
             note = ('Nothing discarded: batch %s has '
                     'changes since it was saved, and '
                     'Discard Unsaved was not pressed first; '
-                    'Save it from the Summary card to '
+                    'save it from the Summary card to '
                     'update the log.' % held['number'])
         elif held is not None:
             note = ('Nothing discarded: batch %s is '
@@ -1507,7 +1507,7 @@ def discard_unsaved(self):
             # waiting' over the unsaved roast sitting
             # there. The roast is not finished; say so.
             note = ('Nothing discarded: the roast is '
-                    'not finished; Finish and save it, '
+                    'not finished; finish and save it, '
                     'or keep roasting.')
         else:
             note = ('Nothing to discard: no unsaved '
@@ -2136,7 +2136,7 @@ def save_current_batch(self):
                             % vals['BatchNumber'])
                 else:
                     note = ('Nothing saved: no dropped '
-                            'roast is waiting; Charge, '
+                            'roast is waiting; charge, '
                             'roast and drop first.')
                 self.view.custom.saveNote = note
                 core.show_toast(self, note, 'warning')
@@ -2361,7 +2361,7 @@ def save_current_batch(self):
                 msg = ('Save failed: batch %s was '
                        'deleted from the log while '
                        'saving, so nothing was updated; '
-                       'Save again to put it back.'
+                       'save again to put it back.'
                        % (number if number is not None
                           else '?'))
             elif partial.get('updated'):
@@ -2384,7 +2384,7 @@ def save_current_batch(self):
                 msg = ('Save failed partway: curve samples '
                        'for batch %s were written, but the '
                        'batch was not updated; '
-                       'Save again to finish it.'
+                       'save again to finish it.'
                        % (number if number is not None
                           else '?'))
             elif partial['inserted']:
@@ -2402,7 +2402,7 @@ def save_current_batch(self):
                 # the document build, or the database, and
                 # the note does not guess which.
                 msg = ('Save failed: batch %s was not saved; '
-                       'Nothing was written; try again.'
+                       'nothing was written; try again.'
                        % (number if number is not None else '?'))
                 if partial.get('deducted_unrecorded'):
                     msg = ('Save failed: batch %s was not '
@@ -3086,7 +3086,7 @@ def _stock_editor_set_locked(self):
     except:
         self.view.custom.stockNote = (
             'Set failed: the database did not answer; '
-            'Nothing was changed.')
+            'nothing was changed.')
         core.show_toast(self, 'Stock set failed', 'error')
         return
     refresh_stock(self)
@@ -3199,7 +3199,7 @@ def _stock_editor_delete_locked(self):
     except:
         self.view.custom.stockNote = (
             'Remove failed: the database did not answer; '
-            'Nothing was changed.')
+            'nothing was changed.')
         core.show_toast(self, 'Stock remove failed',
                         'error')
         return
@@ -3563,7 +3563,7 @@ def blend_editor_save(self):
     except:
         self.view.custom.blendNote = (
             'Save failed: the database did not answer; '
-            'Nothing was saved.')
+            'nothing was saved.')
         core.show_toast(self, 'Blend save failed', 'error')
         return
     refresh_blends(self)
@@ -3624,7 +3624,7 @@ def blend_editor_delete(self):
     except:
         self.view.custom.blendNote = (
             'Delete failed: the database did not answer; '
-            'Nothing was deleted.')
+            'nothing was deleted.')
         core.show_toast(self, 'Blend delete failed',
                         'error')
         return
@@ -3754,7 +3754,7 @@ def schedule_editor_add(self):
     except:
         self.view.custom.schedNote = (
             'Add failed: the database did not answer; '
-            'Nothing was scheduled.')
+            'nothing was scheduled.')
         core.show_toast(self, 'Schedule add failed',
                         'error')
         return
@@ -3813,7 +3813,7 @@ def schedule_select_row(self, event):
         else:
             self.view.custom.schedSelLabel = bean
         self.view.custom.schedNote = (
-            'Selected %s; Roast it, check it off, or '
+            'Selected %s; roast it, check it off, or '
             'remove it.' % (bean,))
     else:
         self.view.custom.schedSelLabel = ''
@@ -3865,7 +3865,7 @@ def schedule_toggle_done(self):
     except:
         self.view.custom.schedNote = (
             'Update failed: the database did not answer; '
-            'Nothing changed.')
+            'nothing changed.')
         core.show_toast(self, 'Schedule update failed',
                         'error')
         return
@@ -3894,7 +3894,7 @@ def schedule_delete(self):
     except:
         self.view.custom.schedNote = (
             'Remove failed: the database did not answer; '
-            'Nothing changed.')
+            'nothing changed.')
         core.show_toast(self, 'Schedule remove failed',
                         'error')
         return
@@ -3936,7 +3936,7 @@ def schedule_roast(self):
     bean = row['bean'].strip()
     if row['done']:
         self.view.custom.schedNote = (
-            'That row is already done; Press Done to '
+            'That row is already done; press Done to '
             'reopen it before roasting it again.')
         return
     if not bean:
@@ -3958,7 +3958,7 @@ def schedule_roast(self):
     if state not in ('Idle', 'Complete'):
         core.show_toast(
             self,
-            'A roast is in progress; Finish or reset it '
+            'A roast is in progress; finish or reset it '
             'before starting another.', 'warning')
         return
     # HUNT-472 (polish round 67): a finished but unsaved
@@ -5374,7 +5374,7 @@ def _update_submit(self, event, carried_number=None,
                 self,
                 'Batch %d changed since you opened '
                 'the editor, so nothing was saved; '
-                'Close and reopen the editor to see '
+                'close and reopen the editor to see '
                 'the current batch.' % batch_number,
                 'error')
             return
@@ -5764,7 +5764,7 @@ def _create_submit(self, event):
         _set_edit_note(
             self,
             'Batch %d is the roast in the Roast page; '
-            'Pick another number.' % number, 'error')
+            'pick another number.' % number, 'error')
         return
     if _bean_name_blank(event):
         # HUNT-369: the create form requires a bean name
@@ -6375,7 +6375,7 @@ def arm_delete(self):
         return
     self.view.custom.confirmDelete = True
     self.view.custom.selNote = ('Delete batch %d, its curve and its '
-                                'press log; Press Confirm Delete to '
+                                'press log? Press Confirm Delete to '
                                 'proceed.' % number)
 
 
@@ -8549,7 +8549,7 @@ def _apply_events(doc, payload):
             t = parse_mmss(payload.get(tkey)) if tkey in payload                 else old.get('t')
         except Exception:
             return ('Event times must be mm:ss (for example 04:30); '
-                    'Nothing was saved.')
+                    'nothing was saved.')
         temp = old.get('tempF')
         if fkey in payload and payload.get(fkey) in (None, ''):
             # HUNT-158 (polish round 21): a blank temp field
@@ -8567,7 +8567,7 @@ def _apply_events(doc, payload):
                 temp = float(payload[fkey])
             except Exception:
                 return ('Event temps must be numbers; '
-                        'Nothing was saved.')
+                        'nothing was saved.')
         else:
             # HUNT-263 (polish round 39): the payload
             # edited only the event's time, so the stored
@@ -8619,7 +8619,7 @@ def _apply_events(doc, payload):
     for _k, _t in seq:
         if _t < 0:
             return ('Event times cannot be negative; '
-                    'Nothing was saved.')
+                    'nothing was saved.')
         # HUNT-129 (polish round 18): parse_mmss range
         # checks the seconds component (HUNT-117) but the
         # minutes are unbounded, so 999:00 saved a 59940 s
@@ -14018,7 +14018,7 @@ def new_roast(self):
     if state not in ('Idle', 'Complete'):
         core.show_toast(
             self,
-            'A roast is in progress; Finish or reset it '
+            'A roast is in progress; finish or reset it '
             'before starting another.', 'warning')
         return
     # HUNT-472: see schedule_roast; New Roast does not
@@ -14445,7 +14445,7 @@ def plan_from_curve(self):
     if state not in ('Idle', 'Complete'):
         core.show_toast(
             self,
-            'A roast is in progress; Finish or reset '
+            'A roast is in progress; finish or reset '
             'it before setting up a new plan.',
             'warning')
         return
@@ -14552,7 +14552,7 @@ def roast_again(self):
     if state not in ('Idle', 'Complete'):
         core.show_toast(
             self,
-            'A roast is in progress; Finish or reset it '
+            'A roast is in progress; finish or reset it '
             'before starting another.', 'warning')
         return
     # HUNT-472: see schedule_roast; templating does not
@@ -17318,7 +17318,7 @@ def restore_stage_upload(self, event):
                 'character limit.' % BACKUP_TEXT_MAX)
         self.view.custom.backupText = text
         self.view.custom.backupName = f.name or 'file'
-        note = ('Backup file %s is ready; Press Restore '
+        note = ('Backup file %s is ready; press Restore '
                 'Backup to restore it.' % (f.name or 'file'))
         toast = (note, 'info')
     except:

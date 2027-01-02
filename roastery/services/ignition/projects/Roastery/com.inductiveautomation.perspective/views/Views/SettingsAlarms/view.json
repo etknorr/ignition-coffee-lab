@@ -2124,6 +2124,16 @@
                   }
                 }
               }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.alarmEditorTitle} = 'New alarm', 'roast-btn roast-btn-sm roast-btn-ghost roast-hidden', 'roast-btn roast-btn-sm roast-btn-ghost')"
+                  }
+                }
+              }
             }
           },
           {
@@ -2144,6 +2154,16 @@
                   "type": "script",
                   "config": {
                     "script": "\timport roastery.core, roastery.batches\n\troastery.core.alarm_editor_delete(self)\n"
+                  }
+                }
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.alarmEditorTitle} = 'New alarm', 'roast-btn roast-btn-sm roast-btn-danger-outline roast-hidden', 'roast-btn roast-btn-sm roast-btn-danger-outline')"
                   }
                 }
               }
