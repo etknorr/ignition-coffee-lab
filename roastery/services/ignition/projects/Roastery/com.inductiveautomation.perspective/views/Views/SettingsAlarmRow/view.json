@@ -1,0 +1,219 @@
+{
+  "custom": {},
+  "params": {
+    "idx": 0,
+    "title": "",
+    "sentence": "",
+    "on": true
+  },
+  "propConfig": {
+    "params.idx": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.title": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.sentence": {
+      "paramDirection": "input",
+      "persistent": true
+    },
+    "params.on": {
+      "paramDirection": "input",
+      "persistent": true
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 400,
+      "height": 72
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "SettingsAlarmRowRoot"
+    },
+    "props": {
+      "direction": "row",
+      "alignItems": "center",
+      "wrap": "wrap",
+      "style": {
+        "classes": "roast-switch-row roast-gap-8"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "AlarmText"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": ""
+          }
+        },
+        "position": {
+          "grow": 1,
+          "shrink": 1,
+          "basis": "200px"
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "AlarmTitle"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "roast-value-strong"
+              }
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.params.title"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "AlarmSentence"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "roast-note-sm"
+              }
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.params.sentence"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "AlarmActions"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "classes": "roast-gap-8"
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
+        },
+        "children": [
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "EditButton"
+            },
+            "props": {
+              "text": "Edit",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tsystem.perspective.sendMessage('roastery-alarm-row', {'idx': self.view.params.idx, 'act': 'edit'}, 'page')\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CopyButton"
+            },
+            "props": {
+              "text": "Copy",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\tsystem.perspective.sendMessage('roastery-alarm-row', {'idx': self.view.params.idx, 'act': 'copy'}, 'page')\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.toggle-switch",
+            "meta": {
+              "name": "AlarmSwitch"
+            },
+            "props": {
+              "selected": false,
+              "label": {
+                "text": ""
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.selected": {
+                "binding": {
+                  "type": "property",
+                  "config": {
+                    "path": "view.params.on"
+                  }
+                },
+                "onChange": {
+                  "enabled": true,
+                  "script": "\tif str(origin) == 'Browser':\n\t\tsystem.perspective.sendMessage('roastery-alarm-row', {'idx': self.view.params.idx, 'act': 'on' if currentValue.value else 'off'}, 'page')\n"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
