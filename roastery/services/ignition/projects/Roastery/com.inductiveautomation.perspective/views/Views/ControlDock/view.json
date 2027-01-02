@@ -396,7 +396,7 @@
             "props": {
               "text": "Undo Stamp",
               "style": {
-                "classes": "roast-btn-compact roast-btn-ghost roast-btn-nowrap"
+                "classes": "roast-btn roast-btn-ghost roast-btn-dock"
               }
             },
             "propConfig": {
@@ -454,7 +454,7 @@
                 "props": {
                   "text": "Abort Roast",
                   "style": {
-                    "classes": "roast-btn-compact roast-btn-ghost roast-btn-nowrap roast-hidden"
+                    "classes": "roast-btn roast-btn-ghost roast-btn-dock roast-hidden"
                   }
                 },
                 "propConfig": {
@@ -470,7 +470,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && !{[default]Roastery/AbortArmed}, 'roast-btn-compact roast-btn-ghost roast-btn-nowrap', 'roast-btn-compact roast-btn-ghost roast-btn-nowrap roast-hidden')"
+                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && !{[default]Roastery/AbortArmed}, 'roast-btn roast-btn-ghost roast-btn-dock', 'roast-btn roast-btn-ghost roast-btn-dock roast-hidden')"
                       }
                     }
                   }
@@ -500,7 +500,7 @@
                 "props": {
                   "text": "Confirm Abort",
                   "style": {
-                    "classes": "roast-btn-compact roast-btn-charge roast-btn-nowrap roast-hidden"
+                    "classes": "roast-btn roast-btn-charge roast-btn-dock roast-hidden"
                   }
                 },
                 "propConfig": {
@@ -516,7 +516,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && {[default]Roastery/AbortArmed}, 'roast-btn-compact roast-btn-charge roast-btn-nowrap', 'roast-btn-compact roast-btn-charge roast-btn-nowrap roast-hidden')"
+                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && {[default]Roastery/AbortArmed}, 'roast-btn roast-btn-charge roast-btn-dock', 'roast-btn roast-btn-charge roast-btn-dock roast-hidden')"
                       }
                     }
                   }
