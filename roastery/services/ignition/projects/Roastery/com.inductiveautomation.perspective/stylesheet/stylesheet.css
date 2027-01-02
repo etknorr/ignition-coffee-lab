@@ -64,6 +64,9 @@
 .chart-wrapper > div[style*="z-index: 9999999"] [style*="font-size"] { color: var(--label) !important; }
 .chart-wrapper > div[style*="z-index: 9999999"] div:has(> div > span:empty + div) { display: none; }
 
+/* Number fields right align the input inside them, where a style class cannot reach */
+.psc-roast-input input, input.psc-roast-input { text-align: left !important; }
+
 /* HUD: fixed widths so readings never shift the row */
 .psc-roast-hud { gap: 2px; }
 .psc-roast-hud-phase { min-width: 92px; max-width: 92px; }
