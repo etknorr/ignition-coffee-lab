@@ -5675,67 +5675,6 @@
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "AlarmBannerMobile"
-            },
-            "props": {
-              "direction": "row",
-              "alignItems": "center",
-              "style": {
-                "classes": "roast-banner"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "AlarmBannerMobileText"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-banner-text"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "property",
-                      "config": {
-                        "path": "view.custom.alarmText"
-                      }
-                    }
-                  }
-                },
-                "children": []
-              }
-            ],
-            "position": {
-              "grow": 0,
-              "shrink": 0,
-              "basis": "38px"
-            },
-            "propConfig": {
-              "props.style.backgroundColor": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, '#991b1b', if({[default]Roastery/CurrentBatch/AlarmActive}, '#92400e', 'rgba(0,0,0,0)'))"
-                  }
-                }
-              },
-              "props.style.classes": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading} || {[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner roast-overlay-alarm-sm', 'roast-banner roast-overlay-alarm-sm roast-reserve')"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
               "name": "PromptStripMobile"
             },
             "props": {
@@ -10456,6 +10395,67 @@
               "grow": 1,
               "shrink": 1,
               "basis": "0px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "AlarmBannerMobile"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-banner"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AlarmBannerMobileText"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-banner-text"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.alarmText"
+                      }
+                    }
+                  }
+                },
+                "children": []
+              }
+            ],
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "38px"
+            },
+            "propConfig": {
+              "props.style.backgroundColor": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, '#991b1b', if({[default]Roastery/CurrentBatch/AlarmActive}, '#92400e', 'rgba(0,0,0,0)'))"
+                  }
+                }
+              },
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading} || {[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner roast-overlay-alarm-sm', 'roast-banner roast-overlay-alarm-sm roast-reserve')"
+                  }
+                }
+              }
             }
           },
           {

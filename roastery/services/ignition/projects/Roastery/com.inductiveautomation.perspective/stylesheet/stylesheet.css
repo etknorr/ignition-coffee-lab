@@ -40,17 +40,19 @@
 .psc-roast-reserve { visibility: hidden !important; }
 .psc-roast-brightness-probe { opacity: 0.01; overflow: hidden; pointer-events: none; }
 
-/* Alarm and prompt banners float over the page so they never move it */
+/* Alarm and prompt banners float over the page so they never move it. The
+   alarm sits in the header on desktop and just above the buttons on a phone,
+   where it covers no reading, title or curve. */
 .psc-roast-app { position: relative; }
 /* On phones the chart slides up under its title; keep the title and its
    button on top so they stay tappable. */
 .psc-roast-chart-head { position: relative; z-index: 1; }
-.psc-roast-overlay-alarm-sm, .psc-roast-overlay-prompt-sm,
+.psc-roast-overlay-prompt-sm,
 .psc-roast-overlay-alarm-lg, .psc-roast-overlay-prompt-lg {
   position: absolute; left: 0; right: 0; z-index: 40; pointer-events: none; }
-.psc-roast-overlay-alarm-sm { top: 54px; height: 38px; }
-.psc-roast-overlay-prompt-sm { top: 92px; height: 56px; }
-.psc-roast-overlay-alarm-lg { top: 66px; height: 38px; }
+.psc-roast-overlay-alarm-sm { position: relative; z-index: 40; pointer-events: none; height: 38px; margin-top: -38px; }
+.psc-roast-overlay-prompt-sm { top: 54px; height: 56px; }
+.psc-roast-overlay-alarm-lg { top: 14px; height: 38px; left: 280px; right: 600px; border-radius: 6px; }
 .psc-roast-overlay-prompt-lg { position: fixed; top: auto; bottom: 74px; left: 20px; right: 440px; height: 56px; }
 .psc-roast-overlay-prompt-sm button, .psc-roast-overlay-prompt-lg button { pointer-events: auto; }
 
@@ -62,6 +64,9 @@
 /* Breakpoints */
 @media (min-width: 900px) {
   .docked-view-top, .psc-roast-cols-phone { display: none !important; }
+}
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .psc-roast-overlay-alarm-lg { left: 20px; }
 }
 @media (max-width: 899.98px) {
   .psc-roast-cols-full { display: none !important; }

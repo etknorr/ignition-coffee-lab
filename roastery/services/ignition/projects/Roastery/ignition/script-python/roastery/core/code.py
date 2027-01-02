@@ -4108,6 +4108,21 @@ def _alarm_choice(a, key, default, allowed):
     return v if v in allowed else None
 
 
+def _newest_text(found):
+    """The message of the alarm that triggered last, from
+    (elapsed seconds or None, message) pairs. None is an
+    alarm with no stored trigger time yet, so it is the
+    newest."""
+    if not found:
+        return ''
+    best = found[0]
+    for item in found[1:]:
+        if item[0] is None or (best[0] is not None
+                               and item[0] >= best[0]):
+            best = item
+    return best[1]
+
+
 def _join_texts(texts):
     """Join banner or toast texts, each distinct text
     once (HUNT-411, polish round 56): two definitions
@@ -5571,10 +5586,13 @@ def evaluate_alarms():
                     # evaluation for the whole roast. A
                     # container reads as absent and the
                     # name / 'Alarm' fallbacks apply.
-                    texts.append(_text(a.get('message'))
-                                 or _text(a.get('name'))
-                                 or 'Alarm')
-            write_members([('AlarmText', _join_texts(texts)),
+                    base = bases.get(
+                        _alarm_key_ref(_alarm_key(a)))
+                    texts.append((base[0] if base else None,
+                                  _text(a.get('message'))
+                                  or _text(a.get('name'))
+                                  or 'Alarm'))
+            write_members([('AlarmText', _newest_text(texts)),
                            ('AlarmActive', bool(texts))])
         return
     elapsed = elapsed_sec(vals['StartTime'])
@@ -5871,6 +5889,8 @@ def evaluate_alarms():
         msg = _text(a.get('message')) \
             or _text(a.get('name')) or 'Alarm'
         done = _alarm_done(a, refs[i], bases, vals)
+        base = bases.get(refs[i])
+        shown = (base[0] if base else None, msg)
         if action == 'Message':
             if i in hit_now and keys[i] not in fired:
                 fired.append(keys[i])
@@ -5884,11 +5904,11 @@ def evaluate_alarms():
             # guard. A disabled dependent itself still
             # clears above (HUNT-404).
             if keys[i] in fired and not done:
-                texts.append(msg)
+                texts.append(shown)
         elif action == 'Banner' and i in hit_now \
                 and not done:
-            texts.append(msg)
-    pairs = [('AlarmText', _join_texts(texts)),
+            texts.append(shown)
+    pairs = [('AlarmText', _newest_text(texts)),
              ('AlarmActive', bool(texts))]
     if fired_changed:
         pairs.append(('_AlarmFiredJson',
