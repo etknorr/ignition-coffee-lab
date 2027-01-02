@@ -2,7 +2,7 @@
   "base": {
     "style": {
       "padding": "2px 8px",
-      "fontSize": "11px",
+      "fontSize": "12px",
       "fontWeight": "700",
       "borderRadius": "4px",
       "cursor": "pointer"

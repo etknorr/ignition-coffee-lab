@@ -2,7 +2,7 @@
   "base": {
     "style": {
       "backgroundColor": "transparent",
-      "color": "var(--neutral-70)",
+      "color": "var(--neutral-80)",
       "fontSize": "11px",
       "fontWeight": "600",
       "padding": "4px 0px",

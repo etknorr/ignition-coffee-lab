@@ -2,7 +2,7 @@
   "base": {
     "style": {
       "fontSize": "13px",
-      "color": "var(--neutral-70)",
+      "color": "var(--neutral-80)",
       "overflowWrap": "anywhere"
     }
   }

@@ -1,0 +1,11 @@
+{
+  "base": {
+    "style": {
+      "fontSize": "12px",
+      "fontWeight": "700",
+      "color": "var(--neutral-80)",
+      "textTransform": "uppercase",
+      "letterSpacing": "0"
+    }
+  }
+}
