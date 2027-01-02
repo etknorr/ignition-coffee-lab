@@ -246,7 +246,7 @@
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "if({[default]Roastery/CurrentBatch/BeanTempF} <= 0, {[default]Roastery/CurrentBatch/ActiveSource} + ' OFFLINE', if(((({[default]Roastery/CurrentBatch/State} = 'Roasting') || ({[default]Roastery/CurrentBatch/State} = 'Dropped') || ({[default]Roastery/CurrentBatch/State} = 'Cooling')) && {[default]Roastery/CurrentBatch/LastTempTime} != null && secondsBetween({[default]Roastery/CurrentBatch/LastTempTime}, now(1000)) > 15), {[default]Roastery/CurrentBatch/ActiveSource} + ' STALE', {[default]Roastery/CurrentBatch/ActiveSource} + ' CONNECTED'))"
+                            "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, 'Roaster offline', if({[default]Roastery/CurrentBatch/ActiveSource} = 'Simulated', 'Simulated', 'Roaster connected'))"
                           }
                         }
                       },
@@ -254,7 +254,7 @@
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "if({[default]Roastery/CurrentBatch/BeanTempF} <= 0, '#7f1d1d', if(((({[default]Roastery/CurrentBatch/State} = 'Roasting') || ({[default]Roastery/CurrentBatch/State} = 'Dropped') || ({[default]Roastery/CurrentBatch/State} = 'Cooling')) && {[default]Roastery/CurrentBatch/LastTempTime} != null && secondsBetween({[default]Roastery/CurrentBatch/LastTempTime}, now(1000)) > 15), '#b45309', '#166534'))"
+                            "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, '#7f1d1d', '#166534')"
                           }
                         }
                       }
