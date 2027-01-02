@@ -1,6 +1,7 @@
 {
   "custom": {
-    "customNote": ""
+    "customNote": "",
+    "addSlot": 0
   },
   "params": {},
   "propConfig": {},
@@ -40,7 +41,7 @@
           "name": "CustomSectionDesc"
         },
         "props": {
-          "text": "Add up to four buttons of your own; a blank name hides one.",
+          "text": "Add up to four buttons of your own to mark events during a roast.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -49,163 +50,206 @@
       {
         "type": "ia.container.flex",
         "meta": {
-          "name": "CustomRow1"
+          "name": "CustomSlot1"
         },
         "props": {
-          "direction": "row",
-          "wrap": "wrap",
+          "direction": "column",
           "style": {
-            "classes": "roast-gap-12"
+            "classes": "roast-gap-8"
           }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
         },
         "children": [
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "CustomNameField1"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomNameField1Cap"
-                },
-                "props": {
-                  "text": "Custom 1 name",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.text-field",
-                "meta": {
-                  "name": "CustomNameIn1"
-                },
-                "props": {
-                  "text": "",
-                  "placeholder": "",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/CustomEvent1Name",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    },
-                    "onChange": {
-                      "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.custom_name_submit(self, 1, currentValue.value)\n"
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "180px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "CustomKindField1"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomKindField1Cap"
-                },
-                "props": {
-                  "text": "Custom 1 kind",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.text-field",
-                "meta": {
-                  "name": "CustomKindIn1"
-                },
-                "props": {
-                  "text": "",
-                  "placeholder": "",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/CustomEvent1Kind",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "180px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "CustomShowField1"
+              "name": "CustomRow1"
             },
             "props": {
               "direction": "row",
+              "alignItems": "flex-end",
+              "wrap": "wrap",
               "style": {
-                "classes": "roast-gap-8"
-              },
-              "alignItems": "center"
+                "classes": "roast-gap-12"
+              }
             },
             "position": {
               "grow": 0,
               "shrink": 0,
-              "basis": "140px"
+              "basis": "auto"
             },
             "children": [
               {
-                "type": "ia.input.checkbox",
+                "type": "ia.container.flex",
                 "meta": {
-                  "name": "CustomShowIn1"
+                  "name": "CustomNameField1"
                 },
                 "props": {
-                  "selected": true,
+                  "direction": "column",
                   "style": {
-                    "classes": "roast-checkbox"
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomNameField1Cap"
+                    },
+                    "props": {
+                      "text": "Button name",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
                   },
-                  "text": ""
+                  {
+                    "type": "ia.input.text-field",
+                    "meta": {
+                      "name": "CustomNameIn1"
+                    },
+                    "props": {
+                      "text": "",
+                      "placeholder": "Such as Gas check",
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/CurrentBatch/CustomEvent1Name",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\timport roastery.core\n\troastery.core.custom_name_submit(self, 1, currentValue.value)\n"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "200px"
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "CustomRemove1"
+                },
+                "props": {
+                  "text": "Remove",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\timport roastery.core\n\troastery.core.custom_button_remove(self, 1)\n"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CustomShow1Row"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "CustomShow1Text"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomShow1Title"
+                    },
+                    "props": {
+                      "text": "Show on the Roast page",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomShow1Hint"
+                    },
+                    "props": {
+                      "text": "Turn off to hide the button and keep its name.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "CustomShow1Switch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
                 },
                 "propConfig": {
                   "props.selected": {
@@ -220,183 +264,224 @@
                     }
                   }
                 }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomShowField1Cap"
-                },
-                "props": {
-                  "text": "Show on controls",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
               }
             ]
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "trim({[default]Roastery/CurrentBatch/CustomEvent1Name}) != '' || {view.custom.addSlot} = 1"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
         "meta": {
-          "name": "CustomRow2"
+          "name": "CustomSlot2"
         },
         "props": {
-          "direction": "row",
-          "wrap": "wrap",
+          "direction": "column",
           "style": {
-            "classes": "roast-gap-12"
+            "classes": "roast-gap-8"
           }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
         },
         "children": [
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "CustomNameField2"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomNameField2Cap"
-                },
-                "props": {
-                  "text": "Custom 2 name",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.text-field",
-                "meta": {
-                  "name": "CustomNameIn2"
-                },
-                "props": {
-                  "text": "",
-                  "placeholder": "",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/CustomEvent2Name",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    },
-                    "onChange": {
-                      "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.custom_name_submit(self, 2, currentValue.value)\n"
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "180px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "CustomKindField2"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomKindField2Cap"
-                },
-                "props": {
-                  "text": "Custom 2 kind",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.text-field",
-                "meta": {
-                  "name": "CustomKindIn2"
-                },
-                "props": {
-                  "text": "",
-                  "placeholder": "",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/CustomEvent2Kind",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "180px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "CustomShowField2"
+              "name": "CustomRow2"
             },
             "props": {
               "direction": "row",
+              "alignItems": "flex-end",
+              "wrap": "wrap",
               "style": {
-                "classes": "roast-gap-8"
-              },
-              "alignItems": "center"
+                "classes": "roast-gap-12"
+              }
             },
             "position": {
               "grow": 0,
               "shrink": 0,
-              "basis": "140px"
+              "basis": "auto"
             },
             "children": [
               {
-                "type": "ia.input.checkbox",
+                "type": "ia.container.flex",
                 "meta": {
-                  "name": "CustomShowIn2"
+                  "name": "CustomNameField2"
                 },
                 "props": {
-                  "selected": true,
+                  "direction": "column",
                   "style": {
-                    "classes": "roast-checkbox"
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomNameField2Cap"
+                    },
+                    "props": {
+                      "text": "Button name",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
                   },
-                  "text": ""
+                  {
+                    "type": "ia.input.text-field",
+                    "meta": {
+                      "name": "CustomNameIn2"
+                    },
+                    "props": {
+                      "text": "",
+                      "placeholder": "Such as Gas check",
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/CurrentBatch/CustomEvent2Name",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\timport roastery.core\n\troastery.core.custom_name_submit(self, 2, currentValue.value)\n"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "200px"
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "CustomRemove2"
+                },
+                "props": {
+                  "text": "Remove",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\timport roastery.core\n\troastery.core.custom_button_remove(self, 2)\n"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CustomShow2Row"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "CustomShow2Text"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomShow2Title"
+                    },
+                    "props": {
+                      "text": "Show on the Roast page",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomShow2Hint"
+                    },
+                    "props": {
+                      "text": "Turn off to hide the button and keep its name.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "CustomShow2Switch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
                 },
                 "propConfig": {
                   "props.selected": {
@@ -411,183 +496,224 @@
                     }
                   }
                 }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomShowField2Cap"
-                },
-                "props": {
-                  "text": "Show on controls",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
               }
             ]
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "trim({[default]Roastery/CurrentBatch/CustomEvent2Name}) != '' || {view.custom.addSlot} = 2"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
         "meta": {
-          "name": "CustomRow3"
+          "name": "CustomSlot3"
         },
         "props": {
-          "direction": "row",
-          "wrap": "wrap",
+          "direction": "column",
           "style": {
-            "classes": "roast-gap-12"
+            "classes": "roast-gap-8"
           }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
         },
         "children": [
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "CustomNameField3"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomNameField3Cap"
-                },
-                "props": {
-                  "text": "Custom 3 name",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.text-field",
-                "meta": {
-                  "name": "CustomNameIn3"
-                },
-                "props": {
-                  "text": "",
-                  "placeholder": "",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/CustomEvent3Name",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    },
-                    "onChange": {
-                      "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.custom_name_submit(self, 3, currentValue.value)\n"
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "180px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "CustomKindField3"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomKindField3Cap"
-                },
-                "props": {
-                  "text": "Custom 3 kind",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.text-field",
-                "meta": {
-                  "name": "CustomKindIn3"
-                },
-                "props": {
-                  "text": "",
-                  "placeholder": "",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/CustomEvent3Kind",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "180px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "CustomShowField3"
+              "name": "CustomRow3"
             },
             "props": {
               "direction": "row",
+              "alignItems": "flex-end",
+              "wrap": "wrap",
               "style": {
-                "classes": "roast-gap-8"
-              },
-              "alignItems": "center"
+                "classes": "roast-gap-12"
+              }
             },
             "position": {
               "grow": 0,
               "shrink": 0,
-              "basis": "140px"
+              "basis": "auto"
             },
             "children": [
               {
-                "type": "ia.input.checkbox",
+                "type": "ia.container.flex",
                 "meta": {
-                  "name": "CustomShowIn3"
+                  "name": "CustomNameField3"
                 },
                 "props": {
-                  "selected": true,
+                  "direction": "column",
                   "style": {
-                    "classes": "roast-checkbox"
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomNameField3Cap"
+                    },
+                    "props": {
+                      "text": "Button name",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
                   },
-                  "text": ""
+                  {
+                    "type": "ia.input.text-field",
+                    "meta": {
+                      "name": "CustomNameIn3"
+                    },
+                    "props": {
+                      "text": "",
+                      "placeholder": "Such as Gas check",
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/CurrentBatch/CustomEvent3Name",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\timport roastery.core\n\troastery.core.custom_name_submit(self, 3, currentValue.value)\n"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "200px"
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "CustomRemove3"
+                },
+                "props": {
+                  "text": "Remove",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\timport roastery.core\n\troastery.core.custom_button_remove(self, 3)\n"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CustomShow3Row"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "CustomShow3Text"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomShow3Title"
+                    },
+                    "props": {
+                      "text": "Show on the Roast page",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomShow3Hint"
+                    },
+                    "props": {
+                      "text": "Turn off to hide the button and keep its name.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "CustomShow3Switch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
                 },
                 "propConfig": {
                   "props.selected": {
@@ -602,183 +728,224 @@
                     }
                   }
                 }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomShowField3Cap"
-                },
-                "props": {
-                  "text": "Show on controls",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
               }
             ]
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "trim({[default]Roastery/CurrentBatch/CustomEvent3Name}) != '' || {view.custom.addSlot} = 3"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
         "meta": {
-          "name": "CustomRow4"
+          "name": "CustomSlot4"
         },
         "props": {
-          "direction": "row",
-          "wrap": "wrap",
+          "direction": "column",
           "style": {
-            "classes": "roast-gap-12"
+            "classes": "roast-gap-8"
           }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
         },
         "children": [
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "CustomNameField4"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomNameField4Cap"
-                },
-                "props": {
-                  "text": "Custom 4 name",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.text-field",
-                "meta": {
-                  "name": "CustomNameIn4"
-                },
-                "props": {
-                  "text": "",
-                  "placeholder": "",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/CustomEvent4Name",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    },
-                    "onChange": {
-                      "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.custom_name_submit(self, 4, currentValue.value)\n"
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "180px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "CustomKindField4"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomKindField4Cap"
-                },
-                "props": {
-                  "text": "Custom 4 kind",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.text-field",
-                "meta": {
-                  "name": "CustomKindIn4"
-                },
-                "props": {
-                  "text": "",
-                  "placeholder": "",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/CustomEvent4Kind",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "180px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "CustomShowField4"
+              "name": "CustomRow4"
             },
             "props": {
               "direction": "row",
+              "alignItems": "flex-end",
+              "wrap": "wrap",
               "style": {
-                "classes": "roast-gap-8"
-              },
-              "alignItems": "center"
+                "classes": "roast-gap-12"
+              }
             },
             "position": {
               "grow": 0,
               "shrink": 0,
-              "basis": "140px"
+              "basis": "auto"
             },
             "children": [
               {
-                "type": "ia.input.checkbox",
+                "type": "ia.container.flex",
                 "meta": {
-                  "name": "CustomShowIn4"
+                  "name": "CustomNameField4"
                 },
                 "props": {
-                  "selected": true,
+                  "direction": "column",
                   "style": {
-                    "classes": "roast-checkbox"
+                    "classes": "roast-gap-8"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomNameField4Cap"
+                    },
+                    "props": {
+                      "text": "Button name",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
                   },
-                  "text": ""
+                  {
+                    "type": "ia.input.text-field",
+                    "meta": {
+                      "name": "CustomNameIn4"
+                    },
+                    "props": {
+                      "text": "",
+                      "placeholder": "Such as Gas check",
+                      "style": {
+                        "classes": "roast-input"
+                      }
+                    },
+                    "propConfig": {
+                      "props.text": {
+                        "binding": {
+                          "type": "tag",
+                          "config": {
+                            "tagPath": "[default]Roastery/CurrentBatch/CustomEvent4Name",
+                            "mode": "direct",
+                            "bidirectional": false
+                          },
+                          "bidirectional": false
+                        },
+                        "onChange": {
+                          "enabled": true,
+                          "script": "\timport roastery.core\n\troastery.core.custom_name_submit(self, 4, currentValue.value)\n"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "200px"
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "CustomRemove4"
+                },
+                "props": {
+                  "text": "Remove",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\timport roastery.core\n\troastery.core.custom_button_remove(self, 4)\n"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CustomShow4Row"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "CustomShow4Text"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomShow4Title"
+                    },
+                    "props": {
+                      "text": "Show on the Roast page",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomShow4Hint"
+                    },
+                    "props": {
+                      "text": "Turn off to hide the button and keep its name.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "CustomShow4Switch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
                 },
                 "propConfig": {
                   "props.selected": {
@@ -793,22 +960,20 @@
                     }
                   }
                 }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomShowField4Cap"
-                },
-                "props": {
-                  "text": "Show on controls",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
               }
             ]
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "trim({[default]Roastery/CurrentBatch/CustomEvent4Name}) != '' || {view.custom.addSlot} = 4"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.display.label",
@@ -829,8 +994,73 @@
                 "path": "view.custom.customNote"
               }
             }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.custom.customNote} != ''"
+              }
+            }
           }
         }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CustomAddRow"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "classes": ""
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
+        },
+        "children": [
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "CustomAddButton"
+            },
+            "props": {
+              "text": "Add button",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-green"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\timport roastery.core\n\troastery.core.custom_button_add(self)\n"
+                  }
+                }
+              }
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "trim({[default]Roastery/CurrentBatch/CustomEvent1Name}) = '' || trim({[default]Roastery/CurrentBatch/CustomEvent2Name}) = '' || trim({[default]Roastery/CurrentBatch/CustomEvent3Name}) = '' || trim({[default]Roastery/CurrentBatch/CustomEvent4Name}) = ''"
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     ]
   }

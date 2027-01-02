@@ -17748,6 +17748,25 @@ def stamp_custom(index):
     return True
 
 
+def custom_button_add(self):
+    """Add button: open the first slot with no name."""
+    vals = read_members(
+        ['CustomEvent%dName' % i for i in range(1, 5)])
+    for i in range(1, 5):
+        if not _text(vals['CustomEvent%dName' % i]).strip():
+            write_members([('CustomEvent%dEnabled' % i,
+                            True)])
+            self.view.custom.addSlot = i
+            return
+
+
+def custom_button_remove(self, slot):
+    """Remove: an empty name frees the slot and takes the
+    button off the Roast page. Saved batches keep theirs."""
+    self.view.custom.addSlot = 0
+    custom_name_submit(self, slot, '')
+
+
 def custom_name_submit(self, slot, value):
     """SettingsCustoms name edit (HUNT-604, polish
     round 82): the fields were direct bidirectional
