@@ -17898,6 +17898,15 @@ def dock_press(self):
                 self, 'Charge' if intended == 'Charge'
                 else 'Reset'):
         return
+    # A roast charged without a reading records no curve, so
+    # the first press only changes the button to Charge anyway.
+    if intended == 'Charge':
+        armed = self.view.custom.chargeArmed
+        self.view.custom.chargeArmed = False
+        if not armed and read_members(
+                ['NoTempReading'])['NoTempReading']:
+            self.view.custom.chargeArmed = True
+            return
     # New Roast runs its own unsaved guard, with its
     # own wording, inside batches.new_roast.
     # HUNT-423 (polish round 59): a Charge routed here is

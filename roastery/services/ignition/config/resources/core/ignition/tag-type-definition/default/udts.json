@@ -982,6 +982,14 @@
         "valueSource": "memory"
       },
       {
+        "dataType": "Boolean",
+        "documentation": "True when the source in use sends no temperature, or stopped sending one during a roast.",
+        "expression": "if(!isGood({[.]BeanTempF}) || {[.]BeanTempF} <= 0, true, if({[.]State} = 'Roasting' && !isNull({[.]LastTempTime}), secondsBetween({[.]LastTempTime}, now(1000)) > 15, false))",
+        "name": "NoTempReading",
+        "tagType": "AtomicTag",
+        "valueSource": "expr"
+      },
+      {
         "dataType": "String",
         "documentation": "Roaster mode: Off, Roast, Cool.",
         "name": "Mode",

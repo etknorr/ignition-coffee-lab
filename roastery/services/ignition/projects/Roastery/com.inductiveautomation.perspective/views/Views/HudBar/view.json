@@ -199,7 +199,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, if({[default]Roastery/LcdDecimalPlaces}, '0.0', '0'))"
+                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, '--', numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, if({[default]Roastery/LcdDecimalPlaces}, '0.0', '0')))"
                   }
                 }
               }
