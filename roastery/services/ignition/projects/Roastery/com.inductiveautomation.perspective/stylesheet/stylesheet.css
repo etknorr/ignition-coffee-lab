@@ -24,7 +24,6 @@
 .psc-roast-dock-repeater { min-height: 44px; }
 .psc-roast-banner .psc-roast-btn { white-space: nowrap; flex-shrink: 0; }
 .psc-roast-note-success, .psc-roast-note-error, .psc-roast-note-editor { min-height: 18px; }
-.psc-roast-mode-pill { min-width: 55px; }
 .psc-roast-seg { box-sizing: border-box; min-width: 0; }
 .psc-roast-flexmin > *, .psc-roast-ellipsis, .psc-roast-banner-text { min-width: 0; }
 
