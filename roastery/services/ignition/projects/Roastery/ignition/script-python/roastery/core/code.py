@@ -11079,9 +11079,13 @@ def bt_axis_bound(which, value=None):
     and max: the validated standing bound. The
     bound tag value rides in as value, but the
     pair validates whole, so one junk tag reads
-    the default pair on both sides."""
+    the default pair on both sides. The top rounds up
+    to the next 50, so its label never sits on the
+    one below it."""
     pair = bt_axis_pair()
-    return pair[0] if which == 'min' else pair[1]
+    if which == 'min':
+        return pair[0]
+    return -(-float(pair[1]) // 50.0) * 50.0
 
 
 def _bt_axis_note(self, msg):
