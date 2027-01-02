@@ -1123,7 +1123,7 @@
                               "name": "DevZoomButton"
                             },
                             "props": {
-                              "text": "Dev zoom: Off",
+                              "text": "Zoom",
                               "style": {
                                 "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                               }
@@ -1181,7 +1181,7 @@
                             "position": {
                               "grow": 0,
                               "shrink": 0,
-                              "basis": "132px"
+                              "basis": "100px"
                             }
                           }
                         ],
@@ -5965,43 +5965,12 @@
                         }
                       },
                       {
-                        "type": "ia.display.label",
-                        "meta": {
-                          "name": "BgChip"
-                        },
-                        "props": {
-                          "text": "",
-                          "style": {
-                            "classes": "roast-note"
-                          }
-                        },
-                        "propConfig": {
-                          "props.text": {
-                            "binding": {
-                              "type": "expr",
-                              "config": {
-                                "expression": "'Ghost: ' + {[default]Roastery/BackgroundLabel}"
-                              }
-                            }
-                          },
-                          "position.display": {
-                            "binding": {
-                              "type": "expr",
-                              "config": {
-                                "expression": "{[default]Roastery/BackgroundLabel} != ''"
-                              }
-                            }
-                          }
-                        },
-                        "children": []
-                      },
-                      {
                         "type": "ia.input.button",
                         "meta": {
                           "name": "DevZoomButton"
                         },
                         "props": {
-                          "text": "Dev zoom: Off",
+                          "text": "Zoom",
                           "style": {
                             "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                           }
@@ -6059,7 +6028,7 @@
                         "position": {
                           "grow": 0,
                           "shrink": 0,
-                          "basis": "132px"
+                          "basis": "100px"
                         }
                       }
                     ],

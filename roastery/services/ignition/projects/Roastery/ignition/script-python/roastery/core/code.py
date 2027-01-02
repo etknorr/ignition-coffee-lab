@@ -18427,8 +18427,9 @@ def toggle_dev_zoom(self):
 
 
 def dev_zoom_button_text(self, value=None):
-    """Binding transform: the toggle button's text."""
-    return 'Dev zoom: On' if value else 'Dev zoom: Off'
+    """Binding transform: the button says what a press
+    does."""
+    return 'Zoom out' if value else 'Zoom'
 
 
 def dev_zoom_button_classes(self, value=None):
