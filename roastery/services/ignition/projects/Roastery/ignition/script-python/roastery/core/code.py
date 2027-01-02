@@ -12282,6 +12282,15 @@ def _calc_read(names):
         return {}
 
 
+def calc_swap_units(kind):
+    """Swap units button: From and To trade places. kind is
+    Temp, Weight or Volume."""
+    tags = [CALC_TAG_ROOT + kind + 'ConvFrom',
+            CALC_TAG_ROOT + kind + 'ConvTo']
+    old = [q.value for q in system.tag.readBlocking(tags)]
+    system.tag.writeBlocking(tags, [old[1], old[0]])
+
+
 def calc_temp_text(value=None):
     """Readout transform: converted temp with
     its unit, dashes on junk."""
