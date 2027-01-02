@@ -3468,6 +3468,17 @@ def refresh_blends(self):
         self.view.custom.blendsDs.getRowCount()
 
 
+def calculators_startup(self):
+    """Settings Calculators tab onStartup: the
+    saved blends refresh on every open. A
+    database with no blend_recipes table reads
+    empty instead of faulting the page."""
+    try:
+        refresh_blends(self)
+    except:
+        pass
+
+
 def _blend_editor_name():
     v = system.tag.readBlocking(
         [BLEND_EDITOR + '/Name'])[0].value
@@ -5852,9 +5863,8 @@ def _create_submit(self, event):
 
 def select_row(self, event):
     """Batches table row click: remember the selection in view
-    custom props (the action buttons act on it) and in the
-    SelectedBatchNumber tag (detail view, slide over editor and
-    ghost actions read it from any page)."""
+    custom props and in the SelectedBatchNumber tag (the detail
+    view, slide over editor and ghost actions read it)."""
     # HUNT-304 (polish round 45): the same defensive
     # read as schedule_select_row; a click with no value
     # raised out of this handler, and a fractional or
@@ -5899,14 +5909,20 @@ def select_row(self, event):
         self.view.custom.selLabel = (
             'Batch %s - %s' % (number, bean))
         self.view.custom.selNote = (
-            'Selected batch %s (%s). Edit it, delete '
-            'it, or view it as a background.'
-            % (number, bean))
+            'Tap a batch to open it.')
     else:
         self.view.custom.selLabel = ''
         self.view.custom.selNote = (
-            'Tap a row in the table to select a batch.')
+            'Tap a batch to open it.')
     self.view.custom.confirmDelete = False
+    # Tapping a row opens the batch, so the pick also
+    # lands on a session prop (the logFilter pattern):
+    # back on the Log, compare_startup restores the
+    # selection for the batch just opened.
+    try:
+        self.session.custom.logSelected = number
+    except:
+        pass
     system.tag.writeBlocking([SELECTED_TAG], [number])
 
 
@@ -6233,6 +6249,27 @@ def editor_refresh(self):
 
 
 
+def toggle_detail_more(self):
+    """BatchDetail More button: show or hide the second
+    row of actions (Load Alarms, Plan from Curve, the
+    exports, Print Summary and Delete)."""
+    try:
+        self.view.custom.showMoreActions = (
+            not self.view.custom.showMoreActions)
+    except Exception:
+        self.view.custom.showMoreActions = True
+
+
+def arm_detail_delete(self):
+    """BatchDetail Delete button: arm the confirm banner
+    for the batch this page is showing."""
+    number = _staged_int(self.view.custom.batchNumber)
+    if number <= 0:
+        return
+    self.view.custom.selBatchNumber = number
+    arm_delete(self)
+
+
 def arm_delete(self):
     # HUNT-281 (polish round 43): the staged selection
     # reads through _staged_number; the raw int() here
@@ -6365,6 +6402,35 @@ def confirm_delete(self):
     # deleted batch in full, its buttons live, because that
     # view re-reads its staging only on this message.
     _broadcast_refresh(detail=True)
+
+
+def confirm_detail_delete(self):
+    """BatchDetail Confirm Delete button: delete the batch
+    this page is showing, then go back to the Log. A
+    database fault keeps the banner armed for a retry,
+    the confirm_delete rule."""
+    number = _staged_number(self)
+    if number <= 0:
+        return
+    try:
+        existed = get_batch(number) is not None
+    except:
+        existed = True
+    confirm_delete(self)
+    if self.view.custom.confirmDelete:
+        return
+    try:
+        self.session.custom.logSelected = 0
+    except:
+        pass
+    if existed:
+        core.show_toast(
+            self, 'Deleted batch %d.' % number, 'success')
+    else:
+        core.show_toast(
+            self, 'Batch %d no longer exists.' % number,
+            'warning')
+    system.perspective.navigate(page='/log')
 
 
 def set_background(self):
@@ -7749,6 +7815,22 @@ def compare_startup(self):
             refresh_table(self)
         except:
             pass
+    # Restore the batch this session last opened from
+    # the Log (select_row keeps it on a session prop),
+    # so coming back from its detail page keeps the
+    # selection. A batch that is gone restores nothing.
+    try:
+        saved_sel = _staged_int(
+            self.session.custom.logSelected)
+    except:
+        saved_sel = 0
+    if saved_sel > 0 and not _staged_int(c.selBatchNumber):
+        batch = get_batch(saved_sel)
+        if batch is not None:
+            bean = batch.get('beanName') or ''
+            c.selBatchNumber = saved_sel
+            c.selLabel = 'Batch %s - %s' % (saved_sel, bean)
+            c.selNote = 'Tap a batch to open it.'
     _drop_hidden_selection(self)
 
 
@@ -9798,7 +9880,7 @@ def detail_reference_lines_compact(self=None):
 
 
 def open_detail(self):
-    """Batches panel Details button: stage the selected batch and
+    """Log row tap: stage the selected batch and
     navigate to the detail page."""
     # HUNT-281: staged read, see arm_delete.
     number = _staged_number(self)
@@ -11280,16 +11362,14 @@ def detail_startup(self):
     raw = system.tag.readBlocking([DETAIL_JSON])[0].value
     number = int(system.tag.readBlocking([SELECTED_TAG])[0].value or 0)
     self.view.custom.batchNumber = number
-    # Polish round 43: the Saved Blends card in the
-    # Calculator card refreshes on every detail open,
-    # staged batch or not; a database built before the
-    # round has no blend_recipes table, and the card
-    # then reads empty instead of faulting the page
-    # (the compare_startup stock guard shape).
-    try:
-        refresh_blends(self)
-    except:
-        pass
+    # The detail actions act on the batch this page is
+    # showing. A refresh also closes the More row and
+    # disarms Delete, so a stale confirm never stands
+    # over a batch that changed underneath.
+    self.view.custom.selBatchNumber = number
+    self.view.custom.showMoreActions = False
+    self.view.custom.confirmDelete = False
+    self.view.custom.selNote = ''
     if not raw:
         self.view.custom.titleText = 'No batch staged'
         # HUNT-388 (polish round 54): the unstaged reset is
@@ -15454,12 +15534,12 @@ def export_summary_download(self):
 
 
 def calculator_seed(doc):
-    """Tier 3 item 21: seed the calculator tags from the staged
-    batch, so the calculator on BatchDetail starts from this
-    batch's own weights. The math itself lives on expression
-    tags in the Calculator folder (expected out, actual loss,
-    and the F/C and g/oz conversions), so the readouts update
-    live as the bidirectional tag bound inputs are edited."""
+    """Seed the calculator tags from the staged
+    batch, so the Settings Calculators tab starts
+    from the last batch opened. The math itself
+    lives on expression tags in the Calculator
+    folder and in the core converters, so the
+    readouts update live as the inputs edit."""
     meta = _dict_or((doc or {}).get('metadata'))
     writes = []
     # HUNT-278 (polish round 42): the reads used bare
@@ -15488,7 +15568,6 @@ def calculator_seed(doc):
     out_w = _seed_w('WeightOutG')
     if charge > 0:
         writes.append((CALC_TAG + '/ChargeG', charge))
-        writes.append((CALC_TAG + '/ConvG', charge))
     if out_w > 0:
         writes.append((CALC_TAG + '/OutG', out_w))
     if writes:

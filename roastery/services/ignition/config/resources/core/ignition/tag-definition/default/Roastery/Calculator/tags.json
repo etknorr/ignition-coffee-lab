@@ -175,6 +175,27 @@
     "valueSource": "memory"
   },
   {
+    "dataType": "String",
+    "defaultValue": "F",
+    "name": "TempConvFrom",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "C",
+    "name": "TempConvTo",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Float8",
+    "defaultValue": 400.0,
+    "name": "TempConvValue",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
     "dataType": "Float8",
     "defaultValue": 415.0,
     "name": "TempF",

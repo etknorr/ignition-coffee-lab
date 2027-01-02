@@ -11709,6 +11709,7 @@ def chanfn_reset(self):
 # and overflow inputs read dashes, never a
 # fabricated conversion.
 CALC_TAG_ROOT = '[default]Roastery/Calculator/'
+CALC_TEMP_UNITS = ('F', 'C')
 CALC_WEIGHT_UNITS = ('g', 'kg', 'lb', 'oz')
 CALC_VOLUME_UNITS = ('l', 'gal', 'qt', 'pt',
                      'cup', 'ml')
@@ -11784,6 +11785,27 @@ def convert_volume(value, from_unit, to_unit):
                          CALC_VOLUME_TABLE)
 
 
+def convert_temp(value, from_unit, to_unit):
+    """Temp between F and C, either way. A temp
+    can sit below zero, so the door is finite
+    and inside the cap, not positive. None on
+    junk or an unknown unit."""
+    if isinstance(value, bool) \
+            or isinstance(value, basestring) \
+            or not _finite(value) \
+            or from_unit not in CALC_TEMP_UNITS \
+            or to_unit not in CALC_TEMP_UNITS:
+        return None
+    v = float(value)
+    if abs(v) > CALC_INPUT_MAX:
+        return None
+    if from_unit == to_unit:
+        return v
+    if from_unit == 'F':
+        return (v - 32) * 5.0 / 9.0
+    return v * 9.0 / 5.0 + 32
+
+
 def volume_from_unit_weight(weight_g,
                             unit_volume_ml,
                             unit_weight_g):
@@ -11845,6 +11867,21 @@ def _calc_read(names):
                     for i, n in enumerate(names))
     except:
         return {}
+
+
+def calc_temp_text(value=None):
+    """Readout transform: converted temp with
+    its unit, dashes on junk."""
+    vals = _calc_read(['TempConvValue',
+                       'TempConvFrom',
+                       'TempConvTo'])
+    out = convert_temp(vals.get('TempConvValue'),
+                       vals.get('TempConvFrom'),
+                       vals.get('TempConvTo'))
+    if out is None:
+        return '--'
+    return '%s %s' % (_calc_format(out),
+                      vals['TempConvTo'])
 
 
 def calc_weight_text(value=None):

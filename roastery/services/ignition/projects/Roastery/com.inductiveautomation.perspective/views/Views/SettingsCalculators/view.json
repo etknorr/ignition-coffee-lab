@@ -1,0 +1,2746 @@
+{
+  "custom": {
+    "blendsDs": null,
+    "blendNote": "",
+    "blendsCount": 0
+  },
+  "params": {},
+  "propConfig": {},
+  "props": {
+    "defaultSize": {
+      "width": 900,
+      "height": 1400
+    }
+  },
+  "events": {
+    "system": {
+      "onStartup": {
+        "scope": "G",
+        "type": "script",
+        "config": {
+          "script": "\timport roastery.batches\n\troastery.batches.calculators_startup(self)\n"
+        }
+      }
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "SettingsCalculatorsRoot"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "roast-card roast-gap-10"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "CalcHead"
+        },
+        "props": {
+          "text": "Calculators",
+          "style": {
+            "classes": "roast-section-title"
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "CalcNote"
+        },
+        "props": {
+          "text": "Yield, conversions, volume and blends. Charge and weight out start from the last batch you opened. Edit any input and the readouts update.",
+          "style": {
+            "classes": "roast-note-sm"
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "YieldHead"
+        },
+        "props": {
+          "text": "Yield",
+          "style": {
+            "classes": "roast-section-title"
+          }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CalcRow1"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcChargeField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcChargeFieldCap"
+                },
+                "props": {
+                  "text": "Charge weight (g)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "CalcChargeIn"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/ChargeG",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcLossField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcLossFieldCap"
+                },
+                "props": {
+                  "text": "Target loss (%)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "CalcLossIn"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/LossPct",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcExpectedField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcExpectedFieldCap"
+                },
+                "props": {
+                  "text": "Expected out (g)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcExpectedVal"
+                },
+                "props": {
+                  "text": "--",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/ExpectedOutG",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "format",
+                          "formatType": "numeric",
+                          "formatValue": "0.0"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcExpectedOzField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcExpectedOzFieldCap"
+                },
+                "props": {
+                  "text": "Expected out (oz)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcExpectedOzVal"
+                },
+                "props": {
+                  "text": "--",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/ExpectedOutOz",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "format",
+                          "formatType": "numeric",
+                          "formatValue": "0.00"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CalcRow2"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcOutField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcOutFieldCap"
+                },
+                "props": {
+                  "text": "Weight out (g)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "CalcOutIn"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/OutG",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcActualLossField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcActualLossFieldCap"
+                },
+                "props": {
+                  "text": "Loss from out (%)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcActualLossVal"
+                },
+                "props": {
+                  "text": "--",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/ActualLossPct",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "format",
+                          "formatType": "numeric",
+                          "formatValue": "0.0"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "ConvertHead"
+        },
+        "props": {
+          "text": "Convert",
+          "style": {
+            "classes": "roast-section-title roast-section-div"
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "ConvertNote"
+        },
+        "props": {
+          "text": "Pick the units. Swap From and To to go the other way.",
+          "style": {
+            "classes": "roast-note-sm"
+          }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CalcTempRow"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcTempConvField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcTempConvFieldCap"
+                },
+                "props": {
+                  "text": "Temp value",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "CalcTempConvIn"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/TempConvValue",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcTempFromField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcTempFromFieldCap"
+                },
+                "props": {
+                  "text": "From unit",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.dropdown",
+                "meta": {
+                  "name": "CalcTempFromDrop"
+                },
+                "props": {
+                  "options": [
+                    {
+                      "value": "F",
+                      "label": "F"
+                    },
+                    {
+                      "value": "C",
+                      "label": "C"
+                    }
+                  ],
+                  "value": "F",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/TempConvFrom",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcTempToField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcTempToFieldCap"
+                },
+                "props": {
+                  "text": "To unit",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.dropdown",
+                "meta": {
+                  "name": "CalcTempToDrop"
+                },
+                "props": {
+                  "options": [
+                    {
+                      "value": "F",
+                      "label": "F"
+                    },
+                    {
+                      "value": "C",
+                      "label": "C"
+                    }
+                  ],
+                  "value": "C",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/TempConvTo",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcTempOutField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcTempOutFieldCap"
+                },
+                "props": {
+                  "text": "Converted temp",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcTempOutVal"
+                },
+                "props": {
+                  "text": "--",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "toString({[default]Roastery/Calculator/TempConvValue}) + '|' + {[default]Roastery/Calculator/TempConvFrom} + '|' + {[default]Roastery/Calculator/TempConvTo}"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\timport roastery.core\n\treturn roastery.core.calc_temp_text(value)\n"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CalcRow9"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcWeightConvField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcWeightConvFieldCap"
+                },
+                "props": {
+                  "text": "Weight value",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "CalcWeightConvIn"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.00",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/WeightConvValue",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcWeightFromField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcWeightFromFieldCap"
+                },
+                "props": {
+                  "text": "From unit",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.dropdown",
+                "meta": {
+                  "name": "CalcWeightFromDrop"
+                },
+                "props": {
+                  "options": [
+                    {
+                      "value": "g",
+                      "label": "g"
+                    },
+                    {
+                      "value": "kg",
+                      "label": "kg"
+                    },
+                    {
+                      "value": "lb",
+                      "label": "lb"
+                    },
+                    {
+                      "value": "oz",
+                      "label": "oz"
+                    }
+                  ],
+                  "value": "g",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/WeightConvFrom",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcWeightToField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcWeightToFieldCap"
+                },
+                "props": {
+                  "text": "To unit",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.dropdown",
+                "meta": {
+                  "name": "CalcWeightToDrop"
+                },
+                "props": {
+                  "options": [
+                    {
+                      "value": "g",
+                      "label": "g"
+                    },
+                    {
+                      "value": "kg",
+                      "label": "kg"
+                    },
+                    {
+                      "value": "lb",
+                      "label": "lb"
+                    },
+                    {
+                      "value": "oz",
+                      "label": "oz"
+                    }
+                  ],
+                  "value": "g",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/WeightConvTo",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcWeightOutField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcWeightOutFieldCap"
+                },
+                "props": {
+                  "text": "Converted weight",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcWeightOutVal"
+                },
+                "props": {
+                  "text": "--",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "toString({[default]Roastery/Calculator/WeightConvValue}) + '|' + {[default]Roastery/Calculator/WeightConvFrom} + '|' + {[default]Roastery/Calculator/WeightConvTo}"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\timport roastery.core\n\treturn roastery.core.calc_weight_text(value)\n"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CalcRow10"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcVolumeConvField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcVolumeConvFieldCap"
+                },
+                "props": {
+                  "text": "Volume value",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "CalcVolumeConvIn"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.00",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/VolumeConvValue",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcVolumeFromField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcVolumeFromFieldCap"
+                },
+                "props": {
+                  "text": "From unit",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.dropdown",
+                "meta": {
+                  "name": "CalcVolumeFromDrop"
+                },
+                "props": {
+                  "options": [
+                    {
+                      "value": "l",
+                      "label": "l"
+                    },
+                    {
+                      "value": "gal",
+                      "label": "gal"
+                    },
+                    {
+                      "value": "qt",
+                      "label": "qt"
+                    },
+                    {
+                      "value": "pt",
+                      "label": "pt"
+                    },
+                    {
+                      "value": "cup",
+                      "label": "cup"
+                    },
+                    {
+                      "value": "ml",
+                      "label": "ml"
+                    }
+                  ],
+                  "value": "l",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/VolumeConvFrom",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcVolumeToField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcVolumeToFieldCap"
+                },
+                "props": {
+                  "text": "To unit",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.dropdown",
+                "meta": {
+                  "name": "CalcVolumeToDrop"
+                },
+                "props": {
+                  "options": [
+                    {
+                      "value": "l",
+                      "label": "l"
+                    },
+                    {
+                      "value": "gal",
+                      "label": "gal"
+                    },
+                    {
+                      "value": "qt",
+                      "label": "qt"
+                    },
+                    {
+                      "value": "pt",
+                      "label": "pt"
+                    },
+                    {
+                      "value": "cup",
+                      "label": "cup"
+                    },
+                    {
+                      "value": "ml",
+                      "label": "ml"
+                    }
+                  ],
+                  "value": "l",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/VolumeConvTo",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcVolumeOutField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcVolumeOutFieldCap"
+                },
+                "props": {
+                  "text": "Converted volume",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcVolumeOutVal"
+                },
+                "props": {
+                  "text": "--",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "toString({[default]Roastery/Calculator/VolumeConvValue}) + '|' + {[default]Roastery/Calculator/VolumeConvFrom} + '|' + {[default]Roastery/Calculator/VolumeConvTo}"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\timport roastery.core\n\treturn roastery.core.calc_volume_text(value)\n"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "VolumeCalcHead"
+        },
+        "props": {
+          "text": "Volume",
+          "style": {
+            "classes": "roast-section-title roast-section-div"
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "VolumeCalcNote"
+        },
+        "props": {
+          "text": "Weigh what fills the unit volume, green and roasted. Green volume uses the charge weight above, roasted uses the weight out.",
+          "style": {
+            "classes": "roast-note-sm"
+          }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CalcRow11"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcUnitVolumeField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcUnitVolumeFieldCap"
+                },
+                "props": {
+                  "text": "Unit volume (ml)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "CalcUnitVolumeIn"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/UnitVolumeMl",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcGreenUnitWtField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcGreenUnitWtFieldCap"
+                },
+                "props": {
+                  "text": "Green unit weight (g)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "CalcGreenUnitWtIn"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/GreenUnitWeightG",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcRoastedUnitWtField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcRoastedUnitWtFieldCap"
+                },
+                "props": {
+                  "text": "Roasted unit weight (g)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "CalcRoastedUnitWtIn"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/RoastedUnitWeightG",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcVolumeUnitField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcVolumeUnitFieldCap"
+                },
+                "props": {
+                  "text": "Volume unit",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.dropdown",
+                "meta": {
+                  "name": "CalcVolumeUnitDrop"
+                },
+                "props": {
+                  "options": [
+                    {
+                      "value": "ml",
+                      "label": "ml"
+                    },
+                    {
+                      "value": "l",
+                      "label": "l"
+                    }
+                  ],
+                  "value": "ml",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/VolumeCalcUnit",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CalcRow12"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcGreenVolumeField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcGreenVolumeFieldCap"
+                },
+                "props": {
+                  "text": "Green volume",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcGreenVolumeVal"
+                },
+                "props": {
+                  "text": "--",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "toString({[default]Roastery/Calculator/ChargeG}) + '|' + toString({[default]Roastery/Calculator/OutG}) + '|' + toString({[default]Roastery/Calculator/UnitVolumeMl}) + '|' + toString({[default]Roastery/Calculator/GreenUnitWeightG}) + '|' + toString({[default]Roastery/Calculator/RoastedUnitWeightG}) + '|' + {[default]Roastery/Calculator/VolumeCalcUnit}"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\timport roastery.core\n\treturn roastery.core.calc_unit_volume_text('green', value)\n"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CalcRoastedVolumeField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcRoastedVolumeFieldCap"
+                },
+                "props": {
+                  "text": "Roasted volume",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CalcRoastedVolumeVal"
+                },
+                "props": {
+                  "text": "--",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "toString({[default]Roastery/Calculator/ChargeG}) + '|' + toString({[default]Roastery/Calculator/OutG}) + '|' + toString({[default]Roastery/Calculator/UnitVolumeMl}) + '|' + toString({[default]Roastery/Calculator/GreenUnitWeightG}) + '|' + toString({[default]Roastery/Calculator/RoastedUnitWeightG}) + '|' + {[default]Roastery/Calculator/VolumeCalcUnit}"
+                      },
+                      "transforms": [
+                        {
+                          "type": "script",
+                          "code": "\timport roastery.core\n\treturn roastery.core.calc_unit_volume_text('roasted', value)\n"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "BlendHead"
+        },
+        "props": {
+          "text": "Blend",
+          "style": {
+            "classes": "roast-section-title roast-section-div"
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "BlendNote"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "classes": "roast-note"
+          }
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.blendNote"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CalcRow5"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BlendTotalField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendTotalFieldCap"
+                },
+                "props": {
+                  "text": "Blend total (g)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "BlendTotalIn"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/BlendTotalG",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BlendSumField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendSumFieldCap"
+                },
+                "props": {
+                  "text": "Percent total",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendSumVal"
+                },
+                "props": {
+                  "text": "--",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/BlendPctSum",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "format",
+                          "formatType": "numeric",
+                          "formatValue": "0.0"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CalcRow6"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BlendName1Field"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendName1FieldCap"
+                },
+                "props": {
+                  "text": "Component 1",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.text-field",
+                "meta": {
+                  "name": "BlendName1In"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/BlendName1",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BlendPct1Field"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendPct1FieldCap"
+                },
+                "props": {
+                  "text": "Percent 1 (%)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "BlendPct1In"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/BlendPct1",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BlendG1Field"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendG1FieldCap"
+                },
+                "props": {
+                  "text": "Grams 1 (g)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendG1Val"
+                },
+                "props": {
+                  "text": "--",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/BlendG1",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "format",
+                          "formatType": "numeric",
+                          "formatValue": "0.0"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CalcRow7"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BlendName2Field"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendName2FieldCap"
+                },
+                "props": {
+                  "text": "Component 2",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.text-field",
+                "meta": {
+                  "name": "BlendName2In"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/BlendName2",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BlendPct2Field"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendPct2FieldCap"
+                },
+                "props": {
+                  "text": "Percent 2 (%)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "BlendPct2In"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/BlendPct2",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BlendG2Field"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendG2FieldCap"
+                },
+                "props": {
+                  "text": "Grams 2 (g)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendG2Val"
+                },
+                "props": {
+                  "text": "--",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/BlendG2",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "format",
+                          "formatType": "numeric",
+                          "formatValue": "0.0"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "CalcRow8"
+        },
+        "props": {
+          "direction": "row",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BlendName3Field"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendName3FieldCap"
+                },
+                "props": {
+                  "text": "Component 3",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.text-field",
+                "meta": {
+                  "name": "BlendName3In"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/BlendName3",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BlendPct3Field"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendPct3FieldCap"
+                },
+                "props": {
+                  "text": "Percent 3 (%)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "BlendPct3In"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0.0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/BlendPct3",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BlendG3Field"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendG3FieldCap"
+                },
+                "props": {
+                  "text": "Grams 3 (g)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendG3Val"
+                },
+                "props": {
+                  "text": "--",
+                  "style": {
+                    "classes": "roast-value"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/Calculator/BlendG3",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "format",
+                          "formatType": "numeric",
+                          "formatValue": "0.0"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "BlendRecipesHead"
+        },
+        "props": {
+          "text": "Saved Blends",
+          "style": {
+            "classes": "roast-section-title"
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "BlendRecipesNote"
+        },
+        "props": {
+          "text": "Save the blend above under a name and recall it here any time.",
+          "style": {
+            "classes": "roast-note-sm"
+          }
+        }
+      },
+      {
+        "type": "ia.display.table",
+        "meta": {
+          "name": "BlendRecipesTable"
+        },
+        "props": {
+          "data": [],
+          "columns": [
+            {
+              "field": "recipe",
+              "header": {
+                "title": "Blend"
+              },
+              "width": 110
+            },
+            {
+              "field": "total",
+              "header": {
+                "title": "Total"
+              },
+              "width": 56
+            },
+            {
+              "field": "mix",
+              "header": {
+                "title": "Mix (%)"
+              },
+              "width": 118
+            }
+          ],
+          "pager": {
+            "enabled": false
+          },
+          "rows": {
+            "height": 32
+          },
+          "header": {
+            "height": 32
+          },
+          "style": {
+            "classes": "roast-table-sm"
+          }
+        },
+        "propConfig": {
+          "props.data": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.blendsDs"
+              }
+            }
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "128px"
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "BlendsEmptyLabel"
+        },
+        "props": {
+          "text": "No saved blends yet.",
+          "style": {
+            "classes": "roast-note-sm"
+          }
+        },
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.blendsCount} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "BlendEditRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "flex-end",
+          "wrap": "wrap",
+          "style": {
+            "classes": "roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "BlendNameField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "BlendNameFieldCap"
+                },
+                "props": {
+                  "text": "Blend name",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.text-field",
+                "meta": {
+                  "name": "BlendNameIn"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/BlendEditor/Name",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "150px"
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "BlendSaveButton"
+            },
+            "props": {
+              "text": "Save Blend",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-primary"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.blend_editor_save(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "BlendRecallButton"
+            },
+            "props": {
+              "text": "Recall",
+              "style": {
+                "classes": "roast-btn roast-btn-sm"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.blend_editor_recall(self)\n"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "BlendDeleteButton"
+            },
+            "props": {
+              "text": "Delete",
+              "style": {
+                "classes": "roast-btn roast-btn-sm"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.batches\n\troastery.batches.blend_editor_delete(self)\n"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "BlendNote"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "classes": "roast-note"
+          }
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.blendNote"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

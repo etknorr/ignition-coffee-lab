@@ -142,6 +142,216 @@
             }
           },
           {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "LogTabs"
+            },
+            "props": {
+              "direction": "row",
+              "wrap": "wrap",
+              "style": {
+                "classes": "roast-gap-4"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "BatchesTabButton"
+                },
+                "props": {
+                  "text": "Batches",
+                  "style": {
+                    "classes": "roast-settings-tab"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.custom.logTab} = 'batches', 'roast-settings-tab roast-settings-tab-active', 'roast-settings-tab')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\tself.session.custom.logTab = 'batches'\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "CompareTabButton"
+                },
+                "props": {
+                  "text": "Compare",
+                  "style": {
+                    "classes": "roast-settings-tab"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.custom.logTab} = 'compare', 'roast-settings-tab roast-settings-tab-active', 'roast-settings-tab')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\tself.session.custom.logTab = 'compare'\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "StockTabButton"
+                },
+                "props": {
+                  "text": "Stock",
+                  "style": {
+                    "classes": "roast-settings-tab"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.custom.logTab} = 'stock', 'roast-settings-tab roast-settings-tab-active', 'roast-settings-tab')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\tself.session.custom.logTab = 'stock'\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "ImportTabButton"
+                },
+                "props": {
+                  "text": "Import",
+                  "style": {
+                    "classes": "roast-settings-tab"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.custom.logTab} = 'import', 'roast-settings-tab roast-settings-tab-active', 'roast-settings-tab')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\tself.session.custom.logTab = 'import'\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "BackupTabButton"
+                },
+                "props": {
+                  "text": "Backup",
+                  "style": {
+                    "classes": "roast-settings-tab"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.custom.logTab} = 'backup', 'roast-settings-tab roast-settings-tab-active', 'roast-settings-tab')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\tself.session.custom.logTab = 'backup'\n"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            }
+          },
+          {
             "type": "ia.display.view",
             "meta": {
               "name": "BatchesPanelEmbed"

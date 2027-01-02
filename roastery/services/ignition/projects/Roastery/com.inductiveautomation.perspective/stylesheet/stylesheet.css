@@ -72,6 +72,18 @@
   .psc-roast-detail-head { flex-basis: auto !important; flex-wrap: wrap !important; }
   .psc-roast-detail-titlecol { flex: 1 1 100% !important; order: 3; }
   .psc-roast-detail-actions > * { flex: 1 1 28% !important; white-space: nowrap; }
+  /* The canvas chart tooltip positions itself left of the
+     cursor and clips off the phone screen; pin it inside
+     the chart instead. The tooltip element carries no
+     class, only its inline z-index. */
+  .psc-roast-chart .chart-wrapper > div[style*="z-index: 9999999"] {
+    transform: none !important; left: 8px !important;
+    top: 8px !important; max-width: calc(100% - 16px); }
+}
+@media (max-width: 420px) {
+  /* Three across clips Plan from Curve and Print Summary at
+     phone widths; two across keeps every label whole. */
+  .psc-roast-detail-actions > * { flex: 1 1 42% !important; }
 }
 @media (max-width: 359.98px) {
   .psc-roast-hud { gap: 1px; }

@@ -2,7 +2,7 @@
   "custom": {
     "selBatchNumber": 0,
     "selLabel": "",
-    "selNote": "Select a batch for its details, the editor, a ghost overlay, or delete.",
+    "selNote": "Tap a batch to open it.",
     "confirmDelete": false,
     "importNote": "Choose an Artisan .alog file to add that roast to the log.",
     "cmpA": 0,
@@ -125,7 +125,17 @@
               "basis": "160px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'batches'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.display.table",
@@ -241,6 +251,14 @@
                 }
               ]
             }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'batches'"
+              }
+            }
           }
         },
         "events": {
@@ -249,7 +267,7 @@
               "scope": "G",
               "type": "script",
               "config": {
-                "script": "\timport roastery.batches\n\troastery.batches.select_row(self, event)\n"
+                "script": "\timport roastery.batches\n\troastery.batches.select_row(self, event)\n\troastery.batches.open_detail(self)\n"
               }
             }
           }
@@ -277,6 +295,14 @@
               "type": "expr",
               "config": {
                 "expression": "if({view.custom.batchesCount} = 0, 'roast-note-sm roast-cols-full', 'roast-note-sm roast-cols-full roast-hidden')"
+              }
+            }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'batches'"
               }
             }
           }
@@ -440,7 +466,7 @@
                   "scope": "G",
                   "type": "script",
                   "config": {
-                    "script": "\timport roastery.batches\n\troastery.batches.select_row(self, event)\n"
+                    "script": "\timport roastery.batches\n\troastery.batches.select_row(self, event)\n\troastery.batches.open_detail(self)\n"
                   }
                 }
               }
@@ -581,7 +607,7 @@
                   "scope": "G",
                   "type": "script",
                   "config": {
-                    "script": "\timport roastery.batches\n\troastery.batches.select_row(self, event)\n"
+                    "script": "\timport roastery.batches\n\troastery.batches.select_row(self, event)\n\troastery.batches.open_detail(self)\n"
                   }
                 }
               }
@@ -619,6 +645,16 @@
           "grow": 0,
           "shrink": 0,
           "basis": "auto"
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'batches'"
+              }
+            }
+          }
         }
       },
       {
@@ -640,98 +676,12 @@
                 "expression": "if({view.custom.filterText} != '' && {view.custom.batchesShown} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
               }
             }
-          }
-        }
-      },
-      {
-        "type": "ia.container.flex",
-        "meta": {
-          "name": "ConfirmRow"
-        },
-        "props": {
-          "direction": "row",
-          "justify": "space-between",
-          "alignItems": "center",
-          "style": {
-            "classes": "roast-banner roast-gap-12"
-          }
-        },
-        "children": [
-          {
-            "type": "ia.display.label",
-            "meta": {
-              "name": "ConfirmLabel"
-            },
-            "props": {
-              "text": "",
-              "style": {
-                "classes": "roast-banner-text"
-              }
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "'Delete batch ' + {view.custom.selBatchNumber} + '?'"
-                  }
-                }
-              }
-            }
           },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "ConfirmDeleteButton"
-            },
-            "props": {
-              "text": "Confirm Delete",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-charge"
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.confirm_delete(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "CancelDeleteButton"
-            },
-            "props": {
-              "text": "Cancel",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.cancel_delete(self)\n"
-                  }
-                }
-              }
-            }
-          }
-        ],
-        "propConfig": {
-          "props.style.classes": {
+          "position.display": {
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "if({view.custom.confirmDelete}, 'roast-banner roast-gap-12', 'roast-banner roast-gap-12 roast-hidden')"
+                "expression": "{session.custom.logTab} = 'batches'"
               }
             }
           }
@@ -752,7 +702,7 @@
               "name": "SelNote"
             },
             "props": {
-              "text": "Select a batch for its details, the editor, a ghost overlay, or delete.",
+              "text": "Tap a batch to open it.",
               "style": {
                 "classes": "roast-note"
               }
@@ -773,189 +723,39 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'batches'"
+              }
+            }
+          }
+        }
       },
       {
-        "type": "ia.container.flex",
+        "type": "ia.display.label",
         "meta": {
-          "name": "FootRow"
+          "name": "ImportHead"
         },
         "props": {
-          "direction": "row",
-          "justify": "flex-end",
-          "alignItems": "center",
-          "wrap": "wrap",
+          "text": "Import",
           "style": {
-            "classes": "roast-gap-12"
+            "classes": "roast-section-title"
           }
         },
-        "children": [
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "DetailsButton"
-            },
-            "props": {
-              "text": "Details",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-primary"
-              }
-            },
-            "propConfig": {
-              "props.enabled": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "({view.custom.selBatchNumber} > 0)"
-                  }
-                }
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.open_detail(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "EditButton"
-            },
-            "props": {
-              "text": "Edit",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
-              }
-            },
-            "propConfig": {
-              "props.enabled": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "({view.custom.selBatchNumber} > 0)"
-                  }
-                }
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.open_editor(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "BgButton"
-            },
-            "props": {
-              "text": "Use as Ghost",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-purple"
-              }
-            },
-            "propConfig": {
-              "props.enabled": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "({view.custom.selBatchNumber} > 0)"
-                  }
-                }
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.set_background(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "RoastAgainButton"
-            },
-            "props": {
-              "text": "Roast Again",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-primary"
-              }
-            },
-            "propConfig": {
-              "props.enabled": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "({view.custom.selBatchNumber} > 0)"
-                  }
-                }
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.roast_again(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "DeleteButton"
-            },
-            "props": {
-              "text": "Delete",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-charge"
-              }
-            },
-            "propConfig": {
-              "props.enabled": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "({view.custom.selBatchNumber} > 0)"
-                  }
-                }
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.arm_delete(self)\n"
-                  }
-                }
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'import'"
               }
             }
           }
-        ]
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1017,7 +817,17 @@
               "basis": "190px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'import'"
+              }
+            }
+          }
+        }
       },
       {
         "meta": {
@@ -1055,7 +865,39 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'import'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "BackupHead"
+        },
+        "props": {
+          "text": "Backup",
+          "style": {
+            "classes": "roast-section-title"
+          }
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'backup'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1190,7 +1032,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'backup'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1231,7 +1083,39 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'backup'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "CompareHead"
+        },
+        "props": {
+          "text": "Compare Batches",
+          "style": {
+            "classes": "roast-section-title"
+          }
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1450,7 +1334,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.display.label",
@@ -1469,6 +1363,14 @@
               "type": "property",
               "config": {
                 "path": "view.custom.compareCaption"
+              }
+            }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare'"
               }
             }
           }
@@ -1512,6 +1414,14 @@
                       "code": "\treturn roastery.batches.compare_slot_classes(value)\n"
                     }
                   ]
+                }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpA} > 0"
+                  }
                 }
               }
             },
@@ -1557,6 +1467,14 @@
                     }
                   ]
                 }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpB} > 0"
+                  }
+                }
               }
             },
             "events": {
@@ -1601,6 +1519,14 @@
                     }
                   ]
                 }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpC} > 0"
+                  }
+                }
               }
             },
             "events": {
@@ -1620,7 +1546,17 @@
               "basis": "88px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare' && ({view.custom.cmpA} > 0 || {view.custom.cmpB} > 0 || {view.custom.cmpC} > 0)"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1660,6 +1596,14 @@
                       "code": "\treturn roastery.batches.compare_focus_classes('A', value)\n"
                     }
                   ]
+                }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpA} > 0"
+                  }
                 }
               }
             },
@@ -1705,6 +1649,14 @@
                     }
                   ]
                 }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpB} > 0"
+                  }
+                }
               }
             },
             "events": {
@@ -1748,6 +1700,14 @@
                       "code": "\treturn roastery.batches.compare_focus_classes('C', value)\n"
                     }
                   ]
+                }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpC} > 0"
+                  }
                 }
               }
             },
@@ -1812,7 +1772,17 @@
               "basis": "88px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare' && ({view.custom.cmpA} > 0 || {view.custom.cmpB} > 0 || {view.custom.cmpC} > 0)"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1933,7 +1903,17 @@
               "basis": "88px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare' && ({view.custom.cmpA} > 0 || {view.custom.cmpB} > 0 || {view.custom.cmpC} > 0)"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -2086,6 +2066,16 @@
               "grow": 0,
               "shrink": 1,
               "basis": "172px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpA} > 0"
+                  }
+                }
+              }
             }
           },
           {
@@ -2189,6 +2179,16 @@
               "grow": 0,
               "shrink": 1,
               "basis": "172px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpB} > 0"
+                  }
+                }
+              }
             }
           },
           {
@@ -2292,9 +2292,29 @@
               "grow": 0,
               "shrink": 1,
               "basis": "172px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpC} > 0"
+                  }
+                }
+              }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare' && ({view.custom.cmpA} > 0 || {view.custom.cmpB} > 0 || {view.custom.cmpC} > 0)"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -4364,6 +4384,16 @@
           "grow": 0,
           "shrink": 0,
           "basis": "300px"
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare' && !isNull({view.custom.compareDs})"
+              }
+            }
+          }
         }
       },
       {
@@ -4435,6 +4465,14 @@
                 "expression": "if(isNull({view.custom.compareMetricsDs}), 'roast-table-sm roast-hidden', 'roast-table-sm')"
               }
             }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare'"
+              }
+            }
           }
         },
         "position": {
@@ -4453,6 +4491,16 @@
           "style": {
             "classes": "roast-section-title roast-section-div"
           }
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
+          }
         }
       },
       {
@@ -4464,6 +4512,16 @@
           "text": "Green coffee on hand, in grams. Saving a roast deducts its charge weight from the row for the same bean name. Batches shows how many full charges the grams make at the charge weight set on the Roast page.",
           "style": {
             "classes": "roast-note-sm"
+          }
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
           }
         }
       },
@@ -4525,6 +4583,14 @@
                 "path": "view.custom.stockDs"
               }
             }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
           }
         },
         "position": {
@@ -4550,6 +4616,14 @@
               "type": "expr",
               "config": {
                 "expression": "if({view.custom.stockCount} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+              }
+            }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
               }
             }
           }
@@ -4751,7 +4825,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.display.label",
@@ -4772,6 +4856,14 @@
                 "path": "view.custom.stockNote"
               }
             }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
           }
         }
       },
@@ -4785,6 +4877,16 @@
           "style": {
             "classes": "roast-section-title roast-section-div"
           }
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
+          }
         }
       },
       {
@@ -4796,6 +4898,16 @@
           "text": "The to-roast list. Roast starts a fresh roast set up for the selected row and checks it off.",
           "style": {
             "classes": "roast-note-sm"
+          }
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
           }
         }
       },
@@ -4865,6 +4977,14 @@
                 "path": "view.custom.schedDs"
               }
             }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
           }
         },
         "position": {
@@ -4901,6 +5021,14 @@
               "type": "expr",
               "config": {
                 "expression": "if({view.custom.schedCount} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+              }
+            }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
               }
             }
           }
@@ -5112,7 +5240,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -5207,7 +5345,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.display.label",
@@ -5226,6 +5374,14 @@
               "type": "property",
               "config": {
                 "path": "view.custom.schedNote"
+              }
+            }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
               }
             }
           }

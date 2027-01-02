@@ -298,6 +298,44 @@
               {
                 "type": "ia.input.button",
                 "meta": {
+                  "name": "CalculatorsTabButton"
+                },
+                "props": {
+                  "text": "Calculators",
+                  "style": {
+                    "classes": "roast-settings-tab"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({session.custom.settingsTab} = 'calculators', 'roast-settings-tab roast-settings-tab-active', 'roast-settings-tab')"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\tself.session.custom.settingsTab = 'calculators'\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
                   "name": "AdvancedTabButton"
                 },
                 "props": {
@@ -611,6 +649,31 @@
                   "type": "expr",
                   "config": {
                     "expression": "{session.custom.settingsTab} = 'setup'"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.display.view",
+            "meta": {
+              "name": "CalculatorsSettingsCalculators"
+            },
+            "props": {
+              "path": "Views/SettingsCalculators",
+              "params": {}
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.settingsTab} = 'calculators'"
                   }
                 }
               }

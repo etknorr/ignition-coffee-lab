@@ -256,7 +256,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "'RoR now: ' + numberFormat({[default]Roastery/CurrentBatch/RateOfRiseF}, '0.0') + ' F/min'"
+                        "expression": "'RoR now: ' + if(({[default]Roastery/CurrentBatch/RateOfRiseF} >= {[default]Roastery/CurrentBatch/RoRClipLowF} && {[default]Roastery/CurrentBatch/RateOfRiseF} <= {[default]Roastery/CurrentBatch/RoRClipHighF}) || ({[default]Roastery/CurrentBatch/RateOfRiseF} >= {[default]Roastery/CurrentBatch/RoRClipHighF} && {[default]Roastery/CurrentBatch/RateOfRiseF} <= {[default]Roastery/CurrentBatch/RoRClipLowF}), numberFormat({[default]Roastery/CurrentBatch/RateOfRiseF}, '0.0'), '--') + ' F/min'"
                       }
                     }
                   }

@@ -40,7 +40,7 @@
           "name": "BgSectionDesc"
         },
         "props": {
-          "text": "Draw an earlier roast behind the live one. Load an Artisan .alog here, or pick Use as Ghost on a batch in the Log.",
+          "text": "Draw an earlier roast behind the live one. Load an Artisan .alog here, or open a batch in the Log and pick Use as Ghost.",
           "style": {
             "classes": "roast-section-desc"
           }

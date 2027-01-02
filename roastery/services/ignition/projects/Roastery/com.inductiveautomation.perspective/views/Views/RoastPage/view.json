@@ -1270,7 +1270,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -1330,7 +1330,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -1390,7 +1390,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -1450,7 +1450,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -1900,7 +1900,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -1955,7 +1955,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2120,7 +2120,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2175,7 +2175,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2230,7 +2230,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2285,7 +2285,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2340,7 +2340,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2395,7 +2395,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2450,7 +2450,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2505,7 +2505,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2560,7 +2560,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2615,7 +2615,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2675,7 +2675,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -6148,7 +6148,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -6208,7 +6208,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -6268,7 +6268,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -6328,7 +6328,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -6778,7 +6778,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -6833,7 +6833,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -6998,7 +6998,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7053,7 +7053,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7108,7 +7108,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7163,7 +7163,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7218,7 +7218,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7273,7 +7273,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7328,7 +7328,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7383,7 +7383,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7438,7 +7438,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7493,7 +7493,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7553,7 +7553,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",

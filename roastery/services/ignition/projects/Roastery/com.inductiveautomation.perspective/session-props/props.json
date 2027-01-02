@@ -2,7 +2,8 @@
   "custom": {
     "chartDark": "unknown",
     "devZoom": false,
-    "settingsTab": "chart"
+    "settingsTab": "chart",
+    "logTab": "batches"
   },
   "propConfig": {},
   "props": {
