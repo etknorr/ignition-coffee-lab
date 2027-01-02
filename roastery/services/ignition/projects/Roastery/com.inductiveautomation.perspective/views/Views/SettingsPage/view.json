@@ -815,6 +815,45 @@
                     },
                     "content": {
                       "type": "text",
+                      "text": "Ghost prompts",
+                      "useDefaultViewWidth": false,
+                      "useDefaultViewHeight": false,
+                      "viewPath": "",
+                      "viewParams": {}
+                    },
+                    "height": "48px",
+                    "reverse": false,
+                    "style": {
+                      "classes": "roast-accordion-head"
+                    }
+                  },
+                  "body": {
+                    "viewPath": "Views/SettingsPlayback",
+                    "viewParams": {
+                      "section": "prompts"
+                    },
+                    "useDefaultViewWidth": false,
+                    "useDefaultViewHeight": false,
+                    "height": "auto",
+                    "style": {
+                      "classes": ""
+                    }
+                  }
+                },
+                {
+                  "expanded": false,
+                  "header": {
+                    "toggle": {
+                      "enabled": true,
+                      "expandedIcon": {
+                        "path": "material/expand_less"
+                      },
+                      "collapsedIcon": {
+                        "path": "material/expand_more"
+                      }
+                    },
+                    "content": {
+                      "type": "text",
                       "text": "AUC",
                       "useDefaultViewWidth": false,
                       "useDefaultViewHeight": false,

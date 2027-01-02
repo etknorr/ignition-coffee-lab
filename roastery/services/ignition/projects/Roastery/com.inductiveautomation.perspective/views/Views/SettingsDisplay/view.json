@@ -3270,7 +3270,7 @@
         "props": {
           "direction": "column",
           "style": {
-            "classes": "roast-card roast-gap-10"
+            "classes": "roast-card"
           }
         },
         "children": [
@@ -3287,148 +3287,125 @@
             }
           },
           {
-            "type": "ia.display.label",
-            "meta": {
-              "name": "BgPhaseSectionDesc"
-            },
-            "props": {
-              "text": "Use the ghost roast's phase times instead of your targets.",
-              "style": {
-                "classes": "roast-section-desc"
-              }
-            }
-          },
-          {
             "type": "ia.container.flex",
             "meta": {
-              "name": "BgPhaseRow1"
+              "name": "GhostPhasesRow"
             },
             "props": {
               "direction": "row",
-              "wrap": "wrap",
+              "alignItems": "center",
               "style": {
-                "classes": "roast-gap-12"
+                "classes": "roast-switch-row"
               }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
             },
             "children": [
               {
                 "type": "ia.container.flex",
                 "meta": {
-                  "name": "BgPhaseToggleField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "BgPhaseCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/CurrentBatch/PhaseFromBg",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "BgPhaseToggleFieldCap"
-                    },
-                    "props": {
-                      "text": "Use ghost phases",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "170px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "BgPhaseStagedField"
+                  "name": "GhostPhasesText"
                 },
                 "props": {
                   "direction": "column",
                   "style": {
-                    "classes": "roast-gap-8"
+                    "classes": ""
                   }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
                 },
                 "children": [
                   {
                     "type": "ia.display.label",
                     "meta": {
-                      "name": "BgPhaseStagedFieldCap"
+                      "name": "GhostPhasesTitle"
                     },
                     "props": {
-                      "text": "Ghost phases",
+                      "text": "Use ghost phases",
                       "style": {
-                        "classes": "roast-form-caption"
+                        "classes": "roast-value-strong"
                       }
                     }
                   },
                   {
                     "type": "ia.display.label",
                     "meta": {
-                      "name": "BgPhaseReadout"
+                      "name": "GhostPhasesHint"
                     },
                     "props": {
-                      "text": "",
+                      "text": "Use the ghost times, not your targets.",
                       "style": {
-                        "classes": "roast-value"
-                      }
-                    },
-                    "propConfig": {
-                      "props.text": {
-                        "binding": {
-                          "type": "expr",
-                          "config": {
-                            "expression": "toString({[default]Roastery/CurrentBatch/BgPhaseDrySec}) + '|' + toString({[default]Roastery/CurrentBatch/BgPhaseFcSec}) + '|' + toString({[default]Roastery/CurrentBatch/BgPhaseDropSec})"
-                          },
-                          "transforms": [
-                            {
-                              "type": "script",
-                              "code": "\timport roastery.core\n\treturn roastery.core.bg_phase_readout(value)\n"
-                            }
-                          ]
-                        }
+                        "classes": "roast-note-sm"
                       }
                     }
                   }
-                ],
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "GhostPhasesSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
                 "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "380px"
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/CurrentBatch/PhaseFromBg",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
                 }
               }
             ]
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "BgPhaseReadout"
+            },
+            "props": {
+              "text": "",
+              "style": {
+                "classes": "roast-note"
+              }
+            },
+            "propConfig": {
+              "props.text": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "toString({[default]Roastery/CurrentBatch/BgPhaseDrySec}) + '|' + toString({[default]Roastery/CurrentBatch/BgPhaseFcSec}) + '|' + toString({[default]Roastery/CurrentBatch/BgPhaseDropSec})"
+                  },
+                  "transforms": [
+                    {
+                      "type": "script",
+                      "code": "\timport roastery.core\n\treturn roastery.core.bg_phase_readout(value)\n"
+                    }
+                  ]
+                }
+              }
+            }
           }
         ],
         "propConfig": {

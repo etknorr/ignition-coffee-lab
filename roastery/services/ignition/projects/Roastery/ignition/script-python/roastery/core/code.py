@@ -14578,6 +14578,24 @@ def playback_ramp_lookahead_label(value=None):
     return '%d s' % secs
 
 
+def playback_kind_submit(self, kind, value, origin):
+    """Ghost tab switch for fan, heat or drop prompts. One
+    switch covers the countdown and the prompt, and reads on
+    when either is on, so a saved mix stands until someone
+    moves the switch. The two tags update one after the
+    other, so only a tap may write: the binding can echo the
+    old value in between."""
+    if kind not in PLAYBACK_AID_TAGS \
+            or not isinstance(value, bool) \
+            or str(origin) != 'Browser':
+        return False
+    paths = [PLAYBACK_AID_TAGS[kind],
+             PLAYBACK_DUE_TAGS[kind]]
+    system.tag.writeBlocking(paths, [value, value])
+    return display_toggle_submit(
+        self, paths[0], value, not value, 'aid')
+
+
 def playback_ramp_lookahead_step(delta):
     """Settings Background Playback lookahead
     stepper: move the offset by delta seconds
