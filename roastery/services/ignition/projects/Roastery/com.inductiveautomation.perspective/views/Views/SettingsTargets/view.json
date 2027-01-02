@@ -532,256 +532,26 @@
         ]
       },
       {
-        "type": "ia.container.flex",
+        "type": "ia.display.label",
         "meta": {
-          "name": "PhaseRow"
+          "name": "PhaseSummary"
         },
         "props": {
-          "direction": "row",
-          "wrap": "wrap",
+          "text": "",
           "style": {
-            "classes": "roast-gap-12"
+            "classes": "roast-note"
           }
         },
-        "children": [
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "PhaseDryField"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "'Drying ' + numberFormat(floor({[default]Roastery/CurrentBatch/PhaseDryTargetSec} / 60), '0') + ':' + numberFormat({[default]Roastery/CurrentBatch/PhaseDryTargetSec} % 60, '00') + ', Maillard ' + numberFormat(floor({[default]Roastery/CurrentBatch/PhaseMaillardTargetSec} / 60), '0') + ':' + numberFormat({[default]Roastery/CurrentBatch/PhaseMaillardTargetSec} % 60, '00') + ', development ' + numberFormat(floor({[default]Roastery/CurrentBatch/PhaseDevTargetSec} / 60), '0') + ':' + numberFormat({[default]Roastery/CurrentBatch/PhaseDevTargetSec} % 60, '00') + ', DTR ' + numberFormat({[default]Roastery/CurrentBatch/DTRTargetPct}, '0.0') + '%.'"
               }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "PhaseDryFieldCap"
-                },
-                "props": {
-                  "text": "Drying target (m:ss)",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.text-field",
-                "meta": {
-                  "name": "PhaseDryIn"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/TargetEditor/PhaseDryText",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    },
-                    "onChange": {
-                      "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.phase_target_submit(self, 'PhaseDryTargetSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "180px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "PhaseMaiField"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "PhaseMaiFieldCap"
-                },
-                "props": {
-                  "text": "Maillard target (m:ss)",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.text-field",
-                "meta": {
-                  "name": "PhaseMaiIn"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/TargetEditor/PhaseMaillardText",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    },
-                    "onChange": {
-                      "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.phase_target_submit(self, 'PhaseMaillardTargetSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "180px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "PhaseDevField"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "PhaseDevFieldCap"
-                },
-                "props": {
-                  "text": "Development target (m:ss)",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.text-field",
-                "meta": {
-                  "name": "PhaseDevIn"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/TargetEditor/PhaseDevText",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    },
-                    "onChange": {
-                      "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.phase_target_submit(self, 'PhaseDevTargetSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "180px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "DtrField"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DtrFieldCap"
-                },
-                "props": {
-                  "text": "DTR target (%)",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.numeric-entry-field",
-                "meta": {
-                  "name": "DtrNum"
-                },
-                "props": {
-                  "value": 0,
-                  "format": "0.0",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.value": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/DTRTargetPct",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "180px"
             }
           }
-        ]
+        }
       },
       {
         "type": "ia.container.flex",

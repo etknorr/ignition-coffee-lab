@@ -28,27 +28,6 @@
     "valueSource": "memory"
   },
   {
-    "dataType": "String",
-    "defaultValue": "0:00",
-    "name": "PhaseDevText",
-    "tagType": "AtomicTag",
-    "valueSource": "memory"
-  },
-  {
-    "dataType": "String",
-    "defaultValue": "0:00",
-    "name": "PhaseDryText",
-    "tagType": "AtomicTag",
-    "valueSource": "memory"
-  },
-  {
-    "dataType": "String",
-    "defaultValue": "0:00",
-    "name": "PhaseMaillardText",
-    "tagType": "AtomicTag",
-    "valueSource": "memory"
-  },
-  {
     "dataType": "Float8",
     "defaultValue": 0.0,
     "name": "TempF",
