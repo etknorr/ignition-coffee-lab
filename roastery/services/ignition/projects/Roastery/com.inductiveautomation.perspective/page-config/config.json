@@ -40,7 +40,7 @@
         ]
       }
     },
-    "/log/detail": {
+    "/log/detail/:batchNumber": {
       "viewPath": "Views/BatchDetail",
       "docks": {
         "right": [

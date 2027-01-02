@@ -113,15 +113,19 @@ BACKUP_TEXT_MAX = 134217728
 # card counts remaining stock in (about 200 g batches).
 STOCK_BATCH_G = 200.0
 
-SELECTED_TAG = '[default]Roastery/SelectedBatchNumber'
-EDITOR_CREATE_TAG = '[default]Roastery/EditorCreateMode'
-DETAIL_DS = '[default]Roastery/DetailDS'
+# The open batch lives in the page address
+# (/log/detail/1042) and in each view or session,
+# never in shared tags: two devices can show two
+# batches at once. The old SelectedBatchNumber,
+# DetailDocJson, DetailDS, DetailMarksDS and
+# EditorCreateMode tags stay defined so nothing
+# that still names them breaks, but no code reads
+# or writes them.
 # HUNT-864 (round 104): plot1 to plot9 appended to
 # DetailDS (8 to 17 columns), the LiveCurveDS rule.
-# Every producer carries the full list: stage_detail,
-# _unstage_detail, confirm_delete (HUNT-867) and
-# _write_detail_fit (which preserves staged columns
-# and adds any missing fit or plot column).
+# Every producer carries the full list: stage_detail
+# and _write_detail_fit (which preserves staged
+# columns and adds any missing fit or plot column).
 # HUNT-1011 (round 114): aucBase and aucArea, the
 # AUC Show Area stack pair, appended last the
 # same way; DetailDS goes 17 to 19 columns.
@@ -130,8 +134,6 @@ DETAIL_COLS = ['t_stamp', 't_label', 't_sec', 'bt',
                'plot1', 'plot2', 'plot3', 'plot4',
                'plot5', 'plot6', 'plot7', 'plot8',
                'plot9', 'aucBase', 'aucArea']
-DETAIL_MARKS = '[default]Roastery/DetailMarksDS'
-DETAIL_JSON = '[default]Roastery/DetailDocJson'
 DETAIL_REFRESH_MESSAGE = 'roastery-detail-refresh'
 # Detail chart minimum x span in seconds (polish round 2
 # item 6): the canvas time axis picks its tick label format
@@ -194,7 +196,7 @@ REFRESH_MESSAGE = 'roastery-batches-refresh'
 _SAVE_LOCK = threading.RLock()
 
 
-def _send_all_sessions(message_type):
+def _send_all_sessions(message_type, payload=None):
     """Deliver a Perspective message to every live session
     (HUNT-387, polish round 54). sendMessage has no all
     sessions scope: its widest scope is the caller's own
@@ -225,15 +227,16 @@ def _send_all_sessions(message_type):
                 continue
             try:
                 system.perspective.sendMessage(
-                    message_type, {}, scope='session',
-                    sessionId=sid)
+                    message_type, payload or {},
+                    scope='session', sessionId=sid)
                 delivered = True
             except:
                 pass
     if not delivered:
         try:
             system.perspective.sendMessage(
-                message_type, {}, scope='session')
+                message_type, payload or {},
+                scope='session')
         except:
             # HUNT-425 (polish round 59): the fallback
             # send was the one unguarded send in this
@@ -267,16 +270,27 @@ def bump_history_epoch():
         pass
 
 
-def _broadcast_refresh(detail=False):
+def _broadcast_refresh(detail=False, batch_number=None):
     """The HUNT-387 refresh broadcast: the batches changed
     message to every session, plus the detail changed
-    message when the caller also restaged the detail
-    staging (editor saves and deletes do; creates and
-    roast saves do not)."""
+    message when a batch changed under an open detail
+    page. The detail message names the batch, so only
+    a page showing that batch restages itself; a page
+    showing another batch keeps its place."""
     bump_history_epoch()
     _send_all_sessions(REFRESH_MESSAGE)
     if detail:
-        _send_all_sessions(DETAIL_REFRESH_MESSAGE)
+        _send_all_sessions(
+            DETAIL_REFRESH_MESSAGE,
+            {'batchNumber': batch_number}
+            if batch_number else {})
+
+
+def detail_refresh_broadcast():
+    """Tell every open detail page to restage the batch
+    in its own address, after a standing setting that
+    shapes the detail chart changed."""
+    _send_all_sessions(DETAIL_REFRESH_MESSAGE)
 
 
 def _run(path, params=None):
@@ -1549,28 +1563,6 @@ def discard_unsaved(self):
     return True
 
 
-def _restage_detail_if_staged(number):
-    """Restage BatchDetail when the staged detail batch
-    is the one just written (HUNT-523, polish round
-    76): a second session sitting on BatchDetail kept
-    showing the pre-update document after a workspace
-    re-save, because the update broadcast only the Log
-    refresh and never restaged. Mirrors the BatchEdit
-    submit, which restages and broadcasts detail.
-    Returns True when it restaged."""
-    try:
-        staged = _batch_number_or_none(
-            system.tag.readBlocking([SELECTED_TAG])[0].value)
-    except:
-        staged = None
-    if staged is not None and staged == int(number):
-        try:
-            return bool(stage_detail(number))
-        except:
-            return False
-    return False
-
-
 def _sync_doc_target_drop(doc):
     """Sync a document's target drop scalars from its
     metadata TargetDropTempF (HUNT-571, polish round
@@ -2068,10 +2060,9 @@ def _update_saved_batch(self, vals, existing, partial=None):
     core.show_toast(self, 'Batch %d updated' % number,
                     'success')
     core.clear_roast_again_outcome()
-    # HUNT-523: restage and broadcast detail when the
-    # updated batch is the staged detail batch.
-    detail = _restage_detail_if_staged(number)
-    _broadcast_refresh(detail=detail)
+    # A detail page showing this batch
+    # restages itself from the refresh.
+    _broadcast_refresh(detail=True, batch_number=number)
     return number
 
 def save_current_batch(self):
@@ -2346,9 +2337,9 @@ def save_current_batch(self):
             # sent no refresh at all, so a desktop sitting on
             # the Log never saw the phone's saved roast until it
             # navigated.
-            detail = _restage_detail_if_staged(
-                vals['BatchNumber'])
-            _broadcast_refresh(detail=detail)
+            _broadcast_refresh(
+                detail=True,
+                batch_number=vals['BatchNumber'])
             return vals['BatchNumber']
         except:
             # Bare except on purpose (polish round 4, HUNT-36):
@@ -4327,14 +4318,44 @@ def _mmss(t):
     return '%02d:%02d' % (t // 60, t % 60)
 
 
+def _editor_target(self, session_only=False):
+    """The editor mode and batch for THIS session: the
+    carried state editor_refresh recorded on the view
+    when it opened, else the session props open_editor
+    set. Never a shared tag, so another device opening
+    its own editor cannot retarget this one. Returns
+    (create, number)."""
+    carried = '' if session_only else _editor_carried(self)
+    if carried == 'create':
+        return True, 0
+    if carried.startswith('edit:'):
+        return False, _staged_int(
+            carried[5:].split(':')[0])
+    try:
+        create = bool(self.session.custom.editorCreate)
+        number = _staged_int(
+            self.session.custom.editorBatchNumber)
+    except:
+        create, number = False, 0
+    return create, number
+
+
+def _editor_target_set(self, create, number):
+    try:
+        self.session.custom.editorCreate = bool(create)
+        self.session.custom.editorBatchNumber = int(number)
+    except:
+        pass
+
+
 def edit_form_data_for(self):
     """Slide over editor prefill (called from the editor view
-    onStartup). Mode and target come from the EditorCreateMode and
-    SelectedBatchNumber tags. In create mode the form starts blank
+    onStartup). Mode and target come from this session
+    (_editor_target). In create mode the form starts blank
     except the bean defaults; in edit mode it comes from the stored
     batch document (SelectById), metadata plus event times (mm:ss
     from charge) and event temps."""
-    create = system.tag.readBlocking([EDITOR_CREATE_TAG])[0].value
+    create, _target = _editor_target(self)
     if create:
         data = {}
         for m in core.FORM_MEMBERS:
@@ -4354,8 +4375,8 @@ def edit_form_data_for(self):
                      # on create; no stored TP exists.
                      'Ev_tp_t': '', 'Ev_tp_tempF': ''})
         return data
-    number = int(system.tag.readBlocking([SELECTED_TAG])[0].value or 0)
-    batch = get_batch(number)
+    number = _target
+    batch = get_batch(number) if number > 0 else None
     if batch is None:
         return {}
     doc = batch['document']
@@ -5027,8 +5048,7 @@ def _editor_carried(self):
     by editor_refresh on the BatchEdit view's custom props
     (HUNT-386, polish round 54): 'create', 'edit:<number>',
     or '' when this session's editor was never refreshed.
-    The submits prefer it over the EditorCreateMode and
-    SelectedBatchNumber tags, which are gateway state a
+    The submits act on it, never on shared state a
     second session can move under an open editor."""
     try:
         v = getattr(self.view.custom, 'editorCarried', '')
@@ -5052,8 +5072,8 @@ def batch_edit_submit(self, event):
 def _batch_edit_submit_locked(self, event):
     # HUNT-386: the mode and the target come from this
     # session's carried editor state when it exists; the
-    # tag reads remain only as the fallback for a submit
-    # whose view never ran editor_refresh.
+    # session props open_editor set are the fallback for
+    # a submit whose view never ran editor_refresh.
     carried = _editor_carried(self)
     if carried == 'create':
         _create_submit(self, event)
@@ -5068,11 +5088,15 @@ def _batch_edit_submit_locked(self, event):
             self, event, _staged_int(_parts[0]),
             _parts[1] if len(_parts) > 1 else None)
     else:
-        create = system.tag.readBlocking([EDITOR_CREATE_TAG])[0].value
+        create, number = _editor_target(self)
         if create:
             _create_submit(self, event)
+        elif number > 0:
+            _update_submit(self, event, number)
         else:
-            _update_submit(self, event)
+            _set_edit_note(
+                self, 'No batch is open in this editor.',
+                'error')
 
 
 def _bean_name_blank(event):
@@ -5352,15 +5376,13 @@ def _update_submit(self, event, carried_number=None,
                    opened_fingerprint=None):
     # HUNT-386 (polish round 54): the target is the batch
     # this session's editor opened on (carried_number,
-    # from batch_edit_submit) when it carries one; the
-    # SelectedBatchNumber tag is only the fallback. The
-    # tag read alone let a second session's row click
-    # retarget this save onto its batch.
+    # from batch_edit_submit). A shared selection let a
+    # second session's row click retarget this save onto
+    # its batch.
     if carried_number is not None and carried_number > 0:
         batch_number = carried_number
     else:
-        batch_number = int(system.tag.readBlocking(
-            [SELECTED_TAG])[0].value or 0)
+        batch_number = _editor_target(self)[1]
     batch = get_batch(batch_number)
     if batch is None:
         _set_edit_note(
@@ -5709,7 +5731,6 @@ def _update_submit(self, event, carried_number=None,
         'Batch %d saved' % batch_number
         + (('. ' + ' '.join(_extra_notes))
            if _extra_notes else ''), 'success')
-    stage_detail(batch_number)
     # HUNT-387 (polish round 54): the refresh goes to
     # every session, not just this one. The sends used to
     # be session scoped, so a second session's Log kept
@@ -5718,8 +5739,11 @@ def _update_submit(self, event, carried_number=None,
     # the tables' query bindings do not poll, this message
     # is their only refresh. The handlers only re-run
     # bindings and counts, so receiving one is harmless in
-    # a session that did not cause it.
-    _broadcast_refresh(detail=True)
+    # a session that did not cause it. The detail refresh
+    # names the saved batch, so only a page showing it
+    # restages.
+    _broadcast_refresh(detail=True,
+                       batch_number=batch_number)
 
 
 
@@ -5876,6 +5900,7 @@ def _create_submit(self, event):
         self.view.custom.editorTitle = 'Edit Batch %d' % number
     except:
         pass
+    _editor_target_set(self, False, number)
     _editor_sync_send(self)
     # HUNT-387: every session refreshes, see _update_submit.
     _broadcast_refresh()
@@ -5884,9 +5909,10 @@ def _create_submit(self, event):
 # ---------------------------------------------------------------- Batches page
 
 def select_row(self, event):
-    """Batches table row click: remember the selection in view
-    custom props and in the SelectedBatchNumber tag (the detail
-    view, slide over editor and ghost actions read it)."""
+    """Batches table row click: remember the selection in
+    this view and this session only. Opening the batch
+    puts its number in the page address, so no other
+    device's page moves."""
     # HUNT-304 (polish round 45): the same defensive
     # read as schedule_select_row; a click with no value
     # raised out of this handler, and a fractional or
@@ -5915,9 +5941,7 @@ def select_row(self, event):
     # and the label below cheerfully offered Edit, Delete
     # and Ghost on it. A click on a batch that no longer
     # exists stages nothing, says so, and refreshes this
-    # session's tables so the row goes away. The shared
-    # selection tag is left alone: it may already carry
-    # the other session's newer selection.
+    # session's tables so the row goes away.
     if number > 0 and get_batch(number) is None:
         self.view.custom.selBatchNumber = 0
         self.view.custom.selLabel = ''
@@ -5945,7 +5969,6 @@ def select_row(self, event):
         self.session.custom.logSelected = number
     except:
         pass
-    system.tag.writeBlocking([SELECTED_TAG], [number])
 
 
 
@@ -6070,9 +6093,7 @@ def _drop_hidden_selection(self):
     filter left a hidden batch fully actionable: Details
     opened it and Delete deleted it, a row the user
     could not see next to a table showing other batches.
-    The shared selection tag is left alone (the HUNT-389
-    rule: it may carry another session's selection); the
-    panel's own staging is what its buttons act on. A
+    The panel's own staging is what its buttons act on. A
     filter keystroke never raises: any failure keeps the
     selection as it was."""
     try:
@@ -6166,14 +6187,13 @@ def refresh_table(self):
 
 def open_editor(self, create=False):
     """Open the slide over batch editor (right dock 'batchEditor',
-    configured on the Log pages). The editor view reads its target
-    from the SelectedBatchNumber and EditorCreateMode tags, so any
-    page can open it for the staged batch."""
+    configured on the Log pages). The target is the batch
+    on this screen, kept in this session's props, so
+    another device's editor opens on its own batch."""
     if create:
-        system.tag.writeBlocking([EDITOR_CREATE_TAG], [True])
+        _editor_target_set(self, True, 0)
     else:
-        number = int(system.tag.readBlocking(
-            [SELECTED_TAG])[0].value or 0)
+        number = screen_batch_number(self)
         if number <= 0:
             return
         # HUNT-325 (polish round 49): a stale selection
@@ -6200,7 +6220,7 @@ def open_editor(self, create=False):
                 self, 'Batch %d no longer exists.' % number,
                 'error')
             return
-        system.tag.writeBlocking([EDITOR_CREATE_TAG], [False])
+        _editor_target_set(self, False, number)
     system.perspective.openDock('batchEditor')
     system.perspective.sendMessage('roastery-editor-open', {},
                                    scope='session')
@@ -6214,21 +6234,28 @@ def editor_refresh(self):
     open. The title is set here in the library because an
     expression binding cannot concatenate the batch number onto
     text in this build (it evaluated to null with bad quality)."""
-    create = bool(system.tag.readBlocking([EDITOR_CREATE_TAG])[0].value)
-    number = int(system.tag.readBlocking([SELECTED_TAG])[0].value or 0)
-    self.view.custom.editorTitle = ('New Batch' if create else
-                                    'Edit Batch %d' % number)
+    # The session props are what open_editor just set;
+    # the carried state is the last open and must not
+    # win over a reopen on a different batch.
+    create, number = _editor_target(
+        self, session_only=True)
+    # A dock that loads before anything was opened has
+    # no target yet; it refills on the open message.
+    self.view.custom.editorTitle = (
+        'New Batch' if create else
+        'Edit Batch %d' % number if number > 0
+        else 'Edit Batch')
     # HUNT-386 (polish round 54): carry the mode and the
     # target in THIS session's view props. The submits act
-    # on the carried values, never on the tags above: the
-    # tags are gateway state, and a second session moving
-    # its own selection (or opening its own editor) while
-    # this editor sits open used to retarget this editor's
-    # save onto the other session's batch, or flip its
-    # mode, with a success note naming the wrong batch.
+    # on the carried values, so a second session opening
+    # its own editor while this one sits open cannot
+    # retarget this editor's save onto its batch, or flip
+    # its mode, with a success note naming the wrong batch.
     try:
         if create:
             self.view.custom.editorCarried = 'create'
+        elif number <= 0:
+            self.view.custom.editorCarried = ''
         else:
             # HUNT-538: carry the opened document's
             # fingerprint beside the number, so the
@@ -6427,57 +6454,21 @@ def confirm_delete(self):
     else:
         self.view.custom.selNote = (
             'Batch %d no longer exists.' % number)
-    # HUNT-325 (polish round 49): the delete cleared only
-    # this view's staged props, and every app level staging
-    # for the batch survived it: the SelectedBatchNumber
-    # tag still named the deleted batch, DetailDocJson and
-    # DetailDS still staged it (BatchDetail opened titling
-    # the deleted batch, and its export buttons then
-    # raised 'Batch N is not in the log.' out of their
-    # handlers), and a ghost staged from it still drew the
-    # deleted curve (HUNT-333: a later batch reusing the
-    # number opened with the dead roast as its
-    # background). A delete now unstages the batch
-    # everywhere it was staged.
+    # A ghost staged from
+    # the deleted batch still drew its curve (
+    # a later batch reusing the number opened with the
+    # dead roast as its background), so the ghost clears
+    # below. The detail page itself needs no unstaging:
+    # its batch is in its address, and the refresh at
+    # the end names the deleted batch, so a page showing
+    # it restages to No batch open and a page showing
+    # another batch keeps its place.
     try:
-        selected = system.tag.readBlocking(
-            [SELECTED_TAG])[0].value
-    except Exception:
-        selected = None
-    if selected == number:
-        system.tag.writeBlocking([SELECTED_TAG], [0])
-    staged_for_deleted = (selected == number)
-    if not staged_for_deleted:
-        try:
-            raw = system.tag.readBlocking([DETAIL_JSON])[0].value
-            if raw:
-                staged_doc = system.util.jsonDecode(raw)
-                staged_for_deleted = isinstance(
-                    staged_doc, dict) and _scalar_or(
-                        staged_doc.get('batchNumber')) == number
-        except:
-            # Bare except on purpose: a malformed staged
-            # document cannot name the deleted batch, and
-            # the detail startup already reads it
-            # defensively (HUNT-203).
-            staged_for_deleted = False
-    if staged_for_deleted:
-        # HUNT-867 (round 104): the full DETAIL_COLS
-        # dataset, the _unstage_detail shape. This
-        # path wrote five columns, dropping fit,
-        # phaseRor, fitRor (and now plot1 to plot9),
-        # so the detail chart bound columns the
-        # staged dataset no longer carried.
-        system.tag.writeBlocking(
-            [DETAIL_JSON, DETAIL_DS, DETAIL_MARKS],
-            ['', system.dataset.toDataSet(
-                DETAIL_COLS, []),
-             core.marks_dataset([])])
-        try:
-            system.tag.writeBlocking(
-                [core.DETAIL_ANALYZER + '/Sec'], [-1])
-        except Exception:
-            pass
+        if _staged_int(
+                self.session.custom.logSelected) == number:
+            self.session.custom.logSelected = 0
+    except:
+        pass
     try:
         bg_label = system.tag.readBlocking(
             [BACKGROUND_LABEL])[0].value or ''
@@ -6502,11 +6493,11 @@ def confirm_delete(self):
     # panel root there), the same path the edit popup saves use.
     # HUNT-387 (polish round 54): every session refreshes,
     # see _update_submit. HUNT-388: the detail refresh goes
-    # too; a delete that only refreshed the tables left an
-    # open BatchDetail in another session rendering the
-    # deleted batch in full, its buttons live, because that
-    # view re-reads its staging only on this message.
-    _broadcast_refresh(detail=True)
+    # too, naming the deleted batch; a delete that only
+    # refreshed the tables left an open BatchDetail in
+    # another session rendering the deleted batch in full,
+    # its buttons live.
+    _broadcast_refresh(detail=True, batch_number=number)
 
 
 def confirm_detail_delete(self):
@@ -6550,8 +6541,8 @@ def set_background(self):
     # Roast Again (which calls this in its ghost step,
     # after the reset and the template copies) the throw
     # left the workspace templated, the stale ghost
-    # staged and no toast; the guarded resolver falls
-    # back to the selection tag, the batch roast_again
+    # staged and no toast; the guarded resolver reads
+    # the batch on this screen, the batch roast_again
     # itself resolved.
     batch_number = _selected_batch_number(self)
     if batch_number <= 0:
@@ -8866,74 +8857,6 @@ def _detail_top_gap(span):
         DETAIL_MIN_SPAN_SEC)
 
 
-def _unstage_detail():
-    """Clear every staged detail surface (the writes the
-    HUNT-325 delete path makes when the staged batch is
-    deleted): the staged document, the detail grid and
-    marks datasets, the selection tag and the analyzer
-    position."""
-    system.tag.writeBlocking(
-        [DETAIL_JSON, DETAIL_DS, DETAIL_MARKS],
-        ['', system.dataset.toDataSet(
-            DETAIL_COLS, []),
-         core.marks_dataset([])])
-    system.tag.writeBlocking([SELECTED_TAG], [0])
-    try:
-        system.tag.writeBlocking(
-            [core.DETAIL_ANALYZER + '/Sec'], [-1])
-    except:
-        # HUNT-588: bare except (HUNT-36); unstage is
-        # best effort on the analyzer position.
-        pass
-
-
-def _unstage_detail_if_gone():
-    """Unstage the detail state when the batch it names
-    no longer exists (HUNT-416, polish round 58). The
-    app's own delete unstages as it goes (HUNT-325), but
-    a batch removed outside the app, the restore to an
-    earlier backup shape, leaves DetailDocJson staged,
-    and detail_startup renders from it whenever it is
-    non-empty (its unstaged reset runs only when the tag
-    is empty, HUNT-388), so BatchDetail opened on the
-    phantom batch in full. A healthy staged batch is
-    never touched: the staged number must read strictly
-    and its batch must be gone before anything clears."""
-    staged = None
-    try:
-        staged = _batch_number_or_none(
-            system.tag.readBlocking([SELECTED_TAG])[0].value)
-    except Exception:
-        staged = None
-    if staged is None:
-        try:
-            raw = system.tag.readBlocking(
-                [DETAIL_JSON])[0].value
-            if raw:
-                doc = system.util.jsonDecode(raw)
-                if isinstance(doc, dict):
-                    staged = _batch_number_or_none(
-                        _scalar_or(doc.get('batchNumber')))
-        except:
-            # Bare except on purpose (the HUNT-325 staged
-            # doc read): a malformed staged document names
-            # no batch, and detail_startup already reads
-            # it defensively (HUNT-203).
-            staged = None
-    if staged is not None and staged > 0:
-        # HUNT-431 (polish round 61): the existence check
-        # is guarded bare; a faulted query (a Java
-        # throwable, HUNT-36) reads as 'cannot prove it
-        # is gone' and the staging stands, the same
-        # conservative direction stage_detail takes.
-        try:
-            gone = get_batch(staged) is None
-        except:
-            gone = False
-        if gone:
-            _unstage_detail()
-
-
 # HUNT-907/915 (round 107): the detail points
 # cache. stage_detail primes it with the points
 # and RoR it already computed, keyed by batch
@@ -9230,12 +9153,15 @@ def _auc_area_definition(doc, points):
     return (float(begin), float(base), float(drop))
 
 
-def stage_detail(batch_number):
-    """Stage everything the Log detail view binds for one batch:
-    DetailDS (bean temp + RoR recomputed from the stored temps
-    with the CURRENT RoR parameters, the way Artisan recalculates
-    a loaded profile), DetailMarksDS (event marker lines) and
-    DetailDocJson. Returns True when the batch exists."""
+def stage_detail(batch_number, self=None):
+    """Stage everything one Log detail view binds for one
+    batch, into that view's custom props: detailDs (bean
+    temp + RoR recomputed from the stored temps with the
+    CURRENT RoR parameters, the way Artisan recalculates
+    a loaded profile), detailMarksDs (event marker lines)
+    and detailDocJson. Nothing lands in a shared tag, so
+    another device staging its own batch cannot move
+    this page. Returns True when the batch exists."""
     from java.util import Date
     # HUNT-413 (polish round 58): the number reads
     # strictly, like get_batch since HUNT-328; the bare
@@ -9257,22 +9183,12 @@ def stage_detail(batch_number):
     except:
         return False
     if batch is None:
-        # HUNT-416: a failed stage is the last line of
-        # defense against a phantom staged batch (one
-        # deleted outside the app); clear the staging
-        # when the batch it names is gone.
-        _unstage_detail_if_gone()
         return False
     doc = batch['document']
-    system.tag.writeBlocking(
-        [SELECTED_TAG, DETAIL_JSON],
-        [number, system.util.jsonEncode(doc)])
     # HUNT-431 (polish round 61): a faulted series read
     # stages the batch with an empty curve instead of
-    # escaping half staged (the document tags above
-    # written, the datasets stale); detail_startup's
-    # own reads are guarded the same way and fill what
-    # they can.
+    # escaping half staged; detail_startup's own reads
+    # are guarded the same way and fill what they can.
     try:
         ds = _run(NQ_SERIES_SELECT, {'batch_number': number})
     except:
@@ -9691,55 +9607,49 @@ def stage_detail(batch_number):
     # record; the chart draws the same events.
     evs = _detail_annotated_evs(doc, points, rors)
     try:
-        _DETAIL_POINTS_CACHE.clear()
+        if len(_DETAIL_POINTS_CACHE) > 8:
+            _DETAIL_POINTS_CACHE.clear()
         _DETAIL_POINTS_CACHE[
             (number, hash(system.util.jsonEncode(doc)))] = \
             (points, rors)
     except:
         pass
-    system.tag.writeBlocking(
-        [DETAIL_DS, DETAIL_MARKS],
-        [system.dataset.toDataSet(
-            DETAIL_COLS, rows),
-         core.marks_dataset(evs)])
-    # The detail analyzer (Tier 2 item 13) restages with the
-    # batch: selection back to Latest, readout recomputed.
-    system.tag.writeBlocking(
-        [core.DETAIL_ANALYZER + '/Sec'], [-1])
-    detail_analyzer_refresh()
+    if self is not None:
+        c = self.view.custom
+        c.detailDocJson = system.util.jsonEncode(doc)
+        c.detailDs = system.dataset.toDataSet(
+            DETAIL_COLS, rows)
+        c.detailMarksDs = core.marks_dataset(evs)
+        # The detail analyzer (Tier 2 item 13) restages
+        # with the batch: selection back to Latest,
+        # readout recomputed for this view only.
+        c.analyzerSec = -1
+        detail_analyzer_refresh(self)
     return True
 
 
 # ------------------------------------------------------- detail analyzer
 # Tier 2 item 13 on BatchDetail: the same crosshair readout as
-# the live chart, computed over the staged DetailDS (stored
-# temps with RoR recomputed on read by stage_detail, the one
-# implementation) plus the staged ghost for the ghost BT and
-# deviation columns. Values publish to the DetailAnalyzer
-# tags the detail strip binds; selection moves through the
-# strip steppers, never through floating chart text.
+# the live chart, computed over the open batch's stored
+# temps (RoR recomputed on read, the one implementation)
+# plus the staged ghost for the ghost bean temp and
+# deviation columns. Values land in this view's custom
+# props, so two devices reading two batches each see
+# their own readout; selection moves through the strip
+# steppers, never through floating chart text.
 
-def _detail_analyzer_paths():
-    names = {'timeText': 'TimeText', 'btText': 'BtText',
-             'rorText': 'RorText', 'bgText': 'BgText',
-             'devText': 'DevText', 'btF': 'BtF', 'rorF': 'RorF',
-             'bgF': 'BgF', 'devF': 'DevF', 'hasBg': 'HasBg'}
-    return dict((k, core.DETAIL_ANALYZER + '/' + v)
-                for k, v in names.items())
-
-
-def _detail_points():
-    """Points for the BatchDetail analyzer: the staged batch's
-    stored series (true seconds), NOT the DetailDS grid.
-    Polish round 6 (HUNT-51): the DetailDS grid is one row
-    per 30 s for display, so interpolating over it reads up
-    to 7 F off on a steep section; the analyzer is a precision
-    readout and must use the stored samples, the same source
-    stage_detail staged from. RoR is recomputed by the one
-    implementation (offline), as stage_detail does."""
-    try:
-        n = int(system.tag.readBlocking([SELECTED_TAG])[0].value)
-    except Exception:
+def _detail_points(number):
+    """Points for the BatchDetail analyzer: the open
+    batch's stored series (true seconds), NOT the
+    detail grid. The grid is
+    one row per 30 s for display, so interpolating over
+    it reads up to 7 F off on a steep section; the
+    analyzer is a precision readout and must use the
+    stored samples, the same source stage_detail staged
+    from. RoR is recomputed by the one implementation
+    (offline), as stage_detail does."""
+    n = _batch_number_or_none(number)
+    if n is None or n <= 0:
         return [], []
     rows = _series_rows(n)
     # HUNT-271 (polish round 41): a NaN or Infinity
@@ -9768,85 +9678,84 @@ def _detail_points():
     return points, rors
 
 
-def _detail_analyzer_clear():
-    """Publish the shipped empty readout to the DetailAnalyzer
-    tags (HUNT-360, polish round 51): with no batch staged,
-    the strip used to keep the previously staged batch's
-    values, because detail_analyzer_refresh returned early
-    on an empty point set and nothing ever rewrote the
-    readout tags."""
-    p = _detail_analyzer_paths()
-    system.tag.writeBlocking(
-        [p['timeText'], p['btText'], p['rorText'], p['bgText'],
-         p['devText'], p['btF'], p['rorF'], p['bgF'], p['devF'],
-         p['hasBg']],
-        ['--:--', '--', '--', '--', '--',
-         0.0, 0.0, 0.0, 0.0, False])
+def _detail_analyzer_clear(self):
+    """The shipped empty readout in this view's props
+    With no batch open,
+    the strip used to keep the previous batch's values."""
+    c = self.view.custom
+    c.analyzerTimeText = '--:--'
+    c.analyzerBtText = '--'
+    c.analyzerRorText = '--'
+    c.analyzerBgText = '--'
+    c.analyzerDevText = '--'
 
 
-def detail_analyzer_refresh():
-    """Recompute the BatchDetail analyzer readout at the
-    selected time (DetailAnalyzer/Sec, -1 is Latest)."""
-    points, rors = _detail_points()
+def detail_analyzer_refresh(self):
+    """Recompute this view's analyzer readout at its
+    selected time (analyzerSec, -1 is Latest)."""
+    points, rors = _detail_points(
+        self.view.custom.batchNumber)
     if not points:
-        _detail_analyzer_clear()
+        _detail_analyzer_clear(self)
         return
-    sec = system.tag.readBlocking(
-        [core.DETAIL_ANALYZER + '/Sec'])[0].value
-    t = points[-1][0] if sec is None or int(sec) < 0 else float(sec)
+    sec = self.view.custom.analyzerSec
+    t = points[-1][0] if sec is None or int(sec) < 0 \
+        else float(sec)
     t = max(points[0][0], min(points[-1][0], t))
-    core._analyzer_write(
-        _detail_analyzer_paths(),
-        core.analyzer_values(points, rors, t))
+    vals = core.analyzer_values(points, rors, t)
+    def fmt(v):
+        return '--' if v is None else '%.1f' % core.nz(v, 1)
+    c = self.view.custom
+    c.analyzerTimeText = _mmss(vals['t'])
+    c.analyzerBtText = fmt(vals['bt'])
+    c.analyzerRorText = fmt(vals['ror'])
+    c.analyzerBgText = fmt(vals['bg'])
+    c.analyzerDevText = (
+        '--' if vals['dev'] is None
+        else '%+.1f' % core.nz(vals['dev'], 1))
 
 
-def detail_analyzer_step(delta):
+def detail_analyzer_step(self, delta):
     """Detail analyzer stepper (thin handler target)."""
-    points, _rors = _detail_points()
+    points, _rors = _detail_points(
+        self.view.custom.batchNumber)
     if not points:
         return
-    sec = system.tag.readBlocking(
-        [core.DETAIL_ANALYZER + '/Sec'])[0].value
-    base = points[-1][0] if sec is None or int(sec) < 0         else float(sec)
+    sec = self.view.custom.analyzerSec
+    base = points[-1][0] if sec is None or int(sec) < 0 \
+        else float(sec)
     new = max(points[0][0], min(points[-1][0],
                                 base + float(delta)))
-    system.tag.writeBlocking(
-        [core.DETAIL_ANALYZER + '/Sec'], [int(new)])
-    detail_analyzer_refresh()
+    self.view.custom.analyzerSec = int(new)
+    detail_analyzer_refresh(self)
 
 
-def detail_analyzer_latest():
+def detail_analyzer_latest(self):
     """Detail analyzer Latest button."""
-    system.tag.writeBlocking(
-        [core.DETAIL_ANALYZER + '/Sec'], [-1])
-    detail_analyzer_refresh()
+    self.view.custom.analyzerSec = -1
+    detail_analyzer_refresh(self)
 
 
 def detail_analyzer_mark(self, which):
-    """BatchDetail analyzer mark buttons
-    (HUNT-611): capture at the DetailAnalyzer/Sec
-    cursor over _detail_points with the offline RoR
-    series, the same source detail_analyzer_refresh
-    reads, through the shared core capture."""
-    points, rors = _detail_points()
-    sec = system.tag.readBlocking(
-        [core.DETAIL_ANALYZER + '/Sec'])[0].value
-    try:
-        number = int(system.tag.readBlocking(
-            [SELECTED_TAG])[0].value or 0)
-    except Exception:
-        number = 0
-    core.analyzer_mark_capture(self, which, points,
-                               rors, sec, number)
+    """BatchDetail analyzer mark buttons:
+    capture at this view's analyzerSec cursor over
+    _detail_points with the offline RoR series, the
+    same source detail_analyzer_refresh reads, through
+    the shared core capture."""
+    number = _staged_int(self.view.custom.batchNumber)
+    points, rors = _detail_points(number)
+    core.analyzer_mark_capture(
+        self, which, points, rors,
+        self.view.custom.analyzerSec, number)
 
 
 def _detail_reference_lines(gap_fn, self=None, plot_px=None):
     """Shared body for detail_reference_lines and its compact
-    variant: reference line items for the staged batch's
-    events, from the DetailDocJson document stage_detail
-    wrote (custom event names intact). The label gap comes
-    from gap_fn(span): the span is read back from the staged
-    DetailDS grid itself (one row per grid step, so
+    variant: reference line items for the open batch's
+    events, from the document stage_detail put in this
+    view (custom event names intact). The label gap comes
+    from gap_fn(span): the span is read back from this
+    view's detail grid itself (one row per grid step, so
     (rowCount minus 1) times the step is the span
     stage_detail built), which keeps the gap in exact step
     with the grid; when no grid is staged the span falls back
@@ -9857,7 +9766,9 @@ def _detail_reference_lines(gap_fn, self=None, plot_px=None):
     marker color follows the calling session's brightness
     through core.mark_color (polish round 17); a None self
     keeps the dark panel amber."""
-    raw = system.tag.readBlocking([DETAIL_JSON])[0].value
+    if self is None:
+        return []
+    raw = self.view.custom.detailDocJson
     if not raw:
         return []
     try:
@@ -9891,7 +9802,7 @@ def _detail_reference_lines(gap_fn, self=None, plot_px=None):
     # retrigger the series query or RoR recompute
     # (HUNT-915).
     span = None
-    ds = system.tag.readBlocking([DETAIL_DS])[0].value
+    ds = self.view.custom.detailDs
     if ds is not None and ds.rowCount > 0:
         span = (ds.rowCount - 1) * core.AXIS_GRID_STEP_SEC
     if span is None:
@@ -9922,21 +9833,19 @@ def _detail_reference_lines(gap_fn, self=None, plot_px=None):
                  for kind in core.ANNO_KINDS)
     _points, _rors = [], []
     if _detail_anno_needs_points(_anno):
-        try:
-            _number = int(system.tag.readBlocking(
-                [SELECTED_TAG])[0].value)
-        except:
-            _number = None
+        _number = _staged_int(
+            self.view.custom.batchNumber) or None
         _key = (_number, hash(raw))
         _hit = _DETAIL_POINTS_CACHE.get(_key)
         if _hit is not None:
             _points, _rors = _hit
         else:
             try:
-                _points, _rors = _detail_points()
+                _points, _rors = _detail_points(_number)
             except:
                 _points, _rors = [], []
-            _DETAIL_POINTS_CACHE.clear()
+            if len(_DETAIL_POINTS_CACHE) > 8:
+                _DETAIL_POINTS_CACHE.clear()
             _DETAIL_POINTS_CACHE[_key] = \
                 (_points, _rors)
     evs = _detail_annotated_evs(
@@ -9957,9 +9866,10 @@ def _detail_reference_lines(gap_fn, self=None, plot_px=None):
 
 
 def detail_reference_lines(self=None):
-    """Reference line items for the staged batch's events.
+    """Reference line items for the open batch's events.
     Bound on the desktop detail chart's bean series through
-    a script transform triggered by DetailMarksDS. The label
+    a script transform triggered by this view's document.
+    The label
     gap scales with the staged span (HUNT-37): 55 s at the
     600 s span, proportionally less under it. The plot width
     is a conservative 420 px for the HUNT-238 right edge fit
@@ -9990,28 +9900,31 @@ def detail_reference_lines_compact(self=None):
 
 def view_current_batch(self):
     """Summary card View Batch: open the saved batch that is
-    still on the Roast page."""
-    number = core.read_members(['BatchNumber'])['BatchNumber']
-    if stage_detail(int(number or 0)):
-        system.perspective.navigate(page='/log/detail')
-        _send_all_sessions(DETAIL_REFRESH_MESSAGE)
+    still on the Roast page, at its own address."""
+    number = _staged_int(
+        core.read_members(['BatchNumber'])['BatchNumber'])
+    if number > 0 and get_batch(number) is not None:
+        system.perspective.navigate(
+            page='/log/detail/%d' % number)
 
 
 def open_detail(self):
-    """Log row tap: stage the selected batch and
-    navigate to the detail page."""
+    """Log row tap: open the selected batch at its own
+    address, /log/detail/<number>. Reloading that page
+    or opening its link on another device shows the
+    same batch, and opening a different batch elsewhere
+    never moves this page."""
     # HUNT-281: staged read, see arm_delete.
     number = _staged_number(self)
     if number <= 0:
         return
-    if stage_detail(number):
-        system.perspective.navigate(page='/log/detail')
-        # The detail view re-runs detail_startup on this message,
-        # which also gives the presses query a second, warm chance
-        # on a cold connection. HUNT-387 (polish round 54):
-        # the staging is gateway state, so the refresh goes
-        # to every session, not just this one.
-        _send_all_sessions(DETAIL_REFRESH_MESSAGE)
+    try:
+        exists = get_batch(number) is not None
+    except:
+        exists = False
+    if exists:
+        system.perspective.navigate(
+            page='/log/detail/%d' % number)
     else:
         # HUNT-389 (polish round 54): the batch vanished
         # between this session's table render and the click
@@ -11403,7 +11316,7 @@ def plotter_submit(self, clear=False):
     """Math Plotter Plot and Clear buttons
     (HUNT-865): the nine editor fields write the
     standing PlotterEquationsJson tag, the live
-    curve rebuilds and the staged detail restages
+    curve rebuilds and this detail page restages
     so both charts redraw at once. Refused
     equations save as typed and name themselves in
     the note, the alarm guard shape: the user fixes
@@ -11455,10 +11368,10 @@ def plotter_submit(self, clear=False):
     except:
         pass
     try:
-        number = int(system.tag.readBlocking(
-            [SELECTED_TAG])[0].value or 0)
+        number = _staged_int(
+            self.view.custom.batchNumber)
         if number > 0:
-            stage_detail(number)
+            stage_detail(number, self)
     except:
         pass
     # HUNT-881: note after both producers ran, so
@@ -11471,15 +11384,48 @@ def plotter_submit(self, clear=False):
         'success')
 
 
+def detail_refresh_message(self, payload):
+    """The detail refresh message handler: restage only
+    when the refresh names this page's batch, or names
+    no batch (a standing setting changed). A refresh
+    for another batch leaves this page exactly as it
+    is, analyzer position and all."""
+    named = None
+    try:
+        named = _staged_int(payload.get('batchNumber'))
+    except:
+        named = None
+    if named:
+        try:
+            mine = _staged_int(
+                self.view.params.batchNumber)
+        except:
+            mine = _staged_int(
+                self.view.custom.batchNumber)
+        if named != mine:
+            return
+    detail_startup(self)
+
+
 def detail_startup(self):
+    """BatchDetail view onStartup: the batch number is
+    the page parameter from the address
+    (/log/detail/1042), so reloading or opening the
+    link shows the same batch and no other device can
+    move this page. Stage that batch into this view,
+    then fill the view custom props from its document
+    and the captured presses (Events/SelectByBatch)."""
     core.apply_theme(self)
-    _plotter_props(self)
-    """BatchDetail view onStartup: fill the view custom props from
-    the staged document (DetailDocJson) and the captured presses
-    (Events/SelectByBatch, named query)."""
-    raw = system.tag.readBlocking([DETAIL_JSON])[0].value
-    number = int(system.tag.readBlocking([SELECTED_TAG])[0].value or 0)
+    try:
+        number = _staged_int(
+            self.view.params.batchNumber)
+    except:
+        number = 0
     self.view.custom.batchNumber = number
+    staged = bool(number > 0
+                  and stage_detail(number, self))
+    _plotter_props(self)
+    raw = self.view.custom.detailDocJson if staged else ''
     # The detail actions act on the batch this page is
     # showing. A refresh also closes the More row and
     # disarms Delete, so a stale confirm never stands
@@ -11490,20 +11436,21 @@ def detail_startup(self):
     self.view.custom.selNote = ''
     if not raw:
         self.view.custom.titleText = 'No batch open'
-        # HUNT-388 (polish round 54): the unstaged reset is
+        # The reset is
         # complete, not just the title. This path used to
         # set the title and the analyzer and stop, so a
         # detail view that had already rendered a batch
         # kept showing that batch's subtitle, tiles, seed
         # note, events, metadata and presses after the
         # batch was deleted in another session and the
-        # detail refresh re-ran this startup: the delete
-        # unstages the tags (HUNT-332), but the view props
-        # are this session's copy and only this path can
-        # clear them. The values are the view's own
-        # unstaged defaults.
+        # detail refresh re-ran this startup. The values
+        # are the view's own empty defaults.
         try:
             c = self.view.custom
+            c.detailDs = None
+            c.detailMarksDs = None
+            c.detailDocJson = ''
+            c.analyzerSec = -1
             c.subText = ''
             c.dSeedNote = ''
             c.dPhases = ''
@@ -11545,11 +11492,11 @@ def detail_startup(self):
             c.analyzerMarkBatch = 0
         except Exception:
             pass
-        # HUNT-360 (polish round 51): an unstaged detail
+        # An empty detail
         # page clears the analyzer readout, which otherwise
-        # keeps the last staged batch's values.
+        # keeps the last batch's values.
         try:
-            _detail_analyzer_clear()
+            _detail_analyzer_clear(self)
         except Exception:
             pass
         return
@@ -13574,8 +13521,8 @@ def segment_analysis(doc, points, rors, mode='x2',
             'merge': merge})
 
 
-def _detail_doc_points():
-    raw = system.tag.readBlocking([DETAIL_JSON])[0].value
+def _detail_doc_points(self):
+    raw = self.view.custom.detailDocJson
     doc = {}
     if raw:
         try:
@@ -13584,7 +13531,8 @@ def _detail_doc_points():
             doc = {}
     if not isinstance(doc, dict):
         doc = {}
-    points, rors = _detail_points()
+    points, rors = _detail_points(
+        self.view.custom.batchNumber)
     return doc, points, rors
 
 
@@ -13610,7 +13558,7 @@ def segment_fit_select(self, mode=None,
     """BatchDetail segment fit buttons (HUNT-607):
     recompute in the chosen mode, publish the
     summary and segment rows to view props, and
-    rewrite the DetailDS fit column."""
+    rewrite this view's detail fit column."""
     # HUNT-710/711: each button row changes one
     # choice and keeps the other two, read from the
     # session props. Junk staged values normalize
@@ -13647,7 +13595,7 @@ def segment_fit_select(self, mode=None,
     if fit_offset is None:
         fit_offset = getattr(
             _c0, 'segFitOffset', 180)
-    doc, points, rors = _detail_doc_points()
+    doc, points, rors = _detail_doc_points(self)
     # HUNT-619: truncate at Drop before the RoR
     # series the segment reads (the cooling tail
     # smoothed backward into the interval end).
@@ -13750,17 +13698,19 @@ def segment_fit_select(self, mode=None,
     c.segDs = system.dataset.toDataSet(
         ['start', 'dur', 'max', 'swing', 'abc'],
         result['rows'])
-    _write_detail_fit(result['fit'],
+    _write_detail_fit(self, result['fit'],
                       result.get('fitRor'))
     return result
 
 
-def _write_detail_fit(pairs, ror_pairs=None):
+def _write_detail_fit(self, pairs, ror_pairs=None):
     # HUNT-777: both fit columns rewrite together,
     # so switching from a BT fit to the RoR fit
     # (or back) never leaves the other mode's line
-    # standing under the new summary.
-    ds = system.tag.readBlocking([DETAIL_DS])[0].value
+    # standing under the new summary. The grid is this
+    # view's own, so a fit on one device never redraws
+    # another device's chart.
+    ds = self.view.custom.detailDs
     if ds is None:
         return
     cols = list(ds.columnNames)
@@ -13799,9 +13749,8 @@ def _write_detail_fit(pairs, ror_pairs=None):
             core.chart_round('fitRor', placed_ror.get(key)) \
             if key is not None else None
         rows.append(row)
-    system.tag.writeBlocking(
-        [DETAIL_DS],
-        [system.dataset.toDataSet(cols, rows)])
+    self.view.custom.detailDs = \
+        system.dataset.toDataSet(cols, rows)
 
 
 def closest_prior_batch(doc, points, rors):
@@ -14132,24 +14081,26 @@ def _staged_int(v):
     return int(f)
 
 
-def _selected_batch_number(self):
-    """The batch the Log and BatchDetail actions act on:
-    the view's staged selection when it carries one, else
-    the Log selection tag (the set_background resolution,
-    read defensively: a junk staged value is a miss, not
-    a crash)."""
+def screen_batch_number(self):
+    """The batch on this screen: the view's staged
+    selection when it carries one (a Log row pick, the
+    closest prior pick), else the batch this detail
+    page opened from its address. Edit, Delete, Roast
+    Again, Use as Ghost and the exports all act on
+    this number, never on a shared selection another
+    device moved. A junk staged value is a miss, not
+    a crash."""
     n = 0
     if hasattr(self.view.custom, 'selBatchNumber'):
         n = _staged_int(self.view.custom.selBatchNumber)
-    if n <= 0:
-        try:
-            n = _staged_int(system.tag.readBlocking(
-                [SELECTED_TAG])[0].value)
-        except:
-            # HUNT-588: bare except (HUNT-36); a tag
-            # read fault reads as no selection.
-            n = 0
+    if n <= 0 and hasattr(self.view.custom,
+                          'batchNumber'):
+        n = _staged_int(self.view.custom.batchNumber)
     return n
+
+
+def _selected_batch_number(self):
+    return screen_batch_number(self)
 
 
 def _staged_number(self):
@@ -14158,8 +14109,8 @@ def _staged_number(self):
     miss, not a crash. Actions that act on the panel's
     own staging (the delete arm and confirm, open
     detail) use this and keep their staged-only
-    semantics; actions that act on the app selection
-    use _selected_batch_number and its tag fallback."""
+    semantics; actions that act on the batch on screen
+    use screen_batch_number."""
     if hasattr(self.view.custom, 'selBatchNumber'):
         return _staged_int(self.view.custom.selBatchNumber)
     return 0
@@ -15599,16 +15550,15 @@ def build_summary_html(batch_number):
 
 def export_csv_download(self):
     """BatchDetail Export CSV button (thin)."""
-    number = system.tag.readBlocking([SELECTED_TAG])[0].value
+    number = screen_batch_number(self)
     if not number:
         return
     # HUNT-325 (polish round 49): the builders raise
     # ValueError for a batch that is not in the log, and
-    # a stale selection tag (the batch deleted in another
-    # session) let that escape the handler as an uncaught
-    # fault. The delete path now unstages its batch
-    # (confirm_delete); the handlers are guarded as well,
-    # so any remaining stale path answers with a toast.
+    # a stale screen batch (deleted in another session)
+    # let that escape the handler as an uncaught fault.
+    # The handlers are guarded, so it answers with a
+    # toast.
     try:
         filename, text = build_csv_text(int(number))
     except:
@@ -15623,7 +15573,7 @@ def export_csv_download(self):
 
 def export_json_download(self):
     """BatchDetail Export JSON button (thin)."""
-    number = system.tag.readBlocking([SELECTED_TAG])[0].value
+    number = screen_batch_number(self)
     if not number:
         return
     try:
@@ -15641,7 +15591,7 @@ def export_json_download(self):
 def export_summary_download(self):
     """BatchDetail Print Summary button (thin): downloads the
     printable HTML summary; open it and print from the browser."""
-    number = system.tag.readBlocking([SELECTED_TAG])[0].value
+    number = screen_batch_number(self)
     if not number:
         return
     try:
@@ -17239,13 +17189,6 @@ def restore_backup_text(text):
             # restored equations).
             if any(m == 'PlotterEquationsJson'
                    for m, _v in plan['settings']):
-                try:
-                    _sel = int(system.tag.readBlocking(
-                        [SELECTED_TAG])[0].value or 0)
-                    if _sel > 0:
-                        stage_detail(_sel)
-                except:
-                    pass
                 _send_all_sessions(
                     DETAIL_REFRESH_MESSAGE)
     elif plan['settingsV1Ignored']:

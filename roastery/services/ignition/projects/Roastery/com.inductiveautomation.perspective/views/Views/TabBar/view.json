@@ -97,7 +97,7 @@
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "if({page.props.path} = '/log' || {page.props.path} = '/log/detail', 'roast-tab-btn roast-tab-btn-active', 'roast-tab-btn')"
+                "expression": "if({page.props.path} = '/log' || left({page.props.path}, 11) = '/log/detail', 'roast-tab-btn roast-tab-btn-active', 'roast-tab-btn')"
               }
             }
           }
