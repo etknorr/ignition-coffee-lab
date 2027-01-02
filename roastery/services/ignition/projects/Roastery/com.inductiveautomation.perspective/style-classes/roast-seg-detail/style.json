@@ -1,7 +1,7 @@
 {
   "base": {
     "style": {
-      "fontSize": "11px",
+      "fontSize": "12px",
       "fontWeight": "400",
       "color": "rgba(255,255,255,0.88)",
       "textAlign": "center",

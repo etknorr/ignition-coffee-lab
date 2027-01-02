@@ -89,7 +89,7 @@
               "direction": "row",
               "alignItems": "center",
               "style": {
-                "classes": "roast-gap-8"
+                "classes": "roast-gap-4"
               },
               "justify": "space-between"
             },
@@ -102,7 +102,7 @@
                 "props": {
                   "text": "FAN",
                   "style": {
-                    "classes": "roast-caption"
+                    "classes": "roast-step-cap"
                   }
                 }
               },
@@ -145,7 +145,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "48px"
+                      "basis": "44px"
                     }
                   },
                   {
@@ -162,7 +162,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "40px"
+                      "basis": "28px"
                     },
                     "propConfig": {
                       "props.text": {
@@ -210,7 +210,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "48px"
+                      "basis": "44px"
                     }
                   }
                 ],
@@ -236,7 +236,7 @@
               "direction": "row",
               "alignItems": "center",
               "style": {
-                "classes": "roast-gap-8"
+                "classes": "roast-gap-4"
               },
               "justify": "space-between"
             },
@@ -249,7 +249,7 @@
                 "props": {
                   "text": "HEAT",
                   "style": {
-                    "classes": "roast-caption"
+                    "classes": "roast-step-cap"
                   }
                 }
               },
@@ -292,7 +292,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "48px"
+                      "basis": "44px"
                     }
                   },
                   {
@@ -309,7 +309,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "40px"
+                      "basis": "28px"
                     },
                     "propConfig": {
                       "props.text": {
@@ -357,7 +357,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "48px"
+                      "basis": "44px"
                     }
                   }
                 ],

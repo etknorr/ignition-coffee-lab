@@ -1,7 +1,7 @@
 {
   "base": {
     "style": {
-      "fontSize": "11px",
+      "fontSize": "12px",
       "fontWeight": "700",
       "textTransform": "uppercase",
       "letterSpacing": "0.08em",

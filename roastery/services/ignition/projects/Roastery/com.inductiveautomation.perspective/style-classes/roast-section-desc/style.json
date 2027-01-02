@@ -2,7 +2,7 @@
   "base": {
     "style": {
       "fontSize": "12.5px",
-      "color": "var(--neutral-70)",
+      "color": "var(--neutral-80)",
       "lineHeight": "1.45"
     }
   }

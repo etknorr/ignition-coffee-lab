@@ -1,9 +1,9 @@
 {
   "base": {
     "style": {
-      "fontSize": "11px",
+      "fontSize": "12px",
       "fontWeight": "700",
-      "color": "var(--neutral-70)",
+      "color": "var(--neutral-80)",
       "textTransform": "uppercase",
       "letterSpacing": "0.06em"
     }
