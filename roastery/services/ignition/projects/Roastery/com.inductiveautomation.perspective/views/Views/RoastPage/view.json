@@ -481,7 +481,7 @@
                 "props": {
                   "text": "",
                   "style": {
-                    "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                    "classes": "roast-btn roast-btn-sm roast-btn-banner"
                   }
                 },
                 "propConfig": {
@@ -497,7 +497,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "if({[default]Roastery/CurrentBatch/PlaybackActive} || {[default]Roastery/CurrentBatch/SuggestionActive}, 'roast-btn roast-btn-sm roast-btn-ghost', 'roast-btn roast-btn-sm roast-btn-ghost roast-hidden')"
+                        "expression": "if({[default]Roastery/CurrentBatch/PlaybackActive} || {[default]Roastery/CurrentBatch/SuggestionActive}, 'roast-btn roast-btn-sm roast-btn-banner', 'roast-btn roast-btn-sm roast-btn-banner roast-hidden')"
                       }
                     }
                   }
@@ -5685,7 +5685,7 @@
                 "props": {
                   "text": "",
                   "style": {
-                    "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                    "classes": "roast-btn roast-btn-sm roast-btn-banner"
                   }
                 },
                 "propConfig": {
@@ -5701,7 +5701,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "if({[default]Roastery/CurrentBatch/PlaybackActive} || {[default]Roastery/CurrentBatch/SuggestionActive}, 'roast-btn roast-btn-sm roast-btn-ghost', 'roast-btn roast-btn-sm roast-btn-ghost roast-hidden')"
+                        "expression": "if({[default]Roastery/CurrentBatch/PlaybackActive} || {[default]Roastery/CurrentBatch/SuggestionActive}, 'roast-btn roast-btn-sm roast-btn-banner', 'roast-btn roast-btn-sm roast-btn-banner roast-hidden')"
                       }
                     }
                   }
