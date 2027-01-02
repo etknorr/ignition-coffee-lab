@@ -1,0 +1,13 @@
+{
+  "scope": "A",
+  "description": "Signs people in through the homelab Keycloak realm. Keycloak groups become Ignition roles.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}

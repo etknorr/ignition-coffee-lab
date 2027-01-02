@@ -1,0 +1,90 @@
+{
+  "profile": {
+    "type": "oidc",
+    "branding": {
+      "displayName": "Keycloak",
+      "presetIcon": "keycloak"
+    },
+    "securityLevelRules": {
+      "nodes": []
+    },
+    "userAttributeMapper": {
+      "id": {
+        "type": "direct",
+        "config": {
+          "subSourceName": "idTokenClaims",
+          "attributePath": "sub"
+        }
+      },
+      "userName": {
+        "type": "direct",
+        "config": {
+          "subSourceName": "idTokenClaims",
+          "attributePath": "preferred_username"
+        }
+      },
+      "firstName": {
+        "type": "direct",
+        "config": {
+          "subSourceName": "idTokenClaims",
+          "attributePath": "given_name"
+        }
+      },
+      "lastName": {
+        "type": "direct",
+        "config": {
+          "subSourceName": "idTokenClaims",
+          "attributePath": "family_name"
+        }
+      },
+      "email": {
+        "type": "direct",
+        "config": {
+          "subSourceName": "idTokenClaims",
+          "attributePath": "email"
+        }
+      },
+      "roles": {
+        "type": "direct",
+        "config": {
+          "subSourceName": "idTokenClaims",
+          "attributePath": "groups"
+        }
+      }
+    },
+    "userGrants": {
+      "id": {},
+      "username": {}
+    }
+  },
+  "settings": {
+    "clientId": "ignition",
+    "clientSecret": {
+      "type": "Referenced",
+      "data": {
+        "providerName": "internal-secret-provider",
+        "secretName": "keycloak-client-secret"
+      }
+    },
+    "authorizationEndpoint": "https://keycloak.svc.knorr.casa/realms/homelab/protocol/openid-connect/auth",
+    "tokenEndpoint": "https://keycloak.svc.knorr.casa/realms/homelab/protocol/openid-connect/token",
+    "endSessionEndpoint": "https://keycloak.svc.knorr.casa/realms/homelab/protocol/openid-connect/logout",
+    "jsonWebKeysEndpoint": "https://keycloak.svc.knorr.casa/realms/homelab/protocol/openid-connect/certs",
+    "jsonWebKeysEndpointEnabled": true,
+    "userInfoEndpoint": "https://keycloak.svc.knorr.casa/realms/homelab/protocol/openid-connect/userinfo",
+    "userInfoRequestMethod": "GET",
+    "providerId": "https://keycloak.svc.knorr.casa/realms/homelab",
+    "providerKeys": {
+      "keys": []
+    },
+    "allowedIdTokenSigningAlgorithms": [
+      "RS256"
+    ],
+    "scope": [
+      "openid",
+      "profile",
+      "email"
+    ],
+    "httpPostLogoutEnabled": false
+  }
+}
