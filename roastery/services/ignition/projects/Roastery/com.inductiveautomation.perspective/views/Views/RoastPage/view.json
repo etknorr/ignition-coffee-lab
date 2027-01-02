@@ -1217,8 +1217,8 @@
                               "#f97316",
                               "#dc2626",
                               "#0284c7",
-                              "#64748b",
-                              "#64748b",
+                              "#8fb3ea",
+                              "#74c4b9",
                               "#94a3b8",
                               "#3b82f6",
                               "#14b8a6",
@@ -1516,7 +1516,7 @@
                                 },
                                 "yAxis": 0
                               },
-                              "color": "#64748b",
+                              "color": "#8fb3ea",
                               "connectNulls": true,
                               "dataLabels": {
                                 "color": "",
@@ -1571,7 +1571,7 @@
                                 },
                                 "yAxis": 1
                               },
-                              "color": "#64748b",
+                              "color": "#74c4b9",
                               "connectNulls": true,
                               "dataLabels": {
                                 "color": "",
@@ -6095,8 +6095,8 @@
                           "#f97316",
                           "#dc2626",
                           "#0284c7",
-                          "#64748b",
-                          "#64748b",
+                          "#8fb3ea",
+                          "#74c4b9",
                           "#94a3b8",
                           "#3b82f6",
                           "#14b8a6",
@@ -6394,7 +6394,7 @@
                             },
                             "yAxis": 0
                           },
-                          "color": "#64748b",
+                          "color": "#8fb3ea",
                           "connectNulls": true,
                           "dataLabels": {
                             "color": "",
@@ -6449,7 +6449,7 @@
                             },
                             "yAxis": 1
                           },
-                          "color": "#64748b",
+                          "color": "#74c4b9",
                           "connectNulls": true,
                           "dataLabels": {
                             "color": "",
