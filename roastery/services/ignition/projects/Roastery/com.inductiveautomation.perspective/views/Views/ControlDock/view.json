@@ -76,7 +76,7 @@
         "props": {
           "direction": "row",
           "style": {
-            "classes": "roast-gap-12"
+            "classes": "roast-gap-12 roast-steppers"
           }
         },
         "children": [

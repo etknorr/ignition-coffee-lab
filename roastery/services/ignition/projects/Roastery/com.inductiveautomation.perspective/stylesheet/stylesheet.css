@@ -56,10 +56,23 @@
 .psc-roast-overlay-prompt-lg { position: fixed; top: auto; bottom: 74px; left: 20px; right: 440px; height: 56px; }
 .psc-roast-overlay-prompt-sm button, .psc-roast-overlay-prompt-lg button { pointer-events: auto; }
 
+.psc-roast-overlay-prompt-sm button { color: #ffffff; border-color: #ffffff; }
+
 /* HUD: fixed widths so readings never shift the row */
 .psc-roast-hud { gap: 2px; }
 .psc-roast-hud-phase { min-width: 92px; max-width: 92px; }
 .psc-roast-hud-clock { min-width: 55px; max-width: 55px; }
+
+/* A phone on its side: buttons beside the chart instead of under it */
+@media (max-height: 480px) and (max-width: 899.98px) and (orientation: landscape) {
+  .psc-roast-app-phone { flex-direction: row !important; }
+  .psc-roast-app-phone > .psc-roast-dockcol { flex: 0 0 250px !important; overflow: auto; }
+  .psc-roast-dockcol .psc-roast-steppers { flex-direction: column !important; gap: 4px; }
+  .psc-roast-dockcol .psc-roast-steppers > * { flex: 0 0 auto !important; }
+  .psc-roast-app-phone .psc-roast-chart-phone { flex-basis: 232px !important; height: 232px; }
+  .psc-roast-app-phone > .psc-roast-overlay-alarm-sm { position: absolute; top: 54px; left: 0; right: 250px; margin: 0; }
+  .psc-roast-app-phone > .psc-roast-overlay-prompt-sm { right: 250px; }
+}
 
 /* Breakpoints */
 @media (min-width: 900px) {

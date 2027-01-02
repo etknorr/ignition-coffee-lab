@@ -5660,7 +5660,7 @@
         "props": {
           "direction": "column",
           "style": {
-            "classes": "roast-app"
+            "classes": "roast-app roast-app-phone"
           }
         },
         "children": [
@@ -10418,7 +10418,10 @@
             },
             "props": {
               "path": "Views/ControlDock",
-              "params": {}
+              "params": {},
+              "style": {
+                "classes": "roast-dockcol"
+              }
             },
             "position": {
               "grow": 0,
