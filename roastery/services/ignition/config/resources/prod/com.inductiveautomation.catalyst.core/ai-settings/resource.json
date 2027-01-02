@@ -1,0 +1,13 @@
+{
+  "scope": "A",
+  "description": "Runs on demand, because AUTO sends a prompt on every page load and the free models allow 50 a day.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}

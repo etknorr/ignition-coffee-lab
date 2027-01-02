@@ -13,6 +13,11 @@
         "description": "Mounted from a Kubernetes Secret.",
         "filePath": "/run/secrets/roastery/keycloak-client-secret",
         "fileType": "CLEARTEXT"
+      },
+      "litellm-api-key": {
+        "description": "Mounted from a Kubernetes Secret.",
+        "filePath": "/run/secrets/roastery/litellm-api-key",
+        "fileType": "CLEARTEXT"
       }
     }
   }

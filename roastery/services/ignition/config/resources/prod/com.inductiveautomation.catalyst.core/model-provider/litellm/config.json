@@ -1,0 +1,18 @@
+{
+  "profile": {
+    "type": "OpenAi",
+    "requestTimeoutSeconds": 180
+  },
+  "settings": {
+    "baseUrl": "https://litellm.svc.knorr.casa/v1",
+    "apiKey": {
+      "type": "Referenced",
+      "data": {
+        "providerName": "internal-secret-provider",
+        "secretName": "litellm-api-key"
+      }
+    },
+    "maxContextTokens": 128000,
+    "defaultModel": "free"
+  }
+}
