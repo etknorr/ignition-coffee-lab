@@ -159,6 +159,60 @@
             }
           }
         }
+      },
+      {
+        "type": "ia.input.button",
+        "meta": {
+          "name": "UserTab"
+        },
+        "props": {
+          "text": "",
+          "image": {
+            "icon": {
+              "path": "material/account_circle"
+            },
+            "width": 24,
+            "height": 24,
+            "position": "top"
+          },
+          "style": {
+            "classes": "roast-tab-btn roast-ellipsis"
+          }
+        },
+        "position": {
+          "grow": 1,
+          "shrink": 1,
+          "basis": "0px"
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "coalesce({session.props.auth.authenticated}, false)"
+              }
+            }
+          },
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if(len({session.props.auth.user.firstName}) > 0, {session.props.auth.user.firstName}, {session.props.auth.user.userName})"
+              }
+            }
+          }
+        },
+        "events": {
+          "dom": {
+            "onClick": {
+              "scope": "G",
+              "type": "script",
+              "config": {
+                "script": "\tright = max(8, (self.page.props.dimensions.viewport.width - 640) // 2)\n\tsystem.perspective.openPopup('userMenu', 'Views/UserMenu', position={'right': right, 'bottom': 70}, showCloseIcon=False, draggable=False, resizable=False, modal=True, overlayDismiss=True)\n"
+              }
+            }
+          }
+        }
       }
     ]
   }
