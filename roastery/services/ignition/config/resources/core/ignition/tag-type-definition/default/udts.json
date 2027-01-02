@@ -1120,14 +1120,6 @@
         "valueSource": "memory"
       },
       {
-        "dataType": "Boolean",
-        "documentation": "Beep with playback prompts. Stored setting; Perspective has no clean client beep API in this build, so prompts are visual only.",
-        "name": "PlaybackSound",
-        "tagType": "AtomicTag",
-        "value": false,
-        "valueSource": "memory"
-      },
-      {
         "dataType": "String",
         "documentation": "Current background playback prompt, written by roastery.core.evaluate_playback.",
         "name": "PlaybackText",
