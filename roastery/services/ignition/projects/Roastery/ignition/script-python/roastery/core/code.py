@@ -921,6 +921,18 @@ def _foreign_stored_identity(doc):
     return False
 
 
+def summary_needs_save():
+    """True while the Summary card should offer Save: the
+    roast is not finished yet, or it is finished and not
+    fully in the log. A cooling tail alone saves itself."""
+    if read_members(['State'])['State'] != 'Complete':
+        return True
+    held = unsaved_finished_batch()
+    return held is not None and (
+        bool(held.get('unknown'))
+        or not held.get('tailOnly'))
+
+
 def workspace_saved_identity(number):
     """How the log's batch under this number relates to
     the workspace roast (HUNT-522, polish round 76):
@@ -17721,20 +17733,14 @@ def dock_actions():
 
     state = vals['State']
     if state == 'Complete':
-        # Charge stays on offer at Complete (polish phase 2
-        # amendment): charging the next batch is what
-        # finalizes an open between batch window into staged
-        # metrics, while Reset discards it. With Reset as the
-        # only action the between batch protocol could never
-        # complete in the real button flow (found by the
-        # tier 3c suite, whose roast 2 charges from Complete).
-        return [act('Charge', 'Charge', 'primary', True),
-                act('New Roast', 'New Roast', 'utility')]
+        # New Roast keeps an open between batch window, so the
+        # next Charge still records the between batch metrics.
+        return [act('New Roast', 'New Roast', 'primary', True)]
     if state == 'Dropped':
-        return [act('Cool', 'Cool', 'primary', True),
-                act('Finish', 'Finish', 'secondary')]
+        return [act('Cool', 'Start cooling', 'primary', True),
+                act('Finish', 'Skip cooling', 'secondary')]
     if state == 'Cooling':
-        return [act('Finish', 'Finish', 'primary', True)]
+        return [act('Finish', 'Done cooling', 'primary', True)]
     if state != 'Roasting':
         return [act('Charge', 'Charge', 'primary', True)]
     if not stamped('DryEndElapsedSec'):
@@ -17814,8 +17820,10 @@ def _dock_route_key(key, self=None):
         # the Log page button runs, fresh batch number
         # included, instead of a second Reset button
         # beside it on the desktop Controls card.
-        import roastery.batches as _batches
-        _batches.new_roast(self)
+        if read_members(['State'])['State'] == 'Complete' \
+                and not guard_unsaved_finished(
+                    self, 'New Roast'):
+            _transition_complete_to_next()
     else:
         return False
     return True
@@ -17832,7 +17840,10 @@ DOCK_LABEL_KEYS = {
     'SC End': 'Second Crack End',
     'Drop': 'Drop',
     'Cool': 'Cool',
+    'Start cooling': 'Cool',
     'Finish': 'Finish',
+    'Skip cooling': 'Finish',
+    'Done cooling': 'Finish',
     'Reset / New Roast': 'Reset',
     'New Roast': 'New Roast'}
 

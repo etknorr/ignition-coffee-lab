@@ -9988,6 +9988,15 @@ def detail_reference_lines_compact(self=None):
         lambda span: 0.26 * float(span), self, plot_px=190)
 
 
+def view_current_batch(self):
+    """Summary card View Batch: open the saved batch that is
+    still on the Roast page."""
+    number = core.read_members(['BatchNumber'])['BatchNumber']
+    if stage_detail(int(number or 0)):
+        system.perspective.navigate(page='/log/detail')
+        _send_all_sessions(DETAIL_REFRESH_MESSAGE)
+
+
 def open_detail(self):
     """Log row tap: stage the selected batch and
     navigate to the detail page."""
