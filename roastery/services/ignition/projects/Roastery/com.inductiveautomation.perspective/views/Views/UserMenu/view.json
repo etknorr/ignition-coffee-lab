@@ -1,0 +1,76 @@
+{
+  "custom": {},
+  "params": {},
+  "propConfig": {},
+  "props": {
+    "defaultSize": {
+      "width": 220,
+      "height": 116
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "UserMenuRoot"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "roast-content"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "UserName"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "classes": "roast-subtitle"
+          }
+        },
+        "position": {
+          "shrink": 0
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "concat('Signed in as ', {session.props.auth.user.userName})"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.input.button",
+        "meta": {
+          "name": "LogOutButton"
+        },
+        "props": {
+          "text": "Log out",
+          "style": {
+            "classes": "roast-btn roast-btn-ghost"
+          }
+        },
+        "position": {
+          "shrink": 0
+        },
+        "events": {
+          "dom": {
+            "onClick": {
+              "scope": "G",
+              "type": "script",
+              "config": {
+                "script": "\tsystem.perspective.logout()\n"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
