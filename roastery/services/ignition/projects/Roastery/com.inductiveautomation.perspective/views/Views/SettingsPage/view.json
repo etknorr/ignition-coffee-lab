@@ -860,7 +860,7 @@
                     },
                     "content": {
                       "type": "text",
-                      "text": "Rate of rise math",
+                      "text": "Rate of rise",
                       "useDefaultViewWidth": false,
                       "useDefaultViewHeight": false,
                       "viewPath": "",
@@ -1012,7 +1012,7 @@
                     },
                     "content": {
                       "type": "text",
-                      "text": "AUC",
+                      "text": "Heat total (AUC)",
                       "useDefaultViewWidth": false,
                       "useDefaultViewHeight": false,
                       "viewPath": "",
@@ -1049,7 +1049,7 @@
                     },
                     "content": {
                       "type": "text",
-                      "text": "Line styles",
+                      "text": "Lines and numbers",
                       "useDefaultViewWidth": false,
                       "useDefaultViewHeight": false,
                       "viewPath": "",
@@ -1088,7 +1088,7 @@
                     },
                     "content": {
                       "type": "text",
-                      "text": "Bean temp label and axis",
+                      "text": "Bean temp range",
                       "useDefaultViewWidth": false,
                       "useDefaultViewHeight": false,
                       "viewPath": "",
@@ -1127,7 +1127,7 @@
                     },
                     "content": {
                       "type": "text",
-                      "text": "Rate of rise axis",
+                      "text": "Rate of rise range",
                       "useDefaultViewWidth": false,
                       "useDefaultViewHeight": false,
                       "viewPath": "",

@@ -26,7 +26,7 @@
           "name": "RorSectionDesc"
         },
         "props": {
-          "text": "How the rate of rise is calculated and smoothed.",
+          "text": "How the rate of rise is worked out.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -43,6 +43,11 @@
           "style": {
             "classes": "roast-gap-12"
           }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
         },
         "children": [
           {
@@ -63,7 +68,7 @@
                   "name": "SpanFieldCap"
                 },
                 "props": {
-                  "text": "Delta span (sec)",
+                  "text": "Time span (sec)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
@@ -94,61 +99,16 @@
                     }
                   }
                 }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "180px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "CurveField"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
+              },
               {
                 "type": "ia.display.label",
                 "meta": {
-                  "name": "CurveFieldCap"
+                  "name": "SpanFieldHint"
                 },
                 "props": {
-                  "text": "Curve filter (0 to 5)",
+                  "text": "Longer is steadier but reacts later. Normal: 20.",
                   "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.numeric-entry-field",
-                "meta": {
-                  "name": "CurveNum"
-                },
-                "props": {
-                  "value": 0,
-                  "format": "0",
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.value": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/RoRCurveFilter",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    }
+                    "classes": "roast-note-sm"
                   }
                 }
               }
@@ -156,7 +116,7 @@
             "position": {
               "grow": 1,
               "shrink": 1,
-              "basis": "180px"
+              "basis": "260px"
             }
           },
           {
@@ -177,7 +137,7 @@
                   "name": "DeltaFieldCap"
                 },
                 "props": {
-                  "text": "Delta filter (0 to 40)",
+                  "text": "Rate of rise smoothing (0 to 40)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
@@ -208,12 +168,93 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "DeltaFieldHint"
+                },
+                "props": {
+                  "text": "Higher is steadier but reacts later. Normal: 3.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                }
               }
             ],
             "position": {
               "grow": 1,
               "shrink": 1,
-              "basis": "180px"
+              "basis": "260px"
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "CurveField"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CurveFieldCap"
+                },
+                "props": {
+                  "text": "Bean temp smoothing (0 to 5)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
+              },
+              {
+                "type": "ia.input.numeric-entry-field",
+                "meta": {
+                  "name": "CurveNum"
+                },
+                "props": {
+                  "value": 0,
+                  "format": "0",
+                  "style": {
+                    "classes": "roast-input"
+                  }
+                },
+                "propConfig": {
+                  "props.value": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/CurrentBatch/RoRCurveFilter",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CurveFieldHint"
+                },
+                "props": {
+                  "text": "Steadies the bean temp before the math. Normal: 1.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                }
+              }
+            ],
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "260px"
             }
           },
           {
@@ -234,7 +275,7 @@
                   "name": "LiveFieldCap"
                 },
                 "props": {
-                  "text": "Live readout",
+                  "text": "Right now",
                   "style": {
                     "classes": "roast-form-caption"
                   }
@@ -274,188 +315,286 @@
       {
         "type": "ia.container.flex",
         "meta": {
-          "name": "RorRow2"
+          "name": "SpikesRow"
         },
         "props": {
           "direction": "row",
-          "wrap": "wrap",
+          "alignItems": "center",
           "style": {
-            "classes": "roast-gap-12"
+            "classes": "roast-switch-row"
           }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
         },
         "children": [
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "SpikesField"
+              "name": "SpikesText"
             },
             "props": {
-              "direction": "row",
+              "direction": "column",
               "style": {
-                "classes": "roast-gap-8"
-              },
-              "alignItems": "center"
+                "classes": ""
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
             },
             "children": [
               {
-                "type": "ia.input.checkbox",
+                "type": "ia.display.label",
                 "meta": {
-                  "name": "SpikesCheck"
+                  "name": "SpikesTitle"
                 },
                 "props": {
-                  "selected": false,
-                  "text": "",
+                  "text": "Remove spikes",
                   "style": {
-                    "classes": "roast-checkbox"
-                  }
-                },
-                "propConfig": {
-                  "props.selected": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/RoRSmoothSpikes",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    }
+                    "classes": "roast-value-strong"
                   }
                 }
               },
               {
                 "type": "ia.display.label",
                 "meta": {
-                  "name": "SpikesFieldCap"
+                  "name": "SpikesHint"
                 },
                 "props": {
-                  "text": "Smooth spikes (median, saved batches only)",
+                  "text": "Takes sudden jumps out of saved batches. Normal: on.",
                   "style": {
-                    "classes": "roast-form-caption"
+                    "classes": "roast-note-sm"
                   }
                 }
               }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "220px"
-            }
+            ]
           },
+          {
+            "type": "ia.input.toggle-switch",
+            "meta": {
+              "name": "SpikesSwitch"
+            },
+            "props": {
+              "selected": false,
+              "label": {
+                "text": ""
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.selected": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/CurrentBatch/RoRSmoothSpikes",
+                    "mode": "direct",
+                    "bidirectional": true
+                  },
+                  "bidirectional": true
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "PolyRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "classes": "roast-switch-row"
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
+        },
+        "children": [
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "PolyField"
+              "name": "PolyText"
             },
             "props": {
-              "direction": "row",
+              "direction": "column",
               "style": {
-                "classes": "roast-gap-8"
-              },
-              "alignItems": "center"
+                "classes": ""
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
             },
             "children": [
               {
-                "type": "ia.input.checkbox",
+                "type": "ia.display.label",
                 "meta": {
-                  "name": "PolyCheck"
+                  "name": "PolyTitle"
                 },
                 "props": {
-                  "selected": false,
-                  "text": "",
+                  "text": "Use a best fit line",
                   "style": {
-                    "classes": "roast-checkbox"
-                  }
-                },
-                "propConfig": {
-                  "props.selected": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/RoRPolyfit",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    }
+                    "classes": "roast-value-strong"
                   }
                 }
               },
               {
                 "type": "ia.display.label",
                 "meta": {
-                  "name": "PolyFieldCap"
+                  "name": "PolyHint"
                 },
                 "props": {
-                  "text": "Best-fit RoR",
+                  "text": "Uses every reading in the time span, not only the first and last. Normal: off.",
                   "style": {
-                    "classes": "roast-form-caption"
+                    "classes": "roast-note-sm"
                   }
                 }
               }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "220px"
-            }
+            ]
           },
+          {
+            "type": "ia.input.toggle-switch",
+            "meta": {
+              "name": "PolySwitch"
+            },
+            "props": {
+              "selected": false,
+              "label": {
+                "text": ""
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.selected": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/CurrentBatch/RoRPolyfit",
+                    "mode": "direct",
+                    "bidirectional": true
+                  },
+                  "bidirectional": true
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "OptRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "classes": "roast-switch-row"
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
+        },
+        "children": [
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "OptField"
+              "name": "OptText"
             },
             "props": {
-              "direction": "row",
+              "direction": "column",
               "style": {
-                "classes": "roast-gap-8"
-              },
-              "alignItems": "center"
+                "classes": ""
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
             },
             "children": [
               {
-                "type": "ia.input.checkbox",
+                "type": "ia.display.label",
                 "meta": {
-                  "name": "OptCheck"
+                  "name": "OptTitle"
                 },
                 "props": {
-                  "selected": false,
-                  "text": "",
+                  "text": "Extra smooth saved batches",
                   "style": {
-                    "classes": "roast-checkbox"
-                  }
-                },
-                "propConfig": {
-                  "props.selected": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/RoROptimalSmoothing",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    }
+                    "classes": "roast-value-strong"
                   }
                 }
               },
               {
                 "type": "ia.display.label",
                 "meta": {
-                  "name": "OptFieldCap"
+                  "name": "OptHint"
                 },
                 "props": {
-                  "text": "Best-fit smoothing",
+                  "text": "Smooths saved batches more evenly; needs the best fit line. Normal: off.",
                   "style": {
-                    "classes": "roast-form-caption"
+                    "classes": "roast-note-sm"
                   }
                 }
               }
-            ],
+            ]
+          },
+          {
+            "type": "ia.input.toggle-switch",
+            "meta": {
+              "name": "OptSwitch"
+            },
+            "props": {
+              "selected": false,
+              "label": {
+                "text": ""
+              }
+            },
             "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "240px"
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.selected": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/CurrentBatch/RoROptimalSmoothing",
+                    "mode": "direct",
+                    "bidirectional": true
+                  },
+                  "bidirectional": true
+                }
+              },
+              "props.enabled": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/CurrentBatch/RoRPolyfit}"
+                  }
+                }
+              }
             }
           }
         ]
@@ -471,6 +610,11 @@
           "style": {
             "classes": "roast-gap-12"
           }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
         },
         "children": [
           {
@@ -491,7 +635,7 @@
                   "name": "ClipLoFieldCap"
                 },
                 "props": {
-                  "text": "Clip low, saved (F/min)",
+                  "text": "Lowest to keep (F/min)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
@@ -522,12 +666,24 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "ClipLoFieldHint"
+                },
+                "props": {
+                  "text": "Saved batches leave out anything lower. Normal: -18.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                }
               }
             ],
             "position": {
               "grow": 1,
               "shrink": 1,
-              "basis": "180px"
+              "basis": "260px"
             }
           },
           {
@@ -548,7 +704,7 @@
                   "name": "ClipHiFieldCap"
                 },
                 "props": {
-                  "text": "Clip high, saved (F/min)",
+                  "text": "Highest to keep (F/min)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
@@ -579,12 +735,71 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "ClipHiFieldHint"
+                },
+                "props": {
+                  "text": "Saved batches leave out anything higher. Normal: 81.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                }
               }
             ],
             "position": {
               "grow": 1,
               "shrink": 1,
-              "basis": "180px"
+              "basis": "260px"
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "RorResetRow"
+        },
+        "props": {
+          "direction": "row",
+          "style": {
+            "classes": ""
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
+        },
+        "children": [
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "RorResetButton"
+            },
+            "props": {
+              "text": "Reset to defaults",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "type": "script",
+                  "scope": "G",
+                  "config": {
+                    "script": "\timport roastery.core\n\troastery.core.settings_group_reset(self, 'ror')\n"
+                  }
+                }
+              }
             }
           }
         ]
