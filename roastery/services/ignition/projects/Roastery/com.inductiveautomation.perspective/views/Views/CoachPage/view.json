@@ -1,0 +1,147 @@
+{
+  "custom": {
+    "available": false
+  },
+  "params": {},
+  "propConfig": {
+    "custom.available": {
+      "binding": {
+        "type": "expr",
+        "config": {
+          "expression": "runScript('roastery.coach.available')"
+        }
+      }
+    }
+  },
+  "props": {
+    "defaultSize": {
+      "width": 1440,
+      "height": 760
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "CoachPageRoot"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "roast-app"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "Content"
+        },
+        "position": {
+          "grow": 1,
+          "shrink": 1,
+          "basis": "0px"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "roast-content roast-gap-12"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Title"
+            },
+            "position": {
+              "shrink": 0
+            },
+            "props": {
+              "text": "Coach",
+              "style": {
+                "classes": "roast-title"
+              }
+            }
+          },
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "Unavailable"
+            },
+            "position": {
+              "shrink": 0
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "!{view.custom.available}"
+                  }
+                }
+              }
+            },
+            "props": {
+              "text": "The coach is not available here. It needs a model provider, which only production has.",
+              "style": {
+                "classes": "roast-subtitle"
+              }
+            }
+          },
+          {
+            "type": "ia.ai.chat",
+            "meta": {
+              "name": "CoachChat"
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.available}"
+                  }
+                }
+              },
+              "props.context.openBatch": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{session.custom.logSelected}"
+                  }
+                }
+              },
+              "props.context.roastery": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "runScript('roastery.coach.page_context', 10000, {session.custom.logSelected})"
+                  }
+                }
+              }
+            },
+            "props": {
+              "agentName": "roast-coach",
+              "agentIcon": "material/local_cafe",
+              "timeoutSecs": 180,
+              "context": {
+                "openBatch": 0,
+                "roastery": {}
+              },
+              "suggestedPrompts": [
+                "Did I hit my goal on my last roast?",
+                "What should I change next time?",
+                "Compare my roasts of this bean",
+                "Help me plan my next roast"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

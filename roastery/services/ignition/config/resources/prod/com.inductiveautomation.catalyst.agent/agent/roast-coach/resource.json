@@ -1,0 +1,13 @@
+{
+  "scope": "A",
+  "description": "Uses the paid LiteLLM alias smart. Each turn resends the tool results, so the turn limit also limits the cost.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}

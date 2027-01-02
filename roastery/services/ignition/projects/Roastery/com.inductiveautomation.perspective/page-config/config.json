@@ -56,6 +56,9 @@
           }
         ]
       }
+    },
+    "/coach": {
+      "viewPath": "Views/CoachPage"
     }
   },
   "sharedDocks": {
