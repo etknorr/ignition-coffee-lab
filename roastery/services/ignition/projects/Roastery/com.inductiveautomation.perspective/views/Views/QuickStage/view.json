@@ -1940,7 +1940,7 @@
             "justify": "start",
             "submit": {
               "disabled": false,
-              "text": "Stage",
+              "text": "Save",
               "fireComponentEvent": true,
               "fireSubmissionEvent": false,
               "submissionHandler": "",
@@ -2018,47 +2018,6 @@
             }
           }
         },
-        "position": {
-          "shrink": 0
-        }
-      },
-      {
-        "type": "ia.container.flex",
-        "meta": {
-          "name": "Footer"
-        },
-        "props": {
-          "direction": "row",
-          "justify": "flex-end"
-        },
-        "children": [
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "CloseButton"
-            },
-            "props": {
-              "text": "Close",
-              "style": {
-                "classes": "roast-btn roast-btn-primary"
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\tsystem.perspective.closeDock('quickStage')\n"
-                  }
-                }
-              }
-            },
-            "position": {
-              "shrink": 0
-            }
-          }
-        ],
         "position": {
           "shrink": 0
         }
