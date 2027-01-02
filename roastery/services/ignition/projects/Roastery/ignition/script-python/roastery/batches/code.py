@@ -2587,12 +2587,12 @@ def stock_line_text():
         return 'Not tracked in stock.'
     g = row['grams']
     if g < charge:
-        return ('%s g on hand, short of a %s g charge.'
+        return ('%s g, not enough for %s g'
                 % (_g_label(g), _g_label(charge)))
     full = int(g // charge)
-    return ('%s g on hand, %d full charge%s at %s g.'
+    return ('%s g, %d roast%s'
             % (_g_label(g), full,
-               '' if full == 1 else 's', _g_label(charge)))
+               '' if full == 1 else 's'))
 
 
 def charge_guide_text():
@@ -2602,13 +2602,11 @@ def charge_guide_text():
     what a prior roast of this bean actually did
     (charge temp, turning point, first crack and
     drop) before Charge, not only after saving a
-    repeat. HUNT-681 (round 88): among coherent
-    same bean batches the guide is the one
+    repeat. Among coherent same bean batches the
+    guide is the one
     closest to the current target plan (charge,
     Dry End, FC and drop anchors, temps weighted
-    20 F and times 60 s), recency breaking ties;
-    the line says closest to plan when the pick
-    is not simply the most recent coherent roast.
+    20 F and times 60 s), recency breaking ties.
     Round 89: missing anchors penalize instead of
     normalizing away (HUNT-686), every coherent
     same bean batch scores (HUNT-687), and the
@@ -2924,9 +2922,23 @@ def charge_guide_text():
                         _n += 1
                 _score = ((_sq + (7 - _n) * 9.0)
                           / 7.0) ** 0.5
+                _said = []
+                for m in marks:
+                    if m[0] == 'FC':
+                        _said.append(
+                            'first crack %d:%02d'
+                            % divmod(int(m[1]), 60))
+                _drop = _dict_or(events.get('drop'))
+                _dt = _mark_t(_drop.get('t'))
+                _dtemp = _mark_temp(_drop.get('tempF'))
+                if _dt is not None and _dtemp is not None:
+                    _said.append(
+                        'drop %d:%02d at %.0f F'
+                        % (divmod(int(_dt), 60)
+                           + (_dtemp,)))
                 candidates.append(
-                    (number, _score,
-                     ', '.join(m[2] for m in marks)))
+                    (number, _score, ', '.join(_said)
+                     or 'no times recorded'))
         if candidates:
             # HUNT-681: strictly better score wins,
             # so ties keep the most recent coherent
@@ -2938,9 +2950,6 @@ def charge_guide_text():
                         best[1] is None
                         or cand[1] < best[1]):
                     best = cand
-            if best is not candidates[0]:
-                return ('Batch %d, closest to plan: '
-                        '%s.' % (best[0], best[2]))
             return 'Batch %d: %s.' % (best[0], best[2])
         if newest_match is not None:
             return ('Batch %d has no recorded '
