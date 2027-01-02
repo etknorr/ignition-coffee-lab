@@ -88,9 +88,6 @@
   "systemIdentityProviders": [
     {
       "name": "keycloak"
-    },
-    {
-      "name": "default"
     }
   ],
   "unauthenticatedSystemIdentityProvider": {
