@@ -702,6 +702,27 @@ def grid_bucket(sec, step=AXIS_GRID_STEP_SEC):
     return (s + step // 2) // step * step
 
 
+# Chart tooltips print the dataset value as it is, so the
+# charts are staged with whole degrees and one decimal of
+# rate of rise. Statistics read the samples, not these.
+CHART_TEMP_COLS = ('bean', 'bg', 'plan', 'proj', 'bt', 'fit',
+                   'btA', 'btB', 'btC')
+CHART_RATE_COLS = ('ror', 'bgRor', 'planRor', 'phaseRor',
+                   'rorProj', 'bgDelta', 'fitRor',
+                   'rorA', 'rorB', 'rorC')
+
+
+def chart_round(col, value):
+    """One chart value at the precision its tooltip shows."""
+    if not _finite(value):
+        return value
+    if col in CHART_TEMP_COLS:
+        return float(round(value))
+    if col in CHART_RATE_COLS:
+        return round(float(value), 1)
+    return value
+
+
 def second_grid(placed, cols, max_sec, fmt=None,
                 fill_cols=(), no_extend_cols=()):
     """Dataset rows for a category axis chart: one row per
@@ -750,7 +771,7 @@ def second_grid(placed, cols, max_sec, fmt=None,
                 if v is not None:
                     last[c] = v
                 v = last[c]
-            row.append(v)
+            row.append(chart_round(c, v))
         rows.append(row)
     return rows
 # Tier 3 item 17: the target plan list lives in the TargetPlanJson

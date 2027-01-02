@@ -58,6 +58,12 @@
 
 .psc-roast-overlay-prompt-sm button { color: #ffffff; border-color: #ffffff; }
 
+/* Chart tooltip: theme colors, and no row for a line without a value.
+   The chart sets these inline and the tooltip has no class of its own. */
+.chart-wrapper > div[style*="z-index: 9999999"] { background-color: var(--container) !important; border-color: var(--border) !important; }
+.chart-wrapper > div[style*="z-index: 9999999"] [style*="font-size"] { color: var(--label) !important; }
+.chart-wrapper > div[style*="z-index: 9999999"] div:has(> div > span:empty + div) { display: none; }
+
 /* HUD: fixed widths so readings never shift the row */
 .psc-roast-hud { gap: 2px; }
 .psc-roast-hud-phase { min-width: 92px; max-width: 92px; }

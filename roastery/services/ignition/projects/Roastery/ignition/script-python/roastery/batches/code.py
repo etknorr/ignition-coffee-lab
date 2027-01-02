@@ -13792,10 +13792,11 @@ def _write_detail_fit(pairs, ror_pairs=None):
                for col in cols]
         sec = ds.getValueAt(r, 't_sec')
         key = int(sec) if sec is not None else None
-        row[cols.index('fit')] = placed.get(key) \
+        row[cols.index('fit')] = core.chart_round(
+            'fit', placed.get(key)) \
             if key is not None else None
         row[cols.index('fitRor')] = \
-            placed_ror.get(key) \
+            core.chart_round('fitRor', placed_ror.get(key)) \
             if key is not None else None
         rows.append(row)
     system.tag.writeBlocking(
