@@ -12297,7 +12297,8 @@ REF_LABEL_LEFT_GUTTER_PX = 28.0
 
 def _ref_items(evs, top_gap=55.0, mid_gap=45.0, mid_top_gap=45.0,
                line_gap=None, grid_step=AXIS_GRID_STEP_SEC,
-               color=None, span_sec=None, plot_px=None):
+               color=None, span_sec=None, plot_px=None,
+               named_only=False):
     """Canvas chart reference line items for (elapsed sec,
     label) events: native ECharts markLines through the
     component's series referenceLines. Polish phase 2 item 3:
@@ -12383,6 +12384,12 @@ def _ref_items(evs, top_gap=55.0, mid_gap=45.0, mid_top_gap=45.0,
     label that fails separation: the line stays, and the
     name lives in the events strip or timeline. Callers
     that pass neither keep the pre-HUNT-238 behavior.
+
+    named_only (the live charts) spaces labels by their real
+    width on this chart and does not draw a line whose name
+    has no room, so no line is left unexplained. Drop wins
+    over the label before it. A custom event whose label is
+    hidden in Settings keeps its line.
     """
     items = []
     secs = []
@@ -12401,7 +12408,14 @@ def _ref_items(evs, top_gap=55.0, mid_gap=45.0, mid_top_gap=45.0,
                 * REF_LABEL_PX_PER_CHAR / 2.0 + REF_LABEL_PAD_PX
             need = max(need, width * float(top_gap)
                        / REF_LABEL_PX_PER_SEC)
+            if named_only:
+                need = width * float(span_sec) / plot_px
         vis = last_top is None or sec - last_top >= need
+        if named_only and not vis and lbl in ('DROP', 'Drop') \
+                and items and items[-1]['label']['visible']:
+            items.pop()
+            secs.pop()
+            vis = True
         if _style is not None and (
                 not _style.get('label_visible', True)
                 or not lbl):
@@ -12412,6 +12426,8 @@ def _ref_items(evs, top_gap=55.0, mid_gap=45.0, mid_top_gap=45.0,
             half = len(lbl) * REF_LABEL_PX_PER_CHAR / 2.0
             room = (float(span_sec) - sec) * float(plot_px) \
                 / float(span_sec)
+            if named_only:
+                room += REF_LABEL_LEFT_GUTTER_PX
             if room < half:
                 vis = False
             # HUNT-913: the left edge mirror. The
@@ -12427,6 +12443,10 @@ def _ref_items(evs, top_gap=55.0, mid_gap=45.0, mid_top_gap=45.0,
         if vis:
             last_top = sec
             last_lbl = lbl
+        elif named_only and (
+                _style is None
+                or _style.get('label_visible', True)):
+            continue
         secs.append(sec)
         _color = (_style or {}).get('color') \
             or color or '#f59e0b'
@@ -12712,6 +12732,24 @@ def _sized_markers(items):
     return items
 
 
+# Event names short enough to sit side by side on a phone.
+PHONE_EVENT_NAMES = {
+    'DRY END': 'DE', 'FC START': 'FCs', 'FC END': 'FCe',
+    'SC START': 'SCs', 'SC END': 'SCe', 'DROP': 'Drop'}
+
+
+def _phone_event(ev):
+    """One event with its phone name; ghost events keep the
+    G in front."""
+    name = ev[1] or ''
+    ghost = name.startswith('G ')
+    short = PHONE_EVENT_NAMES.get(name[2:] if ghost else name)
+    if short is None:
+        return ev
+    return (ev[0], ('G ' if ghost else '') + short) \
+        + tuple(ev[2:])
+
+
 def event_reference_lines(self=None):
     """HUNT-907 and HUNT-909: value-changing
     annotation
@@ -12737,7 +12775,8 @@ def event_reference_lines(self=None):
     return _sized_markers(_ref_items(evs, top_gap=max(55.0,
                                        55.0 * span / 720.0),
                       color=mark_color(self),
-                      span_sec=span, plot_px=500) \
+                      span_sec=span, plot_px=500,
+                      named_only=True) \
         + _phase_temp_items(
             [vals['TargetDryEndTempF'],
              vals['TargetFCTempF'],
@@ -12748,18 +12787,12 @@ def event_reference_lines(self=None):
 
 
 def event_reference_lines_compact(self=None):
-    """Phone variant of the marker labels: the phone chart
-    squeezes a whole roast into about 215px, about 0.3 px
-    per second, so two labels in the top band need roughly
-    175 s of separation not to touch. An event closer than
-    that to the previous labeled event keeps its line and
-    drops its label; the name still lives in the events
-    strip further down the phone scroll column and in the
-    phase line, so nothing is lost. HUNT-392: the span is
-    the chart's real span and the gap scales with it past
-    720 s, as on the desktop variant."""
-    evs = _live_events(annotate=True, self=self) \
-        + ghost_ref_events()
+    """Phone variant of the marker labels: short names, and
+    no line for Charge, which is the left edge of the chart.
+    HUNT-392: the span is the chart's real span."""
+    evs = [_phone_event(e) for e in
+           _live_events(annotate=True, self=self)
+           + ghost_ref_events() if e[1] != 'CHARGE']
     span = _live_chart_span(evs)
     vals = read_members(['TargetDryEndTempF',
                          'TargetFCTempF',
@@ -12767,7 +12800,8 @@ def event_reference_lines_compact(self=None):
     return _sized_markers(_ref_items(evs, top_gap=max(175.0,
                                        175.0 * span / 720.0),
                       color=mark_color(self),
-                      span_sec=span, plot_px=200) \
+                      span_sec=span, plot_px=200,
+                      named_only=True) \
         + _phase_temp_items(
             [vals['TargetDryEndTempF'],
              vals['TargetFCTempF'],
