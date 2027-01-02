@@ -1,0 +1,59 @@
+{
+  "custom": {},
+  "params": {},
+  "propConfig": {},
+  "props": {
+    "defaultSize": {
+      "width": 1440,
+      "height": 110
+    }
+  },
+  "root": {
+    "type": "ia.container.flex",
+    "meta": {
+      "name": "TopDockRoot"
+    },
+    "props": {
+      "direction": "column",
+      "style": {
+        "classes": "roast-topdock"
+      }
+    },
+    "children": [
+      {
+        "type": "ia.display.view",
+        "meta": {
+          "name": "TopBar"
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "56px"
+        },
+        "props": {
+          "path": "Views/TopBar",
+          "style": {
+            "classes": "roast-topdock-bar"
+          }
+        }
+      },
+      {
+        "type": "ia.display.view",
+        "meta": {
+          "name": "Hud"
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "54px"
+        },
+        "props": {
+          "path": "Views/HudBar",
+          "style": {
+            "classes": "roast-topdock-hud"
+          }
+        }
+      }
+    ]
+  }
+}

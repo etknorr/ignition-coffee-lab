@@ -158,25 +158,12 @@
                   {
                     "type": "ia.display.label",
                     "meta": {
-                      "name": "TitleLabel"
-                    },
-                    "props": {
-                      "text": "Ember & Oak Roastery",
-                      "style": {
-                        "classes": "roast-title"
-                      }
-                    },
-                    "children": []
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
                       "name": "SubLabel"
                     },
                     "props": {
                       "text": "FreshRoast SR800",
                       "style": {
-                        "classes": "roast-subtitle"
+                        "classes": "roast-value-strong"
                       }
                     },
                     "children": []
@@ -3796,7 +3783,7 @@
                           "name": "PhaseGainLine"
                         },
                         "props": {
-                          "text": "Dry -- \u00b7 Mai -- \u00b7 Dev --",
+                          "text": "Dry -- · Mai -- · Dev --",
                           "style": {
                             "classes": "roast-stats-line"
                           }
@@ -8574,7 +8561,7 @@
                       "name": "PhaseGainLine"
                     },
                     "props": {
-                      "text": "Dry -- \u00b7 Mai -- \u00b7 Dev --",
+                      "text": "Dry -- · Mai -- · Dev --",
                       "style": {
                         "classes": "roast-stats-line"
                       }

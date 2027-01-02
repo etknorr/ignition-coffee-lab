@@ -78,7 +78,7 @@
     "top": [
       {
         "id": "hud",
-        "viewPath": "Views/HudBar",
+        "viewPath": "Views/TopDock",
         "size": 54,
         "show": "visible",
         "content": "cover",
