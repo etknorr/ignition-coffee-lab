@@ -996,7 +996,7 @@
                         "props": {
                           "path": "Views/Tile",
                           "params": {
-                            "title": "Bg Deviation",
+                            "title": "Ghost difference",
                             "valueText": "--",
                             "unit": "",
                             "accent": "#64748b"
@@ -1023,7 +1023,7 @@
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "{[default]Roastery/BackgroundLabel} != ''"
+                                "expression": "{[default]Roastery/BackgroundLabel} != '' && {[default]Roastery/ShowGhostDelta}"
                               }
                             }
                           }
@@ -4482,7 +4482,7 @@
                           "name": "BgDeltaCaption"
                         },
                         "props": {
-                          "text": "Ghost Delta (F)",
+                          "text": "Ghost difference (F)",
                           "style": {
                             "classes": "roast-caption"
                           }
@@ -4494,19 +4494,11 @@
                           "basis": "16px"
                         },
                         "propConfig": {
-                          "props.text": {
-                            "binding": {
-                              "type": "expr",
-                              "config": {
-                                "expression": "if({[default]Roastery/BackgroundLabel} = '', 'Ghost Delta (F): no ghost', 'Ghost Delta (F)')"
-                              }
-                            }
-                          },
                           "position.display": {
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "{[default]Roastery/BackgroundLabel} != ''"
+                                "expression": "{[default]Roastery/BackgroundLabel} != '' && {[default]Roastery/ShowGhostDelta}"
                               }
                             }
                           }
@@ -4956,7 +4948,7 @@
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "{[default]Roastery/BackgroundLabel} != ''"
+                                "expression": "{[default]Roastery/BackgroundLabel} != '' && {[default]Roastery/ShowGhostDelta}"
                               }
                             }
                           }
@@ -9360,7 +9352,7 @@
                       "name": "BgDeltaCaption"
                     },
                     "props": {
-                      "text": "Ghost Delta (F)",
+                      "text": "Ghost difference (F)",
                       "style": {
                         "classes": "roast-caption"
                       }
@@ -9372,19 +9364,11 @@
                       "basis": "16px"
                     },
                     "propConfig": {
-                      "props.text": {
-                        "binding": {
-                          "type": "expr",
-                          "config": {
-                            "expression": "if({[default]Roastery/BackgroundLabel} = '', 'Ghost Delta (F): no ghost', 'Ghost Delta (F)')"
-                          }
-                        }
-                      },
                       "position.display": {
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "{[default]Roastery/BackgroundLabel} != ''"
+                            "expression": "{[default]Roastery/BackgroundLabel} != '' && {[default]Roastery/ShowGhostDelta}"
                           }
                         }
                       }
@@ -9834,7 +9818,7 @@
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "{[default]Roastery/BackgroundLabel} != ''"
+                            "expression": "{[default]Roastery/BackgroundLabel} != '' && {[default]Roastery/ShowGhostDelta}"
                           }
                         }
                       }
