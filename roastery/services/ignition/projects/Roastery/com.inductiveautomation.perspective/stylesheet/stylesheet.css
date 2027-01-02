@@ -42,6 +42,9 @@
 
 /* Alarm and prompt banners float over the page so they never move it */
 .psc-roast-app { position: relative; }
+/* On phones the chart slides up under its title; keep the title and its
+   button on top so they stay tappable. */
+.psc-roast-chart-head { position: relative; z-index: 1; }
 .psc-roast-overlay-alarm-sm, .psc-roast-overlay-prompt-sm,
 .psc-roast-overlay-alarm-lg, .psc-roast-overlay-prompt-lg {
   position: absolute; left: 0; right: 0; z-index: 40; pointer-events: none; }

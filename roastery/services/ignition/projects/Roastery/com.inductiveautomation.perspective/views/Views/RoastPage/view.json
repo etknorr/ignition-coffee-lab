@@ -5854,7 +5854,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "roast-content roast-gap-12 roast-scrollcol"
+                "classes": "roast-content-phone roast-gap-12 roast-scrollcol"
               }
             },
             "children": [
@@ -5918,7 +5918,7 @@
                 "props": {
                   "direction": "column",
                   "style": {
-                    "classes": "roast-card roast-gap-8"
+                    "classes": "roast-card-chart roast-gap-8"
                   }
                 },
                 "children": [
@@ -5931,7 +5931,7 @@
                       "direction": "row",
                       "alignItems": "center",
                       "style": {
-                        "classes": "roast-gap-8"
+                        "classes": "roast-gap-8 roast-chart-head"
                       },
                       "justify": "space-between"
                     },
@@ -7826,7 +7826,7 @@
                         }
                       },
                       "style": {
-                        "classes": "roast-chart"
+                        "classes": "roast-chart roast-chart-phone"
                       }
                     },
                     "propConfig": {
@@ -8587,7 +8587,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "290px"
+                      "basis": "360px"
                     },
                     "children": []
                   },
