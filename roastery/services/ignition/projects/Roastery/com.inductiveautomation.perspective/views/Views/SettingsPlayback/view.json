@@ -202,64 +202,6 @@
                   "shrink": 1,
                   "basis": "220px"
                 }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "PbSoundField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "PbSoundCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/CurrentBatch/PlaybackSound",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbSoundFieldCap"
-                    },
-                    "props": {
-                      "text": "Beep with prompts",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "170px"
-                }
               }
             ]
           },
@@ -1078,60 +1020,6 @@
                   "grow": 1,
                   "shrink": 1,
                   "basis": "220px"
-                }
-              }
-            ]
-          },
-          {
-            "meta": {
-              "name": "PbRow2"
-            },
-            "type": "ia.container.flex",
-            "props": {
-              "direction": "row"
-            },
-            "children": [
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "PbNoteField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbNoteFieldCap"
-                    },
-                    "props": {
-                      "text": "Sound note",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbSoundNote"
-                    },
-                    "props": {
-                      "text": "Prompts are visual only for now.",
-                      "style": {
-                        "classes": "roast-note"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "300px"
                 }
               }
             ]

@@ -8359,6 +8359,10 @@ def alarms_load_from_ghost(self):
 # for; backup_settings sanitizes what the app itself
 # writes (HUNT-462), so its own backup always restores.
 
+# Settings that older backups may carry and the app no longer
+# has. A restore accepts the name and skips it.
+RETIRED_BACKUP_MEMBERS = ('PlaybackSound',)
+
 SETTINGS_BACKUP_SPEC = [
     ('AlarmDefsJson', 'alarmdefs', None, None),
     ('PhaseDryTargetSec', 'int', 0, 7200),
@@ -8404,7 +8408,6 @@ SETTINGS_BACKUP_SPEC = [
     ('DispMarkerSize', 'choice', (2, 4, 6, 8, 10), None),
     ('DispAxisFormat', 'choice', ('m:ss', 'mm:ss'), None),
     ('PlaybackEnabled', 'bool', None, None),
-    ('PlaybackSound', 'bool', None, None),
     ('SuggestDryEndEnabled', 'bool', None, None),
     ('SuggestFcEnabled', 'bool', None, None),
 ]
@@ -9087,6 +9090,8 @@ def validate_backup_settings(settings):
     known = dict((row[0], row)
                  for row in SETTINGS_BACKUP_SPEC)
     for key in settings:
+        if key in RETIRED_BACKUP_MEMBERS:
+            continue
         if key not in known:
             # HUNT-467: echo at most 40 characters with
             # control characters stripped, so a hostile
@@ -14669,15 +14674,7 @@ def evaluate_playback(temp, elapsed):
     happens: the suggested level is shown on the
     PlaybackText tag for the Roast page prompt
     strip and FanLevel / HeatLevel are never
-    written from here. Sound: the PlaybackSound
-    setting is stored and shown, but Perspective
-    has no clean beep API reachable from the
-    client scripting layer (no system.perspective
-    audio call and no media component in this
-    project), so the prompt itself is the signal;
-    the flag changes nothing audible in this
-    build, which the Settings section states
-    plainly."""
+    written from here."""
     vals = read_members(['PlaybackEnabled', 'State',
                          '_PlaybackFiredJson',
                          'PlaybackActive',
