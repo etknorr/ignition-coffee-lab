@@ -65,13 +65,10 @@
     },
     "custom.alarmText": {
       "binding": {
-        "type": "tag",
+        "type": "expr",
         "config": {
-          "tagPath": "[default]Roastery/CurrentBatch/AlarmText",
-          "mode": "direct",
-          "bidirectional": false
-        },
-        "bidirectional": false
+          "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, 'No temperature reading' + if({[default]Roastery/CurrentBatch/AlarmActive}, ' | ' + {[default]Roastery/CurrentBatch/AlarmText}, ''), {[default]Roastery/CurrentBatch/AlarmText})"
+        }
       }
     },
     "custom.alarmMessageText": {
@@ -449,7 +446,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, '#92400e', 'rgba(0,0,0,0)')"
+                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, '#991b1b', if({[default]Roastery/CurrentBatch/AlarmActive}, '#92400e', 'rgba(0,0,0,0)'))"
                   }
                 }
               },
@@ -457,7 +454,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner roast-overlay-alarm-lg', 'roast-banner roast-overlay-alarm-lg roast-reserve')"
+                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading} || {[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner roast-overlay-alarm-lg', 'roast-banner roast-overlay-alarm-lg roast-reserve')"
                   }
                 }
               }
@@ -637,7 +634,7 @@
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, if({[default]Roastery/LcdDecimalPlaces}, '0.0', '0'))"
+                                "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, '--', numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, if({[default]Roastery/LcdDecimalPlaces}, '0.0', '0')))"
                               }
                             }
                           },
@@ -5722,7 +5719,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, '#92400e', 'rgba(0,0,0,0)')"
+                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, '#991b1b', if({[default]Roastery/CurrentBatch/AlarmActive}, '#92400e', 'rgba(0,0,0,0)'))"
                   }
                 }
               },
@@ -5730,7 +5727,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner roast-overlay-alarm-sm', 'roast-banner roast-overlay-alarm-sm roast-reserve')"
+                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading} || {[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner roast-overlay-alarm-sm', 'roast-banner roast-overlay-alarm-sm roast-reserve')"
                   }
                 }
               }
