@@ -659,6 +659,14 @@
   {
     "dataType": "Boolean",
     "defaultValue": false,
+    "documentation": "Show how far the roast is from the ghost, as a tile and a chart.",
+    "name": "ShowGhostDelta",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "Boolean",
+    "defaultValue": false,
     "documentation": "Show the curve analyzer under the roast and detail charts.",
     "name": "ShowAnalyzer",
     "tagType": "AtomicTag",

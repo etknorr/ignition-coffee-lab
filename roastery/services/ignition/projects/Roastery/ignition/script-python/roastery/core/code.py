@@ -342,7 +342,8 @@ DISPLAY_SWITCH_TAGS = dict(
     (_name, '[default]Roastery/' + _name) for _name in (
         'ShowBtProjection', 'ShowTargetLines',
         'ShowPhaseRor', 'ShowAnalyzer',
-        'ShowFanHeatChart', 'ShowMoreReadouts'))
+        'ShowFanHeatChart', 'ShowMoreReadouts',
+        'ShowGhostDelta'))
 LCD_DECIMAL_PLACES_TAG = (
     '[default]Roastery/LcdDecimalPlaces')
 # Ghost display options (Artisan background
@@ -8397,6 +8398,7 @@ SETTINGS_BACKUP_SPEC += [
     ('ShowPhaseRor', 'bool', None, None),
     ('ShowAnalyzer', 'bool', None, None),
     ('ShowFanHeatChart', 'bool', None, None),
+    ('ShowGhostDelta', 'bool', None, None),
     ('ShowMoreReadouts', 'bool', None, None),
     ('ShowTimeGuide', 'bool', None, None),
     ('PlaybackAidFan', 'bool', None, None),
