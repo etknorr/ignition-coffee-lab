@@ -3168,7 +3168,7 @@
             "justify": "start",
             "submit": {
               "disabled": false,
-              "text": "Save Batch Details",
+              "text": "Save batch details",
               "fireComponentEvent": true,
               "fireSubmissionEvent": false,
               "submissionHandler": "",

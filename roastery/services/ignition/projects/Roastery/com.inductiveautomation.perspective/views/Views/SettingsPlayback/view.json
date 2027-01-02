@@ -1166,7 +1166,7 @@
         "props": {
           "direction": "column",
           "style": {
-            "classes": "roast-card roast-gap-10"
+            "classes": "roast-card"
           }
         },
         "children": [
@@ -1176,151 +1176,194 @@
               "name": "SuggestSectionHead"
             },
             "props": {
-              "text": "Event Suggestions",
+              "text": "Event suggestions",
               "style": {
                 "classes": "roast-section-title"
               }
             }
           },
           {
-            "type": "ia.display.label",
-            "meta": {
-              "name": "SuggestSectionDesc"
-            },
-            "props": {
-              "text": "Suggest an event stamp when bean temp reaches its target.",
-              "style": {
-                "classes": "roast-section-desc"
-              }
-            }
-          },
-          {
             "type": "ia.container.flex",
             "meta": {
-              "name": "SgRow1"
+              "name": "SgDryRow"
             },
             "props": {
               "direction": "row",
-              "wrap": "wrap",
+              "alignItems": "center",
               "style": {
-                "classes": "roast-gap-12"
+                "classes": "roast-switch-row"
               }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
             },
             "children": [
               {
                 "type": "ia.container.flex",
                 "meta": {
-                  "name": "SgDryField"
+                  "name": "SgDryText"
                 },
                 "props": {
-                  "direction": "row",
+                  "direction": "column",
                   "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
                 },
                 "children": [
                   {
-                    "type": "ia.input.checkbox",
+                    "type": "ia.display.label",
                     "meta": {
-                      "name": "SgDryCheck"
+                      "name": "SgDryTitle"
                     },
                     "props": {
-                      "selected": false,
-                      "text": "",
+                      "text": "Suggest dry end",
                       "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/CurrentBatch/SuggestDryEndEnabled",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
+                        "classes": "roast-value-strong"
                       }
                     }
                   },
                   {
                     "type": "ia.display.label",
                     "meta": {
-                      "name": "SgDryFieldCap"
+                      "name": "SgDryHint"
                     },
                     "props": {
-                      "text": "Suggest Dry End",
+                      "text": "Offers to mark dry end when bean temp reaches its target.",
                       "style": {
-                        "classes": "roast-form-caption"
+                        "classes": "roast-note-sm"
                       }
                     }
                   }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "170px"
-                }
+                ]
               },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "SgDrySwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/CurrentBatch/SuggestDryEndEnabled",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "SgFcRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
               {
                 "type": "ia.container.flex",
                 "meta": {
-                  "name": "SgFcField"
+                  "name": "SgFcText"
                 },
                 "props": {
-                  "direction": "row",
+                  "direction": "column",
                   "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
                 },
                 "children": [
                   {
-                    "type": "ia.input.checkbox",
+                    "type": "ia.display.label",
                     "meta": {
-                      "name": "SgFcCheck"
+                      "name": "SgFcTitle"
                     },
                     "props": {
-                      "selected": false,
-                      "text": "",
+                      "text": "Suggest first crack",
                       "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/CurrentBatch/SuggestFcEnabled",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
+                        "classes": "roast-value-strong"
                       }
                     }
                   },
                   {
                     "type": "ia.display.label",
                     "meta": {
-                      "name": "SgFcFieldCap"
+                      "name": "SgFcHint"
                     },
                     "props": {
-                      "text": "Suggest FC Start",
+                      "text": "Offers to mark first crack when bean temp reaches its target.",
                       "style": {
-                        "classes": "roast-form-caption"
+                        "classes": "roast-note-sm"
                       }
                     }
                   }
-                ],
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "SgFcSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
                 "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "170px"
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/CurrentBatch/SuggestFcEnabled",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
                 }
               }
             ]
