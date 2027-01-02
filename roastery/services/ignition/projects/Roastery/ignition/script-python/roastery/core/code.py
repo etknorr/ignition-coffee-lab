@@ -8361,14 +8361,13 @@ def alarms_load_from_ghost(self):
 
 # Settings that older backups may carry and the app no longer
 # has. A restore accepts the name and skips it.
-RETIRED_BACKUP_MEMBERS = ('PlaybackSound',)
+RETIRED_BACKUP_MEMBERS = (
+    'PlaybackSound', 'PhaseDryTargetSec',
+    'PhaseMaillardTargetSec', 'PhaseDevTargetSec',
+    'DTRTargetPct')
 
 SETTINGS_BACKUP_SPEC = [
     ('AlarmDefsJson', 'alarmdefs', None, None),
-    ('PhaseDryTargetSec', 'int', 0, 7200),
-    ('PhaseMaillardTargetSec', 'int', 0, 7200),
-    ('PhaseDevTargetSec', 'int', 0, 7200),
-    ('DTRTargetPct', 'float', 0.0, 100.0),
     ('TargetChargeTempF', 'float', 50.0, 500.0),
     ('TargetDryEndSec', 'int', 0, 7200),
     ('TargetDryEndTempF', 'float', 50.0, 500.0),
@@ -20391,16 +20390,7 @@ def _scalar_text(member, value):
 TARGET_TIME_TEXT_TAGS = {
     'TargetDryEndSec': 'DryEndText',
     'TargetFCSec': 'FcText',
-    'TargetDropSec': 'DropText',
-    'PhaseDryTargetSec': 'PhaseDryText',
-    'PhaseMaillardTargetSec': 'PhaseMaillardText',
-    'PhaseDevTargetSec': 'PhaseDevText'}
-
-PHASE_TARGET_RANGES = {
-    'PhaseDryTargetSec': 'Drying target',
-    'PhaseMaillardTargetSec': 'Maillard target',
-    'PhaseDevTargetSec': 'Development target'}
-
+    'TargetDropSec': 'DropText'}
 
 def sync_target_time_texts():
     """Restage every Targets m:ss text from the
@@ -20455,50 +20445,6 @@ def target_time_submit(self, member, text, previous=None):
     if not ok:
         _restore_time_text(member)
     return ok
-
-
-def phase_target_submit(self, member, text, previous=None):
-    """A phase duration target typed as m:ss,
-    stored as the same whole seconds the numeric
-    field wrote (0 to 7200). Garbage and out of
-    range refuse by name and restage the standing
-    time; re-entering the standing time is the
-    binding echo and stays silent."""
-    label = PHASE_TARGET_RANGES.get(member)
-    if label is None:
-        return False
-    if not _text(previous).strip():
-        # Binding load echo, the target_time_submit
-        # rule: blank previous is the field filling
-        # from its staging tag, not an edit, and
-        # submitting it stomped the phase target
-        # to the 0:00 default.
-        _restore_time_text(member)
-        return True
-    sec = parse_ms(text)
-    if sec is None or sec != int(sec) \
-            or sec < 0 or sec > 7200:
-        msg = ('%s must be m:ss between 0:00 and '
-               '120:00; nothing changed.' % label)
-        try:
-            self.view.custom.targetPlanNote = msg
-        except Exception:
-            pass
-        show_toast(self, msg, 'warning')
-        _restore_time_text(member)
-        return False
-    current = read_members([member])[member]
-    if _finite(current) and int(float(current)) == int(sec):
-        _restore_time_text(member)
-        return True
-    write_members([(member, int(sec))])
-    _restore_time_text(member)
-    try:
-        self.view.custom.targetPlanNote = (
-            '%s set to %s.' % (label, format_ms(sec)))
-    except Exception:
-        pass
-    return True
 
 
 def _legacy_target_violation(vals, edited=None):

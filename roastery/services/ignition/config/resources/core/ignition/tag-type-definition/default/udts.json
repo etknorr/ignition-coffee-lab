@@ -852,11 +852,11 @@
       },
       {
         "dataType": "Float8",
-        "documentation": "Phase bar target: development time ratio, percent.",
+        "documentation": "Phase bar target: development time ratio, percent, worked out from the target times.",
+        "expression": "if({[.]TargetDropSec} > {[.]TargetFCSec}, 100.0 * ({[.]TargetDropSec} - {[.]TargetFCSec}) / {[.]TargetDropSec}, 0.0)",
         "name": "DTRTargetPct",
         "tagType": "AtomicTag",
-        "value": 20.0,
-        "valueSource": "memory"
+        "valueSource": "expr"
       },
       {
         "dataType": "Int4",
@@ -1042,11 +1042,11 @@
       },
       {
         "dataType": "Int4",
-        "documentation": "Phase bar target: development phase duration, seconds.",
+        "documentation": "Phase bar target: development phase duration, seconds, worked out from the target times.",
+        "expression": "max(0, {[.]TargetDropSec} - {[.]TargetFCSec})",
         "name": "PhaseDevTargetSec",
         "tagType": "AtomicTag",
-        "value": 150,
-        "valueSource": "memory"
+        "valueSource": "expr"
       },
       {
         "dataType": "Int4",
@@ -1058,11 +1058,11 @@
       },
       {
         "dataType": "Int4",
-        "documentation": "Phase bar target: drying phase duration, seconds.",
+        "documentation": "Phase bar target: drying phase duration, seconds, worked out from the target times.",
+        "expression": "max(0, {[.]TargetDryEndSec})",
         "name": "PhaseDryTargetSec",
         "tagType": "AtomicTag",
-        "value": 270,
-        "valueSource": "memory"
+        "valueSource": "expr"
       },
       {
         "dataType": "Boolean",
@@ -1082,11 +1082,11 @@
       },
       {
         "dataType": "Int4",
-        "documentation": "Phase bar target: maillard phase duration, seconds.",
+        "documentation": "Phase bar target: maillard phase duration, seconds, worked out from the target times.",
+        "expression": "max(0, {[.]TargetFCSec} - {[.]TargetDryEndSec})",
         "name": "PhaseMaillardTargetSec",
         "tagType": "AtomicTag",
-        "value": 210,
-        "valueSource": "memory"
+        "valueSource": "expr"
       },
       {
         "dataType": "Int4",
