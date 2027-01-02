@@ -1,0 +1,13 @@
+{
+  "scope": "A",
+  "description": "The homelab LiteLLM proxy. Its model names are aliases, so which model answers is set there.",
+  "version": 1,
+  "restricted": false,
+  "overridable": true,
+  "files": [
+    "config.json"
+  ],
+  "attributes": {
+    "enabled": true
+  }
+}

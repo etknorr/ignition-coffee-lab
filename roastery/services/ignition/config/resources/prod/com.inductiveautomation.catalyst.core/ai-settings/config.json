@@ -1,0 +1,16 @@
+{
+  "defaultModel": {
+    "providerName": "litellm",
+    "modelId": "free"
+  },
+  "diagnosticDigestMode": "ON_DEMAND",
+  "diagnosticDigestOverviewModel": {
+    "providerName": "litellm",
+    "modelId": "free"
+  },
+  "diagnosticDigestAnalysisModel": {
+    "providerName": "litellm",
+    "modelId": "big"
+  },
+  "transcribeDiagnosticDigests": false
+}
