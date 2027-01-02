@@ -5680,6 +5680,10 @@ def _update_submit(self, event, carried_number=None,
                     'edit:%d:%s' % (batch_number, _fp))
     except:
         pass
+    # The other section forms in this session stand on
+    # the same document now; share the new snapshot so
+    # their saves are not refused as stale.
+    _editor_sync_send(self)
     _extra_notes = list(_derive_notes)
     if _target_drop_dropped:
         # HUNT-580: name the dropped field.
@@ -5855,6 +5859,24 @@ def _create_submit(self, event):
                         _create_form_dropped))
            if _create_form_dropped else ''), 'ok')
     core.show_toast(self, 'Batch %d created' % number, 'success')
+    # The editor now stands on the batch it just
+    # created. Switch every section form in this session
+    # to editing it, so group details typed before the
+    # create save onto this batch instead of refusing
+    # for a batch number, and a second primary save
+    # edits rather than reporting the number taken.
+    try:
+        _saved = get_batch(number)
+        _fp = core._doc_fingerprint(
+            _dict_or(_saved.get('document'))) \
+            if _saved is not None else None
+        self.view.custom.editorCarried = (
+            'edit:%d:%s' % (number, _fp) if _fp
+            else 'edit:%d' % number)
+        self.view.custom.editorTitle = 'Edit Batch %d' % number
+    except:
+        pass
+    _editor_sync_send(self)
     # HUNT-387: every session refreshes, see _update_submit.
     _broadcast_refresh()
 
@@ -6242,10 +6264,93 @@ def editor_refresh(self):
         self.view.custom.editNote = (
             'A batch number and a bean name are required '
             'to create the batch.')
-    root = self.getChild('BatchEditRoot')
+    root = None
+    for name in ('BatchEditRoot', 'BatchEditGroupRoot'):
+        root = self.getChild(name)
+        if root is None:
+            root = self.view.getChild(name)
+        if root is not None:
+            break
     if root is None:
-        root = self.view.getChild('BatchEditRoot')
-    root.getChild('BatchForm').props.data = edit_form_data_for(self)
+        return
+    # The editor is split across the primary form and
+    # the accordion group forms, each saving on its own.
+    # Fill whichever forms this view holds.
+    data = edit_form_data_for(self)
+    for name in ('BatchForm', 'BatchFormOrigin',
+                 'BatchFormGreen', 'BatchFormRoaster',
+                 'BatchFormResults'):
+        form = root.getChild(name)
+        if form is not None:
+            form.props.data = dict(data)
+    # The primary editor view carries the mode and target
+    # this session opened with. Share it with the group
+    # views already loaded, so a group never saves
+    # against a selection another session moved after
+    # the editor opened. A group view (it has a section
+    # param) does not rebroadcast.
+    try:
+        section = self.view.params.section
+    except Exception:
+        section = ''
+    if not section:
+        _editor_sync_send(self)
+
+
+def _editor_sync_send(self):
+    """Tell the other editor section views in this
+    session which batch and document snapshot this
+    editor now stands on, without touching their form
+    fields. Sent when the editor opens, after a section
+    saves, and after a create, so the next section save
+    is not refused as stale against this session's own
+    save and group edits typed before a create can save
+    onto the batch just created."""
+    carried = _editor_carried(self)
+    payload = {'carried': carried}
+    try:
+        system.perspective.sendMessage(
+            'roastery-editor-sync', payload, scope='session')
+    except:
+        # Bare except: a session fault is a Java
+        # throwable (the HUNT-36 rule), and the open or
+        # save that sent this has already landed.
+        pass
+
+
+def editor_saved_sync(self, payload):
+    """Receive _editor_sync_send in an editor section
+    view: take on the carried mode, target and snapshot,
+    and the matching title. Form fields are left alone,
+    so unsaved edits in this section survive another
+    section's save. A note that only described the old
+    state (the create requirement, a stale refusal)
+    clears; a save result note stands."""
+    try:
+        carried = payload.get('carried')
+    except Exception:
+        carried = None
+    if not isinstance(carried, basestring) or not carried:
+        return
+    if carried == _editor_carried(self):
+        return
+    try:
+        self.view.custom.editorCarried = carried
+        if carried == 'create':
+            self.view.custom.editorTitle = 'New Batch'
+        elif carried.startswith('edit:'):
+            number = _staged_int(carried[5:].split(':')[0])
+            if number > 0:
+                self.view.custom.editorTitle = (
+                    'Edit Batch %d' % number)
+        note = self.view.custom.editNote or ''
+        if note.startswith(
+                'A batch number and a bean name') or (
+                'changed since you opened' in note):
+            self.view.custom.editNote = ''
+            self.view.custom.editNoteKind = ''
+    except Exception:
+        pass
 
 
 

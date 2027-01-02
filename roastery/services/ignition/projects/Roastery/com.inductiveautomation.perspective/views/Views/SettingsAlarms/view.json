@@ -10,7 +10,9 @@
     "alarmSetNote": "",
     "alarmGuardLabel": "",
     "alarmFileNote": "",
-    "showAllCols": false
+    "showAllCols": false,
+    "alarmEditorOpen": false,
+    "alarmEditorTitle": ""
   },
   "params": {},
   "propConfig": {},
@@ -61,7 +63,7 @@
           "name": "AlarmSectionDesc"
         },
         "props": {
-          "text": "Get a banner or message when bean temp, rate of rise or time reaches a value.",
+          "text": "Get a banner or message when bean temp, rate of rise or time reaches a value. Tap an alarm to edit it.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -111,9 +113,9 @@
               "width": 120
             },
             {
-              "field": "offsetSec",
+              "field": "offsetText",
               "header": {
-                "title": "Offset (s)"
+                "title": "Offset"
               },
               "width": 72
             },
@@ -132,7 +134,7 @@
               "width": 46
             },
             {
-              "field": "value",
+              "field": "valueText",
               "header": {
                 "title": "Value"
               },
@@ -183,6 +185,17 @@
           "grow": 0,
           "shrink": 0,
           "basis": "190px"
+        },
+        "events": {
+          "component": {
+            "onRowClick": {
+              "scope": "G",
+              "type": "script",
+              "config": {
+                "script": "\timport roastery.core\n\troastery.core.alarm_row_pick(self, event)\n"
+              }
+            }
+          }
         }
       },
       {
@@ -255,11 +268,18 @@
               "data": [],
               "columns": [
                 {
+                  "field": "idx",
+                  "header": {
+                    "title": "#"
+                  },
+                  "width": 30
+                },
+                {
                   "field": "name",
                   "header": {
                     "title": "Name"
                   },
-                  "width": 90
+                  "width": 112
                 },
                 {
                   "field": "enabled",
@@ -273,10 +293,10 @@
                   "header": {
                     "title": "Source"
                   },
-                  "width": 60
+                  "width": 52
                 },
                 {
-                  "field": "value",
+                  "field": "valueText",
                   "header": {
                     "title": "Value"
                   },
@@ -321,6 +341,17 @@
               "grow": 0,
               "shrink": 0,
               "basis": "190px"
+            },
+            "events": {
+              "component": {
+                "onRowClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core\n\troastery.core.alarm_row_pick(self, event)\n"
+                  }
+                }
+              }
             }
           },
           {
@@ -367,9 +398,9 @@
                   "width": 120
                 },
                 {
-                  "field": "offsetSec",
+                  "field": "offsetText",
                   "header": {
-                    "title": "Offset (s)"
+                    "title": "Offset"
                   },
                   "width": 72
                 },
@@ -388,7 +419,7 @@
                   "width": 46
                 },
                 {
-                  "field": "value",
+                  "field": "valueText",
                   "header": {
                     "title": "Value"
                   },
@@ -447,6 +478,17 @@
               "grow": 0,
               "shrink": 0,
               "basis": "190px"
+            },
+            "events": {
+              "component": {
+                "onRowClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core\n\troastery.core.alarm_row_pick(self, event)\n"
+                  }
+                }
+              }
             }
           }
         ],
@@ -481,11 +523,11 @@
       {
         "type": "ia.container.flex",
         "meta": {
-          "name": "AlarmLoadRow"
+          "name": "AlarmListRow"
         },
         "props": {
           "direction": "row",
-          "alignItems": "flex-end",
+          "alignItems": "center",
           "wrap": "wrap",
           "style": {
             "classes": "roast-gap-12"
@@ -493,481 +535,23 @@
         },
         "children": [
           {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "AlIdxField"
-            },
-            "props": {
-              "direction": "column",
-              "style": {
-                "classes": "roast-gap-8"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "AlIdxFieldCap"
-                },
-                "props": {
-                  "text": "Edit alarm",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.dropdown",
-                "meta": {
-                  "name": "AlIdxDrop"
-                },
-                "props": {
-                  "options": [
-                    {
-                      "value": 0,
-                      "label": "Alarm 1"
-                    },
-                    {
-                      "value": 1,
-                      "label": "Alarm 2"
-                    },
-                    {
-                      "value": 2,
-                      "label": "Alarm 3"
-                    },
-                    {
-                      "value": 3,
-                      "label": "Alarm 4"
-                    },
-                    {
-                      "value": 4,
-                      "label": "Alarm 5"
-                    },
-                    {
-                      "value": 5,
-                      "label": "Alarm 6"
-                    },
-                    {
-                      "value": 6,
-                      "label": "Alarm 7"
-                    },
-                    {
-                      "value": 7,
-                      "label": "Alarm 8"
-                    },
-                    {
-                      "value": 8,
-                      "label": "Alarm 9"
-                    },
-                    {
-                      "value": 9,
-                      "label": "Alarm 10"
-                    },
-                    {
-                      "value": 10,
-                      "label": "Alarm 11"
-                    },
-                    {
-                      "value": 11,
-                      "label": "Alarm 12"
-                    },
-                    {
-                      "value": 12,
-                      "label": "Alarm 13"
-                    },
-                    {
-                      "value": 13,
-                      "label": "Alarm 14"
-                    },
-                    {
-                      "value": 14,
-                      "label": "Alarm 15"
-                    },
-                    {
-                      "value": 15,
-                      "label": "Alarm 16"
-                    },
-                    {
-                      "value": 16,
-                      "label": "Alarm 17"
-                    },
-                    {
-                      "value": 17,
-                      "label": "Alarm 18"
-                    },
-                    {
-                      "value": 18,
-                      "label": "Alarm 19"
-                    },
-                    {
-                      "value": 19,
-                      "label": "Alarm 20"
-                    },
-                    {
-                      "value": 20,
-                      "label": "Alarm 21"
-                    },
-                    {
-                      "value": 21,
-                      "label": "Alarm 22"
-                    },
-                    {
-                      "value": 22,
-                      "label": "Alarm 23"
-                    },
-                    {
-                      "value": 23,
-                      "label": "Alarm 24"
-                    },
-                    {
-                      "value": 24,
-                      "label": "Alarm 25"
-                    },
-                    {
-                      "value": 25,
-                      "label": "Alarm 26"
-                    },
-                    {
-                      "value": 26,
-                      "label": "Alarm 27"
-                    },
-                    {
-                      "value": 27,
-                      "label": "Alarm 28"
-                    },
-                    {
-                      "value": 28,
-                      "label": "Alarm 29"
-                    },
-                    {
-                      "value": 29,
-                      "label": "Alarm 30"
-                    },
-                    {
-                      "value": 30,
-                      "label": "Alarm 31"
-                    },
-                    {
-                      "value": 31,
-                      "label": "Alarm 32"
-                    },
-                    {
-                      "value": 32,
-                      "label": "Alarm 33"
-                    },
-                    {
-                      "value": 33,
-                      "label": "Alarm 34"
-                    },
-                    {
-                      "value": 34,
-                      "label": "Alarm 35"
-                    },
-                    {
-                      "value": 35,
-                      "label": "Alarm 36"
-                    },
-                    {
-                      "value": 36,
-                      "label": "Alarm 37"
-                    },
-                    {
-                      "value": 37,
-                      "label": "Alarm 38"
-                    },
-                    {
-                      "value": 38,
-                      "label": "Alarm 39"
-                    },
-                    {
-                      "value": 39,
-                      "label": "Alarm 40"
-                    },
-                    {
-                      "value": 40,
-                      "label": "Alarm 41"
-                    },
-                    {
-                      "value": 41,
-                      "label": "Alarm 42"
-                    },
-                    {
-                      "value": 42,
-                      "label": "Alarm 43"
-                    },
-                    {
-                      "value": 43,
-                      "label": "Alarm 44"
-                    },
-                    {
-                      "value": 44,
-                      "label": "Alarm 45"
-                    },
-                    {
-                      "value": 45,
-                      "label": "Alarm 46"
-                    },
-                    {
-                      "value": 46,
-                      "label": "Alarm 47"
-                    },
-                    {
-                      "value": 47,
-                      "label": "Alarm 48"
-                    },
-                    {
-                      "value": 48,
-                      "label": "Alarm 49"
-                    },
-                    {
-                      "value": 49,
-                      "label": "Alarm 50"
-                    },
-                    {
-                      "value": 50,
-                      "label": "Alarm 51"
-                    },
-                    {
-                      "value": 51,
-                      "label": "Alarm 52"
-                    },
-                    {
-                      "value": 52,
-                      "label": "Alarm 53"
-                    },
-                    {
-                      "value": 53,
-                      "label": "Alarm 54"
-                    },
-                    {
-                      "value": 54,
-                      "label": "Alarm 55"
-                    },
-                    {
-                      "value": 55,
-                      "label": "Alarm 56"
-                    },
-                    {
-                      "value": 56,
-                      "label": "Alarm 57"
-                    },
-                    {
-                      "value": 57,
-                      "label": "Alarm 58"
-                    },
-                    {
-                      "value": 58,
-                      "label": "Alarm 59"
-                    },
-                    {
-                      "value": 59,
-                      "label": "Alarm 60"
-                    },
-                    {
-                      "value": 60,
-                      "label": "Alarm 61"
-                    },
-                    {
-                      "value": 61,
-                      "label": "Alarm 62"
-                    },
-                    {
-                      "value": 62,
-                      "label": "Alarm 63"
-                    },
-                    {
-                      "value": 63,
-                      "label": "Alarm 64"
-                    },
-                    {
-                      "value": 64,
-                      "label": "Alarm 65"
-                    },
-                    {
-                      "value": 65,
-                      "label": "Alarm 66"
-                    },
-                    {
-                      "value": 66,
-                      "label": "Alarm 67"
-                    },
-                    {
-                      "value": 67,
-                      "label": "Alarm 68"
-                    },
-                    {
-                      "value": 68,
-                      "label": "Alarm 69"
-                    },
-                    {
-                      "value": 69,
-                      "label": "Alarm 70"
-                    },
-                    {
-                      "value": 70,
-                      "label": "Alarm 71"
-                    },
-                    {
-                      "value": 71,
-                      "label": "Alarm 72"
-                    },
-                    {
-                      "value": 72,
-                      "label": "Alarm 73"
-                    },
-                    {
-                      "value": 73,
-                      "label": "Alarm 74"
-                    },
-                    {
-                      "value": 74,
-                      "label": "Alarm 75"
-                    },
-                    {
-                      "value": 75,
-                      "label": "Alarm 76"
-                    },
-                    {
-                      "value": 76,
-                      "label": "Alarm 77"
-                    },
-                    {
-                      "value": 77,
-                      "label": "Alarm 78"
-                    },
-                    {
-                      "value": 78,
-                      "label": "Alarm 79"
-                    },
-                    {
-                      "value": 79,
-                      "label": "Alarm 80"
-                    },
-                    {
-                      "value": 80,
-                      "label": "Alarm 81"
-                    },
-                    {
-                      "value": 81,
-                      "label": "Alarm 82"
-                    },
-                    {
-                      "value": 82,
-                      "label": "Alarm 83"
-                    },
-                    {
-                      "value": 83,
-                      "label": "Alarm 84"
-                    },
-                    {
-                      "value": 84,
-                      "label": "Alarm 85"
-                    },
-                    {
-                      "value": 85,
-                      "label": "Alarm 86"
-                    },
-                    {
-                      "value": 86,
-                      "label": "Alarm 87"
-                    },
-                    {
-                      "value": 87,
-                      "label": "Alarm 88"
-                    },
-                    {
-                      "value": 88,
-                      "label": "Alarm 89"
-                    },
-                    {
-                      "value": 89,
-                      "label": "Alarm 90"
-                    },
-                    {
-                      "value": 90,
-                      "label": "Alarm 91"
-                    },
-                    {
-                      "value": 91,
-                      "label": "Alarm 92"
-                    },
-                    {
-                      "value": 92,
-                      "label": "Alarm 93"
-                    },
-                    {
-                      "value": 93,
-                      "label": "Alarm 94"
-                    },
-                    {
-                      "value": 94,
-                      "label": "Alarm 95"
-                    },
-                    {
-                      "value": 95,
-                      "label": "Alarm 96"
-                    },
-                    {
-                      "value": 96,
-                      "label": "Alarm 97"
-                    },
-                    {
-                      "value": 97,
-                      "label": "Alarm 98"
-                    },
-                    {
-                      "value": 98,
-                      "label": "Alarm 99"
-                    },
-                    {
-                      "value": 99,
-                      "label": "Alarm 100"
-                    }
-                  ],
-                  "value": 0,
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.value": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/AlarmEditor/Idx",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    }
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "150px"
-            }
-          },
-          {
             "type": "ia.input.button",
             "meta": {
-              "name": "AlLoadButton"
+              "name": "AlNewButton"
             },
             "props": {
-              "text": "Load",
+              "text": "Add alarm",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                "classes": "roast-btn roast-btn-sm roast-btn-green"
               }
             },
             "events": {
-              "component": {
-                "onActionPerformed": {
+              "dom": {
+                "onClick": {
                   "scope": "G",
                   "type": "script",
                   "config": {
-                    "script": "\timport roastery.core\n\troastery.core.alarm_editor_load_idx(self)\n"
+                    "script": "\timport roastery.core\n\troastery.core.alarm_editor_new(self)\n"
                   }
                 }
               }
@@ -1092,11 +676,11 @@
               }
             },
             "propConfig": {
-              "props.enabled": {
+              "props.style.classes": {
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "{view.custom.alarmClearArmed} > 0"
+                    "expression": "if({view.custom.alarmClearArmed} > 0, 'roast-btn roast-btn-sm roast-btn-charge', 'roast-btn roast-btn-sm roast-btn-charge roast-hidden')"
                   }
                 }
               }
@@ -1112,8 +696,93 @@
                 }
               }
             }
+          },
+          {
+            "type": "ia.input.button",
+            "meta": {
+              "name": "AlCancelClearButton"
+            },
+            "props": {
+              "text": "Cancel",
+              "style": {
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+              }
+            },
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core\n\troastery.core.alarm_clear_cancel(self)\n"
+                  }
+                }
+              }
+            },
+            "propConfig": {
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({view.custom.alarmClearArmed} > 0, 'roast-btn roast-btn-sm roast-btn-ghost', 'roast-btn roast-btn-sm roast-btn-ghost roast-hidden')"
+                  }
+                }
+              }
+            }
           }
         ]
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "AlNoteLabel"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "classes": "roast-note-success"
+          }
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.alarmNote"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "AlEditorTitle"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "classes": "roast-section-title"
+          }
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.alarmEditorTitle"
+              }
+            }
+          },
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.alarmEditorOpen}, 'roast-section-title', 'roast-section-title roast-hidden')"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1297,7 +966,17 @@
               "basis": "90px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.alarmEditorOpen}, 'roast-gap-12', 'roast-gap-12 roast-hidden')"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1424,30 +1103,29 @@
                   "name": "AlOffsetFieldCap"
                 },
                 "props": {
-                  "text": "Offset (sec)",
+                  "text": "Offset (m:ss)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
                 }
               },
               {
-                "type": "ia.input.numeric-entry-field",
+                "type": "ia.input.text-field",
                 "meta": {
-                  "name": "AlOffsetNum"
+                  "name": "AlOffsetIn"
                 },
                 "props": {
-                  "value": 0,
-                  "format": "0",
+                  "text": "",
                   "style": {
                     "classes": "roast-input"
                   }
                 },
                 "propConfig": {
-                  "props.value": {
+                  "props.text": {
                     "binding": {
                       "type": "tag",
                       "config": {
-                        "tagPath": "[default]Roastery/AlarmEditor/OffsetSec",
+                        "tagPath": "[default]Roastery/AlarmEditor/OffsetText",
                         "mode": "direct",
                         "bidirectional": true
                       },
@@ -1522,6 +1200,10 @@
                         "bidirectional": true
                       },
                       "bidirectional": true
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.alarm_source_change(self, currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -1625,30 +1307,29 @@
                   "name": "AlValueFieldCap"
                 },
                 "props": {
-                  "text": "Value",
+                  "text": "Value (m:ss if Time)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
                 }
               },
               {
-                "type": "ia.input.numeric-entry-field",
+                "type": "ia.input.text-field",
                 "meta": {
-                  "name": "AlValueNum"
+                  "name": "AlValueIn"
                 },
                 "props": {
-                  "value": 0,
-                  "format": "0.0",
+                  "text": "",
                   "style": {
                     "classes": "roast-input"
                   }
                 },
                 "propConfig": {
-                  "props.value": {
+                  "props.text": {
                     "binding": {
                       "type": "tag",
                       "config": {
-                        "tagPath": "[default]Roastery/AlarmEditor/Value",
+                        "tagPath": "[default]Roastery/AlarmEditor/ValueText",
                         "mode": "direct",
                         "bidirectional": true
                       },
@@ -1730,7 +1411,17 @@
               "basis": "130px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.alarmEditorOpen}, 'roast-gap-12', 'roast-gap-12 roast-hidden')"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -2352,7 +2043,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.alarmEditorOpen}, 'roast-gap-12', 'roast-gap-12 roast-hidden')"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -2438,33 +2139,39 @@
             }
           },
           {
-            "type": "ia.display.label",
+            "type": "ia.input.button",
             "meta": {
-              "name": "AlNoteLabel"
+              "name": "AlCloseButton"
             },
             "props": {
-              "text": "",
+              "text": "Close",
               "style": {
-                "classes": "roast-note-success"
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
             },
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "0px"
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "type": "property",
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
                   "config": {
-                    "path": "view.custom.alarmNote"
+                    "script": "\timport roastery.core\n\troastery.core.alarm_editor_close(self)\n"
                   }
                 }
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.alarmEditorOpen}, 'roast-gap-12', 'roast-gap-12 roast-hidden')"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",

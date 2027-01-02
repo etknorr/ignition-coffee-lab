@@ -6144,8 +6144,102 @@ def clear_background(self=None):
 # SettingsAlarms view columns carry the same field.
 ALARM_EDITOR_COLS = ['idx', 'name', 'enabled', 'guard',
                      'guardAlarm',
-                     'offsetSec', 'source', 'cond', 'value',
+                     'offsetSec', 'offsetText', 'source',
+                     'cond', 'value', 'valueText',
                      'message', 'action']
+
+
+def format_ms(sec):
+    """Seconds as m:ss for display and entry (the
+    simplicity batch: times read m:ss, never raw
+    seconds). Stored values stay seconds; only the
+    text changes. A negative offset keeps its sign
+    (-1:30), a fractional second keeps its fraction
+    (8:30.5), and junk reads 0:00, the table display
+    rule."""
+    if isinstance(sec, bool) or not _finite(sec):
+        return '0:00'
+    v = float(sec)
+    sign = '-' if v < 0 else ''
+    v = abs(v)
+    minutes = int(v // 60)
+    rest = v - minutes * 60
+    if rest == int(rest):
+        return '%s%d:%02d' % (sign, minutes, int(rest))
+    text = ('%05.2f' % rest).rstrip('0').rstrip('.')
+    return '%s%d:%s' % (sign, minutes, text)
+
+
+def _plain_number(text):
+    """A strict plain number from typed text, or
+    None: digits with one optional decimal point and
+    an optional sign. Exponents, inf and nan
+    spellings refuse, the parse_mmss garbage rule."""
+    if isinstance(text, bool):
+        return None
+    if isinstance(text, (int, float)):
+        return float(text) if _finite(text) else None
+    s = _text(text).strip()
+    if s[:1] in ('-', '+'):
+        s = s[1:]
+    if not s or s.count('.') > 1:
+        return None
+    digits = s.replace('.', '')
+    if not digits or not all(
+            ch in '0123456789' for ch in digits):
+        return None
+    try:
+        return float(_text(text).strip())
+    except Exception:
+        return None
+
+
+def parse_ms(text, allow_negative=False):
+    """Typed m:ss (or plain seconds) as seconds, or
+    None on garbage. The seconds part must be under
+    60, so 1:90 refuses instead of reading 2:30.
+    A sign only stands when allow_negative (alarm
+    offsets and Time values); target times are
+    after Charge and refuse one."""
+    if isinstance(text, (int, float)) \
+            and not isinstance(text, bool):
+        v = float(text) if _finite(text) else None
+        if v is None or (v < 0 and not allow_negative):
+            return None
+        return v
+    s = _text(text).strip()
+    sign = 1.0
+    if s[:1] in ('-', '+'):
+        if s[0] == '-' and not allow_negative:
+            return None
+        sign = -1.0 if s[0] == '-' else 1.0
+        s = s[1:].strip()
+    if ':' in s:
+        parts = s.split(':')
+        if len(parts) != 2 \
+                or not parts[0] \
+                or not all(ch in '0123456789'
+                           for ch in parts[0]):
+            return None
+        rest = _plain_number(parts[1])
+        if rest is None or rest < 0 or rest >= 60:
+            return None
+        return sign * (int(parts[0]) * 60 + rest)
+    v = _plain_number(s)
+    return None if v is None else sign * v
+
+
+def _value_text(value, source):
+    """An alarm value as typed text: m:ss for a
+    Time alarm, a plain number otherwise, blank
+    when the stored value does not read."""
+    if value is None:
+        return ''
+    if source == 'Time':
+        return format_ms(value)
+    if float(value) == int(float(value)):
+        return str(int(float(value)))
+    return ('%f' % float(value)).rstrip('0').rstrip('.')
 ALARM_GUARDS = ['None', 'Charge', 'TP', 'Dry End', 'FC Start',
                 'FC End', 'SC Start', 'SC End', 'Drop']
 ALARM_SOURCES = ['BT', 'RoR', 'Time']
@@ -6290,20 +6384,28 @@ def alarms_table_dataset():
                 _prefix += 'rel '
             if _prefix:
                 _gname = _prefix + (_gname or '(guard)')
+        _source = _text(a.get('source')) or 'BT'
         rows.append([i + 1, _text(a.get('name')),
                      _alarm_enabled(a),
                      _text(a.get('guard')) or 'None',
                      (_gname or '(guard)') if _gkey else '',
-                     offset,
-                     _text(a.get('source')) or 'BT',
+                     offset, format_ms(offset),
+                     _source,
                      _text(a.get('cond')) or '>=',
-                     value,
+                     value, _value_text(value, _source),
                      _text(a.get('message')),
                      _text(a.get('action')) or 'Banner'])
     return system.dataset.toDataSet(ALARM_EDITOR_COLS, rows)
 
 
 def alarms_startup(self):
+    # List first: the editor opens only on a row
+    # pick or Add alarm, and Confirm Clear only
+    # after Clear All arms it.
+    self.view.custom.alarmEditorOpen = False
+    self.view.custom.alarmEditorTitle = ''
+    self.view.custom.alarmClearArmed = 0
+    self.view.custom.alarmClearKey = ''
     self.view.custom.alarmsDs = alarms_table_dataset()
     self.view.custom.alarmCount = len(alarm_definitions())
     # HUNT-731: the set list line reads on open.
@@ -6342,7 +6444,13 @@ ALARM_EDITOR_FIELDS = ('Idx', 'Name', 'Message', 'Enabled',
                        'GuardAlarmNeg',
                        # HUNT-827: relative mode
                        # staging, the Relative checkbox.
-                       'GuardAlarmRel')
+                       'GuardAlarmRel',
+                       # m:ss entry staging: the typed
+                       # offset and value text. Save
+                       # parses them back to the stored
+                       # seconds and number, so the
+                       # definition shape never changes.
+                       'OffsetText', 'ValueText')
 
 
 def _ed_paths():
@@ -6358,7 +6466,8 @@ def _alarm_editor_clear(self=None):
     system.tag.writeBlocking(
         _ed_paths(),
         [0, '', '', True, 'None', 0, 'BT', '>=', 0.0,
-         'Banner', -1, '', '', False, False])
+         'Banner', -1, '', '', False, False,
+         '0:00', '0'])
     if self is not None:
         self.view.custom.alarmIdx = 0
 
@@ -6435,15 +6544,104 @@ def alarm_editor_load(self, idx):
          # plain and falsely naming the guard
          # missing.
          _alarm_guard_neg_shown(a),
-         _alarm_guard_rel_shown(a)])
+         _alarm_guard_rel_shown(a),
+         format_ms(offset),
+         _value_text(value,
+                     _enum('source', 'BT',
+                           ALARM_SOURCES))])
+
+
+def _alarm_editor_show(self, title):
+    self.view.custom.alarmEditorTitle = title
+    self.view.custom.alarmEditorOpen = True
 
 
 def alarm_editor_load_idx(self):
-    """Load whichever alarm the index dropdown currently
-    shows (its value lives in the AlarmEditor/Idx tag)."""
+    """Load whichever alarm the staged index shows
+    (its value lives in the AlarmEditor/Idx tag)
+    and open the editor on it."""
     idx = system.tag.readBlocking(
         [ALARM_EDITOR + '/Idx'])[0].value
-    alarm_editor_load(self, int(idx or 0))
+    idx = int(idx or 0)
+    if 0 <= idx < len(alarm_definitions()):
+        alarm_editor_load(self, idx)
+        _alarm_editor_show(
+            self, 'Edit alarm %d' % (idx + 1))
+
+
+def alarm_row_pick(self, event):
+    """Alarms table row click: open the editor on
+    that alarm. The table # column is 1-based, the
+    editor index 0-based."""
+    row = getattr(event, 'value', None)
+    raw = None
+    try:
+        if row is not None:
+            raw = row.get('idx')
+    except Exception:
+        raw = None
+    if isinstance(raw, bool) or not _finite(raw):
+        return
+    idx = int(float(raw)) - 1
+    if 0 <= idx < len(alarm_definitions()):
+        alarm_editor_load(self, idx)
+        _alarm_editor_show(
+            self, 'Edit alarm %d' % (idx + 1))
+
+
+def alarm_editor_new(self):
+    """Add alarm: open the editor blank. The staged
+    index sits one past the last alarm, so Save and
+    Delete refuse and Add as New appends; a blank
+    editor can never overwrite alarm 1."""
+    _alarm_editor_clear(self)
+    system.tag.writeBlocking(
+        [ALARM_EDITOR + '/Idx'],
+        [len(alarm_definitions())])
+    self.view.custom.alarmNote = ''
+    _alarm_editor_show(self, 'New alarm')
+
+
+def alarm_editor_close(self):
+    """Close the editor back to the list. Staged
+    edits stay staged; picking a row reloads."""
+    self.view.custom.alarmEditorOpen = False
+
+
+def alarm_clear_cancel(self):
+    """Cancel a standing Clear All arm: Confirm
+    Clear hides again and every alarm is kept."""
+    self.view.custom.alarmClearArmed = 0
+    self.view.custom.alarmClearKey = ''
+    self.view.custom.alarmNote = (
+        'Clear cancelled. Alarms kept.')
+
+
+def alarm_source_change(self, current, previous):
+    """The Value text means m:ss for a Time alarm
+    and a plain number otherwise, so switching
+    Source rewrites the staged text to the same
+    value in the new reading (430 BT becomes 7:10
+    Time). Unreadable text stands for Save to
+    refuse by name."""
+    if current == previous \
+            or current not in ALARM_SOURCES \
+            or previous not in ALARM_SOURCES:
+        return
+    text = system.tag.readBlocking(
+        [ALARM_EDITOR + '/ValueText'])[0].value
+    if previous == 'Time':
+        sec = parse_ms(text, True)
+        if sec is not None:
+            system.tag.writeBlocking(
+                [ALARM_EDITOR + '/ValueText'],
+                [_value_text(sec, 'BT')])
+    elif current == 'Time':
+        num = _plain_number(text)
+        if num is not None:
+            system.tag.writeBlocking(
+                [ALARM_EDITOR + '/ValueText'],
+                [format_ms(num)])
 
 
 def _alarm_editor_idx(self):
@@ -6480,14 +6678,43 @@ def _alarm_from_editor(self, defs, self_idx):
     # dropped the whole table from backups.
     name = _text(d.get('Name')).replace(
         u'\x00', '').strip()[:200]
-    try:
-        offset = int(float(d.get('OffsetSec') or 0))
-    except Exception:
-        offset = 0
-    try:
-        value = float(d.get('Value') or 0)
-    except Exception:
-        value = 0.0
+    # The offset and value are typed as text: the
+    # offset always m:ss, the value m:ss for a Time
+    # alarm and a plain number otherwise. Garbage
+    # refuses by name instead of saving 0 over the
+    # alarm the user meant to keep. A staging pair
+    # with no text at all (a door that staged only
+    # the numeric tags) falls back to those numbers.
+    _source = _text(d.get('Source'))
+    if _source not in ALARM_SOURCES:
+        _source = 'BT'
+    if _text(d.get('OffsetText')).strip():
+        _off = parse_ms(d.get('OffsetText'), True)
+        if _off is None:
+            return None, ('Offset must be m:ss, '
+                          'like 1:30 or -0:30.')
+        offset = int(_off)
+    else:
+        try:
+            offset = int(float(d.get('OffsetSec') or 0))
+        except Exception:
+            offset = 0
+    if _text(d.get('ValueText')).strip():
+        if _source == 'Time':
+            value = parse_ms(d.get('ValueText'), True)
+            if value is None:
+                return None, ('Value must be m:ss, '
+                              'like 7:00, for a '
+                              'Time alarm.')
+        else:
+            value = _plain_number(d.get('ValueText'))
+            if value is None:
+                return None, 'Value must be a number.'
+    else:
+        try:
+            value = float(d.get('Value') or 0)
+        except Exception:
+            value = 0.0
     if not _finite(value):
         value = 0.0
     # HUNT-747: the enum staging reads through the
@@ -6753,7 +6980,8 @@ def alarm_editor_save(self):
         show_toast(self, note, 'warning')
         return
     _junk = _save_alarm_defs(self, defs)
-    self.view.custom.alarmIdx = idx
+    alarm_editor_load(self, idx)
+    self.view.custom.alarmEditorOpen = False
     _survival = ''
     if not entry['enabled']:
         _survival = _alarm_identical_survival_note(
@@ -6795,6 +7023,7 @@ def alarm_editor_add(self):
         return
     _junk = _save_alarm_defs(self, defs)
     alarm_editor_load(self, len(defs) - 1)
+    self.view.custom.alarmEditorOpen = False
     # HUNT-809: Add carries the orphan suffix
     # Save, Delete and ghost generation already
     # had; adding a dependent of a disabled or
@@ -6846,6 +7075,7 @@ def alarm_editor_delete(self):
             + _alarm_junk_dropped_note(_junk))
         show_toast(self, 'Alarm deleted: %s'
                    % (gone.get('name') or ''), 'success')
+        self.view.custom.alarmEditorOpen = False
         if defs:
             alarm_editor_load(self, min(idx, len(defs) - 1))
         else:
@@ -7114,6 +7344,10 @@ def alarm_clear_all(self, confirm=False):
     _prune_cleared_alarm_latches(defs)
     _save_alarm_defs(self, [])
     _alarm_editor_clear(self)
+    try:
+        self.view.custom.alarmEditorOpen = False
+    except Exception:
+        pass
     # HUNT-992: the completion counts the
     # unreadable entries too; a junk-only
     # clear used to report 0 alarms cleared.
@@ -19822,7 +20056,7 @@ def validate_target_plan(points):
         return ('The target plan holds at most %d points. '
                 'Nothing was saved.' % TARGET_PLAN_MAX)
     if float(points[0][0]) != 0.0:
-        return ('The first target point must be at 0 seconds '
+        return ('The first target point must be at 0:00 '
                 '(charge). Nothing was saved.')
     for i in range(len(points)):
         # HUNT-600 (polish round 82): bool points and
@@ -19855,8 +20089,8 @@ def validate_target_plan(points):
             return ('Target temps must be between 50 and 500 F. '
                     'Nothing was saved.')
         if t != int(t) or t < 0 or t > 7200:
-            return ('Target point times must be whole '
-                    'seconds up to 7200. Nothing was saved.')
+            return ('Target point times must be m:ss up '
+                    'to 120:00. Nothing was saved.')
         if i > 0 and t <= float(points[i - 1][0]):
             return ('Target point times must be strictly '
                     'increasing. Nothing was saved.')
@@ -19996,12 +20230,139 @@ def _sync_target_plan_middle(index, sec, temp):
 # and a junk value saved invalid legacy points.
 TARGET_SCALAR_RANGES = {
     'TargetChargeTempF': (50.0, 500.0, 'Charge temp', 'F'),
-    'TargetDryEndSec': (0, 7200, 'Dry end time', 'sec'),
+    'TargetDryEndSec': (0, 7200, 'Dry end time', 'm:ss'),
     'TargetDryEndTempF': (50.0, 500.0, 'Dry end temp', 'F'),
-    'TargetFCSec': (0, 7200, 'First crack time', 'sec'),
+    'TargetFCSec': (0, 7200, 'First crack time', 'm:ss'),
     'TargetFCTempF': (50.0, 500.0, 'First crack temp', 'F'),
-    'TargetDropSec': (0, 7200, 'Drop time', 'sec'),
+    'TargetDropSec': (0, 7200, 'Drop time', 'm:ss'),
     'TargetDropTempF': (50.0, 500.0, 'Drop temp', 'F')}
+
+
+def _scalar_text(member, value):
+    """A target scalar as typed text: m:ss for the
+    time members, the plain number for temps."""
+    if member.endswith('Sec'):
+        return format_ms(value)
+    return _value_text(float(value), 'BT') \
+        if _finite(value) else ''
+
+
+# The m:ss entry staging for the Targets tab: one
+# text tag per time field on TargetEditor, synced
+# from the stored seconds on startup and after
+# every edit through this tab, parsed back to the
+# same stored seconds on submit.
+TARGET_TIME_TEXT_TAGS = {
+    'TargetDryEndSec': 'DryEndText',
+    'TargetFCSec': 'FcText',
+    'TargetDropSec': 'DropText',
+    'PhaseDryTargetSec': 'PhaseDryText',
+    'PhaseMaillardTargetSec': 'PhaseMaillardText',
+    'PhaseDevTargetSec': 'PhaseDevText'}
+
+PHASE_TARGET_RANGES = {
+    'PhaseDryTargetSec': 'Drying target',
+    'PhaseMaillardTargetSec': 'Maillard target',
+    'PhaseDevTargetSec': 'Development target'}
+
+
+def sync_target_time_texts():
+    """Restage every Targets m:ss text from the
+    stored seconds, so the fields always show the
+    plan that stands."""
+    vals = read_members(list(TARGET_TIME_TEXT_TAGS.keys()))
+    system.tag.writeBlocking(
+        [TARGET_EDITOR + '/' + TARGET_TIME_TEXT_TAGS[m]
+         for m in TARGET_TIME_TEXT_TAGS],
+        [format_ms(vals[m]) for m in TARGET_TIME_TEXT_TAGS])
+
+
+def _restore_time_text(member):
+    vals = read_members([member])
+    system.tag.writeBlocking(
+        [TARGET_EDITOR + '/' + TARGET_TIME_TEXT_TAGS[member]],
+        [format_ms(vals[member])])
+
+
+def target_time_submit(self, member, text, previous=None):
+    """A Dry end, First crack or Drop time typed
+    as m:ss: parse to the stored seconds and run
+    the same scalar submit the numeric field ran,
+    plan sync and refusals included. Garbage
+    refuses by name and the field restages the
+    standing time."""
+    if member not in TARGET_SCALAR_RANGES:
+        return False
+    label = TARGET_SCALAR_RANGES[member][2]
+    if not _text(previous).strip():
+        # Binding load echo: the field starts blank
+        # and the staging tag pushes its text in.
+        # That is not an edit; restage the standing
+        # time instead of submitting the default.
+        _restore_time_text(member)
+        return True
+    sec = parse_ms(text)
+    if sec is None or sec != int(sec):
+        msg = ('%s must be m:ss, like 4:00. '
+               'Nothing changed.' % label)
+        try:
+            self.view.custom.targetPlanNote = msg
+        except Exception:
+            pass
+        show_toast(self, msg, 'warning')
+        _restore_time_text(member)
+        return False
+    prev = parse_ms(previous)
+    ok = target_scalar_submit(
+        self, member, int(sec),
+        int(prev) if prev is not None else None)
+    if not ok:
+        _restore_time_text(member)
+    return ok
+
+
+def phase_target_submit(self, member, text, previous=None):
+    """A phase duration target typed as m:ss,
+    stored as the same whole seconds the numeric
+    field wrote (0 to 7200). Garbage and out of
+    range refuse by name and restage the standing
+    time; re-entering the standing time is the
+    binding echo and stays silent."""
+    label = PHASE_TARGET_RANGES.get(member)
+    if label is None:
+        return False
+    if not _text(previous).strip():
+        # Binding load echo, the target_time_submit
+        # rule: blank previous is the field filling
+        # from its staging tag, not an edit, and
+        # submitting it stomped the phase target
+        # to the 0:00 default.
+        _restore_time_text(member)
+        return True
+    sec = parse_ms(text)
+    if sec is None or sec != int(sec) \
+            or sec < 0 or sec > 7200:
+        msg = ('%s must be m:ss between 0:00 and '
+               '120:00. Nothing changed.' % label)
+        try:
+            self.view.custom.targetPlanNote = msg
+        except Exception:
+            pass
+        show_toast(self, msg, 'warning')
+        _restore_time_text(member)
+        return False
+    current = read_members([member])[member]
+    if _finite(current) and int(float(current)) == int(sec):
+        _restore_time_text(member)
+        return True
+    write_members([(member, int(sec))])
+    _restore_time_text(member)
+    try:
+        self.view.custom.targetPlanNote = (
+            '%s set to %s.' % (label, format_ms(sec)))
+    except Exception:
+        pass
+    return True
 
 
 def _legacy_target_violation(vals, edited=None):
@@ -20058,6 +20419,10 @@ def target_scalar_submit(self, member, value,
 
     def _refuse(msg):
         try:
+            sync_target_time_texts()
+        except Exception:
+            pass
+        try:
             self.view.custom.targetPlanNote = msg
             self.view.custom.targetPlanDs = \
                 target_plan_dataset()
@@ -20096,31 +20461,40 @@ def target_scalar_submit(self, member, value,
         except:
             pass
         try:
+            sync_target_time_texts()
+        except Exception:
+            pass
+        try:
             self.view.custom.targetPlanDs = \
                 target_plan_dataset()
             self.view.custom.targetPlanCount = len(
                 target_plan_points())
             self.view.custom.targetPlanNote = (
-                '%s set to %s %s.' % (label, v, unit))
+                '%s set to %s%s.'
+                % (label, _scalar_text(member, v),
+                   '' if unit == 'm:ss' else ' ' + unit))
         except:
             pass
         return True
 
+    _lo = _scalar_text(member, lo)
+    _hi = _scalar_text(member, hi)
+    _unit = '' if unit == 'm:ss' else ' ' + unit
     if isinstance(value, bool) \
             or isinstance(value, basestring) \
             or not _finite(value):
         return _refuse(
-            '%s must be a number between %s and %s %s. '
-            'Nothing changed.' % (label, lo, hi, unit))
+            '%s must be between %s and %s%s. '
+            'Nothing changed.' % (label, _lo, _hi, _unit))
     v = float(value)
     if v < lo or v > hi:
         return _refuse(
-            '%s must be between %s and %s %s. '
-            'Nothing changed.' % (label, lo, hi, unit))
+            '%s must be between %s and %s%s. '
+            'Nothing changed.' % (label, _lo, _hi, _unit))
     if member.endswith('Sec'):
         if v != int(v):
             return _refuse(
-                '%s must be a whole number of seconds. '
+                '%s must be m:ss with whole seconds. '
                 'Nothing changed.' % label)
         v = int(v)
     # HUNT-603: an invalid stored plan clears here so
@@ -20280,39 +20654,106 @@ def source_endpoint_submit(self, kind, value):
 def target_plan_dataset():
     rows = []
     for i, (t, v) in enumerate(target_plan_points()):
-        rows.append([i, int(t),
-                     '%d:%02d' % (int(t) // 60, int(t) % 60), v])
+        # The # column is 1-based, matching the
+        # editor title (point 1 is row # 1); the
+        # row pick subtracts it back.
+        rows.append([i + 1, int(t), format_ms(t), v])
     return system.dataset.toDataSet(TARGET_PLAN_COLS, rows)
 
 
 def _target_editor_paths():
     return [TARGET_EDITOR + '/' + f
-            for f in ('Idx', 'TimeSec', 'TempF')]
+            for f in ('Idx', 'TimeSec', 'TempF',
+                      'TimeText')]
 
 
 def target_editor_load(self, idx):
     pts = target_plan_points()
     idx = max(0, min(int(idx), len(pts) - 1))
     t, v = pts[idx]
-    system.tag.writeBlocking(_target_editor_paths(),
-                             [idx, int(t), float(v)])
+    system.tag.writeBlocking(
+        _target_editor_paths(),
+        [idx, int(t), float(v), format_ms(t)])
     self.view.custom.targetPlanDs = target_plan_dataset()
     self.view.custom.targetPlanCount = len(pts)
+
+
+def _target_editor_show(self, title):
+    self.view.custom.targetEditorTitle = title
+    self.view.custom.targetEditorOpen = True
 
 
 def target_editor_load_idx(self):
     idx = system.tag.readBlocking(
         [TARGET_EDITOR + '/Idx'])[0].value
-    target_editor_load(self, int(idx or 0))
+    idx = int(idx or 0)
+    target_editor_load(self, idx)
+    _target_editor_show(
+        self, 'Edit point %d' % (idx + 1))
+
+
+def target_row_pick(self, event):
+    """Custom plan table row click: open the
+    editor on that point. The table # column is
+    1-based, the editor index 0-based."""
+    row = getattr(event, 'value', None)
+    raw = None
+    try:
+        if row is not None:
+            raw = row.get('idx')
+    except Exception:
+        raw = None
+    if isinstance(raw, bool) or not _finite(raw):
+        return
+    idx = int(float(raw)) - 1
+    if 0 <= idx < len(target_plan_points()):
+        target_editor_load(self, idx)
+        _target_editor_show(
+            self, 'Edit point %d' % (idx + 1))
+
+
+def target_editor_new(self):
+    """Add point: open the editor one minute past
+    the last point at its temp. The staged index
+    sits one past the end, so Save and Delete
+    refuse and Add Point appends."""
+    pts = target_plan_points()
+    t, v = pts[-1]
+    system.tag.writeBlocking(
+        _target_editor_paths(),
+        [len(pts), int(t) + 60, float(v),
+         format_ms(int(t) + 60)])
+    self.view.custom.targetPlanDs = target_plan_dataset()
+    self.view.custom.targetPlanCount = len(pts)
+    self.view.custom.targetPlanNote = ''
+    _target_editor_show(self, 'New point')
+
+
+def target_editor_close(self):
+    """Close the editor back to the list."""
+    self.view.custom.targetEditorOpen = False
 
 
 def _target_editor_values():
+    """(idx, sec, temp): sec parses the typed
+    m:ss text, None when it does not read, so
+    Save and Add refuse by name instead of
+    storing the stale numeric staging."""
     vals = system.tag.readBlocking(_target_editor_paths())
-    return (int(vals[0].value or 0), int(vals[1].value or 0),
+    sec = parse_ms(vals[3].value)
+    if sec is not None and sec == int(sec):
+        sec = int(sec)
+    elif sec is not None:
+        sec = None
+    return (int(vals[0].value or 0), sec,
             float(vals[2].value or 0.0))
 
 
 def _target_note(self, msg):
+    try:
+        sync_target_time_texts()
+    except Exception:
+        pass
     self.view.custom.targetPlanNote = msg
     self.view.custom.targetPlanDs = target_plan_dataset()
     self.view.custom.targetPlanCount = len(target_plan_points())
@@ -20325,11 +20766,18 @@ def target_editor_save(self):
     if idx < 0 or idx >= len(pts):
         _target_note(self, 'Pick a point to edit first.')
         return
+    if sec is None:
+        _target_note(self, 'Point time must be m:ss, '
+                     'like 4:00. Nothing was saved.')
+        return
     pts[idx] = (float(sec), float(temp))
     err = set_target_plan(pts)
+    if not err:
+        target_editor_load(self, idx)
+        self.view.custom.targetEditorOpen = False
     _target_note(self, err if err else
-                 'Saved target point %d: %d sec, %.0f F.'
-                 % (idx + 1, sec, temp))
+                 'Saved target point %d: %s, %.0f F.'
+                 % (idx + 1, format_ms(sec), temp))
 
 
 def target_editor_add(self):
@@ -20337,6 +20785,10 @@ def target_editor_add(self):
     time must be after the current last point (validation in
     set_target_plan rejects it otherwise, with the note)."""
     _idx, sec, temp = _target_editor_values()
+    if sec is None:
+        _target_note(self, 'Point time must be m:ss, '
+                     'like 4:00. Nothing was saved.')
+        return
     pts = target_plan_points()
     pts.append((float(sec), float(temp)))
     err = set_target_plan(pts)
@@ -20344,8 +20796,10 @@ def target_editor_add(self):
         _target_note(self, err)
     else:
         target_editor_load(self, len(pts) - 1)
-        _target_note(self, 'Added target point %d: %d sec, '
-                     '%.0f F.' % (len(pts), sec, temp))
+        self.view.custom.targetEditorOpen = False
+        _target_note(self, 'Added target point %d: %s, '
+                     '%.0f F.'
+                     % (len(pts), format_ms(sec), temp))
 
 
 def target_editor_delete(self):
@@ -20366,8 +20820,9 @@ def target_editor_delete(self):
         _target_note(self, err)
     else:
         target_editor_load(self, min(idx, len(pts) - 1))
-        _target_note(self, 'Deleted target point %d (%d sec).'
-                     % (idx + 1, int(gone[0])))
+        self.view.custom.targetEditorOpen = False
+        _target_note(self, 'Deleted target point %d (%s).'
+                     % (idx + 1, format_ms(gone[0])))
 
 
 def target_plan_reset(self):
@@ -20380,13 +20835,19 @@ def target_plan_reset(self):
         # HUNT-603: bare except (HUNT-36).
         pass
     target_editor_load(self, 0)
+    self.view.custom.targetEditorOpen = False
     _target_note(self, 'Plan reset to the four points from the '
                  'fields above.')
 
 
 def targets_startup(self):
+    # List first: the point editor opens only on
+    # a row pick or Add point.
+    self.view.custom.targetEditorOpen = False
+    self.view.custom.targetEditorTitle = ''
     self.view.custom.targetPlanDs = target_plan_dataset()
     self.view.custom.targetPlanCount = len(target_plan_points())
+    sync_target_time_texts()
     target_editor_load(self, 0)
 
 
@@ -22248,6 +22709,32 @@ def config_form_data():
     return data
 
 
+def config_form_refresh(self):
+    """Refill whichever batch form this view holds: the
+    Settings Batch primary form, or one accordion group
+    form in SettingsBatchGroup. Runs on startup and on
+    the bean change refresh message config_submit sends,
+    so a group form loaded before the bean changed does
+    not keep showing the previous bean's details."""
+    root = None
+    for name in ('SettingsMetadataRoot',
+                 'SettingsBatchGroupRoot'):
+        root = self.getChild(name)
+        if root is None:
+            root = self.view.getChild(name)
+        if root is not None:
+            break
+    if root is None:
+        return
+    data = config_form_data()
+    for name in ('MetaForm', 'MetaFormOrigin',
+                 'MetaFormGreen', 'MetaFormRoaster',
+                 'MetaFormResults'):
+        form = root.getChild(name)
+        if form is not None:
+            form.props.data = dict(data)
+
+
 def config_submit(self, event):
     """Config popup form submit: coerce the payload onto the batch
     tags and mirror the WebSocket URL into the WebSocket source."""
@@ -22380,6 +22867,23 @@ def config_submit(self, event):
             new_bean) != bean_identity_key(current_bean)
         if bean_changed:
             clear_roast_again_outcome(reset_levels=True)
+            # The batch form is split across the primary
+            # form and the accordion groups, each saving
+            # on its own. A group form loaded before this
+            # bean change still shows the previous bean's
+            # carried or cleared details, and saving it
+            # would write them back over the carry. Refill
+            # every section form in this session from the
+            # tags as they now stand.
+            try:
+                system.perspective.sendMessage(
+                    'roastery-batch-form-refresh', {},
+                    scope='session')
+            except:
+                # Bare except: a session fault is a Java
+                # throwable (the HUNT-36 rule), and the
+                # save itself has already landed.
+                pass
     # HUNT-585 (polish round 81): no WsUrl mirror here.
     # The SettingsRoaster field writes the member, the
     # source WsUrl and the Address together through

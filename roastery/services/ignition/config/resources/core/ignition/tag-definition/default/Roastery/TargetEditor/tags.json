@@ -1,8 +1,50 @@
 [
   {
+    "dataType": "String",
+    "defaultValue": "0:00",
+    "name": "DropText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "0:00",
+    "name": "DryEndText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "0:00",
+    "name": "FcText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
     "dataType": "Int4",
     "defaultValue": 0,
     "name": "Idx",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "0:00",
+    "name": "PhaseDevText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "0:00",
+    "name": "PhaseDryText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "0:00",
+    "name": "PhaseMaillardText",
     "tagType": "AtomicTag",
     "valueSource": "memory"
   },
@@ -17,6 +59,13 @@
     "dataType": "Int4",
     "defaultValue": 0,
     "name": "TimeSec",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "0:00",
+    "name": "TimeText",
     "tagType": "AtomicTag",
     "valueSource": "memory"
   }

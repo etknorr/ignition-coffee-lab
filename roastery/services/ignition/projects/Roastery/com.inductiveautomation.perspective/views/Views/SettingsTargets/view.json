@@ -2,7 +2,9 @@
   "custom": {
     "targetPlanDs": null,
     "targetPlanCount": 0,
-    "targetPlanNote": ""
+    "targetPlanNote": "",
+    "targetEditorOpen": false,
+    "targetEditorTitle": ""
   },
   "params": {},
   "propConfig": {},
@@ -53,7 +55,7 @@
           "name": "TargetSectionDesc"
         },
         "props": {
-          "text": "The roast you are aiming for. Times are seconds after Charge.",
+          "text": "The roast you are aiming for. Times are m:ss after Charge.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -155,42 +157,37 @@
                   "name": "TDrySecFieldCap"
                 },
                 "props": {
-                  "text": "Dry end time (sec)",
+                  "text": "Dry end time (m:ss)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
                 }
               },
               {
-                "type": "ia.input.numeric-entry-field",
+                "type": "ia.input.text-field",
                 "meta": {
-                  "name": "TDrySecNum"
+                  "name": "TDrySecIn"
                 },
                 "props": {
-                  "value": 0,
-                  "format": "0",
-                  "inputBounds": {
-                    "minimum": 0,
-                    "maximum": 7200
-                  },
+                  "text": "",
                   "style": {
                     "classes": "roast-input"
                   }
                 },
                 "propConfig": {
-                  "props.value": {
+                  "props.text": {
                     "binding": {
                       "type": "tag",
                       "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/TargetDryEndSec",
+                        "tagPath": "[default]Roastery/TargetEditor/DryEndText",
                         "mode": "direct",
-                        "bidirectional": false
+                        "bidirectional": true
                       },
-                      "bidirectional": false
+                      "bidirectional": true
                     },
                     "onChange": {
                       "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.target_scalar_submit(self, 'TargetDryEndSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
+                      "script": "\timport roastery.core\n\troastery.core.target_time_submit(self, 'TargetDryEndSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -300,42 +297,37 @@
                   "name": "TFcSecFieldCap"
                 },
                 "props": {
-                  "text": "First crack time (sec)",
+                  "text": "First crack time (m:ss)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
                 }
               },
               {
-                "type": "ia.input.numeric-entry-field",
+                "type": "ia.input.text-field",
                 "meta": {
-                  "name": "TFcSecNum"
+                  "name": "TFcSecIn"
                 },
                 "props": {
-                  "value": 0,
-                  "format": "0",
-                  "inputBounds": {
-                    "minimum": 0,
-                    "maximum": 7200
-                  },
+                  "text": "",
                   "style": {
                     "classes": "roast-input"
                   }
                 },
                 "propConfig": {
-                  "props.value": {
+                  "props.text": {
                     "binding": {
                       "type": "tag",
                       "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/TargetFCSec",
+                        "tagPath": "[default]Roastery/TargetEditor/FcText",
                         "mode": "direct",
-                        "bidirectional": false
+                        "bidirectional": true
                       },
-                      "bidirectional": false
+                      "bidirectional": true
                     },
                     "onChange": {
                       "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.target_scalar_submit(self, 'TargetFCSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
+                      "script": "\timport roastery.core\n\troastery.core.target_time_submit(self, 'TargetFCSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -430,42 +422,37 @@
                   "name": "TDropSecFieldCap"
                 },
                 "props": {
-                  "text": "Drop time (sec)",
+                  "text": "Drop time (m:ss)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
                 }
               },
               {
-                "type": "ia.input.numeric-entry-field",
+                "type": "ia.input.text-field",
                 "meta": {
-                  "name": "TDropSecNum"
+                  "name": "TDropSecIn"
                 },
                 "props": {
-                  "value": 0,
-                  "format": "0",
-                  "inputBounds": {
-                    "minimum": 0,
-                    "maximum": 7200
-                  },
+                  "text": "",
                   "style": {
                     "classes": "roast-input"
                   }
                 },
                 "propConfig": {
-                  "props.value": {
+                  "props.text": {
                     "binding": {
                       "type": "tag",
                       "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/TargetDropSec",
+                        "tagPath": "[default]Roastery/TargetEditor/DropText",
                         "mode": "direct",
-                        "bidirectional": false
+                        "bidirectional": true
                       },
-                      "bidirectional": false
+                      "bidirectional": true
                     },
                     "onChange": {
                       "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.target_scalar_submit(self, 'TargetDropSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
+                      "script": "\timport roastery.core\n\troastery.core.target_time_submit(self, 'TargetDropSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -575,34 +562,37 @@
                   "name": "PhaseDryFieldCap"
                 },
                 "props": {
-                  "text": "Drying target (sec)",
+                  "text": "Drying target (m:ss)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
                 }
               },
               {
-                "type": "ia.input.numeric-entry-field",
+                "type": "ia.input.text-field",
                 "meta": {
-                  "name": "PhaseDryNum"
+                  "name": "PhaseDryIn"
                 },
                 "props": {
-                  "value": 0,
-                  "format": "0",
+                  "text": "",
                   "style": {
                     "classes": "roast-input"
                   }
                 },
                 "propConfig": {
-                  "props.value": {
+                  "props.text": {
                     "binding": {
                       "type": "tag",
                       "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/PhaseDryTargetSec",
+                        "tagPath": "[default]Roastery/TargetEditor/PhaseDryText",
                         "mode": "direct",
                         "bidirectional": true
                       },
                       "bidirectional": true
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.phase_target_submit(self, 'PhaseDryTargetSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -632,34 +622,37 @@
                   "name": "PhaseMaiFieldCap"
                 },
                 "props": {
-                  "text": "Maillard target (sec)",
+                  "text": "Maillard target (m:ss)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
                 }
               },
               {
-                "type": "ia.input.numeric-entry-field",
+                "type": "ia.input.text-field",
                 "meta": {
-                  "name": "PhaseMaiNum"
+                  "name": "PhaseMaiIn"
                 },
                 "props": {
-                  "value": 0,
-                  "format": "0",
+                  "text": "",
                   "style": {
                     "classes": "roast-input"
                   }
                 },
                 "propConfig": {
-                  "props.value": {
+                  "props.text": {
                     "binding": {
                       "type": "tag",
                       "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/PhaseMaillardTargetSec",
+                        "tagPath": "[default]Roastery/TargetEditor/PhaseMaillardText",
                         "mode": "direct",
                         "bidirectional": true
                       },
                       "bidirectional": true
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.phase_target_submit(self, 'PhaseMaillardTargetSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -689,34 +682,37 @@
                   "name": "PhaseDevFieldCap"
                 },
                 "props": {
-                  "text": "Development target (sec)",
+                  "text": "Development target (m:ss)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
                 }
               },
               {
-                "type": "ia.input.numeric-entry-field",
+                "type": "ia.input.text-field",
                 "meta": {
-                  "name": "PhaseDevNum"
+                  "name": "PhaseDevIn"
                 },
                 "props": {
-                  "value": 0,
-                  "format": "0",
+                  "text": "",
                   "style": {
                     "classes": "roast-input"
                   }
                 },
                 "propConfig": {
-                  "props.value": {
+                  "props.text": {
                     "binding": {
                       "type": "tag",
                       "config": {
-                        "tagPath": "[default]Roastery/CurrentBatch/PhaseDevTargetSec",
+                        "tagPath": "[default]Roastery/TargetEditor/PhaseDevText",
                         "mode": "direct",
                         "bidirectional": true
                       },
                       "bidirectional": true
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.phase_target_submit(self, 'PhaseDevTargetSec', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
                   }
                 }
@@ -937,7 +933,7 @@
           "name": "DesignerDesc"
         },
         "props": {
-          "text": "Shape the target curve point by point. Reset goes back to the four targets above.",
+          "text": "Shape the target curve point by point. Tap a point to edit it. Reset goes back to the four targets above.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -957,13 +953,6 @@
                 "title": "#"
               },
               "width": 30
-            },
-            {
-              "field": "timeSec",
-              "header": {
-                "title": "Time (sec)"
-              },
-              "width": 88
             },
             {
               "field": "timeText",
@@ -1010,6 +999,17 @@
           "grow": 0,
           "shrink": 1,
           "basis": "210px"
+        },
+        "events": {
+          "component": {
+            "onRowClick": {
+              "scope": "G",
+              "type": "script",
+              "config": {
+                "script": "\timport roastery.core\n\troastery.core.target_row_pick(self, event)\n"
+              }
+            }
+          }
         }
       },
       {
@@ -1037,11 +1037,11 @@
       {
         "type": "ia.container.flex",
         "meta": {
-          "name": "TargetLoadRow"
+          "name": "TargetListRow"
         },
         "props": {
           "direction": "row",
-          "alignItems": "flex-end",
+          "alignItems": "center",
           "wrap": "wrap",
           "style": {
             "classes": "roast-gap-12"
@@ -1049,118 +1049,35 @@
         },
         "children": [
           {
-            "type": "ia.container.flex",
+            "type": "ia.input.button",
             "meta": {
-              "name": "TpIdxField"
+              "name": "TpNewButton"
             },
             "props": {
-              "direction": "column",
+              "text": "Add point",
               "style": {
-                "classes": "roast-gap-8"
+                "classes": "roast-btn roast-btn-sm roast-btn-green"
               }
             },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "TpIdxFieldCap"
-                },
-                "props": {
-                  "text": "Edit point",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
-              {
-                "type": "ia.input.dropdown",
-                "meta": {
-                  "name": "TpIdxDrop"
-                },
-                "props": {
-                  "options": [
-                    {
-                      "value": 0,
-                      "label": "Point 1"
-                    },
-                    {
-                      "value": 1,
-                      "label": "Point 2"
-                    },
-                    {
-                      "value": 2,
-                      "label": "Point 3"
-                    },
-                    {
-                      "value": 3,
-                      "label": "Point 4"
-                    },
-                    {
-                      "value": 4,
-                      "label": "Point 5"
-                    },
-                    {
-                      "value": 5,
-                      "label": "Point 6"
-                    },
-                    {
-                      "value": 6,
-                      "label": "Point 7"
-                    },
-                    {
-                      "value": 7,
-                      "label": "Point 8"
-                    },
-                    {
-                      "value": 8,
-                      "label": "Point 9"
-                    },
-                    {
-                      "value": 9,
-                      "label": "Point 10"
-                    },
-                    {
-                      "value": 10,
-                      "label": "Point 11"
-                    },
-                    {
-                      "value": 11,
-                      "label": "Point 12"
-                    }
-                  ],
-                  "value": 0,
-                  "style": {
-                    "classes": "roast-input"
-                  }
-                },
-                "propConfig": {
-                  "props.value": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/TargetEditor/Idx",
-                        "mode": "direct",
-                        "bidirectional": true
-                      },
-                      "bidirectional": true
-                    }
+            "events": {
+              "dom": {
+                "onClick": {
+                  "scope": "G",
+                  "type": "script",
+                  "config": {
+                    "script": "\timport roastery.core\n\troastery.core.target_editor_new(self)\n"
                   }
                 }
               }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "150px"
             }
           },
           {
             "type": "ia.input.button",
             "meta": {
-              "name": "TpLoadButton"
+              "name": "TpResetButton"
             },
             "props": {
-              "text": "Load Point",
+              "text": "Reset to Four Points",
               "style": {
                 "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
@@ -1171,7 +1088,7 @@
                   "scope": "G",
                   "type": "script",
                   "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.target_editor_load_idx(self)\n"
+                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.target_plan_reset(self)\n"
                   }
                 }
               }
@@ -1200,6 +1117,58 @@
             }
           }
         ]
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "TpNoteLabel"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "classes": "roast-note-success"
+          }
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.targetPlanNote"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "TpEditorTitle"
+        },
+        "props": {
+          "text": "",
+          "style": {
+            "classes": "roast-section-title"
+          }
+        },
+        "propConfig": {
+          "props.text": {
+            "binding": {
+              "type": "property",
+              "config": {
+                "path": "view.custom.targetEditorTitle"
+              }
+            }
+          },
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.targetEditorOpen}, 'roast-section-title', 'roast-section-title roast-hidden')"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1232,30 +1201,29 @@
                   "name": "TpTimeFieldCap"
                 },
                 "props": {
-                  "text": "Point time (sec)",
+                  "text": "Point time (m:ss)",
                   "style": {
                     "classes": "roast-form-caption"
                   }
                 }
               },
               {
-                "type": "ia.input.numeric-entry-field",
+                "type": "ia.input.text-field",
                 "meta": {
-                  "name": "TpTimeNum"
+                  "name": "TpTimeIn"
                 },
                 "props": {
-                  "value": 0,
-                  "format": "0",
+                  "text": "",
                   "style": {
                     "classes": "roast-input"
                   }
                 },
                 "propConfig": {
-                  "props.value": {
+                  "props.text": {
                     "binding": {
                       "type": "tag",
                       "config": {
-                        "tagPath": "[default]Roastery/TargetEditor/TimeSec",
+                        "tagPath": "[default]Roastery/TargetEditor/TimeText",
                         "mode": "direct",
                         "bidirectional": true
                       },
@@ -1328,7 +1296,17 @@
               "basis": "160px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.targetEditorOpen}, 'roast-gap-12', 'roast-gap-12 roast-hidden')"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1416,10 +1394,10 @@
           {
             "type": "ia.input.button",
             "meta": {
-              "name": "TpResetButton"
+              "name": "TpCloseButton"
             },
             "props": {
-              "text": "Reset to Four Points",
+              "text": "Close",
               "style": {
                 "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
@@ -1430,40 +1408,23 @@
                   "scope": "G",
                   "type": "script",
                   "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.core.target_plan_reset(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.display.label",
-            "meta": {
-              "name": "TpNoteLabel"
-            },
-            "props": {
-              "text": "",
-              "style": {
-                "classes": "roast-note-success"
-              }
-            },
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "0px"
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "type": "property",
-                  "config": {
-                    "path": "view.custom.targetPlanNote"
+                    "script": "\timport roastery.core\n\troastery.core.target_editor_close(self)\n"
                   }
                 }
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "props.style.classes": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "if({view.custom.targetEditorOpen}, 'roast-gap-12', 'roast-gap-12 roast-hidden')"
+              }
+            }
+          }
+        }
       }
     ]
   }
