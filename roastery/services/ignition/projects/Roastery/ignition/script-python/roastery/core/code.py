@@ -11353,6 +11353,65 @@ def bt_axis_submit(self, which, value):
     return True
 
 
+# Shipped values for each group on the Advanced tab. Keep
+# them equal to the tag defaults. The groups not listed here
+# have their own reset function.
+SETTINGS_GROUP_DEFAULTS = {
+    'ror': [('CurrentBatch/RoRDeltaSpanSec', 20),
+            ('CurrentBatch/RoRCurveFilter', 1),
+            ('CurrentBatch/RoRDeltaFilter', 3),
+            ('CurrentBatch/RoRSmoothSpikes', True),
+            ('CurrentBatch/RoRPolyfit', False),
+            ('CurrentBatch/RoROptimalSmoothing', False),
+            ('CurrentBatch/RoRClipLowF', -18.0),
+            ('CurrentBatch/RoRClipHighF', 81.0)],
+    'lead': [('CurrentBatch/ProjectionMode', 'Linear')],
+    'smoothing': [('CurrentBatch/DisplaySmoothing', 0)],
+    'prompts': [('PlaybackTriggerMode', 'Time'),
+                ('PlaybackAidLeadSec', 30),
+                ('PlaybackRampFan', False),
+                ('PlaybackRampHeat', False),
+                ('PlaybackRampLookaheadSec', 0)],
+    'auc': [('CurrentBatch/AucBegin', 'TP'),
+            ('CurrentBatch/AucBaseTempF', 212.0),
+            ('CurrentBatch/AucBaseFromEvent', False),
+            ('CurrentBatch/AucTargetFMin', 1152.0),
+            ('CurrentBatch/AucGuideEnabled', True),
+            ('AucTargetFromBg', False),
+            ('AucLcdDelta', False),
+            ('AucShowArea', False)],
+    'lines': [('CurrentBatch/DispBtWidth', 3),
+              ('CurrentBatch/DispBtStyle', 'solid'),
+              ('CurrentBatch/DispRorWidth', 2),
+              ('CurrentBatch/DispRorStyle', 'solid'),
+              ('CurrentBatch/DispGhostWidth', 2),
+              ('CurrentBatch/DispGhostStyle', 'solid'),
+              ('CurrentBatch/DispMarkerSize', 4),
+              ('CurrentBatch/DispAxisFormat', 'm:ss'),
+              ('CurrentBatch/CompareAlignEvent', 'charge'),
+              ('CurrentBatch/DispRorFill', False),
+              ('ShowTimeGuide', True),
+              ('LcdDecimalPlaces', False)]}
+
+
+def settings_group_reset(self, group):
+    """Reset to defaults for one Advanced group: write the
+    shipped values, then redraw the charts."""
+    pairs = SETTINGS_GROUP_DEFAULTS[group]
+    system.tag.writeBlocking(
+        ['[default]Roastery/' + p for p, _v in pairs],
+        [v for _p, v in pairs])
+    _axis_refresh()
+    try:
+        ror = read_members(['RateOfRiseF'])['RateOfRiseF']
+        ror = float(ror) if _finite(ror) else None
+        update_ror_display(ror)
+        update_live_auc(ror)
+    except:
+        pass
+    show_toast(self, 'Reset to defaults.', 'success')
+
+
 def bt_axis_reset(self):
     """Reset button: label BT and the shipped
     150 to 520 F axis in one write."""

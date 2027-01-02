@@ -49,7 +49,7 @@
               "name": "DisplaySectionDesc"
             },
             "props": {
-              "text": "Line width, line style and time format.",
+              "text": "How the chart lines and numbers look.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -66,6 +66,11 @@
               "style": {
                 "classes": "roast-gap-12"
               }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
             },
             "children": [
               {
@@ -86,7 +91,7 @@
                       "name": "DispBtWFieldCap"
                     },
                     "props": {
-                      "text": "Bean temp width",
+                      "text": "Bean temp line width",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -138,12 +143,24 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DispBtWFieldHint"
+                    },
+                    "props": {
+                      "text": "Normal: 3 px.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "170px"
+                  "basis": "260px"
                 }
               },
               {
@@ -164,7 +181,7 @@
                       "name": "DispBtSFieldCap"
                     },
                     "props": {
-                      "text": "Bean temp style",
+                      "text": "Bean temp line style",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -208,12 +225,24 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DispBtSFieldHint"
+                    },
+                    "props": {
+                      "text": "Normal: solid.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "170px"
+                  "basis": "260px"
                 }
               },
               {
@@ -234,7 +263,7 @@
                       "name": "DispRorWFieldCap"
                     },
                     "props": {
-                      "text": "Rate of rise width",
+                      "text": "Rate of rise line width",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -286,12 +315,24 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DispRorWFieldHint"
+                    },
+                    "props": {
+                      "text": "Normal: 2 px.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "170px"
+                  "basis": "260px"
                 }
               },
               {
@@ -312,7 +353,7 @@
                       "name": "DispRorSFieldCap"
                     },
                     "props": {
-                      "text": "Rate of rise style",
+                      "text": "Rate of rise line style",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -356,29 +397,26 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DispRorSFieldHint"
+                    },
+                    "props": {
+                      "text": "Normal: solid.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "170px"
+                  "basis": "260px"
                 }
-              }
-            ]
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "DispRow2"
-            },
-            "props": {
-              "direction": "row",
-              "wrap": "wrap",
-              "style": {
-                "classes": "roast-gap-12"
-              }
-            },
-            "children": [
+              },
               {
                 "type": "ia.container.flex",
                 "meta": {
@@ -397,7 +435,7 @@
                       "name": "DispGhostWFieldCap"
                     },
                     "props": {
-                      "text": "Ghost width",
+                      "text": "Ghost line width",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -449,12 +487,24 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DispGhostWFieldHint"
+                    },
+                    "props": {
+                      "text": "Normal: 2 px.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "170px"
+                  "basis": "260px"
                 }
               },
               {
@@ -475,7 +525,7 @@
                       "name": "DispGhostSFieldCap"
                     },
                     "props": {
-                      "text": "Ghost style",
+                      "text": "Ghost line style",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -519,62 +569,16 @@
                         }
                       }
                     }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "170px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "DispFillField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "DispFillCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/CurrentBatch/DispRorFill",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
                   },
                   {
                     "type": "ia.display.label",
                     "meta": {
-                      "name": "DispFillFieldCap"
+                      "name": "DispGhostSFieldHint"
                     },
                     "props": {
-                      "text": "Fill under RoR",
+                      "text": "Normal: solid.",
                       "style": {
-                        "classes": "roast-form-caption"
+                        "classes": "roast-note-sm"
                       }
                     }
                   }
@@ -582,7 +586,7 @@
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "150px"
+                  "basis": "260px"
                 }
               },
               {
@@ -603,7 +607,7 @@
                       "name": "DispMarkerFieldCap"
                     },
                     "props": {
-                      "text": "Event marker size",
+                      "text": "Event dot size",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -655,29 +659,26 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DispMarkerFieldHint"
+                    },
+                    "props": {
+                      "text": "Size of the dots where events happened. Normal: 4 px.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "170px"
+                  "basis": "260px"
                 }
-              }
-            ]
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "DispRow3"
-            },
-            "props": {
-              "direction": "row",
-              "wrap": "wrap",
-              "style": {
-                "classes": "roast-gap-12"
-              }
-            },
-            "children": [
+              },
               {
                 "type": "ia.container.flex",
                 "meta": {
@@ -696,7 +697,7 @@
                       "name": "DispAxisFmtFieldCap"
                     },
                     "props": {
-                      "text": "Time axis format",
+                      "text": "Time labels",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -736,12 +737,24 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DispAxisFmtFieldHint"
+                    },
+                    "props": {
+                      "text": "How times read along the chart. Normal: m:ss.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "170px"
+                  "basis": "260px"
                 }
               },
               {
@@ -762,7 +775,7 @@
                       "name": "CompareAlignFieldCap"
                     },
                     "props": {
-                      "text": "Compare alignment",
+                      "text": "Line up compared batches at",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -777,35 +790,35 @@
                       "options": [
                         {
                           "value": "charge",
-                          "label": "CHARGE"
+                          "label": "Charge"
                         },
                         {
                           "value": "tp",
-                          "label": "TP"
+                          "label": "Turning point"
                         },
                         {
                           "value": "dryEnd",
-                          "label": "DRY"
+                          "label": "Dry end"
                         },
                         {
                           "value": "fcStart",
-                          "label": "FCs"
+                          "label": "First crack"
                         },
                         {
                           "value": "fcEnd",
-                          "label": "FCe"
+                          "label": "First crack end"
                         },
                         {
                           "value": "scStart",
-                          "label": "SCs"
+                          "label": "Second crack"
                         },
                         {
                           "value": "scEnd",
-                          "label": "SCe"
+                          "label": "Second crack end"
                         },
                         {
                           "value": "drop",
-                          "label": "DROP"
+                          "label": "Drop"
                         }
                       ],
                       "value": "charge",
@@ -826,132 +839,354 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CompareAlignFieldHint"
+                    },
+                    "props": {
+                      "text": "The event that two batches share on Compare. Normal: Charge.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "170px"
+                  "basis": "260px"
                 }
-              },
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "DispFillRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
               {
                 "type": "ia.container.flex",
                 "meta": {
-                  "name": "DispTimeGuideField"
+                  "name": "DispFillText"
                 },
                 "props": {
-                  "direction": "row",
+                  "direction": "column",
                   "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
                 },
                 "children": [
                   {
-                    "type": "ia.input.checkbox",
+                    "type": "ia.display.label",
                     "meta": {
-                      "name": "DispTimeGuideCheck"
+                      "name": "DispFillTitle"
                     },
                     "props": {
-                      "selected": false,
-                      "text": "",
+                      "text": "Shade under rate of rise",
                       "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/ShowTimeGuide",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
+                        "classes": "roast-value-strong"
                       }
                     }
                   },
                   {
                     "type": "ia.display.label",
                     "meta": {
-                      "name": "DispTimeGuideFieldCap"
+                      "name": "DispFillHint"
                     },
                     "props": {
-                      "text": "Time guide line",
+                      "text": "Fills the space below the line. Normal: off.",
                       "style": {
-                        "classes": "roast-form-caption"
+                        "classes": "roast-note-sm"
                       }
                     }
                   }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "150px"
-                }
+                ]
               },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "DispFillSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/CurrentBatch/DispRorFill",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "DispTimeGuideRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
               {
                 "type": "ia.container.flex",
                 "meta": {
-                  "name": "DispLcdDecimalField"
+                  "name": "DispTimeGuideText"
                 },
                 "props": {
-                  "direction": "row",
+                  "direction": "column",
                   "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
                 },
                 "children": [
                   {
-                    "type": "ia.input.checkbox",
+                    "type": "ia.display.label",
                     "meta": {
-                      "name": "DispLcdDecimalCheck"
+                      "name": "DispTimeGuideTitle"
                     },
                     "props": {
-                      "selected": false,
-                      "text": "",
+                      "text": "Line at the current time",
                       "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/LcdDecimalPlaces",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/LcdDecimalPlaces', currentValue.value, previousValue.value if previousValue is not None else None, 'lcd')\n"
-                        }
+                        "classes": "roast-value-strong"
                       }
                     }
                   },
                   {
                     "type": "ia.display.label",
                     "meta": {
-                      "name": "DispLcdDecimalFieldCap"
+                      "name": "DispTimeGuideHint"
                     },
                     "props": {
-                      "text": "Decimal places",
+                      "text": "Marks now on the chart during a roast. Normal: on.",
                       "style": {
-                        "classes": "roast-form-caption"
+                        "classes": "roast-note-sm"
                       }
                     }
                   }
-                ],
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "DispTimeGuideSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowTimeGuide",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "DispLcdDecimalRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "DispLcdDecimalText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "150px"
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DispLcdDecimalTitle"
+                    },
+                    "props": {
+                      "text": "Show one decimal",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DispLcdDecimalHint"
+                    },
+                    "props": {
+                      "text": "Shows 401.5 instead of 402 on the live readings. Normal: off.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "DispLcdDecimalSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/LcdDecimalPlaces",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/LcdDecimalPlaces', currentValue.value, previousValue.value if previousValue is not None else None, 'lcd')\n"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "LinesResetRow"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "classes": ""
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "LinesResetButton"
+                },
+                "props": {
+                  "text": "Reset to defaults",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\timport roastery.core\n\troastery.core.settings_group_reset(self, 'lines')\n"
+                      }
+                    }
+                  }
                 }
               }
             ]
@@ -986,7 +1221,7 @@
               "name": "BtAxisSectionDesc"
             },
             "props": {
-              "text": "Name the bean probe and set its temp range on the charts.",
+              "text": "The name and temp range for bean temp on the charts.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1023,7 +1258,7 @@
                       "name": "BtLabelFieldCap"
                     },
                     "props": {
-                      "text": "Bean temp label",
+                      "text": "Name on the charts",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -1058,12 +1293,24 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "BtLabelFieldHint"
+                    },
+                    "props": {
+                      "text": "What the bean temp line is called. Normal: BT.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "180px"
+                  "basis": "260px"
                 }
               },
               {
@@ -1084,7 +1331,7 @@
                       "name": "BtAxisMinFieldCap"
                     },
                     "props": {
-                      "text": "Axis min (F)",
+                      "text": "Lowest temp shown (F)",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -1123,12 +1370,24 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "BtAxisMinFieldHint"
+                    },
+                    "props": {
+                      "text": "Bottom of the chart. Normal: 150.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "140px"
+                  "basis": "260px"
                 }
               },
               {
@@ -1149,7 +1408,7 @@
                       "name": "BtAxisMaxFieldCap"
                     },
                     "props": {
-                      "text": "Axis max (F)",
+                      "text": "Highest temp shown (F)",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -1188,12 +1447,24 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "BtAxisMaxFieldHint"
+                    },
+                    "props": {
+                      "text": "Top of the chart. Normal: 520.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "140px"
+                  "basis": "260px"
                 }
               }
             ]
@@ -1217,7 +1488,7 @@
                   "name": "BtAxisResetButton"
                 },
                 "props": {
-                  "text": "Reset label and axis",
+                  "text": "Reset to defaults",
                   "style": {
                     "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                   }
@@ -1225,7 +1496,7 @@
                 "position": {
                   "grow": 0,
                   "shrink": 0,
-                  "basis": "210px"
+                  "basis": "auto"
                 },
                 "events": {
                   "dom": {
@@ -1293,11 +1564,108 @@
               "name": "RorAxisSectionDesc"
             },
             "props": {
-              "text": "Range of the rate of rise axis; Auto fits it after the roast.",
+              "text": "The rate of rise range on the charts.",
               "style": {
                 "classes": "roast-section-desc"
               }
             }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "RorAxisAutoRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "RorAxisAutoText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "RorAxisAutoTitle"
+                    },
+                    "props": {
+                      "text": "Fit the top by itself",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "RorAxisAutoHint"
+                    },
+                    "props": {
+                      "text": "Picks the highest rate after the roast. Normal: off.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "RorAxisAutoSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/RorAxisAuto",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.ror_axis_auto_submit(self, currentValue.value)\n"
+                    }
+                  }
+                }
+              }
+            ]
           },
           {
             "type": "ia.container.flex",
@@ -1312,68 +1680,6 @@
               }
             },
             "children": [
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "RorAxisAutoField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "RorAxisAutoCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/RorAxisAuto",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.ror_axis_auto_submit(self, currentValue.value)\n"
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "RorAxisAutoFieldCap"
-                    },
-                    "props": {
-                      "text": "Auto max",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "110px"
-                }
-              },
               {
                 "type": "ia.container.flex",
                 "meta": {
@@ -1392,7 +1698,7 @@
                       "name": "RorAxisMinFieldCap"
                     },
                     "props": {
-                      "text": "Axis min (F/min)",
+                      "text": "Lowest rate shown (F/min)",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -1431,12 +1737,24 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "RorAxisMinFieldHint"
+                    },
+                    "props": {
+                      "text": "Bottom of the chart. Normal: 0.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "150px"
+                  "basis": "260px"
                 }
               },
               {
@@ -1457,7 +1775,7 @@
                       "name": "RorAxisMaxFieldCap"
                     },
                     "props": {
-                      "text": "Axis max (F/min)",
+                      "text": "Highest rate shown (F/min)",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -1496,12 +1814,24 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "RorAxisMaxFieldHint"
+                    },
+                    "props": {
+                      "text": "Top of the chart. Normal: 47.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "150px"
+                  "basis": "260px"
                 }
               }
             ]
@@ -1568,7 +1898,7 @@
                   "name": "RorAxisResetButton"
                 },
                 "props": {
-                  "text": "Reset RoR axis",
+                  "text": "Reset to defaults",
                   "style": {
                     "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                   }
@@ -1576,7 +1906,7 @@
                 "position": {
                   "grow": 0,
                   "shrink": 0,
-                  "basis": "180px"
+                  "basis": "auto"
                 },
                 "events": {
                   "dom": {
@@ -1644,7 +1974,7 @@
               "name": "SymbolicSectionDesc"
             },
             "props": {
-              "text": "Formulas change the drawn lines only, with x as the value and t as seconds since Charge.",
+              "text": "Change how a line is drawn with a formula. Saved readings do not change.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1681,7 +2011,7 @@
                       "name": "BtFunctionFieldCap"
                     },
                     "props": {
-                      "text": "Bean temp function",
+                      "text": "Bean temp formula",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -1716,12 +2046,24 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "BtFunctionFieldHint"
+                    },
+                    "props": {
+                      "text": "x is the temp and t is seconds since Charge, such as x + 5. Normal: empty.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "300px"
+                  "basis": "260px"
                 }
               },
               {
@@ -1742,7 +2084,7 @@
                       "name": "DeltaBtFunctionFieldCap"
                     },
                     "props": {
-                      "text": "RoR function",
+                      "text": "Rate of rise formula",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -1777,12 +2119,24 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DeltaBtFunctionFieldHint"
+                    },
+                    "props": {
+                      "text": "x is the rate and t is seconds since Charge. Normal: empty.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "300px"
+                  "basis": "260px"
                 }
               }
             ]
@@ -1849,7 +2203,7 @@
                   "name": "SymbolicResetButton"
                 },
                 "props": {
-                  "text": "Clear functions",
+                  "text": "Reset to defaults",
                   "style": {
                     "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                   }
@@ -1857,7 +2211,7 @@
                 "position": {
                   "grow": 0,
                   "shrink": 0,
-                  "basis": "180px"
+                  "basis": "auto"
                 },
                 "events": {
                   "dom": {
@@ -1925,7 +2279,7 @@
               "name": "AnnoSectionDesc"
             },
             "props": {
-              "text": "Labels for fan, heat and custom events, using {value}, {BT}, {RoR}, {time} or {DTR}.",
+              "text": "Text on the chart where you changed fan or heat or pressed your own button.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1934,108 +2288,497 @@
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "FanAnnoRow"
+              "name": "FanAnnoShowRow"
             },
             "props": {
               "direction": "row",
-              "wrap": "wrap",
+              "alignItems": "center",
               "style": {
-                "classes": "roast-gap-12"
+                "classes": "roast-switch-row"
               }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
             },
             "children": [
               {
                 "type": "ia.container.flex",
                 "meta": {
-                  "name": "FanAnnoShowField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "FanAnnoShowCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/FanAnnoShow",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "FanAnnoShowFieldCap"
-                    },
-                    "props": {
-                      "text": "Fan show",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "110px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "FanAnnoTemplateField"
+                  "name": "FanAnnoShowText"
                 },
                 "props": {
                   "direction": "column",
                   "style": {
-                    "classes": "roast-gap-8"
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "FanAnnoShowTitle"
+                    },
+                    "props": {
+                      "text": "Label fan changes",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "FanAnnoShowHint"
+                    },
+                    "props": {
+                      "text": "Shows the text below on the chart. Normal: off.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "FanAnnoShowSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/FanAnnoShow",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "FanAnnoDetails"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": "roast-gap-8"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "FanAnnoRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "roast-gap-12"
+                  }
+                },
+                "children": [
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "FanAnnoTemplateField"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "FanAnnoTemplateFieldCap"
+                        },
+                        "props": {
+                          "text": "Text",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.text-field",
+                        "meta": {
+                          "name": "FanAnnoTemplateIn"
+                        },
+                        "props": {
+                          "text": "",
+                          "placeholder": "Empty: normal label",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/FanAnnoTemplate",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false
+                            },
+                            "onChange": {
+                              "enabled": true,
+                              "script": "\timport roastery.core\n\troastery.core.anno_template_submit(self, 'Fan', currentValue.value)\n"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "FanAnnoTemplateFieldHint"
+                        },
+                        "props": {
+                          "text": "Can use {value}, {BT}, {RoR}, {time} and {DTR}. Normal: empty.",
+                          "style": {
+                            "classes": "roast-note-sm"
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "260px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "FanAnnoColorField"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "FanAnnoColorFieldCap"
+                        },
+                        "props": {
+                          "text": "Color",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.dropdown",
+                        "meta": {
+                          "name": "FanAnnoColorDrop"
+                        },
+                        "props": {
+                          "options": [
+                            {
+                              "value": "default",
+                              "label": "Default"
+                            },
+                            {
+                              "value": "#d97706",
+                              "label": "Amber"
+                            },
+                            {
+                              "value": "#0284c7",
+                              "label": "Blue"
+                            },
+                            {
+                              "value": "#16a34a",
+                              "label": "Green"
+                            },
+                            {
+                              "value": "#9333ea",
+                              "label": "Violet"
+                            },
+                            {
+                              "value": "#dc2626",
+                              "label": "Red"
+                            },
+                            {
+                              "value": "#0d9488",
+                              "label": "Teal"
+                            },
+                            {
+                              "value": "#db2777",
+                              "label": "Pink"
+                            }
+                          ],
+                          "value": "default",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.value": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/FanAnnoColor",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "FanAnnoColorFieldHint"
+                        },
+                        "props": {
+                          "text": "Normal: default.",
+                          "style": {
+                            "classes": "roast-note-sm"
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "130px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "FanAnnoWidthField"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "FanAnnoWidthFieldCap"
+                        },
+                        "props": {
+                          "text": "Line width",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.dropdown",
+                        "meta": {
+                          "name": "FanAnnoWidthDrop"
+                        },
+                        "props": {
+                          "options": [
+                            {
+                              "value": 1.0,
+                              "label": "1 px"
+                            },
+                            {
+                              "value": 1.5,
+                              "label": "1.5 px"
+                            },
+                            {
+                              "value": 2.0,
+                              "label": "2 px"
+                            },
+                            {
+                              "value": 3.0,
+                              "label": "3 px"
+                            }
+                          ],
+                          "value": 1.0,
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.value": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/FanAnnoWidth",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "FanAnnoWidthFieldHint"
+                        },
+                        "props": {
+                          "text": "Normal: 1.5 px.",
+                          "style": {
+                            "classes": "roast-note-sm"
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "130px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "FanAnnoOpacityField"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "FanAnnoOpacityFieldCap"
+                        },
+                        "props": {
+                          "text": "Strength",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.dropdown",
+                        "meta": {
+                          "name": "FanAnnoOpacityDrop"
+                        },
+                        "props": {
+                          "options": [
+                            {
+                              "value": 0.4,
+                              "label": "40%"
+                            },
+                            {
+                              "value": 0.6,
+                              "label": "60%"
+                            },
+                            {
+                              "value": 0.9,
+                              "label": "90%"
+                            },
+                            {
+                              "value": 1.0,
+                              "label": "100%"
+                            }
+                          ],
+                          "value": 0.4,
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.value": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/FanAnnoOpacity",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "FanAnnoOpacityFieldHint"
+                        },
+                        "props": {
+                          "text": "How solid the line looks. Normal: 90%.",
+                          "style": {
+                            "classes": "roast-note-sm"
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "130px"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "FanAnnoPreviewRow"
+                },
+                "props": {
+                  "direction": "row",
+                  "wrap": "wrap",
+                  "style": {
+                    "classes": "roast-gap-12"
                   }
                 },
                 "children": [
                   {
                     "type": "ia.display.label",
                     "meta": {
-                      "name": "FanAnnoTemplateFieldCap"
-                    },
-                    "props": {
-                      "text": "Fan template",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.text-field",
-                    "meta": {
-                      "name": "FanAnnoTemplateIn"
+                      "name": "FanAnnoPreview"
                     },
                     "props": {
                       "text": "",
-                      "placeholder": "Empty: normal label",
                       "style": {
-                        "classes": "roast-input"
+                        "classes": "roast-note-sm"
                       }
                     },
                     "propConfig": {
@@ -2047,302 +2790,118 @@
                             "mode": "direct",
                             "bidirectional": false
                           },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.anno_template_submit(self, 'Fan', currentValue.value)\n"
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.anno_preview_text('Fan', value)\n"
+                            }
+                          ]
                         }
                       }
                     }
                   }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "300px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "FanAnnoColorField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
+                ]
+              }
+            ],
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/FanAnnoShow}"
                   }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "FanAnnoColorFieldCap"
-                    },
-                    "props": {
-                      "text": "Fan color",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.dropdown",
-                    "meta": {
-                      "name": "FanAnnoColorDrop"
-                    },
-                    "props": {
-                      "options": [
-                        {
-                          "value": "default",
-                          "label": "Default"
-                        },
-                        {
-                          "value": "#d97706",
-                          "label": "Amber"
-                        },
-                        {
-                          "value": "#0284c7",
-                          "label": "Blue"
-                        },
-                        {
-                          "value": "#16a34a",
-                          "label": "Green"
-                        },
-                        {
-                          "value": "#9333ea",
-                          "label": "Violet"
-                        },
-                        {
-                          "value": "#dc2626",
-                          "label": "Red"
-                        },
-                        {
-                          "value": "#0d9488",
-                          "label": "Teal"
-                        },
-                        {
-                          "value": "#db2777",
-                          "label": "Pink"
-                        }
-                      ],
-                      "value": "default",
-                      "style": {
-                        "classes": "roast-input"
-                      }
-                    },
-                    "propConfig": {
-                      "props.value": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/FanAnnoColor",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "150px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "FanAnnoWidthField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "FanAnnoWidthFieldCap"
-                    },
-                    "props": {
-                      "text": "Fan line width",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.dropdown",
-                    "meta": {
-                      "name": "FanAnnoWidthDrop"
-                    },
-                    "props": {
-                      "options": [
-                        {
-                          "value": 1.0,
-                          "label": "1 px"
-                        },
-                        {
-                          "value": 1.5,
-                          "label": "1.5 px"
-                        },
-                        {
-                          "value": 2.0,
-                          "label": "2 px"
-                        },
-                        {
-                          "value": 3.0,
-                          "label": "3 px"
-                        }
-                      ],
-                      "value": 1.0,
-                      "style": {
-                        "classes": "roast-input"
-                      }
-                    },
-                    "propConfig": {
-                      "props.value": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/FanAnnoWidth",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "130px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "FanAnnoOpacityField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "FanAnnoOpacityFieldCap"
-                    },
-                    "props": {
-                      "text": "Fan opacity",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.dropdown",
-                    "meta": {
-                      "name": "FanAnnoOpacityDrop"
-                    },
-                    "props": {
-                      "options": [
-                        {
-                          "value": 0.4,
-                          "label": "40%"
-                        },
-                        {
-                          "value": 0.6,
-                          "label": "60%"
-                        },
-                        {
-                          "value": 0.9,
-                          "label": "90%"
-                        },
-                        {
-                          "value": 1.0,
-                          "label": "100%"
-                        }
-                      ],
-                      "value": 0.4,
-                      "style": {
-                        "classes": "roast-input"
-                      }
-                    },
-                    "propConfig": {
-                      "props.value": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/FanAnnoOpacity",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "120px"
                 }
               }
-            ]
+            }
           },
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "FanAnnoPreviewRow"
+              "name": "HeatAnnoShowRow"
             },
             "props": {
               "direction": "row",
-              "wrap": "wrap",
+              "alignItems": "center",
               "style": {
-                "classes": "roast-gap-12"
+                "classes": "roast-switch-row"
               }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
             },
             "children": [
               {
-                "type": "ia.display.label",
+                "type": "ia.container.flex",
                 "meta": {
-                  "name": "FanAnnoPreview"
+                  "name": "HeatAnnoShowText"
                 },
                 "props": {
-                  "text": "",
+                  "direction": "column",
                   "style": {
-                    "classes": "roast-note-sm"
+                    "classes": ""
                   }
                 },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HeatAnnoShowTitle"
+                    },
+                    "props": {
+                      "text": "Label heat changes",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "HeatAnnoShowHint"
+                    },
+                    "props": {
+                      "text": "Shows the text below on the chart. Normal: off.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "HeatAnnoShowSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
                 "propConfig": {
-                  "props.text": {
+                  "props.selected": {
                     "binding": {
                       "type": "tag",
                       "config": {
-                        "tagPath": "[default]Roastery/FanAnnoTemplate",
+                        "tagPath": "[default]Roastery/HeatAnnoShow",
                         "mode": "direct",
-                        "bidirectional": false
+                        "bidirectional": true
                       },
-                      "bidirectional": false,
-                      "transforms": [
-                        {
-                          "type": "script",
-                          "code": "\timport roastery.core\n\treturn roastery.core.anno_preview_text('Fan', value)\n"
-                        }
-                      ]
+                      "bidirectional": true
                     }
                   }
                 }
@@ -2352,108 +2911,404 @@
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "HeatAnnoRow"
+              "name": "HeatAnnoDetails"
             },
             "props": {
-              "direction": "row",
-              "wrap": "wrap",
+              "direction": "column",
               "style": {
-                "classes": "roast-gap-12"
+                "classes": "roast-gap-8"
               }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
             },
             "children": [
               {
                 "type": "ia.container.flex",
                 "meta": {
-                  "name": "HeatAnnoShowField"
+                  "name": "HeatAnnoRow"
                 },
                 "props": {
                   "direction": "row",
+                  "wrap": "wrap",
                   "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
+                    "classes": "roast-gap-12"
+                  }
                 },
                 "children": [
                   {
-                    "type": "ia.input.checkbox",
+                    "type": "ia.container.flex",
                     "meta": {
-                      "name": "HeatAnnoShowCheck"
+                      "name": "HeatAnnoTemplateField"
                     },
                     "props": {
-                      "selected": false,
-                      "text": "",
+                      "direction": "column",
                       "style": {
-                        "classes": "roast-checkbox"
+                        "classes": "roast-gap-8"
                       }
                     },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/HeatAnnoShow",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "HeatAnnoTemplateFieldCap"
+                        },
+                        "props": {
+                          "text": "Text",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.text-field",
+                        "meta": {
+                          "name": "HeatAnnoTemplateIn"
+                        },
+                        "props": {
+                          "text": "",
+                          "placeholder": "Empty: normal label",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/HeatAnnoTemplate",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false
+                            },
+                            "onChange": {
+                              "enabled": true,
+                              "script": "\timport roastery.core\n\troastery.core.anno_template_submit(self, 'Heat', currentValue.value)\n"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "HeatAnnoTemplateFieldHint"
+                        },
+                        "props": {
+                          "text": "Can use {value}, {BT}, {RoR}, {time} and {DTR}. Normal: empty.",
+                          "style": {
+                            "classes": "roast-note-sm"
+                          }
                         }
                       }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "260px"
                     }
                   },
                   {
-                    "type": "ia.display.label",
+                    "type": "ia.container.flex",
                     "meta": {
-                      "name": "HeatAnnoShowFieldCap"
+                      "name": "HeatAnnoColorField"
                     },
                     "props": {
-                      "text": "Heat show",
+                      "direction": "column",
                       "style": {
-                        "classes": "roast-form-caption"
+                        "classes": "roast-gap-8"
                       }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "HeatAnnoColorFieldCap"
+                        },
+                        "props": {
+                          "text": "Color",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.dropdown",
+                        "meta": {
+                          "name": "HeatAnnoColorDrop"
+                        },
+                        "props": {
+                          "options": [
+                            {
+                              "value": "default",
+                              "label": "Default"
+                            },
+                            {
+                              "value": "#d97706",
+                              "label": "Amber"
+                            },
+                            {
+                              "value": "#0284c7",
+                              "label": "Blue"
+                            },
+                            {
+                              "value": "#16a34a",
+                              "label": "Green"
+                            },
+                            {
+                              "value": "#9333ea",
+                              "label": "Violet"
+                            },
+                            {
+                              "value": "#dc2626",
+                              "label": "Red"
+                            },
+                            {
+                              "value": "#0d9488",
+                              "label": "Teal"
+                            },
+                            {
+                              "value": "#db2777",
+                              "label": "Pink"
+                            }
+                          ],
+                          "value": "default",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.value": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/HeatAnnoColor",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "HeatAnnoColorFieldHint"
+                        },
+                        "props": {
+                          "text": "Normal: default.",
+                          "style": {
+                            "classes": "roast-note-sm"
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "130px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "HeatAnnoWidthField"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "HeatAnnoWidthFieldCap"
+                        },
+                        "props": {
+                          "text": "Line width",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.dropdown",
+                        "meta": {
+                          "name": "HeatAnnoWidthDrop"
+                        },
+                        "props": {
+                          "options": [
+                            {
+                              "value": 1.0,
+                              "label": "1 px"
+                            },
+                            {
+                              "value": 1.5,
+                              "label": "1.5 px"
+                            },
+                            {
+                              "value": 2.0,
+                              "label": "2 px"
+                            },
+                            {
+                              "value": 3.0,
+                              "label": "3 px"
+                            }
+                          ],
+                          "value": 1.0,
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.value": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/HeatAnnoWidth",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "HeatAnnoWidthFieldHint"
+                        },
+                        "props": {
+                          "text": "Normal: 1.5 px.",
+                          "style": {
+                            "classes": "roast-note-sm"
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "130px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "HeatAnnoOpacityField"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "HeatAnnoOpacityFieldCap"
+                        },
+                        "props": {
+                          "text": "Strength",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.dropdown",
+                        "meta": {
+                          "name": "HeatAnnoOpacityDrop"
+                        },
+                        "props": {
+                          "options": [
+                            {
+                              "value": 0.4,
+                              "label": "40%"
+                            },
+                            {
+                              "value": 0.6,
+                              "label": "60%"
+                            },
+                            {
+                              "value": 0.9,
+                              "label": "90%"
+                            },
+                            {
+                              "value": 1.0,
+                              "label": "100%"
+                            }
+                          ],
+                          "value": 0.4,
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.value": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/HeatAnnoOpacity",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "HeatAnnoOpacityFieldHint"
+                        },
+                        "props": {
+                          "text": "How solid the line looks. Normal: 90%.",
+                          "style": {
+                            "classes": "roast-note-sm"
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "130px"
                     }
                   }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "110px"
-                }
+                ]
               },
               {
                 "type": "ia.container.flex",
                 "meta": {
-                  "name": "HeatAnnoTemplateField"
+                  "name": "HeatAnnoPreviewRow"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
+                  "wrap": "wrap",
                   "style": {
-                    "classes": "roast-gap-8"
+                    "classes": "roast-gap-12"
                   }
                 },
                 "children": [
                   {
                     "type": "ia.display.label",
                     "meta": {
-                      "name": "HeatAnnoTemplateFieldCap"
-                    },
-                    "props": {
-                      "text": "Heat template",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.text-field",
-                    "meta": {
-                      "name": "HeatAnnoTemplateIn"
+                      "name": "HeatAnnoPreview"
                     },
                     "props": {
                       "text": "",
-                      "placeholder": "Empty: normal label",
                       "style": {
-                        "classes": "roast-input"
+                        "classes": "roast-note-sm"
                       }
                     },
                     "propConfig": {
@@ -2465,302 +3320,118 @@
                             "mode": "direct",
                             "bidirectional": false
                           },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.anno_template_submit(self, 'Heat', currentValue.value)\n"
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.anno_preview_text('Heat', value)\n"
+                            }
+                          ]
                         }
                       }
                     }
                   }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "300px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "HeatAnnoColorField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
+                ]
+              }
+            ],
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/HeatAnnoShow}"
                   }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "HeatAnnoColorFieldCap"
-                    },
-                    "props": {
-                      "text": "Heat color",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.dropdown",
-                    "meta": {
-                      "name": "HeatAnnoColorDrop"
-                    },
-                    "props": {
-                      "options": [
-                        {
-                          "value": "default",
-                          "label": "Default"
-                        },
-                        {
-                          "value": "#d97706",
-                          "label": "Amber"
-                        },
-                        {
-                          "value": "#0284c7",
-                          "label": "Blue"
-                        },
-                        {
-                          "value": "#16a34a",
-                          "label": "Green"
-                        },
-                        {
-                          "value": "#9333ea",
-                          "label": "Violet"
-                        },
-                        {
-                          "value": "#dc2626",
-                          "label": "Red"
-                        },
-                        {
-                          "value": "#0d9488",
-                          "label": "Teal"
-                        },
-                        {
-                          "value": "#db2777",
-                          "label": "Pink"
-                        }
-                      ],
-                      "value": "default",
-                      "style": {
-                        "classes": "roast-input"
-                      }
-                    },
-                    "propConfig": {
-                      "props.value": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/HeatAnnoColor",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "150px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "HeatAnnoWidthField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "HeatAnnoWidthFieldCap"
-                    },
-                    "props": {
-                      "text": "Heat line width",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.dropdown",
-                    "meta": {
-                      "name": "HeatAnnoWidthDrop"
-                    },
-                    "props": {
-                      "options": [
-                        {
-                          "value": 1.0,
-                          "label": "1 px"
-                        },
-                        {
-                          "value": 1.5,
-                          "label": "1.5 px"
-                        },
-                        {
-                          "value": 2.0,
-                          "label": "2 px"
-                        },
-                        {
-                          "value": 3.0,
-                          "label": "3 px"
-                        }
-                      ],
-                      "value": 1.0,
-                      "style": {
-                        "classes": "roast-input"
-                      }
-                    },
-                    "propConfig": {
-                      "props.value": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/HeatAnnoWidth",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "130px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "HeatAnnoOpacityField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "HeatAnnoOpacityFieldCap"
-                    },
-                    "props": {
-                      "text": "Heat opacity",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.dropdown",
-                    "meta": {
-                      "name": "HeatAnnoOpacityDrop"
-                    },
-                    "props": {
-                      "options": [
-                        {
-                          "value": 0.4,
-                          "label": "40%"
-                        },
-                        {
-                          "value": 0.6,
-                          "label": "60%"
-                        },
-                        {
-                          "value": 0.9,
-                          "label": "90%"
-                        },
-                        {
-                          "value": 1.0,
-                          "label": "100%"
-                        }
-                      ],
-                      "value": 0.4,
-                      "style": {
-                        "classes": "roast-input"
-                      }
-                    },
-                    "propConfig": {
-                      "props.value": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/HeatAnnoOpacity",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "120px"
                 }
               }
-            ]
+            }
           },
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "HeatAnnoPreviewRow"
+              "name": "CustomAnnoShowRow"
             },
             "props": {
               "direction": "row",
-              "wrap": "wrap",
+              "alignItems": "center",
               "style": {
-                "classes": "roast-gap-12"
+                "classes": "roast-switch-row"
               }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
             },
             "children": [
               {
-                "type": "ia.display.label",
+                "type": "ia.container.flex",
                 "meta": {
-                  "name": "HeatAnnoPreview"
+                  "name": "CustomAnnoShowText"
                 },
                 "props": {
-                  "text": "",
+                  "direction": "column",
                   "style": {
-                    "classes": "roast-note-sm"
+                    "classes": ""
                   }
                 },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomAnnoShowTitle"
+                    },
+                    "props": {
+                      "text": "Label custom button presses",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "CustomAnnoShowHint"
+                    },
+                    "props": {
+                      "text": "Shows the text below on the chart. Normal: on.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "CustomAnnoShowSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
                 "propConfig": {
-                  "props.text": {
+                  "props.selected": {
                     "binding": {
                       "type": "tag",
                       "config": {
-                        "tagPath": "[default]Roastery/HeatAnnoTemplate",
+                        "tagPath": "[default]Roastery/CustomAnnoShow",
                         "mode": "direct",
-                        "bidirectional": false
+                        "bidirectional": true
                       },
-                      "bidirectional": false,
-                      "transforms": [
-                        {
-                          "type": "script",
-                          "code": "\timport roastery.core\n\treturn roastery.core.anno_preview_text('Heat', value)\n"
-                        }
-                      ]
+                      "bidirectional": true
                     }
                   }
                 }
@@ -2770,108 +3441,404 @@
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "CustomAnnoRow"
+              "name": "CustomAnnoDetails"
             },
             "props": {
-              "direction": "row",
-              "wrap": "wrap",
+              "direction": "column",
               "style": {
-                "classes": "roast-gap-12"
+                "classes": "roast-gap-8"
               }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
             },
             "children": [
               {
                 "type": "ia.container.flex",
                 "meta": {
-                  "name": "CustomAnnoShowField"
+                  "name": "CustomAnnoRow"
                 },
                 "props": {
                   "direction": "row",
+                  "wrap": "wrap",
                   "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
+                    "classes": "roast-gap-12"
+                  }
                 },
                 "children": [
                   {
-                    "type": "ia.input.checkbox",
+                    "type": "ia.container.flex",
                     "meta": {
-                      "name": "CustomAnnoShowCheck"
+                      "name": "CustomAnnoTemplateField"
                     },
                     "props": {
-                      "selected": false,
-                      "text": "",
+                      "direction": "column",
                       "style": {
-                        "classes": "roast-checkbox"
+                        "classes": "roast-gap-8"
                       }
                     },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/CustomAnnoShow",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "CustomAnnoTemplateFieldCap"
+                        },
+                        "props": {
+                          "text": "Text",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.text-field",
+                        "meta": {
+                          "name": "CustomAnnoTemplateIn"
+                        },
+                        "props": {
+                          "text": "",
+                          "placeholder": "Empty: normal label",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.text": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/CustomAnnoTemplate",
+                                "mode": "direct",
+                                "bidirectional": false
+                              },
+                              "bidirectional": false
+                            },
+                            "onChange": {
+                              "enabled": true,
+                              "script": "\timport roastery.core\n\troastery.core.anno_template_submit(self, 'Custom', currentValue.value)\n"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "CustomAnnoTemplateFieldHint"
+                        },
+                        "props": {
+                          "text": "Can use {value}, {BT}, {RoR}, {time} and {DTR}. Normal: empty.",
+                          "style": {
+                            "classes": "roast-note-sm"
+                          }
                         }
                       }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "260px"
                     }
                   },
                   {
-                    "type": "ia.display.label",
+                    "type": "ia.container.flex",
                     "meta": {
-                      "name": "CustomAnnoShowFieldCap"
+                      "name": "CustomAnnoColorField"
                     },
                     "props": {
-                      "text": "Custom show",
+                      "direction": "column",
                       "style": {
-                        "classes": "roast-form-caption"
+                        "classes": "roast-gap-8"
                       }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "CustomAnnoColorFieldCap"
+                        },
+                        "props": {
+                          "text": "Color",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.dropdown",
+                        "meta": {
+                          "name": "CustomAnnoColorDrop"
+                        },
+                        "props": {
+                          "options": [
+                            {
+                              "value": "default",
+                              "label": "Default"
+                            },
+                            {
+                              "value": "#d97706",
+                              "label": "Amber"
+                            },
+                            {
+                              "value": "#0284c7",
+                              "label": "Blue"
+                            },
+                            {
+                              "value": "#16a34a",
+                              "label": "Green"
+                            },
+                            {
+                              "value": "#9333ea",
+                              "label": "Violet"
+                            },
+                            {
+                              "value": "#dc2626",
+                              "label": "Red"
+                            },
+                            {
+                              "value": "#0d9488",
+                              "label": "Teal"
+                            },
+                            {
+                              "value": "#db2777",
+                              "label": "Pink"
+                            }
+                          ],
+                          "value": "default",
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.value": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/CustomAnnoColor",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "CustomAnnoColorFieldHint"
+                        },
+                        "props": {
+                          "text": "Normal: default.",
+                          "style": {
+                            "classes": "roast-note-sm"
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "130px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "CustomAnnoWidthField"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "CustomAnnoWidthFieldCap"
+                        },
+                        "props": {
+                          "text": "Line width",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.dropdown",
+                        "meta": {
+                          "name": "CustomAnnoWidthDrop"
+                        },
+                        "props": {
+                          "options": [
+                            {
+                              "value": 1.0,
+                              "label": "1 px"
+                            },
+                            {
+                              "value": 1.5,
+                              "label": "1.5 px"
+                            },
+                            {
+                              "value": 2.0,
+                              "label": "2 px"
+                            },
+                            {
+                              "value": 3.0,
+                              "label": "3 px"
+                            }
+                          ],
+                          "value": 1.0,
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.value": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/CustomAnnoWidth",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "CustomAnnoWidthFieldHint"
+                        },
+                        "props": {
+                          "text": "Normal: 1.5 px.",
+                          "style": {
+                            "classes": "roast-note-sm"
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "130px"
+                    }
+                  },
+                  {
+                    "type": "ia.container.flex",
+                    "meta": {
+                      "name": "CustomAnnoOpacityField"
+                    },
+                    "props": {
+                      "direction": "column",
+                      "style": {
+                        "classes": "roast-gap-8"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "CustomAnnoOpacityFieldCap"
+                        },
+                        "props": {
+                          "text": "Strength",
+                          "style": {
+                            "classes": "roast-form-caption"
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.input.dropdown",
+                        "meta": {
+                          "name": "CustomAnnoOpacityDrop"
+                        },
+                        "props": {
+                          "options": [
+                            {
+                              "value": 0.4,
+                              "label": "40%"
+                            },
+                            {
+                              "value": 0.6,
+                              "label": "60%"
+                            },
+                            {
+                              "value": 0.9,
+                              "label": "90%"
+                            },
+                            {
+                              "value": 1.0,
+                              "label": "100%"
+                            }
+                          ],
+                          "value": 0.4,
+                          "style": {
+                            "classes": "roast-input"
+                          }
+                        },
+                        "propConfig": {
+                          "props.value": {
+                            "binding": {
+                              "type": "tag",
+                              "config": {
+                                "tagPath": "[default]Roastery/CustomAnnoOpacity",
+                                "mode": "direct",
+                                "bidirectional": true
+                              },
+                              "bidirectional": true
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "type": "ia.display.label",
+                        "meta": {
+                          "name": "CustomAnnoOpacityFieldHint"
+                        },
+                        "props": {
+                          "text": "How solid the line looks. Normal: 90%.",
+                          "style": {
+                            "classes": "roast-note-sm"
+                          }
+                        }
+                      }
+                    ],
+                    "position": {
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "130px"
                     }
                   }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "110px"
-                }
+                ]
               },
               {
                 "type": "ia.container.flex",
                 "meta": {
-                  "name": "CustomAnnoTemplateField"
+                  "name": "CustomAnnoPreviewRow"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
+                  "wrap": "wrap",
                   "style": {
-                    "classes": "roast-gap-8"
+                    "classes": "roast-gap-12"
                   }
                 },
                 "children": [
                   {
                     "type": "ia.display.label",
                     "meta": {
-                      "name": "CustomAnnoTemplateFieldCap"
-                    },
-                    "props": {
-                      "text": "Custom template",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.text-field",
-                    "meta": {
-                      "name": "CustomAnnoTemplateIn"
+                      "name": "CustomAnnoPreview"
                     },
                     "props": {
                       "text": "",
-                      "placeholder": "Empty: normal label",
                       "style": {
-                        "classes": "roast-input"
+                        "classes": "roast-note-sm"
                       }
                     },
                     "propConfig": {
@@ -2883,307 +3850,30 @@
                             "mode": "direct",
                             "bidirectional": false
                           },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.anno_template_submit(self, 'Custom', currentValue.value)\n"
+                          "bidirectional": false,
+                          "transforms": [
+                            {
+                              "type": "script",
+                              "code": "\timport roastery.core\n\treturn roastery.core.anno_preview_text('Custom', value)\n"
+                            }
+                          ]
                         }
                       }
                     }
                   }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "300px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "CustomAnnoColorField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "CustomAnnoColorFieldCap"
-                    },
-                    "props": {
-                      "text": "Custom color",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.dropdown",
-                    "meta": {
-                      "name": "CustomAnnoColorDrop"
-                    },
-                    "props": {
-                      "options": [
-                        {
-                          "value": "default",
-                          "label": "Default"
-                        },
-                        {
-                          "value": "#d97706",
-                          "label": "Amber"
-                        },
-                        {
-                          "value": "#0284c7",
-                          "label": "Blue"
-                        },
-                        {
-                          "value": "#16a34a",
-                          "label": "Green"
-                        },
-                        {
-                          "value": "#9333ea",
-                          "label": "Violet"
-                        },
-                        {
-                          "value": "#dc2626",
-                          "label": "Red"
-                        },
-                        {
-                          "value": "#0d9488",
-                          "label": "Teal"
-                        },
-                        {
-                          "value": "#db2777",
-                          "label": "Pink"
-                        }
-                      ],
-                      "value": "default",
-                      "style": {
-                        "classes": "roast-input"
-                      }
-                    },
-                    "propConfig": {
-                      "props.value": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/CustomAnnoColor",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "150px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "CustomAnnoWidthField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "CustomAnnoWidthFieldCap"
-                    },
-                    "props": {
-                      "text": "Custom line width",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.dropdown",
-                    "meta": {
-                      "name": "CustomAnnoWidthDrop"
-                    },
-                    "props": {
-                      "options": [
-                        {
-                          "value": 1.0,
-                          "label": "1 px"
-                        },
-                        {
-                          "value": 1.5,
-                          "label": "1.5 px"
-                        },
-                        {
-                          "value": 2.0,
-                          "label": "2 px"
-                        },
-                        {
-                          "value": 3.0,
-                          "label": "3 px"
-                        }
-                      ],
-                      "value": 1.0,
-                      "style": {
-                        "classes": "roast-input"
-                      }
-                    },
-                    "propConfig": {
-                      "props.value": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/CustomAnnoWidth",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "130px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "CustomAnnoOpacityField"
-                },
-                "props": {
-                  "direction": "column",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  }
-                },
-                "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "CustomAnnoOpacityFieldCap"
-                    },
-                    "props": {
-                      "text": "Custom opacity",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.input.dropdown",
-                    "meta": {
-                      "name": "CustomAnnoOpacityDrop"
-                    },
-                    "props": {
-                      "options": [
-                        {
-                          "value": 0.4,
-                          "label": "40%"
-                        },
-                        {
-                          "value": 0.6,
-                          "label": "60%"
-                        },
-                        {
-                          "value": 0.9,
-                          "label": "90%"
-                        },
-                        {
-                          "value": 1.0,
-                          "label": "100%"
-                        }
-                      ],
-                      "value": 0.4,
-                      "style": {
-                        "classes": "roast-input"
-                      }
-                    },
-                    "propConfig": {
-                      "props.value": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/CustomAnnoOpacity",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "120px"
-                }
+                ]
               }
-            ]
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "CustomAnnoPreviewRow"
-            },
-            "props": {
-              "direction": "row",
-              "wrap": "wrap",
-              "style": {
-                "classes": "roast-gap-12"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomAnnoPreview"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-note-sm"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/CustomAnnoTemplate",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false,
-                      "transforms": [
-                        {
-                          "type": "script",
-                          "code": "\timport roastery.core\n\treturn roastery.core.anno_preview_text('Custom', value)\n"
-                        }
-                      ]
-                    }
+            ],
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/CustomAnnoShow}"
                   }
                 }
               }
-            ]
+            }
           },
           {
             "type": "ia.container.flex",
@@ -3204,7 +3894,7 @@
                   "name": "AnnoResetButton"
                 },
                 "props": {
-                  "text": "Reset annotations",
+                  "text": "Reset to defaults",
                   "style": {
                     "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                   }
@@ -3212,7 +3902,7 @@
                 "position": {
                   "grow": 0,
                   "shrink": 0,
-                  "basis": "190px"
+                  "basis": "auto"
                 },
                 "events": {
                   "dom": {

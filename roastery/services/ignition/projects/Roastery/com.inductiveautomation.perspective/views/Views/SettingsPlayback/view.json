@@ -537,15 +537,15 @@
                       "options": [
                         {
                           "value": "Time",
-                          "label": "By time (elapsed)"
+                          "label": "At the same time"
                         },
                         {
                           "value": "BT",
-                          "label": "By ghost bean temp"
+                          "label": "At the same bean temp"
                         },
                         {
                           "value": "Mixed",
-                          "label": "Mixed (time and bean temp)"
+                          "label": "Turn downs by temp, the rest by time"
                         }
                       ],
                       "value": "Time",
@@ -566,12 +566,24 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbTriggerFieldHint"
+                    },
+                    "props": {
+                      "text": "What has to match the ghost. Normal: the same time.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "220px"
+                  "basis": "260px"
                 }
               },
               {
@@ -705,12 +717,24 @@
                         }
                       }
                     ]
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbLeadFieldHint"
+                    },
+                    "props": {
+                      "text": "How early the countdown starts. Normal: 30 s.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "220px"
+                  "basis": "260px"
                 }
               }
             ]
@@ -768,7 +792,7 @@
                       "name": "PbRampFanHint"
                     },
                     "props": {
-                      "text": "Shows the fan level to pass through between two ghost changes.",
+                      "text": "Shows the fan level to pass through between two ghost changes. Normal: off.",
                       "style": {
                         "classes": "roast-note-sm"
                       }
@@ -865,7 +889,7 @@
                       "name": "PbRampHeatHint"
                     },
                     "props": {
-                      "text": "Shows the heat level to pass through between two ghost changes.",
+                      "text": "Shows the heat level to pass through between two ghost changes. Normal: off.",
                       "style": {
                         "classes": "roast-note-sm"
                       }
@@ -1053,12 +1077,71 @@
                         }
                       }
                     ]
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbRampLookFieldHint"
+                    },
+                    "props": {
+                      "text": "Step by step levels aim this far ahead. Normal: 0 s.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
-                  "basis": "220px"
+                  "basis": "260px"
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "PromptResetRow"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "classes": ""
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "PromptResetButton"
+                },
+                "props": {
+                  "text": "Reset to defaults",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\timport roastery.core\n\troastery.core.settings_group_reset(self, 'prompts')\n"
+                      }
+                    }
+                  }
                 }
               }
             ]
@@ -1272,7 +1355,7 @@
               "name": "DisplaySectionDesc"
             },
             "props": {
-              "text": "Smooths the drawn bean temp line only; saved data stays raw.",
+              "text": "Steadies the bean temp line on the chart. Saved readings do not change.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1289,6 +1372,11 @@
               "style": {
                 "classes": "roast-gap-12"
               }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
             },
             "children": [
               {
@@ -1309,7 +1397,7 @@
                       "name": "DsLevelFieldCap"
                     },
                     "props": {
-                      "text": "Bean temp smoothing",
+                      "text": "How much",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -1324,11 +1412,11 @@
                       "options": [
                         {
                           "value": 0,
-                          "label": "0 - Off (raw temps)"
+                          "label": "Off"
                         },
                         {
                           "value": 1,
-                          "label": "1 - Light"
+                          "label": "1, light"
                         },
                         {
                           "value": 2,
@@ -1336,7 +1424,7 @@
                         },
                         {
                           "value": 3,
-                          "label": "3 - Medium"
+                          "label": "3, medium"
                         },
                         {
                           "value": 4,
@@ -1344,7 +1432,7 @@
                         },
                         {
                           "value": 5,
-                          "label": "5 - Strongest"
+                          "label": "5, strongest"
                         }
                       ],
                       "value": 0,
@@ -1365,12 +1453,71 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "DsLevelFieldHint"
+                    },
+                    "props": {
+                      "text": "Higher is steadier. Normal: off.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
                   }
                 ],
                 "position": {
                   "grow": 1,
                   "shrink": 1,
                   "basis": "260px"
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "SmoothResetRow"
+            },
+            "props": {
+              "direction": "row",
+              "style": {
+                "classes": ""
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "SmoothResetButton"
+                },
+                "props": {
+                  "text": "Reset to defaults",
+                  "style": {
+                    "classes": "roast-btn roast-btn-sm roast-btn-ghost"
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "type": "script",
+                      "scope": "G",
+                      "config": {
+                        "script": "\timport roastery.core\n\troastery.core.settings_group_reset(self, 'smoothing')\n"
+                      }
+                    }
+                  }
                 }
               }
             ]
