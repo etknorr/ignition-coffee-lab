@@ -5479,12 +5479,22 @@ def _alarm_cond_hit(cond, v, target):
     return abs(v - target) > 0.5
 
 
-def _alarm_done_at_drop(ref, bases, vals):
-    """True when the alarm first triggered before Drop
-    and the beans are out. First crack watch and the like
-    have done their job by then, so they clear at Drop.
-    One that triggers after Drop, such as a cooling
+def _alarm_done(a, ref, bases, vals):
+    """True when an alarm has done its job, so its text
+    clears. A first crack alarm is done at FC Start. Any
+    alarm that first triggered before Drop is done at
+    Drop. One that triggers after Drop, such as a cooling
     reminder, still shows."""
+    fc = vals['FirstCrackStartElapsedSec']
+    if fc is not None and fc >= 0:
+        words = '%s %s' % (_text(a.get('name')),
+                           _text(a.get('message')))
+        if 'first crack' in words.lower() \
+                and _alarm_choice(a, 'guard', 'None',
+                                  ALARM_GUARDS) in (
+                                      'None', 'Charge', 'TP',
+                                      'Dry End'):
+            return True
     drop = vals['DropElapsedSec']
     if vals['State'] == 'Roasting' or drop is None:
         return False
@@ -5546,8 +5556,8 @@ def evaluate_alarms():
                 if (_alarm_choice(a, 'action', 'Banner',
                                   ALARM_ACTIONS) == 'Message'
                         and _alarm_key(a) in fired
-                        and not _alarm_done_at_drop(
-                            _alarm_key_ref(_alarm_key(a)),
+                        and not _alarm_done(
+                            a, _alarm_key_ref(_alarm_key(a)),
                             bases, vals)):
                     # HUNT-239 (polish round 35): the
                     # message and name read through
@@ -5860,12 +5870,13 @@ def evaluate_alarms():
         # 'Alarm' fallbacks apply.
         msg = _text(a.get('message')) \
             or _text(a.get('name')) or 'Alarm'
-        done = _alarm_done_at_drop(refs[i], bases, vals)
+        done = _alarm_done(a, refs[i], bases, vals)
         if action == 'Message':
             if i in hit_now and keys[i] not in fired:
                 fired.append(keys[i])
                 fired_changed = True
-                new_msgs.append(msg)
+                if not done:
+                    new_msgs.append(msg)
             # A latched Message stands for the roast
             # even if its If Alarm guard is deleted,
             # edited or disabled afterwards: it already
