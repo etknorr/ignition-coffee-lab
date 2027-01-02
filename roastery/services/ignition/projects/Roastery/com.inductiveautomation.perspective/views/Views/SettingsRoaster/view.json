@@ -185,43 +185,6 @@
       {
         "type": "ia.container.flex",
         "meta": {
-          "name": "SrcNoteRow"
-        },
-        "props": {
-          "direction": "row",
-          "wrap": "wrap",
-          "style": {
-            "classes": "roast-gap-12"
-          }
-        },
-        "children": [
-          {
-            "type": "ia.display.label",
-            "meta": {
-              "name": "SourceNote"
-            },
-            "props": {
-              "text": "",
-              "style": {
-                "classes": "roast-note"
-              }
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "'In use: ' + {[default]Roastery/CurrentBatch/ActiveSource}"
-                  }
-                }
-              }
-            }
-          }
-        ]
-      },
-      {
-        "type": "ia.container.flex",
-        "meta": {
           "name": "WsRow"
         },
         "props": {
@@ -291,6 +254,16 @@
               "grow": 1,
               "shrink": 1,
               "basis": "300px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/CurrentBatch/ActiveSource} = 'WebSocket'"
+                  }
+                }
+              }
             }
           },
           {
@@ -352,6 +325,16 @@
               "grow": 1,
               "shrink": 1,
               "basis": "300px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/CurrentBatch/ActiveSource} = 'Mqtt'"
+                  }
+                }
+              }
             }
           },
           {
@@ -413,9 +396,51 @@
               "grow": 1,
               "shrink": 1,
               "basis": "300px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/CurrentBatch/ActiveSource} = 'Mqtt'"
+                  }
+                }
+              }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/CurrentBatch/ActiveSource} != 'Simulated'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "NoReadingNote"
+        },
+        "props": {
+          "text": "No reading is arriving, because a module or bridge has to send it; the app does not connect by itself.",
+          "style": {
+            "classes": "roast-note-error"
+          }
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/CurrentBatch/ActiveSource} != 'Simulated' && {[default]Roastery/CurrentBatch/NoTempReading}"
+              }
+            }
+          }
+        }
       }
     ]
   }
