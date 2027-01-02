@@ -1529,7 +1529,7 @@ def confirm_abort_roast(self):
                     'progress.')
         else:
             note = ('Nothing aborted: Abort Roast was '
-                    'not pressed first; Press Abort Roast first '
+                    'not pressed first; press Abort Roast first '
                     'if you want to throw this roast '
                     'away.')
         show_toast(self, note, 'warning')
@@ -5479,6 +5479,19 @@ def _alarm_cond_hit(cond, v, target):
     return abs(v - target) > 0.5
 
 
+def _alarm_done_at_drop(ref, bases, vals):
+    """True when the alarm first triggered before Drop
+    and the beans are out. First crack watch and the like
+    have done their job by then, so they clear at Drop.
+    One that triggers after Drop, such as a cooling
+    reminder, still shows."""
+    drop = vals['DropElapsedSec']
+    if vals['State'] == 'Roasting' or drop is None:
+        return False
+    base = bases.get(ref)
+    return bool(base) and base[0] < drop
+
+
 def evaluate_alarms():
     """Evaluate the alarm table against the live tags and
     publish AlarmText / AlarmActive for the Roast page banner.
@@ -5489,24 +5502,19 @@ def evaluate_alarms():
                'AlarmMessageSeq', 'DropTempF', 'ChargeTempF']
     members += list(ALARM_GUARD_MEMBERS.values())
     vals = read_members(members)
-    if vals['State'] != 'Roasting' or vals['StartTime'] is None:
+    if (vals['State'] not in ('Roasting', 'Dropped', 'Cooling')
+            or vals['StartTime'] is None):
         if vals['State'] == 'Idle':
             write_members([('AlarmText', ''), ('AlarmActive', False)])
-        elif vals['State'] in ('Dropped', 'Cooling', 'Complete'):
-            # A standing Banner alarm (First crack watch and
-            # the like) has done its job at Drop, so it
-            # clears there instead of standing through
-            # cooling and the summary. Only a latched
-            # Message alarm keeps showing, below.
+        elif vals['State'] == 'Complete':
             # HUNT-76: a Banner alarm fired during the roast
             # used to stay on the Complete screen forever (the
             # roast is over but nothing re-evaluates alarms in
             # Complete, so the text never cleared even after
             # the bean cooled below the threshold). The roast
             # is over, so Banner texts clear at Finish; a
-            # latched Message alarm keeps showing, per its
-            # documented rule (latched until the next charge
-            # or reset). This branch runs on the Finish press
+            # Message alarm that triggered after Drop keeps
+            # showing until the next charge or reset. This branch runs on the Finish press
             # itself (finish records the press after writing
             # Complete) and on any later press or alarm edit
             # while Complete.
@@ -5520,6 +5528,7 @@ def evaluate_alarms():
             defs = alarm_definitions()
             fired = _fired_keys(vals['_AlarmFiredJson'],
                                 defs, _alarm_key)
+            bases = _alarm_trigger_bases()
             texts = []
             for a in defs:
                 # HUNT-404 (polish round 56): the
@@ -5536,7 +5545,10 @@ def evaluate_alarms():
                     continue
                 if (_alarm_choice(a, 'action', 'Banner',
                                   ALARM_ACTIONS) == 'Message'
-                        and _alarm_key(a) in fired):
+                        and _alarm_key(a) in fired
+                        and not _alarm_done_at_drop(
+                            _alarm_key_ref(_alarm_key(a)),
+                            bases, vals)):
                     # HUNT-239 (polish round 35): the
                     # message and name read through
                     # _text, the HUNT-226 treatment the
@@ -5848,6 +5860,7 @@ def evaluate_alarms():
         # 'Alarm' fallbacks apply.
         msg = _text(a.get('message')) \
             or _text(a.get('name')) or 'Alarm'
+        done = _alarm_done_at_drop(refs[i], bases, vals)
         if action == 'Message':
             if i in hit_now and keys[i] not in fired:
                 fired.append(keys[i])
@@ -5859,9 +5872,10 @@ def evaluate_alarms():
             # fired, and the latch rule outranks the
             # guard. A disabled dependent itself still
             # clears above (HUNT-404).
-            if keys[i] in fired:
+            if keys[i] in fired and not done:
                 texts.append(msg)
-        elif action == 'Banner' and i in hit_now:
+        elif action == 'Banner' and i in hit_now \
+                and not done:
             texts.append(msg)
     pairs = [('AlarmText', _join_texts(texts)),
              ('AlarmActive', bool(texts))]
@@ -6588,9 +6602,9 @@ def alarm_row_pick(self, event):
 
 def alarm_editor_new(self):
     """Add alarm: open the editor blank. The staged
-    index sits one past the last alarm, so Save and
-    Delete refuse and Add as New appends; a blank
-    editor can never overwrite alarm 1."""
+    index sits one past the last alarm, so Save adds
+    it and a blank editor can never overwrite
+    alarm 1."""
     _alarm_editor_clear(self)
     system.tag.writeBlocking(
         [ALARM_EDITOR + '/Idx'],
@@ -6754,11 +6768,11 @@ def _alarm_from_editor(self, defs, self_idx):
                       'or choose No alarm guard.')
     if guard_neg and guard_idx == -1:
         return None, ('If Not needs a guard alarm; '
-                      'Pick a guard alarm or untick '
+                      'pick a guard alarm or untick '
                       'If Not.')
     if guard_rel and guard_idx == -1:
         return None, ('Relative needs a guard alarm; '
-                      'Pick a guard alarm or untick '
+                      'pick a guard alarm or untick '
                       'Relative.')
     guard_pair = ('', '')
     if guard_idx == -2:
@@ -6772,7 +6786,7 @@ def _alarm_from_editor(self, defs, self_idx):
                     d.get('GuardAlarmName')).strip():
             return None, ('There is no unresolved '
                           'If Alarm guard to keep; '
-                          'Pick a guard alarm or '
+                          'pick a guard alarm or '
                           'choose No alarm guard.')
         guard_pair = _alarm_guard_alarm({
             'guardAlarmKey': d.get('GuardAlarmKey'),
@@ -6787,7 +6801,7 @@ def _alarm_from_editor(self, defs, self_idx):
         if not guard_pair[0]:
             return None, ('There is no unresolved '
                           'If Alarm guard to keep; '
-                          'Pick a guard alarm or '
+                          'pick a guard alarm or '
                           'choose No alarm guard.')
     elif guard_idx >= 0:
         if guard_idx == self_idx:
@@ -6900,8 +6914,8 @@ def _alarm_junk_dropped_note(junk):
         return ''
     return (' %d unreadable alarm row%s '
             'dropped.'
-            % (junk, 'y was' if junk == 1
-               else 'ies were'))
+            % (junk, ' was' if junk == 1
+               else 's were'))
 
 
 def _write_alarm_defs(defs):
@@ -6951,6 +6965,9 @@ def _save_alarm_defs(self, defs):
 
 
 def alarm_editor_save(self):
+    if self.view.custom.alarmEditorTitle == 'New alarm':
+        alarm_editor_add(self)
+        return
     defs = alarm_definitions()
     idx = _alarm_editor_idx(self)
     # HUNT-736 (round 94): Save refuses out of
@@ -6999,7 +7016,7 @@ def alarm_editor_add(self):
     if len(defs) >= ALARM_MAX:
         self.view.custom.alarmNote = (
             'Alarm limit reached (%d); '
-            'Delete one first.' % ALARM_MAX)
+            'delete one first.' % ALARM_MAX)
         return
     entry, refusal = _alarm_from_editor(
         self, defs, len(defs))
@@ -7121,8 +7138,8 @@ def alarm_all_enabled(self, enabled):
                 'unreadable alarm row%s left '
                 'unchanged.'
                 % (_junk,
-                   'y was' if _junk == 1
-                   else 'ies were'))
+                   ' was' if _junk == 1
+                   else 's were'))
         else:
             self.view.custom.alarmNote = (
                 'No alarms yet; add one below.')
@@ -7142,8 +7159,8 @@ def alarm_all_enabled(self, enabled):
             + ((' %d unreadable alarm row%s '
                 'left unchanged.'
                 % (_junk,
-                   'y was' if _junk == 1
-                   else 'ies were'))
+                   ' was' if _junk == 1
+                   else 's were'))
                if _junk else ''))
         return
     _junk = _save_alarm_defs(self, defs)
@@ -7307,26 +7324,26 @@ def alarm_clear_all(self, confirm=False):
             self.view.custom.alarmClearKey = identity
         except:
             pass
-        note = ('Clear all %d alarms; Press Confirm '
+        note = ('Clear all %d alarms? Press Confirm '
                 'Clear to clear the alarms; named '
                 'alarm sets are kept.' % len(defs))
         if junk and not defs:
             # HUNT-992: a junk-only clear names
             # what it clears, not 0 alarms.
             note = ('Clear %d unreadable table '
-                    'entr%s; Press Confirm Clear '
+                    'entr%s; press Confirm Clear '
                     'to clear the alarms; named '
                     'alarm sets are kept.'
                     % (junk,
-                       'y' if junk == 1 else 'ies'))
+                       '' if junk == 1 else 's'))
         elif junk:
             note = ('Clear all %d alarms and %d '
-                    'unreadable alarm row%s; Press '
+                    'unreadable alarm row%s? Press '
                     'Confirm Clear to clear the '
                     'alarms; named alarm sets are '
                     'kept.'
                     % (len(defs), junk,
-                       'y' if junk == 1 else 'ies'))
+                       '' if junk == 1 else 's'))
         if confirm is True and armed:
             note = ('The alarm table changed since '
                     'Clear All was pressed; nothing '
@@ -7351,16 +7368,16 @@ def alarm_clear_all(self, confirm=False):
     if junk and not defs:
         self.view.custom.alarmNote = (
             '%d unreadable alarm row%s cleared; '
-            'Named alarm sets are kept.'
-            % (junk, 'y was' if junk == 1
-               else 'ies were'))
+            'named alarm sets are kept.'
+            % (junk, ' was' if junk == 1
+               else 's were'))
     elif junk:
         self.view.custom.alarmNote = (
             'All %d alarms and %d unreadable '
             'alarm row%s cleared; named alarm '
             'sets are kept.'
             % (len(defs), junk,
-               'y' if junk == 1 else 'ies'))
+               '' if junk == 1 else 's'))
     else:
         self.view.custom.alarmNote = (
             'All %d alarms cleared; named alarm sets '
@@ -7596,7 +7613,7 @@ def alarm_set_save(self):
         if len(sets) >= ALARM_SET_MAX:
             _alarm_set_note(
                 self, 'Alarm set limit reached (%d); '
-                'Delete a set first.' % ALARM_SET_MAX)
+                'delete a set first.' % ALARM_SET_MAX)
             return
         sets.append(entry)
     # HUNT-747: the sets aggregate cap at the save
@@ -7997,7 +8014,7 @@ def alarms_from_ghost(self):
     refusal = _alarm_table_backup_refusal(candidate)
     if refusal:
         note = ('Ghost alarms not set: %s; '
-                'Nothing changed.' % refusal)
+                'nothing changed.' % refusal)
         _alarm_set_note(self, note)
         show_toast(self, note, 'warning')
         return
@@ -11089,7 +11106,7 @@ def bt_label_submit(self, value):
     err = bt_label_error(text)
     if err is not None:
         msg = ('Bean temp label refused: %s; '
-               'Nothing changed.' % err)
+               'nothing changed.' % err)
         _bt_axis_note(self, msg)
         show_toast(self, msg, 'warning')
         return False
@@ -11145,7 +11162,7 @@ def bt_axis_submit(self, which, value):
         msg = ('Bean temp axis %s refused: the range '
                'must span at least %g F with min '
                '%g to %g and max %g to %g; '
-               'Nothing changed.'
+               'nothing changed.'
                % (which, BT_AXIS_SPAN_MIN,
                   BT_AXIS_MIN_RANGE[0],
                   BT_AXIS_MIN_RANGE[1],
@@ -11432,7 +11449,7 @@ def ror_axis_submit(self, which, value):
         msg = ('RoR axis %s refused: the range '
                'must span at least %g F/min with '
                'min %g to %g and max %g to %g; '
-               'Nothing changed.'
+               'nothing changed.'
                % (which, ROR_AXIS_SPAN_MIN,
                   ROR_AXIS_MIN_RANGE[0],
                   ROR_AXIS_MIN_RANGE[1],
@@ -11463,7 +11480,7 @@ def ror_axis_auto_submit(self, value):
     if not isinstance(value, bool):
         msg = ('RoR axis auto refused: the '
                'toggle is not on or off; '
-               'Nothing changed.')
+               'nothing changed.')
         _ror_axis_note(self, msg)
         show_toast(self, msg, 'warning')
         return False
@@ -17865,7 +17882,7 @@ def dock_press(self):
         # enumerated control press.
         set_abort_armed(False)
         note = ('Reset was stopped: a roast is in '
-                'progress; Finish it, or save it, '
+                'progress; finish it, or save it, '
                 'before starting over.')
         # HUNT-539: after Undo Drop of an early saved
         # roast the saved copy and its stock deduction
@@ -20060,10 +20077,10 @@ def validate_target_plan(points):
     (the caller shows it and saves nothing)."""
     if len(points) < 2:
         return ('The target plan needs at least 2 points; '
-                'Nothing was saved.')
+                'nothing was saved.')
     if len(points) > TARGET_PLAN_MAX:
         return ('The target plan holds at most %d points; '
-                'Nothing was saved.' % TARGET_PLAN_MAX)
+                'nothing was saved.' % TARGET_PLAN_MAX)
     if float(points[0][0]) != 0.0:
         return ('The first target point must be at 0:00 '
                 '(charge); nothing was saved.')
@@ -20074,7 +20091,7 @@ def validate_target_plan(points):
         if isinstance(points[i][0], bool) \
                 or isinstance(points[i][1], bool):
             return ('Target plan points must be numbers; '
-                    'Nothing was saved.')
+                    'nothing was saved.')
         t, v = float(points[i][0]), float(points[i][1])
         # HUNT-190 (polish round 26): the range and order
         # checks below are blind to NaN (every comparison
@@ -20093,10 +20110,10 @@ def validate_target_plan(points):
             # reads; the refusal says the same thing in
             # plain words.
             return ('Target plan points must be numbers; '
-                    'Nothing was saved.')
+                    'nothing was saved.')
         if v < 50.0 or v > 500.0:
             return ('Target temps must be between 50 and 500 F; '
-                    'Nothing was saved.')
+                    'nothing was saved.')
         if t != int(t) or t < 0 or t > 7200:
             return ('Target point times must be m:ss up '
                     'to 120:00; nothing was saved.')
@@ -20116,7 +20133,7 @@ def set_target_plan(points):
     pts = strict_plan_points(points)
     if pts is None:
         return ('Target plan points must be numbers; '
-                'Nothing was saved.')
+                'nothing was saved.')
     err = validate_target_plan(pts)
     if err:
         return err
@@ -20313,7 +20330,7 @@ def target_time_submit(self, member, text, previous=None):
     sec = parse_ms(text)
     if sec is None or sec != int(sec):
         msg = ('%s must be m:ss, like 4:00; '
-               'Nothing changed.' % label)
+               'nothing changed.' % label)
         try:
             self.view.custom.targetPlanNote = msg
         except Exception:
@@ -20494,17 +20511,17 @@ def target_scalar_submit(self, member, value,
             or not _finite(value):
         return _refuse(
             '%s must be between %s and %s%s; '
-            'Nothing changed.' % (label, _lo, _hi, _unit))
+            'nothing changed.' % (label, _lo, _hi, _unit))
     v = float(value)
     if v < lo or v > hi:
         return _refuse(
             '%s must be between %s and %s%s; '
-            'Nothing changed.' % (label, _lo, _hi, _unit))
+            'nothing changed.' % (label, _lo, _hi, _unit))
     if member.endswith('Sec'):
         if v != int(v):
             return _refuse(
                 '%s must be m:ss with whole seconds; '
-                'Nothing changed.' % label)
+                'nothing changed.' % label)
         v = int(v)
     # HUNT-603: an invalid stored plan clears here so
     # the legacy scalars rebuild the plan honestly.
@@ -20724,8 +20741,7 @@ def target_row_pick(self, event):
 def target_editor_new(self):
     """Add point: open the editor one minute past
     the last point at its temp. The staged index
-    sits one past the end, so Save and Delete
-    refuse and Add Point appends."""
+    sits one past the end, so Save adds it."""
     pts = target_plan_points()
     t, v = pts[-1]
     system.tag.writeBlocking(
@@ -20769,7 +20785,11 @@ def _target_note(self, msg):
 
 
 def target_editor_save(self):
-    """Save the editor values over the selected plan point."""
+    """Save the editor values over the selected plan point,
+    or as a new last point after Add point."""
+    if self.view.custom.targetEditorTitle == 'New point':
+        target_editor_add(self)
+        return
     idx, sec, temp = _target_editor_values()
     pts = target_plan_points()
     if idx < 0 or idx >= len(pts):
@@ -23029,7 +23049,7 @@ def open_quick_stage(self):
     if state not in ('Idle', 'Complete'):
         show_toast(
             self,
-            'A roast is in progress; Finish or reset it '
+            'A roast is in progress; finish or reset it '
             'before setting up the next one.', 'warning')
         return
     system.perspective.openDock('quickStage')
@@ -23215,7 +23235,7 @@ def quick_stage_submit(self, event):
     state = read_members(['State'])['State']
     if state not in ('Idle', 'Complete'):
         self.view.custom.stageNote = (
-            'A roast is in progress; Finish or reset it '
+            'A roast is in progress; finish or reset it '
             'before setting up the next one.')
         return
     # HUNT-472 (polish round 67): Quick Stage stages the
@@ -23247,7 +23267,7 @@ def quick_stage_submit(self, event):
         else:
             self.view.custom.stageNote = (
                 'Batch %s is finished but not saved; '
-                'Save it from the Summary card, or '
+                'save it from the Summary card, or '
                 'press Discard Unsaved there, before '
                 'setting up the next roast.'
                 % (held['number'] if held else '?'))

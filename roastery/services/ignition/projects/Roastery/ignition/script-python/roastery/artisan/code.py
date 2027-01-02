@@ -1184,7 +1184,7 @@ def profile_alarms(p, stats=None):
     if ring:
         notes.append(
             '%d profile alarms guard each other in '
-            'a cycle and load so they will not trigger: %s.'
+            'a cycle, so they will not trigger: %s.'
             % (len(ring), ', '.join(
                 rows[k]['name'] for k in ring)))
     neg_ring = sorted(neg_ring_members)
@@ -1199,7 +1199,7 @@ def profile_alarms(p, stats=None):
     if self_guards:
         notes.append(
             '%d profile alarm%s %s and load%s '
-            'so they will not trigger: %s.'
+            'but will not trigger: %s.'
             % (len(self_guards),
                '' if len(self_guards) == 1 else 's',
                'guards itself'
@@ -1211,7 +1211,7 @@ def profile_alarms(p, stats=None):
     if junk_guard_names:
         notes.append(
             '%d profile alarm%s ha%s a guard that '
-            'cannot be read and load%s so they will not trigger: %s.'
+            'cannot be read and load%s but will not trigger: %s.'
             % (len(junk_guard_names),
                '' if len(junk_guard_names) == 1
                else 's',
@@ -1501,7 +1501,7 @@ def alarms_to_profile_note(defs):
     if dead:
         parts.append(
             'Relative alarm%s %s exported '
-            'so they will not trigger in the '
+            'but will not trigger in the '
             'other app.'
             % ('s' if len(dead) > 1 else '',
                ', '.join(dead)))
@@ -1772,7 +1772,7 @@ def parse_alrm(text):
         raise ValueError(
             'Not loaded: the .alrm file is %d '
             'chars, over the %d char limit; '
-            'Nothing changed.'
+            'nothing changed.'
             % (len(text), ALRM_TEXT_MAX))
     # HUNT-990: a UTF-8 byte order mark strips
     # before the parse and the load note names
@@ -1859,7 +1859,7 @@ def parse_alrm(text):
                 'Not a .alrm file; %s '
                 'holds %d entr%s for %d alarm%s; '
                 'the arrays must line up; '
-                'Nothing changed.'
+                'nothing changed.'
                 % (key, len(data[key]),
                    'y' if len(data[key]) == 1
                    else 'ies', count,
@@ -2032,7 +2032,7 @@ def _alarm_invalid_char_refusal(profile, loaded):
         return ('Not loaded: an alarm string '
                 'contains a NUL character, '
                 'which cannot be stored; '
-                'Nothing changed.')
+                'nothing changed.')
     return None
 
 
@@ -2086,7 +2086,7 @@ def alarms_from_alog_text(text):
         raise ValueError(
             'Not loaded: the .alog file is %d '
             'chars, over the %d char limit; '
-            'Nothing changed.'
+            'nothing changed.'
             % (len(text), ALOG_ALARM_TEXT_MAX))
     profile = parse_alog(text)
     if not isinstance(profile.get('alarmflag'),
@@ -2247,7 +2247,7 @@ def alarm_file_upload(self, event):
             raise ValueError(
                 'Not loaded: %s is not a '
                 '.alrm or .alog file; '
-                'Nothing changed.'
+                'nothing changed.'
                 % (name or 'the file'))
         raw = f.getBytes()
         cap = ALRM_TEXT_MAX if kind == 'alrm' \
@@ -2256,7 +2256,7 @@ def alarm_file_upload(self, event):
             raise ValueError(
                 'Not loaded: %s is %d bytes, '
                 'over the %d byte limit; '
-                'Nothing changed.'
+                'nothing changed.'
                 % (name, len(raw), cap))
         # Strict UTF-8: malformed bytes refuse
         # by name instead of decoding to
@@ -2327,7 +2327,7 @@ def alarm_file_upload(self, event):
         e = _sys.exc_info()[1]
         LOG.error('Alarm file load failed: %s' % e)
         note = str(e)
-        if 'Nothing changed' not in note and \
+        if 'nothing changed' not in note.lower() and \
                 'not loaded' not in note.lower():
             # HUNT-990: a refusal that already
             # ends in a period (the no-curve
@@ -3738,7 +3738,7 @@ def stage_background_upload(self, event):
         # against the new ghost.
         core._restage_selected_detail()
         note = 'Ghost loaded from %s: %d samples; ' \
-            'Nothing was saved to the log.' % (
+            'nothing was saved to the log.' % (
                 f.name or 'file', len(pairs))
         if doc.get('importCarryNote'):
             note += ' ' + doc['importCarryNote']
