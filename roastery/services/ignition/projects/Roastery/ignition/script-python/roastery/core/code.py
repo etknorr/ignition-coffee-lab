@@ -59,6 +59,10 @@ DETAIL_ANALYZER = '[default]Roastery/DetailAnalyzer'
 MARKS_DS = '[default]Roastery/EventMarksDS'
 BGROR_DS = '[default]Roastery/BackgroundRorDS'
 LIVE_DS = '[default]Roastery/LiveCurveDS'
+# The small fan and heat lines on the Roast page tiles.
+TREND_DS = '[default]Roastery/TrendDS'
+TREND_COLS = ['fan', 'heat']
+TREND_MAX_POINTS = 120
 # fan and heat are Double in the chart dataset, matching the
 # EventsLog doubles the v4 strip chart read; the stored
 # CurveSamples keep Integer levels.
@@ -16357,6 +16361,43 @@ def phase_band_ranges():
     return out
 
 
+def trend_rows(points):
+    """Evenly spaced [fan, heat] rows from Charge to
+    the newest sample. Each row holds the levels in force at
+    its second, so a change draws as a step."""
+    if not points:
+        return []
+    end = float(points[-1]['t'])
+    step = max(2.0, end / (TREND_MAX_POINTS - 1))
+    rows = []
+    i = 0
+    n = 0
+    while True:
+        t = min(n * step, end)
+        while i + 1 < len(points) and float(points[i + 1]['t']) <= t:
+            i += 1
+        p = points[i]
+        rows.append([p['fan'], p['heat']])
+        if t >= end:
+            return rows
+        n += 1
+
+
+def build_trends(points):
+    rows = [[None if v is None else float(v) for v in row]
+            for row in trend_rows(points)]
+    system.tag.writeBlocking(
+        [TREND_DS], [system.dataset.toDataSet(TREND_COLS, rows)])
+
+
+def trend_values(ds, column):
+    """One trend line for a tile, as a plain list of numbers."""
+    if ds is None or column not in TREND_COLS \
+            or ds.columnCount != len(TREND_COLS):
+        return []
+    return [ds.getValueAt(i, column) for i in range(ds.rowCount)]
+
+
 def build_live_curve():
     """Rebuild LiveCurveDS, the dataset the Roast page charts
     actually draw, from the recorded CurveSamples (v4.1, Eric's
@@ -16492,6 +16533,7 @@ def build_live_curve():
              if (r is not None and _tp >= 0 and t >= _tp
                  and _lo <= r <= _hi) else None)
             for t, r in rors]
+    build_trends(points)
     # The canvas line chart reads ONE wide dataset (v4.4
     # migration): the ghost and target overlays merge into
     # the same grid, each column null where its source has
@@ -16940,6 +16982,7 @@ def build_live_curve():
 def clear_curve_samples():
     system.tag.writeBlocking([CURVE_SAMPLES], [empty_curve_dataset()])
     system.tag.writeBlocking([LIVE_DS], [empty_live_dataset()])
+    build_trends([])
     # HUNT-627: a cleared curve is a new curve identity
     # for the analyzer marks (see CURVE_EPOCH_TAG).
     try:

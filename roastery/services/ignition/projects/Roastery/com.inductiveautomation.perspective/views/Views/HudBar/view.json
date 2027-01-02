@@ -210,6 +210,16 @@
           "grow": 0,
           "shrink": 0,
           "basis": "51px"
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{page.props.path} != '/' || {[default]Roastery/CurrentBatch/State} != 'Roasting'"
+              }
+            }
+          }
         }
       },
       {
@@ -266,6 +276,16 @@
           "grow": 0,
           "shrink": 0,
           "basis": "42px"
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{page.props.path} != '/' || {[default]Roastery/CurrentBatch/State} != 'Roasting'"
+              }
+            }
+          }
         }
       },
       {

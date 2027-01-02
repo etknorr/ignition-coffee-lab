@@ -76,7 +76,7 @@
         "props": {
           "direction": "row",
           "style": {
-            "classes": "roast-gap-12 roast-steppers"
+            "classes": "roast-gap-8 roast-steppers"
           }
         },
         "children": [
@@ -86,25 +86,53 @@
               "name": "FanStepper"
             },
             "props": {
-              "direction": "row",
-              "alignItems": "center",
+              "direction": "column",
               "style": {
-                "classes": "roast-gap-4"
-              },
-              "justify": "space-between"
+                "classes": "roast-gap-8 roast-flexmin"
+              }
             },
             "children": [
               {
-                "type": "ia.display.label",
+                "type": "ia.display.view",
                 "meta": {
-                  "name": "FanStepperCaption"
+                  "name": "FanTile"
                 },
                 "props": {
-                  "text": "FAN",
-                  "style": {
-                    "classes": "roast-step-cap"
+                  "path": "Views/Tile",
+                  "params": {
+                    "title": "Fan",
+                    "valueText": "5",
+                    "unit": "/ 9",
+                    "accent": "#3b82f6",
+                    "trend": "fan"
                   }
-                }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.params.valueText": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/CurrentBatch/FanLevel",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "format",
+                          "formatType": "numeric",
+                          "formatValue": "0"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "children": []
               },
               {
                 "type": "ia.container.flex",
@@ -113,10 +141,8 @@
                 },
                 "props": {
                   "direction": "row",
-                  "justify": "center",
-                  "alignItems": "center",
                   "style": {
-                    "classes": "roast-gap-4"
+                    "classes": "roast-gap-8"
                   }
                 },
                 "children": [
@@ -143,46 +169,9 @@
                       }
                     },
                     "position": {
-                      "grow": 0,
-                      "shrink": 0,
-                      "basis": "44px"
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "FanStepperValue"
-                    },
-                    "props": {
-                      "text": "5",
-                      "style": {
-                        "classes": "roast-stepper-value"
-                      }
-                    },
-                    "position": {
-                      "grow": 0,
-                      "shrink": 0,
-                      "basis": "28px"
-                    },
-                    "propConfig": {
-                      "props.text": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/CurrentBatch/FanLevel",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false,
-                          "transforms": [
-                            {
-                              "type": "format",
-                              "formatType": "numeric",
-                              "formatValue": "0"
-                            }
-                          ]
-                        }
-                      }
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
                     }
                   },
                   {
@@ -208,9 +197,9 @@
                       }
                     },
                     "position": {
-                      "grow": 0,
-                      "shrink": 0,
-                      "basis": "44px"
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
                     }
                   }
                 ],
@@ -233,25 +222,53 @@
               "name": "HeatStepper"
             },
             "props": {
-              "direction": "row",
-              "alignItems": "center",
+              "direction": "column",
               "style": {
-                "classes": "roast-gap-4"
-              },
-              "justify": "space-between"
+                "classes": "roast-gap-8 roast-flexmin"
+              }
             },
             "children": [
               {
-                "type": "ia.display.label",
+                "type": "ia.display.view",
                 "meta": {
-                  "name": "HeatStepperCaption"
+                  "name": "HeatTile"
                 },
                 "props": {
-                  "text": "HEAT",
-                  "style": {
-                    "classes": "roast-step-cap"
+                  "path": "Views/Tile",
+                  "params": {
+                    "title": "Heat",
+                    "valueText": "5",
+                    "unit": "/ 9",
+                    "accent": "#ef4444",
+                    "trend": "heat"
                   }
-                }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.params.valueText": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/CurrentBatch/HeatLevel",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false,
+                      "transforms": [
+                        {
+                          "type": "format",
+                          "formatType": "numeric",
+                          "formatValue": "0"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "children": []
               },
               {
                 "type": "ia.container.flex",
@@ -260,10 +277,8 @@
                 },
                 "props": {
                   "direction": "row",
-                  "justify": "center",
-                  "alignItems": "center",
                   "style": {
-                    "classes": "roast-gap-4"
+                    "classes": "roast-gap-8"
                   }
                 },
                 "children": [
@@ -290,46 +305,9 @@
                       }
                     },
                     "position": {
-                      "grow": 0,
-                      "shrink": 0,
-                      "basis": "44px"
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "HeatStepperValue"
-                    },
-                    "props": {
-                      "text": "5",
-                      "style": {
-                        "classes": "roast-stepper-value"
-                      }
-                    },
-                    "position": {
-                      "grow": 0,
-                      "shrink": 0,
-                      "basis": "28px"
-                    },
-                    "propConfig": {
-                      "props.text": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/CurrentBatch/HeatLevel",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false,
-                          "transforms": [
-                            {
-                              "type": "format",
-                              "formatType": "numeric",
-                              "formatValue": "0"
-                            }
-                          ]
-                        }
-                      }
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
                     }
                   },
                   {
@@ -355,9 +333,9 @@
                       }
                     },
                     "position": {
-                      "grow": 0,
-                      "shrink": 0,
-                      "basis": "44px"
+                      "grow": 1,
+                      "shrink": 1,
+                      "basis": "0px"
                     }
                   }
                 ],
