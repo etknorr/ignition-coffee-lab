@@ -34,7 +34,7 @@
         "props": {
           "direction": "column",
           "style": {
-            "classes": "roast-card roast-gap-10"
+            "classes": "roast-card"
           }
         },
         "children": [
@@ -51,12 +51,441 @@
             }
           },
           {
-            "type": "ia.display.label",
+            "type": "ia.container.flex",
             "meta": {
-              "name": "PlaybackSectionDesc"
+              "name": "PbEnabledRow"
             },
             "props": {
-              "text": "Reminds you of the ghost roast's changes as they come up.",
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PbEnabledText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbEnabledTitle"
+                    },
+                    "props": {
+                      "text": "Show prompts",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbEnabledHint"
+                    },
+                    "props": {
+                      "text": "Reminds you of the ghost roast changes.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "PbEnabledSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/CurrentBatch/PlaybackEnabled",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "PbFanRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PbFanText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbFanTitle"
+                    },
+                    "props": {
+                      "text": "Fan prompts",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbFanHint"
+                    },
+                    "props": {
+                      "text": "Counts down to each fan change.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "PbFanSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/PlaybackAidFan} || {[default]Roastery/PlaybackDueFan}"
+                      }
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.playback_kind_submit(self, 'Fan', currentValue.value, origin)\n"
+                    }
+                  }
+                }
+              }
+            ],
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/CurrentBatch/PlaybackEnabled}"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "PbHeatRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PbHeatText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbHeatTitle"
+                    },
+                    "props": {
+                      "text": "Heat prompts",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbHeatHint"
+                    },
+                    "props": {
+                      "text": "Counts down to each heat change.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "PbHeatSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/PlaybackAidHeat} || {[default]Roastery/PlaybackDueHeat}"
+                      }
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.playback_kind_submit(self, 'Heat', currentValue.value, origin)\n"
+                    }
+                  }
+                }
+              }
+            ],
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/CurrentBatch/PlaybackEnabled}"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "PbDropRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PbDropText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbDropTitle"
+                    },
+                    "props": {
+                      "text": "Drop prompts",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbDropHint"
+                    },
+                    "props": {
+                      "text": "Counts down to the drop.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "PbDropSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{[default]Roastery/PlaybackAidDrop} || {[default]Roastery/PlaybackDueDrop}"
+                      }
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.playback_kind_submit(self, 'Drop', currentValue.value, origin)\n"
+                    }
+                  }
+                }
+              }
+            ],
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/CurrentBatch/PlaybackEnabled}"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.params.section} = '' || {view.params.section} = 'ghost'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "PromptSection"
+        },
+        "props": {
+          "direction": "column",
+          "style": {
+            "classes": "roast-card roast-gap-10"
+          }
+        },
+        "children": [
+          {
+            "type": "ia.display.label",
+            "meta": {
+              "name": "PromptSectionDesc"
+            },
+            "props": {
+              "text": "When ghost prompts show and what they say.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -65,7 +494,7 @@
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "PbRow1"
+              "name": "PromptRow"
             },
             "props": {
               "direction": "row",
@@ -75,64 +504,6 @@
               }
             },
             "children": [
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "PbEnabledField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "PbEnabledCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/CurrentBatch/PlaybackEnabled",
-                            "mode": "direct",
-                            "bidirectional": true
-                          },
-                          "bidirectional": true
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbEnabledFieldCap"
-                    },
-                    "props": {
-                      "text": "Playback prompts on",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "190px"
-                }
-              },
               {
                 "type": "ia.container.flex",
                 "meta": {
@@ -151,7 +522,7 @@
                       "name": "PbTriggerFieldCap"
                     },
                     "props": {
-                      "text": "Trigger",
+                      "text": "When to prompt",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -202,408 +573,6 @@
                   "shrink": 1,
                   "basis": "220px"
                 }
-              }
-            ]
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "PbAidRow"
-            },
-            "props": {
-              "direction": "row",
-              "wrap": "wrap",
-              "style": {
-                "classes": "roast-gap-12"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "PbAidFanField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "PbAidFanCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/PlaybackAidFan",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackAidFan', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbAidFanFieldCap"
-                    },
-                    "props": {
-                      "text": "Fan warning",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "PbAidHeatField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "PbAidHeatCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/PlaybackAidHeat",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackAidHeat', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbAidHeatFieldCap"
-                    },
-                    "props": {
-                      "text": "Heat warning",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "PbAidDropField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "PbAidDropCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/PlaybackAidDrop",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackAidDrop', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbAidDropFieldCap"
-                    },
-                    "props": {
-                      "text": "Drop warning",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
-              }
-            ]
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "PbDueRow"
-            },
-            "props": {
-              "direction": "row",
-              "wrap": "wrap",
-              "style": {
-                "classes": "roast-gap-12"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "PbDueFanField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "PbDueFanCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/PlaybackDueFan",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackDueFan', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbDueFanFieldCap"
-                    },
-                    "props": {
-                      "text": "Fan due prompt",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "PbDueHeatField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "PbDueHeatCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/PlaybackDueHeat",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackDueHeat', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbDueHeatFieldCap"
-                    },
-                    "props": {
-                      "text": "Heat due prompt",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "PbDueDropField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "PbDueDropCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/PlaybackDueDrop",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackDueDrop', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbDueDropFieldCap"
-                    },
-                    "props": {
-                      "text": "Drop due prompt",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
               },
               {
                 "type": "ia.container.flex",
@@ -623,7 +592,7 @@
                       "name": "PbLeadFieldCap"
                     },
                     "props": {
-                      "text": "Warning lead",
+                      "text": "Countdown length",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -749,7 +718,201 @@
           {
             "type": "ia.container.flex",
             "meta": {
-              "name": "PbRampRow"
+              "name": "PbRampFanRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PbRampFanText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbRampFanTitle"
+                    },
+                    "props": {
+                      "text": "Step by step fan",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbRampFanHint"
+                    },
+                    "props": {
+                      "text": "Shows the fan level to pass through between two ghost changes.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "PbRampFanSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlaybackRampFan",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackRampFan', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "PbRampHeatRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "PbRampHeatText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbRampHeatTitle"
+                    },
+                    "props": {
+                      "text": "Step by step heat",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbRampHeatHint"
+                    },
+                    "props": {
+                      "text": "Shows the heat level to pass through between two ghost changes.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "PbRampHeatSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/PlaybackRampHeat",
+                        "mode": "direct",
+                        "bidirectional": false
+                      },
+                      "bidirectional": false
+                    },
+                    "onChange": {
+                      "enabled": true,
+                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackRampHeat', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "PromptLookRow"
             },
             "props": {
               "direction": "row",
@@ -759,130 +922,6 @@
               }
             },
             "children": [
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "PbRampFanField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "PbRampFanCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/PlaybackRampFan",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackRampFan', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbRampFanFieldCap"
-                    },
-                    "props": {
-                      "text": "Fan ramp",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
-              },
-              {
-                "type": "ia.container.flex",
-                "meta": {
-                  "name": "PbRampHeatField"
-                },
-                "props": {
-                  "direction": "row",
-                  "style": {
-                    "classes": "roast-gap-8"
-                  },
-                  "alignItems": "center"
-                },
-                "children": [
-                  {
-                    "type": "ia.input.checkbox",
-                    "meta": {
-                      "name": "PbRampHeatCheck"
-                    },
-                    "props": {
-                      "selected": false,
-                      "text": "",
-                      "style": {
-                        "classes": "roast-checkbox"
-                      }
-                    },
-                    "propConfig": {
-                      "props.selected": {
-                        "binding": {
-                          "type": "tag",
-                          "config": {
-                            "tagPath": "[default]Roastery/PlaybackRampHeat",
-                            "mode": "direct",
-                            "bidirectional": false
-                          },
-                          "bidirectional": false
-                        },
-                        "onChange": {
-                          "enabled": true,
-                          "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackRampHeat', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
-                        }
-                      }
-                    }
-                  },
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbRampHeatFieldCap"
-                    },
-                    "props": {
-                      "text": "Heat ramp",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  }
-                ],
-                "position": {
-                  "grow": 1,
-                  "shrink": 1,
-                  "basis": "140px"
-                }
-              },
               {
                 "type": "ia.container.flex",
                 "meta": {
@@ -901,7 +940,7 @@
                       "name": "PbRampLookFieldCap"
                     },
                     "props": {
-                      "text": "Ramp lookahead",
+                      "text": "How far ahead to look",
                       "style": {
                         "classes": "roast-form-caption"
                       }
@@ -1030,7 +1069,7 @@
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "{view.params.section} = '' || {view.params.section} = 'ghost'"
+                "expression": "{view.params.section} = '' || {view.params.section} = 'prompts'"
               }
             }
           }

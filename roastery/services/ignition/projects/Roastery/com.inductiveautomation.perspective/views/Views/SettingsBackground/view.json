@@ -35,18 +35,6 @@
         }
       },
       {
-        "type": "ia.display.label",
-        "meta": {
-          "name": "BgSectionDesc"
-        },
-        "props": {
-          "text": "Draw an earlier roast behind the live one.",
-          "style": {
-            "classes": "roast-section-desc"
-          }
-        }
-      },
-      {
         "type": "ia.container.flex",
         "meta": {
           "name": "BgRow"
@@ -66,7 +54,7 @@
               "name": "BgFileLabel"
             },
             "props": {
-              "text": "Ghost .alog",
+              "text": "Roast file",
               "style": {
                 "classes": "roast-note"
               }
@@ -127,6 +115,16 @@
                   }
                 }
               }
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{[default]Roastery/BackgroundLabel} != ''"
+                  }
+                }
+              }
             }
           },
           {
@@ -177,425 +175,725 @@
                 "path": "view.custom.bgNote"
               }
             }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{view.custom.bgNote} != ''"
+              }
+            }
           }
         }
       },
       {
         "type": "ia.container.flex",
         "meta": {
-          "name": "DispGhostRow"
+          "name": "GhostShowRow"
         },
         "props": {
           "direction": "row",
-          "wrap": "wrap",
+          "alignItems": "center",
           "style": {
-            "classes": "roast-gap-12"
+            "classes": "roast-switch-row"
           }
         },
-        "children": [
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "DispGhostShowField"
-            },
-            "props": {
-              "direction": "row",
-              "style": {
-                "classes": "roast-gap-8"
-              },
-              "alignItems": "center"
-            },
-            "children": [
-              {
-                "type": "ia.input.checkbox",
-                "meta": {
-                  "name": "DispGhostShowCheck"
-                },
-                "props": {
-                  "selected": false,
-                  "text": "",
-                  "style": {
-                    "classes": "roast-checkbox"
-                  }
-                },
-                "propConfig": {
-                  "props.selected": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/ShowGhost",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    },
-                    "onChange": {
-                      "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhost', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
-                    }
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DispGhostShowFieldCap"
-                },
-                "props": {
-                  "text": "Ghost show",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "140px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "DispGhostBtField"
-            },
-            "props": {
-              "direction": "row",
-              "style": {
-                "classes": "roast-gap-8"
-              },
-              "alignItems": "center"
-            },
-            "children": [
-              {
-                "type": "ia.input.checkbox",
-                "meta": {
-                  "name": "DispGhostBtCheck"
-                },
-                "props": {
-                  "selected": false,
-                  "text": "",
-                  "style": {
-                    "classes": "roast-checkbox"
-                  }
-                },
-                "propConfig": {
-                  "props.selected": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/ShowGhostBt",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    },
-                    "onChange": {
-                      "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostBt', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
-                    }
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DispGhostBtFieldCap"
-                },
-                "props": {
-                  "text": "Ghost bean temp line",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "140px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "DispGhostRorField"
-            },
-            "props": {
-              "direction": "row",
-              "style": {
-                "classes": "roast-gap-8"
-              },
-              "alignItems": "center"
-            },
-            "children": [
-              {
-                "type": "ia.input.checkbox",
-                "meta": {
-                  "name": "DispGhostRorCheck"
-                },
-                "props": {
-                  "selected": false,
-                  "text": "",
-                  "style": {
-                    "classes": "roast-checkbox"
-                  }
-                },
-                "propConfig": {
-                  "props.selected": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/ShowGhostRor",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    },
-                    "onChange": {
-                      "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostRor', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
-                    }
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DispGhostRorFieldCap"
-                },
-                "props": {
-                  "text": "Ghost RoR line",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "150px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "DispGhostEventsField"
-            },
-            "props": {
-              "direction": "row",
-              "style": {
-                "classes": "roast-gap-8"
-              },
-              "alignItems": "center"
-            },
-            "children": [
-              {
-                "type": "ia.input.checkbox",
-                "meta": {
-                  "name": "DispGhostEventsCheck"
-                },
-                "props": {
-                  "selected": false,
-                  "text": "",
-                  "style": {
-                    "classes": "roast-checkbox"
-                  }
-                },
-                "propConfig": {
-                  "props.selected": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/ShowGhostEvents",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    },
-                    "onChange": {
-                      "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostEvents', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
-                    }
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DispGhostEventsFieldCap"
-                },
-                "props": {
-                  "text": "Ghost events",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "140px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "DispGhostAnnoField"
-            },
-            "props": {
-              "direction": "row",
-              "style": {
-                "classes": "roast-gap-8"
-              },
-              "alignItems": "center"
-            },
-            "children": [
-              {
-                "type": "ia.input.checkbox",
-                "meta": {
-                  "name": "DispGhostAnnoCheck"
-                },
-                "props": {
-                  "selected": false,
-                  "text": "",
-                  "style": {
-                    "classes": "roast-checkbox"
-                  }
-                },
-                "propConfig": {
-                  "props.selected": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/ShowGhostAnnotations",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    },
-                    "onChange": {
-                      "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostAnnotations', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
-                    }
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DispGhostAnnoFieldCap"
-                },
-                "props": {
-                  "text": "Ghost annotations",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "140px"
-            }
-          },
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "DispGhostFullField"
-            },
-            "props": {
-              "direction": "row",
-              "style": {
-                "classes": "roast-gap-8"
-              },
-              "alignItems": "center"
-            },
-            "children": [
-              {
-                "type": "ia.input.checkbox",
-                "meta": {
-                  "name": "DispGhostFullCheck"
-                },
-                "props": {
-                  "selected": false,
-                  "text": "",
-                  "style": {
-                    "classes": "roast-checkbox"
-                  }
-                },
-                "propConfig": {
-                  "props.selected": {
-                    "binding": {
-                      "type": "tag",
-                      "config": {
-                        "tagPath": "[default]Roastery/ShowGhostFull",
-                        "mode": "direct",
-                        "bidirectional": false
-                      },
-                      "bidirectional": false
-                    },
-                    "onChange": {
-                      "enabled": true,
-                      "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostFull', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
-                    }
-                  }
-                }
-              },
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "DispGhostFullFieldCap"
-                },
-                "props": {
-                  "text": "Ghost full curve",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              }
-            ],
-            "position": {
-              "grow": 1,
-              "shrink": 1,
-              "basis": "140px"
-            }
-          }
-        ],
         "position": {
           "grow": 0,
           "shrink": 0,
           "basis": "auto"
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "GhostShowText"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": ""
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostShowTitle"
+                },
+                "props": {
+                  "text": "Show ghost",
+                  "style": {
+                    "classes": "roast-value-strong"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostShowHint"
+                },
+                "props": {
+                  "text": "Draw the earlier roast behind this one.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.input.toggle-switch",
+            "meta": {
+              "name": "GhostShowSwitch"
+            },
+            "props": {
+              "selected": false,
+              "label": {
+                "text": ""
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.selected": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/ShowGhost",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false
+                },
+                "onChange": {
+                  "enabled": true,
+                  "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhost', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "GhostBtRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "classes": "roast-switch-row"
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "GhostBtText"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": ""
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostBtTitle"
+                },
+                "props": {
+                  "text": "Bean temp",
+                  "style": {
+                    "classes": "roast-value-strong"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostBtHint"
+                },
+                "props": {
+                  "text": "The ghost bean temp line.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.input.toggle-switch",
+            "meta": {
+              "name": "GhostBtSwitch"
+            },
+            "props": {
+              "selected": false,
+              "label": {
+                "text": ""
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.selected": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/ShowGhostBt",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false
+                },
+                "onChange": {
+                  "enabled": true,
+                  "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostBt', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
+                }
+              }
+            }
+          }
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowGhost}"
+              }
+            }
+          }
         }
       },
       {
         "type": "ia.container.flex",
         "meta": {
-          "name": "BgBatchSizeField"
+          "name": "GhostRorRow"
         },
         "props": {
           "direction": "row",
+          "alignItems": "center",
           "style": {
-            "classes": "roast-gap-8"
-          },
-          "alignItems": "center"
+            "classes": "roast-switch-row"
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
         },
         "children": [
           {
-            "type": "ia.input.checkbox",
+            "type": "ia.container.flex",
             "meta": {
-              "name": "BgBatchSizeCheck"
+              "name": "GhostRorText"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": ""
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostRorTitle"
+                },
+                "props": {
+                  "text": "Rate of rise",
+                  "style": {
+                    "classes": "roast-value-strong"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostRorHint"
+                },
+                "props": {
+                  "text": "The ghost rate of rise line.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.input.toggle-switch",
+            "meta": {
+              "name": "GhostRorSwitch"
             },
             "props": {
               "selected": false,
-              "text": "",
-              "style": {
-                "classes": "roast-checkbox"
+              "label": {
+                "text": ""
               }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.selected": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/ShowGhostRor",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false
+                },
+                "onChange": {
+                  "enabled": true,
+                  "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostRor', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
+                }
+              }
+            }
+          }
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowGhost}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "GhostNotesRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "classes": "roast-switch-row"
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "GhostNotesText"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": ""
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostNotesTitle"
+                },
+                "props": {
+                  "text": "Events",
+                  "style": {
+                    "classes": "roast-value-strong"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostNotesHint"
+                },
+                "props": {
+                  "text": "Where the ghost reached dry end, first crack and drop.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.input.toggle-switch",
+            "meta": {
+              "name": "GhostNotesSwitch"
+            },
+            "props": {
+              "selected": false,
+              "label": {
+                "text": ""
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.selected": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/ShowGhostAnnotations",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false
+                },
+                "onChange": {
+                  "enabled": true,
+                  "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostAnnotations', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
+                }
+              }
+            }
+          }
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowGhost}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "GhostEventsRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "classes": "roast-switch-row"
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "GhostEventsText"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": ""
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostEventsTitle"
+                },
+                "props": {
+                  "text": "Fan and heat changes",
+                  "style": {
+                    "classes": "roast-value-strong"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostEventsHint"
+                },
+                "props": {
+                  "text": "Where the ghost changed fan or heat.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.input.toggle-switch",
+            "meta": {
+              "name": "GhostEventsSwitch"
+            },
+            "props": {
+              "selected": false,
+              "label": {
+                "text": ""
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.selected": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/ShowGhostEvents",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false
+                },
+                "onChange": {
+                  "enabled": true,
+                  "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostEvents', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
+                }
+              }
+            }
+          }
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowGhost}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "GhostFullRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "classes": "roast-switch-row"
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "GhostFullText"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": ""
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostFullTitle"
+                },
+                "props": {
+                  "text": "Whole roast",
+                  "style": {
+                    "classes": "roast-value-strong"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostFullHint"
+                },
+                "props": {
+                  "text": "Draw all of the ghost, not only up to now.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.input.toggle-switch",
+            "meta": {
+              "name": "GhostFullSwitch"
+            },
+            "props": {
+              "selected": false,
+              "label": {
+                "text": ""
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "propConfig": {
+              "props.selected": {
+                "binding": {
+                  "type": "tag",
+                  "config": {
+                    "tagPath": "[default]Roastery/ShowGhostFull",
+                    "mode": "direct",
+                    "bidirectional": false
+                  },
+                  "bidirectional": false
+                },
+                "onChange": {
+                  "enabled": true,
+                  "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/ShowGhostFull', currentValue.value, previousValue.value if previousValue is not None else None, 'curve')\n"
+                }
+              }
+            }
+          }
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{[default]Roastery/ShowGhost}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.container.flex",
+        "meta": {
+          "name": "GhostSizeRow"
+        },
+        "props": {
+          "direction": "row",
+          "alignItems": "center",
+          "style": {
+            "classes": "roast-switch-row"
+          }
+        },
+        "position": {
+          "grow": 0,
+          "shrink": 0,
+          "basis": "auto"
+        },
+        "children": [
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "GhostSizeText"
+            },
+            "props": {
+              "direction": "column",
+              "style": {
+                "classes": ""
+              }
+            },
+            "position": {
+              "grow": 1,
+              "shrink": 1,
+              "basis": "0px"
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostSizeTitle"
+                },
+                "props": {
+                  "text": "Use the ghost batch size",
+                  "style": {
+                    "classes": "roast-value-strong"
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "GhostSizeHint"
+                },
+                "props": {
+                  "text": "Set the batch size when you load a ghost.",
+                  "style": {
+                    "classes": "roast-note-sm"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.input.toggle-switch",
+            "meta": {
+              "name": "GhostSizeSwitch"
+            },
+            "props": {
+              "selected": false,
+              "label": {
+                "text": ""
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
             },
             "propConfig": {
               "props.selected": {
@@ -610,25 +908,8 @@
                 }
               }
             }
-          },
-          {
-            "type": "ia.display.label",
-            "meta": {
-              "name": "BgBatchSizeFieldCap"
-            },
-            "props": {
-              "text": "Set batch size from ghost",
-              "style": {
-                "classes": "roast-form-caption"
-              }
-            }
           }
-        ],
-        "position": {
-          "grow": 0,
-          "shrink": 0,
-          "basis": "auto"
-        }
+        ]
       }
     ]
   }
