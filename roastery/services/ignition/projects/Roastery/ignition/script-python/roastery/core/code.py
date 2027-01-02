@@ -22699,6 +22699,28 @@ def clamp_form_value(member, value):
     return value
 
 
+TEMP_FORM_FIELDS = ('TargetDropTempF', 'AmbientTempF',
+                    'GreensTempF')
+
+
+def form_display_value(member, value):
+    """A batch form number at reading precision. A
+    computed temp can carry a long decimal tail, and
+    the form shows the raw value, so temps read to
+    one decimal and other numbers to two. The stored
+    value is not rewritten until the form is saved,
+    and then only by that rounding."""
+    if member not in FORM_FLOATS or isinstance(value, bool):
+        return value
+    try:
+        v = float(value)
+    except Exception:
+        return value
+    if v != v or v in (float('inf'), float('-inf')):
+        return value
+    return round(v, 1 if member in TEMP_FORM_FIELDS else 2)
+
+
 def config_form_data():
     """Prefill payload for the Config popup metadata form."""
     vals = read_members(FORM_MEMBERS)
@@ -22710,7 +22732,7 @@ def config_form_data():
                  0 if m in FORM_INTS else (0.0 if m in FORM_FLOATS else ''))
         else:
             v = coerce(m, v)
-        data[m] = v
+        data[m] = form_display_value(m, v)
     return data
 
 

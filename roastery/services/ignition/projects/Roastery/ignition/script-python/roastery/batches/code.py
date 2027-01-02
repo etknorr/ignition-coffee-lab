@@ -4391,6 +4391,11 @@ def edit_form_data_for(self):
                 data[m] = core.clamp_form_value(m, v)
             except Exception:
                 pass
+        # A stored number reads at form precision,
+        # temps to one decimal, so a computed value
+        # does not fill the field with decimals.
+        if m in core.FORM_FLOATS:
+            data[m] = core.form_display_value(m, v)
     data['BatchNumber'] = batch['batchNumber']
     events = _dict_or(doc.get('events'))
     for key in EVENT_FORM_KEYS:

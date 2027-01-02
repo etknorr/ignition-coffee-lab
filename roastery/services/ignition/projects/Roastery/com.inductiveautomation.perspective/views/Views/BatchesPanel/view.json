@@ -177,7 +177,9 @@
               "header": {
                 "title": "Drop (F)"
               },
-              "width": 66
+              "width": 66,
+              "render": "number",
+              "numberFormat": "0.0"
             },
             {
               "field": "total_sec",
@@ -185,7 +187,9 @@
               "header": {
                 "title": "Total (s)"
               },
-              "width": 62
+              "width": 62,
+              "render": "number",
+              "numberFormat": "0"
             },
             {
               "field": "dtr_pct",
@@ -193,7 +197,9 @@
               "header": {
                 "title": "DTR %"
               },
-              "width": 56
+              "width": 56,
+              "render": "number",
+              "numberFormat": "0.0"
             },
             {
               "field": "roast_degree",
@@ -383,7 +389,7 @@
                   "header": {
                     "title": "Batch"
                   },
-                  "width": 50
+                  "width": 44
                 },
                 {
                   "field": "roast_start",
@@ -391,9 +397,9 @@
                   "header": {
                     "title": "Date"
                   },
-                  "width": 94,
+                  "width": 66,
                   "render": "date",
-                  "dateFormat": "MM-DD-YY h:mm a"
+                  "dateFormat": "MM-DD-YY"
                 },
                 {
                   "field": "bean_name",
@@ -401,7 +407,7 @@
                   "header": {
                     "title": "Bean"
                   },
-                  "width": 64
+                  "width": 122
                 },
                 {
                   "field": "drop_temp_f",
@@ -409,7 +415,9 @@
                   "header": {
                     "title": "Drop (F)"
                   },
-                  "width": 60
+                  "width": 56,
+                  "render": "number",
+                  "numberFormat": "0.0"
                 }
               ],
               "pager": {
@@ -517,7 +525,9 @@
                   "header": {
                     "title": "Drop (F)"
                   },
-                  "width": 66
+                  "width": 66,
+                  "render": "number",
+                  "numberFormat": "0.0"
                 },
                 {
                   "field": "total_sec",
@@ -525,7 +535,9 @@
                   "header": {
                     "title": "Total (s)"
                   },
-                  "width": 62
+                  "width": 62,
+                  "render": "number",
+                  "numberFormat": "0"
                 },
                 {
                   "field": "dtr_pct",
@@ -533,7 +545,9 @@
                   "header": {
                     "title": "DTR %"
                   },
-                  "width": 56
+                  "width": 56,
+                  "render": "number",
+                  "numberFormat": "0.0"
                 },
                 {
                   "field": "roast_degree",
