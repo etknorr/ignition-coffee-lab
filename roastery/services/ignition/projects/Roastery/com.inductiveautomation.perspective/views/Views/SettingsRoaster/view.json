@@ -38,7 +38,7 @@
           "name": "RoasterSectionDesc"
         },
         "props": {
-          "text": "Where the bean temperature comes from.",
+          "text": "Where the bean temp comes from.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -75,7 +75,7 @@
                   "name": "SourceFieldCap"
                 },
                 "props": {
-                  "text": "Active source",
+                  "text": "In use",
                   "style": {
                     "classes": "roast-form-caption"
                   }
@@ -90,15 +90,15 @@
                   "options": [
                     {
                       "value": "Simulated",
-                      "label": "Simulated (RoasterSim)"
+                      "label": "Simulated"
                     },
                     {
                       "value": "WebSocket",
-                      "label": "WebSocket (SR800 feed)"
+                      "label": "WebSocket (SR800)"
                     },
                     {
                       "value": "Mqtt",
-                      "label": "MQTT (broker feed)"
+                      "label": "MQTT feed"
                     }
                   ],
                   "value": "Simulated",
@@ -167,7 +167,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "'Probe now: ' + numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, '0.0') + ' F - RoR ' + numberFormat({[default]Roastery/CurrentBatch/RateOfRiseF}, '0.0') + ' F/min'"
+                        "expression": "'Probe now: ' + numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, '0.0') + ' F - RoR ' + if(({[default]Roastery/CurrentBatch/RateOfRiseF} >= {[default]Roastery/CurrentBatch/RoRClipLowF} && {[default]Roastery/CurrentBatch/RateOfRiseF} <= {[default]Roastery/CurrentBatch/RoRClipHighF}) || ({[default]Roastery/CurrentBatch/RateOfRiseF} >= {[default]Roastery/CurrentBatch/RoRClipHighF} && {[default]Roastery/CurrentBatch/RateOfRiseF} <= {[default]Roastery/CurrentBatch/RoRClipLowF}), numberFormat({[default]Roastery/CurrentBatch/RateOfRiseF}, '0.0'), '--') + ' F/min'"
                       }
                     }
                   }
@@ -211,7 +211,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "'Active source: ' + {[default]Roastery/CurrentBatch/ActiveSource} + ' - ' + if({[default]Roastery/CurrentBatch/ActiveSource} = 'WebSocket', {[default]Roastery/CurrentBatch/Sources/WebSocket/WsUrl}, if({[default]Roastery/CurrentBatch/ActiveSource} = 'Mqtt', {[default]Roastery/CurrentBatch/Sources/Mqtt/Address}, {[default]Roastery/CurrentBatch/Sources/Simulated/Address}))"
+                    "expression": "'In use: ' + {[default]Roastery/CurrentBatch/ActiveSource}"
                   }
                 }
               }
@@ -250,7 +250,7 @@
                   "name": "WsFieldCap"
                 },
                 "props": {
-                  "text": "WebSocket URL (SR800 feed)",
+                  "text": "WebSocket URL (SR800)",
                   "style": {
                     "classes": "roast-form-caption"
                   }

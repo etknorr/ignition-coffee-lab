@@ -26,7 +26,7 @@
           "name": "RorSectionDesc"
         },
         "props": {
-          "text": "How the rate of rise is calculated and smoothed. The defaults suit most roasts.",
+          "text": "How the rate of rise is calculated and smoothed.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -256,7 +256,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "'RoR now: ' + numberFormat({[default]Roastery/CurrentBatch/RateOfRiseF}, '0.0') + ' F/min'"
+                        "expression": "'RoR now: ' + if(({[default]Roastery/CurrentBatch/RateOfRiseF} >= {[default]Roastery/CurrentBatch/RoRClipLowF} && {[default]Roastery/CurrentBatch/RateOfRiseF} <= {[default]Roastery/CurrentBatch/RoRClipHighF}) || ({[default]Roastery/CurrentBatch/RateOfRiseF} >= {[default]Roastery/CurrentBatch/RoRClipHighF} && {[default]Roastery/CurrentBatch/RateOfRiseF} <= {[default]Roastery/CurrentBatch/RoRClipLowF}), numberFormat({[default]Roastery/CurrentBatch/RateOfRiseF}, '0.0'), '--') + ' F/min'"
                       }
                     }
                   }
@@ -290,24 +290,13 @@
               "name": "SpikesField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "SpikesFieldCap"
-                },
-                "props": {
-                  "text": "Smooth spikes (median, saved batches only)",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -333,6 +322,18 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "SpikesFieldCap"
+                },
+                "props": {
+                  "text": "Smooth spikes (median, saved batches only)",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
               }
             ],
             "position": {
@@ -347,24 +348,13 @@
               "name": "PolyField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "PolyFieldCap"
-                },
-                "props": {
-                  "text": "Polyfit RoR (least squares)",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -390,6 +380,18 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "PolyFieldCap"
+                },
+                "props": {
+                  "text": "Best-fit RoR",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
               }
             ],
             "position": {
@@ -404,24 +406,13 @@
               "name": "OptField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "OptFieldCap"
-                },
-                "props": {
-                  "text": "Optimal smoothing (needs polyfit)",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -445,6 +436,18 @@
                       },
                       "bidirectional": true
                     }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "OptFieldCap"
+                },
+                "props": {
+                  "text": "Best-fit smoothing",
+                  "style": {
+                    "classes": "roast-form-caption"
                   }
                 }
               }

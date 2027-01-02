@@ -39,7 +39,7 @@
           "name": "Title"
         },
         "props": {
-          "text": "Stage Next Roast",
+          "text": "Set up next roast",
           "style": {
             "classes": "roast-title-sm"
           }
@@ -54,7 +54,7 @@
           "name": "HelpNote"
         },
         "props": {
-          "text": "Bean, charge weight and target drop temp for the next roast. Changing the bean clears the old bean details (origin, region, farm, altitude, variety, process, moisture, density); use Edit on the Batch Metadata card for the full form.",
+          "text": "Bean, charge weight and target drop temp for the next roast.",
           "style": {
             "classes": "roast-note"
           }
@@ -1940,7 +1940,7 @@
             "justify": "start",
             "submit": {
               "disabled": false,
-              "text": "Stage",
+              "text": "Save",
               "fireComponentEvent": true,
               "fireSubmissionEvent": false,
               "submissionHandler": "",
@@ -2018,47 +2018,6 @@
             }
           }
         },
-        "position": {
-          "shrink": 0
-        }
-      },
-      {
-        "type": "ia.container.flex",
-        "meta": {
-          "name": "Footer"
-        },
-        "props": {
-          "direction": "row",
-          "justify": "flex-end"
-        },
-        "children": [
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "CloseButton"
-            },
-            "props": {
-              "text": "Close",
-              "style": {
-                "classes": "roast-btn roast-btn-primary"
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\tsystem.perspective.closeDock('quickStage')\n"
-                  }
-                }
-              }
-            },
-            "position": {
-              "shrink": 0
-            }
-          }
-        ],
         "position": {
           "shrink": 0
         }

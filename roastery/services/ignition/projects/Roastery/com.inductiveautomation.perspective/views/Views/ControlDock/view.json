@@ -76,7 +76,7 @@
         "props": {
           "direction": "row",
           "style": {
-            "classes": "roast-gap-12"
+            "classes": "roast-gap-12 roast-steppers"
           }
         },
         "children": [
@@ -89,7 +89,7 @@
               "direction": "row",
               "alignItems": "center",
               "style": {
-                "classes": "roast-gap-8"
+                "classes": "roast-gap-4"
               },
               "justify": "space-between"
             },
@@ -102,7 +102,7 @@
                 "props": {
                   "text": "FAN",
                   "style": {
-                    "classes": "roast-caption"
+                    "classes": "roast-step-cap"
                   }
                 }
               },
@@ -145,7 +145,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "48px"
+                      "basis": "44px"
                     }
                   },
                   {
@@ -162,7 +162,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "40px"
+                      "basis": "28px"
                     },
                     "propConfig": {
                       "props.text": {
@@ -210,7 +210,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "48px"
+                      "basis": "44px"
                     }
                   }
                 ],
@@ -236,7 +236,7 @@
               "direction": "row",
               "alignItems": "center",
               "style": {
-                "classes": "roast-gap-8"
+                "classes": "roast-gap-4"
               },
               "justify": "space-between"
             },
@@ -249,7 +249,7 @@
                 "props": {
                   "text": "HEAT",
                   "style": {
-                    "classes": "roast-caption"
+                    "classes": "roast-step-cap"
                   }
                 }
               },
@@ -292,7 +292,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "48px"
+                      "basis": "44px"
                     }
                   },
                   {
@@ -309,7 +309,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "40px"
+                      "basis": "28px"
                     },
                     "propConfig": {
                       "props.text": {
@@ -357,7 +357,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "48px"
+                      "basis": "44px"
                     }
                   }
                 ],
@@ -396,7 +396,7 @@
             "props": {
               "text": "Undo Stamp",
               "style": {
-                "classes": "roast-btn-compact roast-btn-ghost roast-btn-nowrap"
+                "classes": "roast-btn roast-btn-ghost roast-btn-dock"
               }
             },
             "propConfig": {
@@ -454,7 +454,7 @@
                 "props": {
                   "text": "Abort Roast",
                   "style": {
-                    "classes": "roast-btn-compact roast-btn-ghost roast-btn-nowrap roast-hidden"
+                    "classes": "roast-btn roast-btn-ghost roast-btn-dock roast-hidden"
                   }
                 },
                 "propConfig": {
@@ -470,7 +470,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && !{[default]Roastery/AbortArmed}, 'roast-btn-compact roast-btn-ghost roast-btn-nowrap', 'roast-btn-compact roast-btn-ghost roast-btn-nowrap roast-hidden')"
+                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && !{[default]Roastery/AbortArmed}, 'roast-btn roast-btn-ghost roast-btn-dock', 'roast-btn roast-btn-ghost roast-btn-dock roast-hidden')"
                       }
                     }
                   }
@@ -500,7 +500,7 @@
                 "props": {
                   "text": "Confirm Abort",
                   "style": {
-                    "classes": "roast-btn-compact roast-btn-charge roast-btn-nowrap roast-hidden"
+                    "classes": "roast-btn roast-btn-charge roast-btn-dock roast-hidden"
                   }
                 },
                 "propConfig": {
@@ -516,7 +516,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && {[default]Roastery/AbortArmed}, 'roast-btn-compact roast-btn-charge roast-btn-nowrap', 'roast-btn-compact roast-btn-charge roast-btn-nowrap roast-hidden')"
+                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && {[default]Roastery/AbortArmed}, 'roast-btn roast-btn-charge roast-btn-dock', 'roast-btn roast-btn-charge roast-btn-dock roast-hidden')"
                       }
                     }
                   }

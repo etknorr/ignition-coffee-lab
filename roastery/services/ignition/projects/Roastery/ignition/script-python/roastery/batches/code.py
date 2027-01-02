@@ -1482,22 +1482,22 @@ def discard_unsaved(self):
             # HUNT-537: name the editor side.
             note = ('Nothing discarded: batch %s was '
                     'changed in the Log editor since '
-                    'it was saved, and the workspace '
+                    'it was saved, and the Roast page '
                     'has changes too, and Discard '
-                    'Unsaved was not armed.'
+                    'Unsaved was not pressed first.'
                     % held['number'])
         elif held is not None and held.get('dirty'):
             # HUNT-521: the held roast is saved with
             # unsaved changes, not unsaved whole.
             note = ('Nothing discarded: batch %s has '
                     'changes since it was saved, and '
-                    'Discard Unsaved was not armed. '
-                    'Save it from the Summary card to '
+                    'Discard Unsaved was not pressed first; '
+                    'save it from the Summary card to '
                     'update the log.' % held['number'])
         elif held is not None:
             note = ('Nothing discarded: batch %s is '
                     'finished but not saved, and Discard '
-                    'Unsaved was not armed. Save it from '
+                    'Unsaved was not pressed first; save it from '
                     'the Summary card.' % held['number'])
         elif core.read_members(['State'])['State'] in (
                 'Roasting', 'Dropped', 'Cooling'):
@@ -1507,7 +1507,7 @@ def discard_unsaved(self):
             # waiting' over the unsaved roast sitting
             # there. The roast is not finished; say so.
             note = ('Nothing discarded: the roast is '
-                    'not finished. Finish and save it, '
+                    'not finished; finish and save it, '
                     'or keep roasting.')
         else:
             note = ('Nothing to discard: no unsaved '
@@ -1527,21 +1527,19 @@ def discard_unsaved(self):
         # rule), so the note cannot call it unsaved.
         # The workspace copy is discarded either way; a
         # saved batch stays in the log.
-        note = ('Discarded the finished workspace '
-                'batch %s. The database did not answer, '
-                'so if it was saved it is still in the '
-                'log. The workspace is ready for the '
-                'next roast.' % number)
+        note = ('Discarded batch %s; the database '
+                'did not answer, so a saved copy may '
+                'still be in the log.' % number)
     elif held.get('dirty'):
         # HUNT-521: only the post-save changes go; the
         # saved batch stays in the log as it was.
         note = ('Discarded the unsaved changes to '
-                'batch %s. The saved batch is still '
-                'in the log, and the workspace is '
+                'batch %s; the saved batch is still '
+                'in the log, and the Roast page is '
                 'ready for the next roast.' % number)
     else:
-        note = ('Discarded unsaved batch %s. The '
-                'workspace is ready for the next roast.'
+        note = ('Discarded unsaved batch %s; the '
+                'Roast page is ready for the next roast.'
                 % number)
     try:
         self.view.custom.saveNote = note
@@ -1731,13 +1729,10 @@ def _update_saved_batch(self, vals, existing, partial=None):
         # the workspace would silently overwrite that
         # change (and settle its stock from stale
         # values), so refuse and name the way out.
-        note = ('Batch %d was changed in the Log editor '
-                'since it was saved from the workspace, '
-                'so the workspace save was stopped '
-                'rather than overwrite that change. '
-                'Edit the batch from the Log tab, or '
-                'press Discard Unsaved to drop the '
-                'workspace changes.' % number)
+        note = ('Batch %d changed in the Log editor, '
+                'so the save was stopped; edit it from '
+                'the Log tab or press Discard Unsaved.'
+                % number)
         try:
             self.view.custom.saveNote = note
         except:
@@ -2035,17 +2030,13 @@ def _update_saved_batch(self, vals, existing, partial=None):
                         raise ValueError(
                             'batch vanished')
                     stock_note = (
-                        ' Stock: the settle record '
-                        'could not be saved and the '
-                        'stock move could not be fully '
-                        'reversed, so the standing '
-                        'position was recorded; save '
+                        ' Stock: the stock move could not '
+                        'be saved or undone; save '
                         'again to finish it.')
                 except:
                     stock_note += (
-                        ' The stock settle record could '
-                        'not be saved and the stock move '
-                        'could not be reversed; check '
+                        ' The stock move could not be '
+                        'saved or undone; check '
                         'the stock card before saving '
                         'again.')
     # HUNT-537: the stored document as this save left
@@ -2070,8 +2061,8 @@ def _update_saved_batch(self, vals, existing, partial=None):
     except:
         core.clear_workspace_save_baseline(number)
     core.record_press('Update Batch')
-    note = ('Updated batch %d in the log from the '
-            'workspace.' % number) + stock_note
+    note = ('Updated batch %d in the log.'
+            % number) + stock_note
     self.view.custom.saveNote = note
     core.set_discard_unsaved_armed(False)
     core.show_toast(self, 'Batch %d updated' % number,
@@ -2140,12 +2131,12 @@ def save_current_batch(self):
                     or _drop is None or _drop < 0:
                 if vals['State'] == 'Roasting':
                     note = ('Nothing saved: batch %s has '
-                            'not dropped yet. Save Batch '
+                            'not dropped yet; save Batch '
                             'works after Drop.'
                             % vals['BatchNumber'])
                 else:
                     note = ('Nothing saved: no dropped '
-                            'roast is waiting. Charge, '
+                            'roast is waiting; charge, '
                             'roast and drop first.')
                 self.view.custom.saveNote = note
                 core.show_toast(self, note, 'warning')
@@ -2183,18 +2174,17 @@ def save_current_batch(self):
                     # record and settling its stock.
                     core.set_discard_unsaved_armed(False)
                     self.view.custom.saveNote = (
-                        'Batch %d is already in the log as '
-                        'an imported or manual record, so '
-                        'the workspace roast was not saved '
-                        'over it. Start a New Roast for a '
-                        'fresh batch number.'
+                        'Batch %d is already in the log, so '
+                        'this roast was not saved over it; '
+                        'start a New Roast for a fresh '
+                        'batch number.'
                         % vals['BatchNumber'])
                     return vals['BatchNumber']
                 # HUNT-472: the workspace roast is in the log,
                 # so the discard arm is spent.
                 core.set_discard_unsaved_armed(False)
                 self.view.custom.saveNote = (
-                    'Batch %d is already in the log. Start a New Roast for '
+                    'Batch %d is already in the log; start a New Roast for '
                     'a fresh batch number, or edit the saved batch from '
                     'the Log tab.' % vals['BatchNumber'])
                 return vals['BatchNumber']
@@ -2370,8 +2360,8 @@ def save_current_batch(self):
                 # save; nothing was updated or settled.
                 msg = ('Save failed: batch %s was '
                        'deleted from the log while '
-                       'saving, so nothing was updated. '
-                       'Save again to put it back.'
+                       'saving, so nothing was updated; '
+                       'save again to put it back.'
                        % (number if number is not None
                           else '?'))
             elif partial.get('updated'):
@@ -2380,21 +2370,21 @@ def save_current_batch(self):
                 # written for update path failures too.
                 msg = ('Save failed partway: batch %s was '
                        'updated in the log, but the save '
-                       'did not finish. Save again to '
+                       'did not finish; save again to '
                        'finish it.'
                        % (number if number is not None
                           else '?'))
             elif partial['kept']:
                 msg = ('Save failed partway: batch %s is in the log '
-                       'without its curve. Delete it from the Log '
+                       'without its curve; delete it from the Log '
                        'tab, then save again.'
                        % (number if number is not None else '?'))
             elif partial.get('series') \
                     and not partial['inserted']:
                 msg = ('Save failed partway: curve samples '
                        'for batch %s were written, but the '
-                       'batch document was not updated. '
-                       'Save again to finish it.'
+                       'batch was not updated; '
+                       'save again to finish it.'
                        % (number if number is not None
                           else '?'))
             elif partial['inserted']:
@@ -2403,7 +2393,7 @@ def save_current_batch(self):
                 # readback is the step that can); say so,
                 # instead of claiming nothing was written.
                 msg = ('Save failed partway: batch %s is in the '
-                       'log, but the save did not finish. Delete '
+                       'log, but the save did not finish; delete '
                        'it from the Log tab, then save again.'
                        % (number if number is not None else '?'))
             else:
@@ -2411,13 +2401,13 @@ def save_current_batch(self):
                 # is claimed: the failure can be a tag read,
                 # the document build, or the database, and
                 # the note does not guess which.
-                msg = ('Save failed: batch %s was not saved. '
-                       'Nothing was written. Try again.'
+                msg = ('Save failed: batch %s was not saved; '
+                       'nothing was written; try again.'
                        % (number if number is not None else '?'))
                 if partial.get('deducted_unrecorded'):
                     msg = ('Save failed: batch %s was not '
                            'saved, and the stock deduction '
-                           'could not be returned. Check '
+                           'could not be returned; check '
                            'the stock card before saving '
                            'again.'
                            % (number if number is not None
@@ -2597,12 +2587,12 @@ def stock_line_text():
         return 'Not tracked in stock.'
     g = row['grams']
     if g < charge:
-        return ('%s g on hand, short of a %s g charge.'
+        return ('%s g, not enough for %s g'
                 % (_g_label(g), _g_label(charge)))
     full = int(g // charge)
-    return ('%s g on hand, %d full charge%s at %s g.'
+    return ('%s g, %d roast%s'
             % (_g_label(g), full,
-               '' if full == 1 else 's', _g_label(charge)))
+               '' if full == 1 else 's'))
 
 
 def charge_guide_text():
@@ -2612,13 +2602,11 @@ def charge_guide_text():
     what a prior roast of this bean actually did
     (charge temp, turning point, first crack and
     drop) before Charge, not only after saving a
-    repeat. HUNT-681 (round 88): among coherent
-    same bean batches the guide is the one
+    repeat. Among coherent same bean batches the
+    guide is the one
     closest to the current target plan (charge,
     Dry End, FC and drop anchors, temps weighted
-    20 F and times 60 s), recency breaking ties;
-    the line says closest to plan when the pick
-    is not simply the most recent coherent roast.
+    20 F and times 60 s), recency breaking ties.
     Round 89: missing anchors penalize instead of
     normalizing away (HUNT-686), every coherent
     same bean batch scores (HUNT-687), and the
@@ -2934,9 +2922,23 @@ def charge_guide_text():
                         _n += 1
                 _score = ((_sq + (7 - _n) * 9.0)
                           / 7.0) ** 0.5
+                _said = []
+                for m in marks:
+                    if m[0] == 'FC':
+                        _said.append(
+                            'first crack %d:%02d'
+                            % divmod(int(m[1]), 60))
+                _drop = _dict_or(events.get('drop'))
+                _dt = _mark_t(_drop.get('t'))
+                _dtemp = _mark_temp(_drop.get('tempF'))
+                if _dt is not None and _dtemp is not None:
+                    _said.append(
+                        'drop %d:%02d at %.0f F'
+                        % (divmod(int(_dt), 60)
+                           + (_dtemp,)))
                 candidates.append(
-                    (number, _score,
-                     ', '.join(m[2] for m in marks)))
+                    (number, _score, ', '.join(_said)
+                     or 'no times recorded'))
         if candidates:
             # HUNT-681: strictly better score wins,
             # so ties keep the most recent coherent
@@ -2948,9 +2950,6 @@ def charge_guide_text():
                         best[1] is None
                         or cand[1] < best[1]):
                     best = cand
-            if best is not candidates[0]:
-                return ('Batch %d, closest to plan: '
-                        '%s.' % (best[0], best[2]))
             return 'Batch %d: %s.' % (best[0], best[2])
         if newest_match is not None:
             return ('Batch %d has no recorded '
@@ -3095,8 +3094,8 @@ def _stock_editor_set_locked(self):
                             'stock_g': grams})
     except:
         self.view.custom.stockNote = (
-            'Set failed: the database did not answer. '
-            'Nothing was changed.')
+            'Set failed: the database did not answer; '
+            'nothing was changed.')
         core.show_toast(self, 'Stock set failed', 'error')
         return
     refresh_stock(self)
@@ -3143,7 +3142,7 @@ def _stock_editor_add_locked(self):
             + grams > STOCK_BLEND_MAX_G:
         self.view.custom.stockNote = (
             'That would put %s over the %s g '
-            'stock limit. Nothing was added.'
+            'stock limit; nothing was added.'
             % (name, _g_label(STOCK_BLEND_MAX_G)))
         return
     if row is not None:
@@ -3163,7 +3162,7 @@ def _stock_editor_add_locked(self):
         # it the way the other refusals do instead.
         self.view.custom.stockNote = (
             'Add failed: that amount is out of range '
-            'for %s. Nothing was added.' % name)
+            'for %s; nothing was added.' % name)
         core.show_toast(
             self, 'Stock add failed: %s' % name, 'error')
         return
@@ -3208,8 +3207,8 @@ def _stock_editor_delete_locked(self):
         _run(NQ_STOCK_DELETE, {'bean_name': name})
     except:
         self.view.custom.stockNote = (
-            'Remove failed: the database did not answer. '
-            'Nothing was changed.')
+            'Remove failed: the database did not answer; '
+            'nothing was changed.')
         core.show_toast(self, 'Stock remove failed',
                         'error')
         return
@@ -3468,6 +3467,17 @@ def refresh_blends(self):
         self.view.custom.blendsDs.getRowCount()
 
 
+def calculators_startup(self):
+    """Settings Calculators tab onStartup: the
+    saved blends refresh on every open. A
+    database with no blend_recipes table reads
+    empty instead of faulting the page."""
+    try:
+        refresh_blends(self)
+    except:
+        pass
+
+
 def _blend_editor_name():
     v = system.tag.readBlocking(
         [BLEND_EDITOR + '/Name'])[0].value
@@ -3561,8 +3571,8 @@ def blend_editor_save(self):
         _run(NQ_BLEND_SET, params)
     except:
         self.view.custom.blendNote = (
-            'Save failed: the database did not answer. '
-            'Nothing was saved.')
+            'Save failed: the database did not answer; '
+            'nothing was saved.')
         core.show_toast(self, 'Blend save failed', 'error')
         return
     refresh_blends(self)
@@ -3622,8 +3632,8 @@ def blend_editor_delete(self):
                  {'recipe_name': row['recipe']})
     except:
         self.view.custom.blendNote = (
-            'Delete failed: the database did not answer. '
-            'Nothing was deleted.')
+            'Delete failed: the database did not answer; '
+            'nothing was deleted.')
         core.show_toast(self, 'Blend delete failed',
                         'error')
         return
@@ -3752,8 +3762,8 @@ def schedule_editor_add(self):
                                'note': note})
     except:
         self.view.custom.schedNote = (
-            'Add failed: the database did not answer. '
-            'Nothing was scheduled.')
+            'Add failed: the database did not answer; '
+            'nothing was scheduled.')
         core.show_toast(self, 'Schedule add failed',
                         'error')
         return
@@ -3812,7 +3822,7 @@ def schedule_select_row(self, event):
         else:
             self.view.custom.schedSelLabel = bean
         self.view.custom.schedNote = (
-            'Selected %s. Roast it, check it off, or '
+            'Selected %s; roast it, check it off, or '
             'remove it.' % (bean,))
     else:
         self.view.custom.schedSelLabel = ''
@@ -3863,8 +3873,8 @@ def schedule_toggle_done(self):
               'done': 0 if row['done'] else 1})
     except:
         self.view.custom.schedNote = (
-            'Update failed: the database did not answer. '
-            'Nothing changed.')
+            'Update failed: the database did not answer; '
+            'nothing changed.')
         core.show_toast(self, 'Schedule update failed',
                         'error')
         return
@@ -3892,8 +3902,8 @@ def schedule_delete(self):
         _run(NQ_SCHED_DELETE, {'id': row['id']})
     except:
         self.view.custom.schedNote = (
-            'Remove failed: the database did not answer. '
-            'Nothing changed.')
+            'Remove failed: the database did not answer; '
+            'nothing changed.')
         core.show_toast(self, 'Schedule remove failed',
                         'error')
         return
@@ -3935,7 +3945,7 @@ def schedule_roast(self):
     bean = row['bean'].strip()
     if row['done']:
         self.view.custom.schedNote = (
-            'That row is already done. Press Done to '
+            'That row is already done; press Done to '
             'reopen it before roasting it again.')
         return
     if not bean:
@@ -3957,7 +3967,7 @@ def schedule_roast(self):
     if state not in ('Idle', 'Complete'):
         core.show_toast(
             self,
-            'A roast is in progress. Finish or reset it '
+            'A roast is in progress; finish or reset it '
             'before starting another.', 'warning')
         return
     # HUNT-472 (polish round 67): a finished but unsaved
@@ -4390,6 +4400,11 @@ def edit_form_data_for(self):
                 data[m] = core.clamp_form_value(m, v)
             except Exception:
                 pass
+        # A stored number reads at form precision,
+        # temps to one decimal, so a computed value
+        # does not fill the field with decimals.
+        if m in core.FORM_FLOATS:
+            data[m] = core.form_display_value(m, v)
     data['BatchNumber'] = batch['batchNumber']
     events = _dict_or(doc.get('events'))
     for key in EVENT_FORM_KEYS:
@@ -5254,14 +5269,14 @@ def _apply_tp(doc, payload, orig_events=None):
         t = parse_mmss(payload.get('Ev_tp_t'))
     except Exception:
         return ('Turning Point time must be mm:ss '
-                '(for example 01:30). Nothing was '
+                '(for example 01:30); nothing was '
                 'saved.')
     if t is None:
         doc['turningPoint'] = None
         return None
     if t > 7200:
         return ('Turning Point time must be within '
-                'a two hour roast. Nothing was saved.')
+                'a two hour roast; nothing was saved.')
     raw_temp = payload.get('Ev_tp_tempF')
     if raw_temp in (None, ''):
         # HUNT-635 (polish round 85): a legacy stored
@@ -5286,21 +5301,21 @@ def _apply_tp(doc, payload, orig_events=None):
         # Derivation already had its chance in the update
         # path; what remains is a refusal, not a split.
         return ('Turning Point temp is required with a '
-                'time. Nothing was saved.')
+                'time; nothing was saved.')
     elif isinstance(raw_temp, bool):
         return ('Turning Point temp must be a '
-                'number. Nothing was saved.')
+                'number; nothing was saved.')
     else:
         try:
             temp = float(raw_temp)
         except Exception:
             return ('Turning Point temp must be a '
-                    'number. Nothing was saved.')
+                    'number; nothing was saved.')
         if temp != temp or temp in (
                 float('inf'), float('-inf')) \
                 or temp < 0 or temp > 700:
             return ('Turning Point temp must be '
-                    'between 0 and 700 F. Nothing '
+                    'between 0 and 700 F; nothing '
                     'was saved.')
     stored_tp = doc.get('turningPoint')
     events = _dict_or(doc.get('events'))
@@ -5326,7 +5341,7 @@ def _apply_tp(doc, payload, orig_events=None):
             return None
     if bound is not None and t >= bound[0]:
         return ('Turning Point must come '
-                'before %s. Nothing was '
+                'before %s; nothing was '
                 'saved.' % bound[1])
     doc['turningPoint'] = {'t': int(t),
                            'tempF': temp}
@@ -5367,8 +5382,8 @@ def _update_submit(self, event, carried_number=None,
             _set_edit_note(
                 self,
                 'Batch %d changed since you opened '
-                'the editor, so nothing was saved. '
-                'Close and reopen the editor to see '
+                'the editor, so nothing was saved; '
+                'close and reopen the editor to see '
                 'the current batch.' % batch_number,
                 'error')
             return
@@ -5376,7 +5391,7 @@ def _update_submit(self, event, carried_number=None,
         # HUNT-369: refuse here, before _apply_form can
         # keep the old name silently; no save, no toast.
         _set_edit_note(
-            self, 'Bean name is required. Batch %d was '
+            self, 'Bean name is required; batch %d was '
                   'not saved.' % batch_number, 'error')
         return
     # HUNT-332: capture the stored bean and charge
@@ -5642,17 +5657,13 @@ def _update_submit(self, event, carried_number=None,
                         raise ValueError(
                             'batch vanished')
                     _stock_note = (
-                        ' Stock: the settle record '
-                        'could not be saved and the '
-                        'stock move could not be fully '
-                        'reversed, so the standing '
-                        'position was recorded; save '
+                        ' Stock: the stock move could not '
+                        'be saved or undone; save '
                         'again to finish it.')
                 except:
                     _stock_note += (
-                        ' The stock settle record could '
-                        'not be saved and the stock move '
-                        'could not be reversed; check '
+                        ' The stock move could not be '
+                        'saved or undone; check '
                         'the stock card before saving '
                         'again.')
     # HUNT-538: this session's editor now stands on the
@@ -5669,6 +5680,10 @@ def _update_submit(self, event, carried_number=None,
                     'edit:%d:%s' % (batch_number, _fp))
     except:
         pass
+    # The other section forms in this session stand on
+    # the same document now; share the new snapshot so
+    # their saves are not refused as stale.
+    _editor_sync_send(self)
     _extra_notes = list(_derive_notes)
     if _target_drop_dropped:
         # HUNT-580: name the dropped field.
@@ -5757,15 +5772,15 @@ def _create_submit(self, event):
             _ws['BatchNumber'] or 0) == number:
         _set_edit_note(
             self,
-            'Batch %d is the roast in the workspace. '
-            'Pick another number.' % number, 'error')
+            'Batch %d is the roast in the Roast page; '
+            'pick another number.' % number, 'error')
         return
     if _bean_name_blank(event):
         # HUNT-369: the create form requires a bean name
         # too; a blank one created a nameless batch behind
         # a success toast.
         _set_edit_note(
-            self, 'Bean name is required. The batch was '
+            self, 'Bean name is required; the batch was '
                   'not created.', 'error')
         return
     doc = {'batchNumber': number, 'beanName': '', 'roastDegree': '',
@@ -5844,6 +5859,24 @@ def _create_submit(self, event):
                         _create_form_dropped))
            if _create_form_dropped else ''), 'ok')
     core.show_toast(self, 'Batch %d created' % number, 'success')
+    # The editor now stands on the batch it just
+    # created. Switch every section form in this session
+    # to editing it, so group details typed before the
+    # create save onto this batch instead of refusing
+    # for a batch number, and a second primary save
+    # edits rather than reporting the number taken.
+    try:
+        _saved = get_batch(number)
+        _fp = core._doc_fingerprint(
+            _dict_or(_saved.get('document'))) \
+            if _saved is not None else None
+        self.view.custom.editorCarried = (
+            'edit:%d:%s' % (number, _fp) if _fp
+            else 'edit:%d' % number)
+        self.view.custom.editorTitle = 'Edit Batch %d' % number
+    except:
+        pass
+    _editor_sync_send(self)
     # HUNT-387: every session refreshes, see _update_submit.
     _broadcast_refresh()
 
@@ -5852,9 +5885,8 @@ def _create_submit(self, event):
 
 def select_row(self, event):
     """Batches table row click: remember the selection in view
-    custom props (the action buttons act on it) and in the
-    SelectedBatchNumber tag (detail view, slide over editor and
-    ghost actions read it from any page)."""
+    custom props and in the SelectedBatchNumber tag (the detail
+    view, slide over editor and ghost actions read it)."""
     # HUNT-304 (polish round 45): the same defensive
     # read as schedule_select_row; a click with no value
     # raised out of this handler, and a fractional or
@@ -5899,14 +5931,20 @@ def select_row(self, event):
         self.view.custom.selLabel = (
             'Batch %s - %s' % (number, bean))
         self.view.custom.selNote = (
-            'Selected batch %s (%s). Edit it, delete '
-            'it, or view it as a background.'
-            % (number, bean))
+            'Tap a batch to open it.')
     else:
         self.view.custom.selLabel = ''
         self.view.custom.selNote = (
-            'Tap a row in the table to select a batch.')
+            'Tap a batch to open it.')
     self.view.custom.confirmDelete = False
+    # Tapping a row opens the batch, so the pick also
+    # lands on a session prop (the logFilter pattern):
+    # back on the Log, compare_startup restores the
+    # selection for the batch just opened.
+    try:
+        self.session.custom.logSelected = number
+    except:
+        pass
     system.tag.writeBlocking([SELECTED_TAG], [number])
 
 
@@ -6154,7 +6192,7 @@ def open_editor(self, create=False):
         except:
             core.show_toast(
                 self,
-                'The database did not answer. Try again.',
+                'The database did not answer; try again.',
                 'error')
             return
         if batch is None:
@@ -6226,11 +6264,115 @@ def editor_refresh(self):
         self.view.custom.editNote = (
             'A batch number and a bean name are required '
             'to create the batch.')
-    root = self.getChild('BatchEditRoot')
+    root = None
+    for name in ('BatchEditRoot', 'BatchEditGroupRoot'):
+        root = self.getChild(name)
+        if root is None:
+            root = self.view.getChild(name)
+        if root is not None:
+            break
     if root is None:
-        root = self.view.getChild('BatchEditRoot')
-    root.getChild('BatchForm').props.data = edit_form_data_for(self)
+        return
+    # The editor is split across the primary form and
+    # the accordion group forms, each saving on its own.
+    # Fill whichever forms this view holds.
+    data = edit_form_data_for(self)
+    for name in ('BatchForm', 'BatchFormOrigin',
+                 'BatchFormGreen', 'BatchFormRoaster',
+                 'BatchFormResults'):
+        form = root.getChild(name)
+        if form is not None:
+            form.props.data = dict(data)
+    # The primary editor view carries the mode and target
+    # this session opened with. Share it with the group
+    # views already loaded, so a group never saves
+    # against a selection another session moved after
+    # the editor opened. A group view (it has a section
+    # param) does not rebroadcast.
+    try:
+        section = self.view.params.section
+    except Exception:
+        section = ''
+    if not section:
+        _editor_sync_send(self)
 
+
+def _editor_sync_send(self):
+    """Tell the other editor section views in this
+    session which batch and document snapshot this
+    editor now stands on, without touching their form
+    fields. Sent when the editor opens, after a section
+    saves, and after a create, so the next section save
+    is not refused as stale against this session's own
+    save and group edits typed before a create can save
+    onto the batch just created."""
+    carried = _editor_carried(self)
+    payload = {'carried': carried}
+    try:
+        system.perspective.sendMessage(
+            'roastery-editor-sync', payload, scope='session')
+    except:
+        # Bare except: a session fault is a Java
+        # throwable (the HUNT-36 rule), and the open or
+        # save that sent this has already landed.
+        pass
+
+
+def editor_saved_sync(self, payload):
+    """Receive _editor_sync_send in an editor section
+    view: take on the carried mode, target and snapshot,
+    and the matching title. Form fields are left alone,
+    so unsaved edits in this section survive another
+    section's save. A note that only described the old
+    state (the create requirement, a stale refusal)
+    clears; a save result note stands."""
+    try:
+        carried = payload.get('carried')
+    except Exception:
+        carried = None
+    if not isinstance(carried, basestring) or not carried:
+        return
+    if carried == _editor_carried(self):
+        return
+    try:
+        self.view.custom.editorCarried = carried
+        if carried == 'create':
+            self.view.custom.editorTitle = 'New Batch'
+        elif carried.startswith('edit:'):
+            number = _staged_int(carried[5:].split(':')[0])
+            if number > 0:
+                self.view.custom.editorTitle = (
+                    'Edit Batch %d' % number)
+        note = self.view.custom.editNote or ''
+        if note.startswith(
+                'A batch number and a bean name') or (
+                'changed since you opened' in note):
+            self.view.custom.editNote = ''
+            self.view.custom.editNoteKind = ''
+    except Exception:
+        pass
+
+
+
+def toggle_detail_more(self):
+    """BatchDetail More button: show or hide the second
+    row of actions (Load Alarms, Plan from Curve, the
+    exports, Print Summary and Delete)."""
+    try:
+        self.view.custom.showMoreActions = (
+            not self.view.custom.showMoreActions)
+    except Exception:
+        self.view.custom.showMoreActions = True
+
+
+def arm_detail_delete(self):
+    """BatchDetail Delete button: arm the confirm banner
+    for the batch this page is showing."""
+    number = _staged_int(self.view.custom.batchNumber)
+    if number <= 0:
+        return
+    self.view.custom.selBatchNumber = number
+    arm_delete(self)
 
 
 def arm_delete(self):
@@ -6267,7 +6409,7 @@ def confirm_delete(self):
         deleted = delete_batch(number)
     except:
         self.view.custom.selNote = (
-            'Could not delete batch %d. The database '
+            'Could not delete batch %d; the database '
             'did not answer; nothing was deleted.'
             % number)
         return
@@ -6365,6 +6507,35 @@ def confirm_delete(self):
     # deleted batch in full, its buttons live, because that
     # view re-reads its staging only on this message.
     _broadcast_refresh(detail=True)
+
+
+def confirm_detail_delete(self):
+    """BatchDetail Confirm Delete button: delete the batch
+    this page is showing, then go back to the Log. A
+    database fault keeps the banner armed for a retry,
+    the confirm_delete rule."""
+    number = _staged_number(self)
+    if number <= 0:
+        return
+    try:
+        existed = get_batch(number) is not None
+    except:
+        existed = True
+    confirm_delete(self)
+    if self.view.custom.confirmDelete:
+        return
+    try:
+        self.session.custom.logSelected = 0
+    except:
+        pass
+    if existed:
+        core.show_toast(
+            self, 'Deleted batch %d.' % number, 'success')
+    else:
+        core.show_toast(
+            self, 'Batch %d no longer exists.' % number,
+            'warning')
+    system.perspective.navigate(page='/log')
 
 
 def set_background(self):
@@ -7749,6 +7920,22 @@ def compare_startup(self):
             refresh_table(self)
         except:
             pass
+    # Restore the batch this session last opened from
+    # the Log (select_row keeps it on a session prop),
+    # so coming back from its detail page keeps the
+    # selection. A batch that is gone restores nothing.
+    try:
+        saved_sel = _staged_int(
+            self.session.custom.logSelected)
+    except:
+        saved_sel = 0
+    if saved_sel > 0 and not _staged_int(c.selBatchNumber):
+        batch = get_batch(saved_sel)
+        if batch is not None:
+            bean = batch.get('beanName') or ''
+            c.selBatchNumber = saved_sel
+            c.selLabel = 'Batch %s - %s' % (saved_sel, bean)
+            c.selNote = 'Tap a batch to open it.'
     _drop_hidden_selection(self)
 
 
@@ -7873,9 +8060,12 @@ def step_compare_offset(self, slot, delta):
 # width and color bind cmpFocus through the two
 # transforms below, the DispBtWidth binding
 # pattern the live chart already proves.
-COMPARE_SLOT_COLORS = {'A': '#f97316', 'B': '#14b8a6',
+# Slot A wears the roast chart BT blue and no slot
+# wears its RoR teal, so a compare line never reads
+# as the wrong kind; B and C stay distinct hues.
+COMPARE_SLOT_COLORS = {'A': '#3b82f6', 'B': '#f97316',
                        'C': '#8b5cf6'}
-COMPARE_SLOT_FADED = {'A': '#c2906a', 'B': '#6fa8a0',
+COMPARE_SLOT_FADED = {'A': '#7d9cc4', 'B': '#c2906a',
                       'C': '#9a8fc0'}
 
 
@@ -7894,11 +8084,12 @@ def compare_focus_classes(slot, value=None):
 def compare_series_width(slot, kind, value=None):
     """Line width transform for one compare
     series under emphasis: focused BT 4 and RoR
-    2, unfocused 1 and 1, no focus the standing
-    BT 2 and RoR 1."""
+    2, unfocused 1 and 1, no focus the roast
+    chart BT 3 and RoR 2."""
     focus = _compare_focus_value(value)
     if not focus:
-        return 2 if kind == 'bt' else 1
+        # The roast chart widths: BT 3, RoR 2.
+        return 3 if kind == 'bt' else 2
     if focus == slot:
         return 4 if kind == 'bt' else 2
     return 1
@@ -8366,8 +8557,8 @@ def _apply_events(doc, payload):
         try:
             t = parse_mmss(payload.get(tkey)) if tkey in payload                 else old.get('t')
         except Exception:
-            return ('Event times must be mm:ss (for example 04:30). '
-                    'Nothing was saved.')
+            return ('Event times must be mm:ss (for example 04:30); '
+                    'nothing was saved.')
         temp = old.get('tempF')
         if fkey in payload and payload.get(fkey) in (None, ''):
             # HUNT-158 (polish round 21): a blank temp field
@@ -8384,8 +8575,8 @@ def _apply_events(doc, payload):
             try:
                 temp = float(payload[fkey])
             except Exception:
-                return ('Event temps must be numbers. '
-                        'Nothing was saved.')
+                return ('Event temps must be numbers; '
+                        'nothing was saved.')
         else:
             # HUNT-263 (polish round 39): the payload
             # edited only the event's time, so the stored
@@ -8422,7 +8613,7 @@ def _apply_events(doc, payload):
                                              float('-inf'))
                                  or temp < 0 or temp > 700):
             return ('Event temps must be between 0 and '
-                    '700 F. Nothing was saved.')
+                    '700 F; nothing was saved.')
         if key == 'charge':
             t = 0
         if t is None:
@@ -8436,8 +8627,8 @@ def _apply_events(doc, payload):
     seq = [(k, new_events[k]['t']) for k in order if new_events.get(k)]
     for _k, _t in seq:
         if _t < 0:
-            return ('Event times cannot be negative. '
-                    'Nothing was saved.')
+            return ('Event times cannot be negative; '
+                    'nothing was saved.')
         # HUNT-129 (polish round 18): parse_mmss range
         # checks the seconds component (HUNT-117) but the
         # minutes are unbounded, so 999:00 saved a 59940 s
@@ -8446,7 +8637,7 @@ def _apply_events(doc, payload):
         # past two hours; cap the edited times there.
         if _t > 7200:
             return ('Event times must be within a two '
-                    'hour roast. Nothing was saved.')
+                    'hour roast; nothing was saved.')
     for i in range(len(seq) - 1):
         # HUNT-544 (polish round 77): equal adjacent
         # stamps are live producible (FC Start and Drop
@@ -8456,7 +8647,7 @@ def _apply_events(doc, payload):
         # itself carried. Equal is allowed; decreasing
         # still refuses.
         if seq[i][1] > seq[i + 1][1]:
-            return ('%s must come before %s. Nothing was saved.'
+            return ('%s must come before %s; nothing was saved.'
                     % (labels[seq[i][0]], labels[seq[i + 1][0]]))
     doc['events'] = new_events
     # Whether this submit stamped, moved or cleared any
@@ -9797,8 +9988,17 @@ def detail_reference_lines_compact(self=None):
         lambda span: 0.26 * float(span), self, plot_px=190)
 
 
+def view_current_batch(self):
+    """Summary card View Batch: open the saved batch that is
+    still on the Roast page."""
+    number = core.read_members(['BatchNumber'])['BatchNumber']
+    if stage_detail(int(number or 0)):
+        system.perspective.navigate(page='/log/detail')
+        _send_all_sessions(DETAIL_REFRESH_MESSAGE)
+
+
 def open_detail(self):
-    """Batches panel Details button: stage the selected batch and
+    """Log row tap: stage the selected batch and
     navigate to the detail page."""
     # HUNT-281: staged read, see arm_delete.
     number = _staged_number(self)
@@ -11280,18 +11480,16 @@ def detail_startup(self):
     raw = system.tag.readBlocking([DETAIL_JSON])[0].value
     number = int(system.tag.readBlocking([SELECTED_TAG])[0].value or 0)
     self.view.custom.batchNumber = number
-    # Polish round 43: the Saved Blends card in the
-    # Calculator card refreshes on every detail open,
-    # staged batch or not; a database built before the
-    # round has no blend_recipes table, and the card
-    # then reads empty instead of faulting the page
-    # (the compare_startup stock guard shape).
-    try:
-        refresh_blends(self)
-    except:
-        pass
+    # The detail actions act on the batch this page is
+    # showing. A refresh also closes the More row and
+    # disarms Delete, so a stale confirm never stands
+    # over a batch that changed underneath.
+    self.view.custom.selBatchNumber = number
+    self.view.custom.showMoreActions = False
+    self.view.custom.confirmDelete = False
+    self.view.custom.selNote = ''
     if not raw:
-        self.view.custom.titleText = 'No batch staged'
+        self.view.custom.titleText = 'No batch open'
         # HUNT-388 (polish round 54): the unstaged reset is
         # complete, not just the title. This path used to
         # set the title and the analyzer and stop, so a
@@ -11321,7 +11519,9 @@ def detail_startup(self):
                          'dSimilarity'):
                 setattr(c, prop, '--')
             c.eventsDs = None
+            c.eventsCount = 0
             c.metaDs = None
+            c.metaCount = 0
             c.pressDs = None
             c.analysisDs = None
             c.hasPresses = False
@@ -11760,6 +11960,7 @@ def detail_startup(self):
                             _ev_ror(c.get('t'))])
     self.view.custom.eventsDs = system.dataset.toDataSet(
         ['event', 'time', 'temp', 'ror'], ev_rows)
+    self.view.custom.eventsCount = len(ev_rows)
     # HUNT-607/610: segment fit (default x2) and
     # closest prior batch for the Summary card.
     try:
@@ -11812,6 +12013,7 @@ def detail_startup(self):
                               unicode(_mv)])
     self.view.custom.metaDs = system.dataset.toDataSet(
         ['field', 'value'], meta_rows)
+    self.view.custom.metaCount = len(meta_rows)
     press_rows = []
     try:
         pds = _run(NQ_EVENTS_SELECT, {'batch_number': number})
@@ -12932,7 +13134,7 @@ def segment_analysis(doc, points, rors, mode='x2',
         _plan_pts = _plan_fit_points(plan_points)
         if _plan_pts is None:
             return _ret({'summary': 'No target plan '
-                    'points to fit against. Stage a '
+                    'points to fit against; set up a '
                     'plan in Settings Targets first.',
                     'rows': _ror_segments(rr, _ms, _md),
                     'fit': [], 'interval': interval})
@@ -12949,7 +13151,7 @@ def segment_analysis(doc, points, rors, mode='x2',
             else None)
     elif mode == 'ghost':
         if not ghost_points:
-            return _ret({'summary': 'No ghost staged. Use '
+            return _ret({'summary': 'No ghost loaded; use '
                     'Use as Ghost on a batch first.',
                     'rows': _ror_segments(rr, _ms, _md),
                     'fit': [], 'interval': interval})
@@ -13590,10 +13792,11 @@ def _write_detail_fit(pairs, ror_pairs=None):
                for col in cols]
         sec = ds.getValueAt(r, 't_sec')
         key = int(sec) if sec is not None else None
-        row[cols.index('fit')] = placed.get(key) \
+        row[cols.index('fit')] = core.chart_round(
+            'fit', placed.get(key)) \
             if key is not None else None
         row[cols.index('fitRor')] = \
-            placed_ror.get(key) \
+            core.chart_round('fitRor', placed_ror.get(key)) \
             if key is not None else None
         rows.append(row)
     system.tag.writeBlocking(
@@ -13834,7 +14037,7 @@ def new_roast(self):
     if state not in ('Idle', 'Complete'):
         core.show_toast(
             self,
-            'A roast is in progress. Finish or reset it '
+            'A roast is in progress; finish or reset it '
             'before starting another.', 'warning')
         return
     # HUNT-472: see schedule_roast; New Roast does not
@@ -14261,8 +14464,8 @@ def plan_from_curve(self):
     if state not in ('Idle', 'Complete'):
         core.show_toast(
             self,
-            'A roast is in progress. Finish or reset '
-            'it before staging a new plan.',
+            'A roast is in progress; finish or reset '
+            'it before setting up a new plan.',
             'warning')
         return
     try:
@@ -14273,7 +14476,7 @@ def plan_from_curve(self):
         # throws a Java throwable.
         core.show_toast(
             self,
-            'The database did not answer. Try again.',
+            'The database did not answer; try again.',
             'error')
         return
     if batch is None:
@@ -14368,7 +14571,7 @@ def roast_again(self):
     if state not in ('Idle', 'Complete'):
         core.show_toast(
             self,
-            'A roast is in progress. Finish or reset it '
+            'A roast is in progress; finish or reset it '
             'before starting another.', 'warning')
         return
     # HUNT-472: see schedule_roast; templating does not
@@ -14384,7 +14587,7 @@ def roast_again(self):
     except:
         core.show_toast(
             self,
-            'The database did not answer. Try again.',
+            'The database did not answer; try again.',
             'error')
         return
     if batch is None:
@@ -14735,7 +14938,7 @@ def roast_again(self):
     if outcome:
         core.show_toast(
             self,
-            'Batch %d templated on batch %d. Last time: '
+            'Batch %d templated on batch %d; last time: '
             '%s.%s' % (nxt, number, outcome,
                        _levels_note), 'success')
     else:
@@ -15454,12 +15657,12 @@ def export_summary_download(self):
 
 
 def calculator_seed(doc):
-    """Tier 3 item 21: seed the calculator tags from the staged
-    batch, so the calculator on BatchDetail starts from this
-    batch's own weights. The math itself lives on expression
-    tags in the Calculator folder (expected out, actual loss,
-    and the F/C and g/oz conversions), so the readouts update
-    live as the bidirectional tag bound inputs are edited."""
+    """Seed the calculator tags from the staged
+    batch, so the Settings Calculators tab starts
+    from the last batch opened. The math itself
+    lives on expression tags in the Calculator
+    folder and in the core converters, so the
+    readouts update live as the inputs edit."""
     meta = _dict_or((doc or {}).get('metadata'))
     writes = []
     # HUNT-278 (polish round 42): the reads used bare
@@ -15488,7 +15691,6 @@ def calculator_seed(doc):
     out_w = _seed_w('WeightOutG')
     if charge > 0:
         writes.append((CALC_TAG + '/ChargeG', charge))
-        writes.append((CALC_TAG + '/ConvG', charge))
     if out_w > 0:
         writes.append((CALC_TAG + '/OutG', out_w))
     if writes:
@@ -16315,8 +16517,8 @@ def _plan_backup(bundle):
         _carry = core.carry_refusal(doc)
         if _carry is not None:
             raise ValueError(
-                'batch %d in the backup has a '
-                'document with %s.' % (number, _carry))
+                'batch %d in the backup has '
+                'batch data with %s.' % (number, _carry))
         series = entry.get('series')
         if not isinstance(series, list):
             raise ValueError('batch %d in the backup has '
@@ -17135,7 +17337,7 @@ def restore_stage_upload(self, event):
                 'character limit.' % BACKUP_TEXT_MAX)
         self.view.custom.backupText = text
         self.view.custom.backupName = f.name or 'file'
-        note = ('Backup file %s staged. Press Restore '
+        note = ('Backup file %s is ready; press Restore '
                 'Backup to restore it.' % (f.name or 'file'))
         toast = (note, 'info')
     except:

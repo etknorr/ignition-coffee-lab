@@ -65,13 +65,10 @@
     },
     "custom.alarmText": {
       "binding": {
-        "type": "tag",
+        "type": "expr",
         "config": {
-          "tagPath": "[default]Roastery/CurrentBatch/AlarmText",
-          "mode": "direct",
-          "bidirectional": false
-        },
-        "bidirectional": false
+          "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, 'No temperature reading' + if({[default]Roastery/CurrentBatch/AlarmActive}, ' | ' + {[default]Roastery/CurrentBatch/AlarmText}, ''), {[default]Roastery/CurrentBatch/AlarmText})"
+        }
       }
     },
     "custom.alarmMessageText": {
@@ -249,7 +246,7 @@
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "if({[default]Roastery/CurrentBatch/BeanTempF} <= 0, {[default]Roastery/CurrentBatch/ActiveSource} + ' OFFLINE', if(((({[default]Roastery/CurrentBatch/State} = 'Roasting') || ({[default]Roastery/CurrentBatch/State} = 'Dropped') || ({[default]Roastery/CurrentBatch/State} = 'Cooling')) && {[default]Roastery/CurrentBatch/LastTempTime} != null && secondsBetween({[default]Roastery/CurrentBatch/LastTempTime}, now(1000)) > 15), {[default]Roastery/CurrentBatch/ActiveSource} + ' STALE', {[default]Roastery/CurrentBatch/ActiveSource} + ' CONNECTED'))"
+                            "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, 'Roaster offline', if({[default]Roastery/CurrentBatch/ActiveSource} = 'Simulated', 'Simulated', 'Roaster connected'))"
                           }
                         }
                       },
@@ -257,7 +254,7 @@
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "if({[default]Roastery/CurrentBatch/BeanTempF} <= 0, '#7f1d1d', if(((({[default]Roastery/CurrentBatch/State} = 'Roasting') || ({[default]Roastery/CurrentBatch/State} = 'Dropped') || ({[default]Roastery/CurrentBatch/State} = 'Cooling')) && {[default]Roastery/CurrentBatch/LastTempTime} != null && secondsBetween({[default]Roastery/CurrentBatch/LastTempTime}, now(1000)) > 15), '#b45309', '#166534'))"
+                            "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, '#7f1d1d', '#166534')"
                           }
                         }
                       }
@@ -313,7 +310,7 @@
                                 },
                                 {
                                   "input": "Roasting",
-                                  "output": "#dc2626"
+                                  "output": "#d97706"
                                 },
                                 {
                                   "input": "Dropped",
@@ -449,7 +446,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, '#991b1b', 'rgba(0,0,0,0)')"
+                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, '#991b1b', if({[default]Roastery/CurrentBatch/AlarmActive}, '#92400e', 'rgba(0,0,0,0)'))"
                   }
                 }
               },
@@ -457,7 +454,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner roast-overlay-alarm-lg', 'roast-banner roast-overlay-alarm-lg roast-reserve')"
+                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading} || {[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner roast-overlay-alarm-lg', 'roast-banner roast-overlay-alarm-lg roast-reserve')"
                   }
                 }
               }
@@ -637,7 +634,7 @@
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, if({[default]Roastery/LcdDecimalPlaces}, '0.0', '0'))"
+                                "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, '--', numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, if({[default]Roastery/LcdDecimalPlaces}, '0.0', '0')))"
                               }
                             }
                           },
@@ -999,7 +996,7 @@
                         "props": {
                           "path": "Views/Tile",
                           "params": {
-                            "title": "Bg Deviation",
+                            "title": "Ghost difference",
                             "valueText": "--",
                             "unit": "",
                             "accent": "#64748b"
@@ -1026,7 +1023,7 @@
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "{[default]Roastery/BackgroundLabel} != ''"
+                                "expression": "{[default]Roastery/BackgroundLabel} != '' && {[default]Roastery/ShowGhostDelta}"
                               }
                             }
                           }
@@ -1126,7 +1123,7 @@
                               "name": "DevZoomButton"
                             },
                             "props": {
-                              "text": "Dev zoom: Off",
+                              "text": "Zoom",
                               "style": {
                                 "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                               }
@@ -1184,7 +1181,7 @@
                             "position": {
                               "grow": 0,
                               "shrink": 0,
-                              "basis": "132px"
+                              "basis": "100px"
                             }
                           }
                         ],
@@ -1220,8 +1217,8 @@
                               "#f97316",
                               "#dc2626",
                               "#0284c7",
-                              "#64748b",
-                              "#64748b",
+                              "#8fb3ea",
+                              "#74c4b9",
                               "#94a3b8",
                               "#3b82f6",
                               "#14b8a6",
@@ -1270,7 +1267,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -1302,7 +1299,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -1330,7 +1327,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -1362,7 +1359,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -1390,7 +1387,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -1422,7 +1419,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -1450,7 +1447,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -1482,7 +1479,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -1519,7 +1516,7 @@
                                 },
                                 "yAxis": 0
                               },
-                              "color": "#64748b",
+                              "color": "#8fb3ea",
                               "connectNulls": true,
                               "dataLabels": {
                                 "color": "",
@@ -1530,14 +1527,14 @@
                                 "visible": false
                               },
                               "fillOpacity": 0.0,
-                              "label": "Background BT",
+                              "label": "Ghost BT",
                               "lineStyle": "solid",
                               "lineWidth": 2,
                               "points": {
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -1574,7 +1571,7 @@
                                 },
                                 "yAxis": 1
                               },
-                              "color": "#64748b",
+                              "color": "#74c4b9",
                               "connectNulls": true,
                               "dataLabels": {
                                 "color": "",
@@ -1585,14 +1582,14 @@
                                 "visible": false
                               },
                               "fillOpacity": 0.0,
-                              "label": "Background RoR",
+                              "label": "Ghost RoR",
                               "lineStyle": "solid",
                               "lineWidth": 2,
                               "points": {
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -1647,7 +1644,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -1702,7 +1699,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -1762,7 +1759,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -1810,14 +1807,14 @@
                                 "visible": false
                               },
                               "fillOpacity": 0.0,
-                              "label": "Bean temp projection",
+                              "label": "Bean temp guide",
                               "lineStyle": "dashed",
                               "lineWidth": 2,
                               "points": {
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -1872,7 +1869,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -1900,7 +1897,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -1927,7 +1924,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -1955,7 +1952,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -1982,7 +1979,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -2037,7 +2034,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -2092,7 +2089,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -2120,7 +2117,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2147,7 +2144,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -2175,7 +2172,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2202,7 +2199,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -2230,7 +2227,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2257,7 +2254,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -2285,7 +2282,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2312,7 +2309,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -2340,7 +2337,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2367,7 +2364,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -2395,7 +2392,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2422,7 +2419,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -2450,7 +2447,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2477,7 +2474,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -2505,7 +2502,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2532,7 +2529,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -2560,7 +2557,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2587,7 +2584,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -2615,7 +2612,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2647,7 +2644,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -2675,7 +2672,7 @@
                             {
                               "advanced": {
                                 "tooltip": {
-                                  "enabled": true,
+                                  "enabled": false,
                                   "formatter": {
                                     "template": "",
                                     "type": "value",
@@ -2707,7 +2704,7 @@
                                 "fillColor": "",
                                 "outlineColor": "transparent",
                                 "outlineWidth": 0,
-                                "shape": "circle",
+                                "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                                 "size": 4,
                                 "visible": false
                               },
@@ -3512,7 +3509,7 @@
                               "transforms": [
                                 {
                                   "type": "script",
-                                  "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'Background ', '')\n"
+                                  "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'Ghost ', '')\n"
                                 }
                               ]
                             }
@@ -3761,7 +3758,7 @@
                           "name": "ProjectionLine"
                         },
                         "props": {
-                          "text": "Proj: --",
+                          "text": "Guide: --",
                           "style": {
                             "classes": "roast-stats-line"
                           }
@@ -4485,7 +4482,7 @@
                           "name": "BgDeltaCaption"
                         },
                         "props": {
-                          "text": "Ghost Delta (F)",
+                          "text": "Ghost difference (F)",
                           "style": {
                             "classes": "roast-caption"
                           }
@@ -4497,19 +4494,11 @@
                           "basis": "16px"
                         },
                         "propConfig": {
-                          "props.text": {
-                            "binding": {
-                              "type": "expr",
-                              "config": {
-                                "expression": "if({[default]Roastery/BackgroundLabel} = '', 'Ghost Delta (F): no ghost', 'Ghost Delta (F)')"
-                              }
-                            }
-                          },
                           "position.display": {
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "{[default]Roastery/BackgroundLabel} != ''"
+                                "expression": "{[default]Roastery/BackgroundLabel} != '' && {[default]Roastery/ShowGhostDelta}"
                               }
                             }
                           }
@@ -4959,7 +4948,7 @@
                             "binding": {
                               "type": "expr",
                               "config": {
-                                "expression": "{[default]Roastery/BackgroundLabel} != ''"
+                                "expression": "{[default]Roastery/BackgroundLabel} != '' && {[default]Roastery/ShowGhostDelta}"
                               }
                             }
                           }
@@ -5671,71 +5660,10 @@
         "props": {
           "direction": "column",
           "style": {
-            "classes": "roast-app"
+            "classes": "roast-app roast-app-phone"
           }
         },
         "children": [
-          {
-            "type": "ia.container.flex",
-            "meta": {
-              "name": "AlarmBannerMobile"
-            },
-            "props": {
-              "direction": "row",
-              "alignItems": "center",
-              "style": {
-                "classes": "roast-banner"
-              }
-            },
-            "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "AlarmBannerMobileText"
-                },
-                "props": {
-                  "text": "",
-                  "style": {
-                    "classes": "roast-banner-text"
-                  }
-                },
-                "propConfig": {
-                  "props.text": {
-                    "binding": {
-                      "type": "property",
-                      "config": {
-                        "path": "view.custom.alarmText"
-                      }
-                    }
-                  }
-                },
-                "children": []
-              }
-            ],
-            "position": {
-              "grow": 0,
-              "shrink": 0,
-              "basis": "38px"
-            },
-            "propConfig": {
-              "props.style.backgroundColor": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, '#991b1b', 'rgba(0,0,0,0)')"
-                  }
-                }
-              },
-              "props.style.classes": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "if({[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner roast-overlay-alarm-sm', 'roast-banner roast-overlay-alarm-sm roast-reserve')"
-                  }
-                }
-              }
-            }
-          },
           {
             "type": "ia.container.flex",
             "meta": {
@@ -5857,7 +5785,7 @@
             "props": {
               "direction": "column",
               "style": {
-                "classes": "roast-content roast-gap-12 roast-scrollcol"
+                "classes": "roast-content-phone roast-gap-12 roast-scrollcol"
               }
             },
             "children": [
@@ -5921,7 +5849,7 @@
                 "props": {
                   "direction": "column",
                   "style": {
-                    "classes": "roast-card roast-gap-8"
+                    "classes": "roast-card-chart roast-gap-8"
                   }
                 },
                 "children": [
@@ -5934,7 +5862,7 @@
                       "direction": "row",
                       "alignItems": "center",
                       "style": {
-                        "classes": "roast-gap-8"
+                        "classes": "roast-gap-8 roast-chart-head"
                       },
                       "justify": "space-between"
                     },
@@ -5968,43 +5896,12 @@
                         }
                       },
                       {
-                        "type": "ia.display.label",
-                        "meta": {
-                          "name": "BgChip"
-                        },
-                        "props": {
-                          "text": "",
-                          "style": {
-                            "classes": "roast-note"
-                          }
-                        },
-                        "propConfig": {
-                          "props.text": {
-                            "binding": {
-                              "type": "expr",
-                              "config": {
-                                "expression": "'Ghost: ' + {[default]Roastery/BackgroundLabel}"
-                              }
-                            }
-                          },
-                          "position.display": {
-                            "binding": {
-                              "type": "expr",
-                              "config": {
-                                "expression": "{[default]Roastery/BackgroundLabel} != ''"
-                              }
-                            }
-                          }
-                        },
-                        "children": []
-                      },
-                      {
                         "type": "ia.input.button",
                         "meta": {
                           "name": "DevZoomButton"
                         },
                         "props": {
-                          "text": "Dev zoom: Off",
+                          "text": "Zoom",
                           "style": {
                             "classes": "roast-btn roast-btn-sm roast-btn-ghost"
                           }
@@ -6062,7 +5959,7 @@
                         "position": {
                           "grow": 0,
                           "shrink": 0,
-                          "basis": "132px"
+                          "basis": "100px"
                         }
                       }
                     ],
@@ -6098,8 +5995,8 @@
                           "#f97316",
                           "#dc2626",
                           "#0284c7",
-                          "#64748b",
-                          "#64748b",
+                          "#8fb3ea",
+                          "#74c4b9",
                           "#94a3b8",
                           "#3b82f6",
                           "#14b8a6",
@@ -6148,7 +6045,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -6180,7 +6077,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6208,7 +6105,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -6240,7 +6137,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6268,7 +6165,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -6300,7 +6197,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6328,7 +6225,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -6360,7 +6257,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6397,7 +6294,7 @@
                             },
                             "yAxis": 0
                           },
-                          "color": "#64748b",
+                          "color": "#8fb3ea",
                           "connectNulls": true,
                           "dataLabels": {
                             "color": "",
@@ -6408,14 +6305,14 @@
                             "visible": false
                           },
                           "fillOpacity": 0.0,
-                          "label": "Background BT",
+                          "label": "Ghost BT",
                           "lineStyle": "solid",
                           "lineWidth": 2,
                           "points": {
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6452,7 +6349,7 @@
                             },
                             "yAxis": 1
                           },
-                          "color": "#64748b",
+                          "color": "#74c4b9",
                           "connectNulls": true,
                           "dataLabels": {
                             "color": "",
@@ -6463,14 +6360,14 @@
                             "visible": false
                           },
                           "fillOpacity": 0.0,
-                          "label": "Background RoR",
+                          "label": "Ghost RoR",
                           "lineStyle": "solid",
                           "lineWidth": 2,
                           "points": {
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6525,7 +6422,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6580,7 +6477,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6640,7 +6537,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6688,14 +6585,14 @@
                             "visible": false
                           },
                           "fillOpacity": 0.0,
-                          "label": "Bean temp projection",
+                          "label": "Bean temp guide",
                           "lineStyle": "dashed",
                           "lineWidth": 2,
                           "points": {
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6750,7 +6647,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6778,7 +6675,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -6805,7 +6702,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6833,7 +6730,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -6860,7 +6757,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6915,7 +6812,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6970,7 +6867,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -6998,7 +6895,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7025,7 +6922,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -7053,7 +6950,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7080,7 +6977,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -7108,7 +7005,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7135,7 +7032,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -7163,7 +7060,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7190,7 +7087,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -7218,7 +7115,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7245,7 +7142,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -7273,7 +7170,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7300,7 +7197,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -7328,7 +7225,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7355,7 +7252,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -7383,7 +7280,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7410,7 +7307,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -7438,7 +7335,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7465,7 +7362,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -7493,7 +7390,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7525,7 +7422,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -7553,7 +7450,7 @@
                         {
                           "advanced": {
                             "tooltip": {
-                              "enabled": true,
+                              "enabled": false,
                               "formatter": {
                                 "template": "",
                                 "type": "value",
@@ -7585,7 +7482,7 @@
                             "fillColor": "",
                             "outlineColor": "transparent",
                             "outlineWidth": 0,
-                            "shape": "circle",
+                            "shape": "path://M0 0h.1v.1h-.1zM9.9 9.9h.1v.1h-.1z",
                             "size": 4,
                             "visible": false
                           },
@@ -7829,7 +7726,7 @@
                         }
                       },
                       "style": {
-                        "classes": "roast-chart"
+                        "classes": "roast-chart roast-chart-phone"
                       }
                     },
                     "propConfig": {
@@ -8390,7 +8287,7 @@
                           "transforms": [
                             {
                               "type": "script",
-                              "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'Background ', '')\n"
+                              "code": "\timport roastery.core\n\treturn roastery.core.bt_label_text(value, 'Ghost ', '')\n"
                             }
                           ]
                         }
@@ -8590,7 +8487,7 @@
                     "position": {
                       "grow": 0,
                       "shrink": 0,
-                      "basis": "290px"
+                      "basis": "360px"
                     },
                     "children": []
                   },
@@ -8639,7 +8536,7 @@
                       "name": "ProjectionLine"
                     },
                     "props": {
-                      "text": "Proj: --",
+                      "text": "Guide: --",
                       "style": {
                         "classes": "roast-stats-line"
                       }
@@ -9363,7 +9260,7 @@
                       "name": "BgDeltaCaption"
                     },
                     "props": {
-                      "text": "Ghost Delta (F)",
+                      "text": "Ghost difference (F)",
                       "style": {
                         "classes": "roast-caption"
                       }
@@ -9375,19 +9272,11 @@
                       "basis": "16px"
                     },
                     "propConfig": {
-                      "props.text": {
-                        "binding": {
-                          "type": "expr",
-                          "config": {
-                            "expression": "if({[default]Roastery/BackgroundLabel} = '', 'Ghost Delta (F): no ghost', 'Ghost Delta (F)')"
-                          }
-                        }
-                      },
                       "position.display": {
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "{[default]Roastery/BackgroundLabel} != ''"
+                            "expression": "{[default]Roastery/BackgroundLabel} != '' && {[default]Roastery/ShowGhostDelta}"
                           }
                         }
                       }
@@ -9837,7 +9726,7 @@
                         "binding": {
                           "type": "expr",
                           "config": {
-                            "expression": "{[default]Roastery/BackgroundLabel} != ''"
+                            "expression": "{[default]Roastery/BackgroundLabel} != '' && {[default]Roastery/ShowGhostDelta}"
                           }
                         }
                       }
@@ -10462,13 +10351,77 @@
             }
           },
           {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "AlarmBannerMobile"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-banner"
+              }
+            },
+            "children": [
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AlarmBannerMobileText"
+                },
+                "props": {
+                  "text": "",
+                  "style": {
+                    "classes": "roast-banner-text"
+                  }
+                },
+                "propConfig": {
+                  "props.text": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.alarmText"
+                      }
+                    }
+                  }
+                },
+                "children": []
+              }
+            ],
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "38px"
+            },
+            "propConfig": {
+              "props.style.backgroundColor": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, '#991b1b', if({[default]Roastery/CurrentBatch/AlarmActive}, '#92400e', 'rgba(0,0,0,0)'))"
+                  }
+                }
+              },
+              "props.style.classes": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading} || {[default]Roastery/CurrentBatch/AlarmActive}, 'roast-banner roast-overlay-alarm-sm', 'roast-banner roast-overlay-alarm-sm roast-reserve')"
+                  }
+                }
+              }
+            }
+          },
+          {
             "type": "ia.display.view",
             "meta": {
               "name": "ControlDockEmbed"
             },
             "props": {
               "path": "Views/ControlDock",
-              "params": {}
+              "params": {},
+              "style": {
+                "classes": "roast-dockcol"
+              }
             },
             "position": {
               "grow": 0,

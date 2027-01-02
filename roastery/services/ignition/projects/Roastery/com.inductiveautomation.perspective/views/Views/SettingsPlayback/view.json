@@ -56,7 +56,7 @@
               "name": "PlaybackSectionDesc"
             },
             "props": {
-              "text": "Reminds you of the ghost roast's fan, heat and drop changes as they come up. Nothing changes by itself.",
+              "text": "Reminds you of the ghost roast's changes as they come up.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -81,24 +81,13 @@
                   "name": "PbEnabledField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbEnabledFieldCap"
-                    },
-                    "props": {
-                      "text": "Playback prompts on",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -122,6 +111,18 @@
                           },
                           "bidirectional": true
                         }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbEnabledFieldCap"
+                    },
+                    "props": {
+                      "text": "Playback prompts on",
+                      "style": {
+                        "classes": "roast-form-caption"
                       }
                     }
                   }
@@ -169,11 +170,11 @@
                         },
                         {
                           "value": "BT",
-                          "label": "By BT (ghost temp)"
+                          "label": "By ghost bean temp"
                         },
                         {
                           "value": "Mixed",
-                          "label": "Mixed (time/BT)"
+                          "label": "Mixed (time and bean temp)"
                         }
                       ],
                       "value": "Time",
@@ -208,24 +209,13 @@
                   "name": "PbSoundField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbSoundFieldCap"
-                    },
-                    "props": {
-                      "text": "Beep with prompts",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -249,6 +239,18 @@
                           },
                           "bidirectional": true
                         }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbSoundFieldCap"
+                    },
+                    "props": {
+                      "text": "Beep with prompts",
+                      "style": {
+                        "classes": "roast-form-caption"
                       }
                     }
                   }
@@ -280,24 +282,13 @@
                   "name": "PbAidFanField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbAidFanFieldCap"
-                    },
-                    "props": {
-                      "text": "Fan warning",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -327,6 +318,18 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbAidFanFieldCap"
+                    },
+                    "props": {
+                      "text": "Fan warning",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
                   }
                 ],
                 "position": {
@@ -341,24 +344,13 @@
                   "name": "PbAidHeatField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbAidHeatFieldCap"
-                    },
-                    "props": {
-                      "text": "Heat warning",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -388,6 +380,18 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbAidHeatFieldCap"
+                    },
+                    "props": {
+                      "text": "Heat warning",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
                   }
                 ],
                 "position": {
@@ -402,24 +406,13 @@
                   "name": "PbAidDropField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbAidDropFieldCap"
-                    },
-                    "props": {
-                      "text": "Drop warning",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -447,6 +440,18 @@
                           "enabled": true,
                           "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackAidDrop', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
                         }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbAidDropFieldCap"
+                    },
+                    "props": {
+                      "text": "Drop warning",
+                      "style": {
+                        "classes": "roast-form-caption"
                       }
                     }
                   }
@@ -478,24 +483,13 @@
                   "name": "PbDueFanField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbDueFanFieldCap"
-                    },
-                    "props": {
-                      "text": "Fan due prompt",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -525,6 +519,18 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbDueFanFieldCap"
+                    },
+                    "props": {
+                      "text": "Fan due prompt",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
                   }
                 ],
                 "position": {
@@ -539,24 +545,13 @@
                   "name": "PbDueHeatField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbDueHeatFieldCap"
-                    },
-                    "props": {
-                      "text": "Heat due prompt",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -586,6 +581,18 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbDueHeatFieldCap"
+                    },
+                    "props": {
+                      "text": "Heat due prompt",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
                   }
                 ],
                 "position": {
@@ -600,24 +607,13 @@
                   "name": "PbDueDropField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbDueDropFieldCap"
-                    },
-                    "props": {
-                      "text": "Drop due prompt",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -645,6 +641,18 @@
                           "enabled": true,
                           "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackDueDrop', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
                         }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbDueDropFieldCap"
+                    },
+                    "props": {
+                      "text": "Drop due prompt",
+                      "style": {
+                        "classes": "roast-form-caption"
                       }
                     }
                   }
@@ -815,24 +823,13 @@
                   "name": "PbRampFanField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbRampFanFieldCap"
-                    },
-                    "props": {
-                      "text": "Fan ramp",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -862,6 +859,18 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbRampFanFieldCap"
+                    },
+                    "props": {
+                      "text": "Fan ramp",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
                   }
                 ],
                 "position": {
@@ -876,24 +885,13 @@
                   "name": "PbRampHeatField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "PbRampHeatFieldCap"
-                    },
-                    "props": {
-                      "text": "Heat ramp",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -921,6 +919,18 @@
                           "enabled": true,
                           "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/PlaybackRampHeat', currentValue.value, previousValue.value if previousValue is not None else None, 'aid')\n"
                         }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "PbRampHeatFieldCap"
+                    },
+                    "props": {
+                      "text": "Heat ramp",
+                      "style": {
+                        "classes": "roast-form-caption"
                       }
                     }
                   }
@@ -1168,7 +1178,7 @@
               "name": "SuggestSectionDesc"
             },
             "props": {
-              "text": "Suggest stamping an event when bean temp reaches its target.",
+              "text": "Suggest an event stamp when bean temp reaches its target.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1193,24 +1203,13 @@
                   "name": "SgDryField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "SgDryFieldCap"
-                    },
-                    "props": {
-                      "text": "Suggest Dry End",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -1236,6 +1235,18 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "SgDryFieldCap"
+                    },
+                    "props": {
+                      "text": "Suggest Dry End",
+                      "style": {
+                        "classes": "roast-form-caption"
+                      }
+                    }
                   }
                 ],
                 "position": {
@@ -1250,24 +1261,13 @@
                   "name": "SgFcField"
                 },
                 "props": {
-                  "direction": "column",
+                  "direction": "row",
                   "style": {
                     "classes": "roast-gap-8"
-                  }
+                  },
+                  "alignItems": "center"
                 },
                 "children": [
-                  {
-                    "type": "ia.display.label",
-                    "meta": {
-                      "name": "SgFcFieldCap"
-                    },
-                    "props": {
-                      "text": "Suggest FC Start",
-                      "style": {
-                        "classes": "roast-form-caption"
-                      }
-                    }
-                  },
                   {
                     "type": "ia.input.checkbox",
                     "meta": {
@@ -1291,6 +1291,18 @@
                           },
                           "bidirectional": true
                         }
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "SgFcFieldCap"
+                    },
+                    "props": {
+                      "text": "Suggest FC Start",
+                      "style": {
+                        "classes": "roast-form-caption"
                       }
                     }
                   }
@@ -1333,7 +1345,7 @@
               "name": "DisplaySectionDesc"
             },
             "props": {
-              "text": "Smooths the drawn bean temp line only. Saved data stays raw.",
+              "text": "Smooths the drawn bean temp line only; saved data stays raw.",
               "style": {
                 "classes": "roast-section-desc"
               }
@@ -1370,7 +1382,7 @@
                       "name": "DsLevelFieldCap"
                     },
                     "props": {
-                      "text": "BT line smoothing level",
+                      "text": "Bean temp smoothing",
                       "style": {
                         "classes": "roast-form-caption"
                       }

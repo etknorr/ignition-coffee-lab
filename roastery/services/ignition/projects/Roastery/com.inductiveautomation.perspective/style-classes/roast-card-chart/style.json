@@ -1,9 +1,9 @@
 {
   "base": {
     "style": {
-      "backgroundColor": "var(--containerNested)",
-      "borderRadius": "6px",
-      "padding": "8px 6px",
+      "backgroundColor": "var(--container)",
+      "borderRadius": "8px",
+      "padding": "4px 8px 8px",
       "borderStyle": "solid",
       "borderWidth": "1px",
       "borderColor": "var(--border)"

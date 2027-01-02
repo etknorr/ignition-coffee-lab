@@ -92,6 +92,13 @@
   },
   {
     "dataType": "String",
+    "defaultValue": "0:00",
+    "name": "OffsetText",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
     "defaultValue": "",
     "name": "SetName",
     "tagType": "AtomicTag",
@@ -108,6 +115,13 @@
     "dataType": "Float8",
     "defaultValue": 0.0,
     "name": "Value",
+    "tagType": "AtomicTag",
+    "valueSource": "memory"
+  },
+  {
+    "dataType": "String",
+    "defaultValue": "0",
+    "name": "ValueText",
     "tagType": "AtomicTag",
     "valueSource": "memory"
   }

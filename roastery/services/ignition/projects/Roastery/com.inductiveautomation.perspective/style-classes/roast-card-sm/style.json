@@ -3,7 +3,6 @@
     "style": {
       "backgroundColor": "var(--container)",
       "borderRadius": "8px",
-      "boxShadow": "var(--boxShadow2)",
       "padding": "12px 16px",
       "overflow": "hidden",
       "borderStyle": "solid",

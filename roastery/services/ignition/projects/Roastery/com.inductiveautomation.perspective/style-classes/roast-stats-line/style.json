@@ -1,9 +1,9 @@
 {
   "base": {
     "style": {
-      "fontSize": "11px",
+      "fontSize": "12px",
       "fontWeight": "600",
-      "color": "var(--neutral-70)",
+      "color": "var(--neutral-80)",
       "whiteSpace": "nowrap",
       "overflow": "hidden",
       "textOverflow": "ellipsis"

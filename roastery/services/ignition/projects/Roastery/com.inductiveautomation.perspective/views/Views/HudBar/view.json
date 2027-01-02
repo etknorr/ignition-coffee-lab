@@ -119,7 +119,7 @@
                     },
                     {
                       "input": "Roasting",
-                      "output": "#dc2626"
+                      "output": "#d97706"
                     },
                     {
                       "input": "Dropped",
@@ -199,7 +199,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, if({[default]Roastery/LcdDecimalPlaces}, '0.0', '0'))"
+                    "expression": "if({[default]Roastery/CurrentBatch/NoTempReading}, '--', numberFormat({[default]Roastery/CurrentBatch/BeanTempF}, if({[default]Roastery/LcdDecimalPlaces}, '0.0', '0')))"
                   }
                 }
               }
@@ -440,7 +440,17 @@
           "grow": 0
         }
       }
-    ]
+    ],
+    "propConfig": {
+      "props.style.classes": {
+        "binding": {
+          "type": "expr",
+          "config": {
+            "expression": "if({page.props.path} != '/' && ({[default]Roastery/CurrentBatch/State} = 'Roasting' || {[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling'), 'roast-hud roast-hud-live', 'roast-hud')"
+          }
+        }
+      }
+    }
   },
   "events": {
     "system": {

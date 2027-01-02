@@ -4,7 +4,7 @@
    positioning, visibility and rules for elements inside a component. */
 
 /* Gaps */
-.psc-roast-cell { gap: 2px; }
+.psc-roast-event { gap: 2px; }
 .psc-roast-gap-4 { gap: 4px; }
 .psc-roast-gap-8, .psc-roast-section-div, .psc-roast-controldock { gap: 8px; }
 .psc-roast-gap-10, .psc-roast-header { gap: 10px; }
@@ -36,29 +36,57 @@
 .psc-roast-table .ia_table__cell .content, .psc-roast-table-sm .ia_table__cell .content { display: block; }
 
 /* Visibility */
-.psc-roast-hidden, .psc-roast-cell-hidden { display: none !important; }
+.psc-roast-hidden { display: none !important; }
 .psc-roast-reserve { visibility: hidden !important; }
 .psc-roast-brightness-probe { opacity: 0.01; overflow: hidden; pointer-events: none; }
 
-/* Alarm and prompt banners float over the page so they never move it */
+/* Alarm and prompt banners float over the page so they never move it. The
+   alarm sits in the header on desktop and just above the buttons on a phone,
+   where it covers no reading, title or curve. */
 .psc-roast-app { position: relative; }
-.psc-roast-overlay-alarm-sm, .psc-roast-overlay-prompt-sm,
+/* On phones the chart slides up under its title; keep the title and its
+   button on top so they stay tappable. */
+.psc-roast-chart-head { position: relative; z-index: 1; }
+.psc-roast-overlay-prompt-sm,
 .psc-roast-overlay-alarm-lg, .psc-roast-overlay-prompt-lg {
   position: absolute; left: 0; right: 0; z-index: 40; pointer-events: none; }
-.psc-roast-overlay-alarm-sm { top: 54px; height: 38px; }
-.psc-roast-overlay-prompt-sm { top: 92px; height: 56px; }
-.psc-roast-overlay-alarm-lg { top: 66px; height: 38px; }
+.psc-roast-overlay-alarm-sm { position: relative; z-index: 40; pointer-events: none; height: 38px; margin-top: -38px; }
+.psc-roast-overlay-prompt-sm { top: 54px; height: 56px; }
+.psc-roast-overlay-alarm-lg { top: 14px; height: 38px; left: 280px; right: 600px; border-radius: 6px; }
 .psc-roast-overlay-prompt-lg { position: fixed; top: auto; bottom: 74px; left: 20px; right: 440px; height: 56px; }
 .psc-roast-overlay-prompt-sm button, .psc-roast-overlay-prompt-lg button { pointer-events: auto; }
+
+.psc-roast-overlay-prompt-sm button { color: #ffffff; border-color: #ffffff; }
+
+/* Chart tooltip: theme colors, and no row for a line without a value.
+   The chart sets these inline and the tooltip has no class of its own. */
+.chart-wrapper > div[style*="z-index: 9999999"] { background-color: var(--container) !important; border-color: var(--border) !important; }
+.chart-wrapper > div[style*="z-index: 9999999"] [style*="font-size"] { color: var(--label) !important; }
+.chart-wrapper > div[style*="z-index: 9999999"] div:has(> div > span:empty + div) { display: none; }
 
 /* HUD: fixed widths so readings never shift the row */
 .psc-roast-hud { gap: 2px; }
 .psc-roast-hud-phase { min-width: 92px; max-width: 92px; }
 .psc-roast-hud-clock { min-width: 55px; max-width: 55px; }
 
+/* A phone on its side: buttons beside the chart instead of under it */
+@media (max-height: 480px) and (max-width: 899.98px) and (orientation: landscape) {
+  .psc-roast-app-phone { flex-direction: row !important; }
+  .psc-roast-app-phone > .psc-roast-dockcol { flex: 0 0 250px !important; overflow: auto; }
+  .psc-roast-dockcol .psc-roast-steppers { flex-direction: column !important; gap: 4px; }
+  .psc-roast-dockcol .psc-roast-steppers > * { flex: 0 0 auto !important; }
+  .psc-roast-app-phone .psc-roast-chart-phone { flex-basis: 232px !important; height: 232px; }
+  .psc-roast-app-phone > .psc-roast-overlay-alarm-sm { position: absolute; top: 54px; left: 0; right: 250px; margin: 0; }
+  .psc-roast-app-phone > .psc-roast-overlay-prompt-sm { right: 250px; }
+}
+
 /* Breakpoints */
 @media (min-width: 900px) {
-  .docked-view-top, .psc-roast-cols-phone { display: none !important; }
+  .psc-roast-cols-phone, .docked-view-top:not(:has(.psc-roast-hud-live)) { display: none !important; }
+  body:has(.psc-roast-hud-live) .psc-roast-content { padding-top: 70px; }
+}
+@media (min-width: 900px) and (max-width: 1199.98px) {
+  .psc-roast-overlay-alarm-lg { left: 20px; }
 }
 @media (max-width: 899.98px) {
   .psc-roast-cols-full { display: none !important; }
@@ -72,6 +100,18 @@
   .psc-roast-detail-head { flex-basis: auto !important; flex-wrap: wrap !important; }
   .psc-roast-detail-titlecol { flex: 1 1 100% !important; order: 3; }
   .psc-roast-detail-actions > * { flex: 1 1 28% !important; white-space: nowrap; }
+  /* The canvas chart tooltip positions itself left of the
+     cursor and clips off the phone screen; pin it inside
+     the chart instead. The tooltip element carries no
+     class, only its inline z-index. */
+  .psc-roast-chart .chart-wrapper > div[style*="z-index: 9999999"] {
+    transform: none !important; left: 8px !important;
+    top: 8px !important; max-width: calc(100% - 16px); }
+}
+@media (max-width: 420px) {
+  /* Three across clips Plan from Curve and Print Summary at
+     phone widths; two across keeps every label whole. */
+  .psc-roast-detail-actions > * { flex: 1 1 42% !important; }
 }
 @media (max-width: 359.98px) {
   .psc-roast-hud { gap: 1px; }

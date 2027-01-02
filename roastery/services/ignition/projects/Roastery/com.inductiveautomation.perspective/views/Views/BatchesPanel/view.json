@@ -2,9 +2,9 @@
   "custom": {
     "selBatchNumber": 0,
     "selLabel": "",
-    "selNote": "Select a batch for its details, the editor, a ghost overlay, or delete.",
+    "selNote": "Tap a batch to open it.",
     "confirmDelete": false,
-    "importNote": "Choose an Artisan .alog file to add that roast to the log.",
+    "importNote": "Choose a .alog file to add that roast to the log.",
     "cmpA": 0,
     "cmpB": 0,
     "cmpC": 0,
@@ -27,9 +27,9 @@
     "showAllCols": false,
     "compareRefLines": [],
     "stockDs": null,
-    "stockNote": "Set, add to, or remove stock for the bean named in the editor row.",
+    "stockNote": "Set, add to, or remove stock for the bean in the editor row.",
     "schedDs": null,
-    "schedNote": "Add a bean to the list, then select a row to roast it, check it off, or remove it.",
+    "schedNote": "Add a bean, then pick a row to roast it.",
     "schedSelId": 0,
     "schedSelLabel": "",
     "batchesCount": 0,
@@ -38,7 +38,7 @@
     "stockCount": 0,
     "schedCount": 0,
     "schedSelDone": false,
-    "backupNote": "Back up the whole log to one file, or stage a backup file and restore it.",
+    "backupNote": "Back up the whole log to one file, or restore it from a backup.",
     "backupText": "",
     "backupName": ""
   },
@@ -125,7 +125,17 @@
               "basis": "160px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'batches'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.display.table",
@@ -167,7 +177,9 @@
               "header": {
                 "title": "Drop (F)"
               },
-              "width": 66
+              "width": 66,
+              "render": "number",
+              "numberFormat": "0.0"
             },
             {
               "field": "total_sec",
@@ -175,7 +187,9 @@
               "header": {
                 "title": "Total (s)"
               },
-              "width": 62
+              "width": 62,
+              "render": "number",
+              "numberFormat": "0"
             },
             {
               "field": "dtr_pct",
@@ -183,7 +197,9 @@
               "header": {
                 "title": "DTR %"
               },
-              "width": 56
+              "width": 56,
+              "render": "number",
+              "numberFormat": "0.0"
             },
             {
               "field": "roast_degree",
@@ -241,6 +257,14 @@
                 }
               ]
             }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'batches' && !({view.custom.batchesCount} = 0 || ({view.custom.filterText} != '' && {view.custom.batchesShown} = 0))"
+              }
+            }
           }
         },
         "events": {
@@ -249,7 +273,7 @@
               "scope": "G",
               "type": "script",
               "config": {
-                "script": "\timport roastery.batches\n\troastery.batches.select_row(self, event)\n"
+                "script": "\timport roastery.batches\n\troastery.batches.select_row(self, event)\n\troastery.batches.open_detail(self)\n"
               }
             }
           }
@@ -266,7 +290,7 @@
           "name": "BatchEmptyLabel"
         },
         "props": {
-          "text": "No batches yet. Save a roast or import an .alog file to add one.",
+          "text": "No batches yet; save a roast or import a .alog file.",
           "style": {
             "classes": "roast-note-sm roast-cols-full"
           }
@@ -277,6 +301,14 @@
               "type": "expr",
               "config": {
                 "expression": "if({view.custom.batchesCount} = 0, 'roast-note-sm roast-cols-full', 'roast-note-sm roast-cols-full roast-hidden')"
+              }
+            }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'batches'"
               }
             }
           }
@@ -357,7 +389,7 @@
                   "header": {
                     "title": "Batch"
                   },
-                  "width": 50
+                  "width": 44
                 },
                 {
                   "field": "roast_start",
@@ -365,9 +397,9 @@
                   "header": {
                     "title": "Date"
                   },
-                  "width": 94,
+                  "width": 66,
                   "render": "date",
-                  "dateFormat": "MM-DD-YY h:mm a"
+                  "dateFormat": "MM-DD-YY"
                 },
                 {
                   "field": "bean_name",
@@ -375,7 +407,7 @@
                   "header": {
                     "title": "Bean"
                   },
-                  "width": 64
+                  "width": 122
                 },
                 {
                   "field": "drop_temp_f",
@@ -383,7 +415,9 @@
                   "header": {
                     "title": "Drop (F)"
                   },
-                  "width": 60
+                  "width": 56,
+                  "render": "number",
+                  "numberFormat": "0.0"
                 }
               ],
               "pager": {
@@ -429,7 +463,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({view.custom.showAllCols}, 'roast-table roast-hidden', 'roast-table')"
+                    "expression": "if(({view.custom.batchesCount} = 0 || ({view.custom.filterText} != '' && {view.custom.batchesShown} = 0)) || {view.custom.showAllCols}, 'roast-table roast-hidden', 'roast-table')"
                   }
                 }
               }
@@ -440,7 +474,7 @@
                   "scope": "G",
                   "type": "script",
                   "config": {
-                    "script": "\timport roastery.batches\n\troastery.batches.select_row(self, event)\n"
+                    "script": "\timport roastery.batches\n\troastery.batches.select_row(self, event)\n\troastery.batches.open_detail(self)\n"
                   }
                 }
               }
@@ -491,7 +525,9 @@
                   "header": {
                     "title": "Drop (F)"
                   },
-                  "width": 66
+                  "width": 66,
+                  "render": "number",
+                  "numberFormat": "0.0"
                 },
                 {
                   "field": "total_sec",
@@ -499,7 +535,9 @@
                   "header": {
                     "title": "Total (s)"
                   },
-                  "width": 62
+                  "width": 62,
+                  "render": "number",
+                  "numberFormat": "0"
                 },
                 {
                   "field": "dtr_pct",
@@ -507,7 +545,9 @@
                   "header": {
                     "title": "DTR %"
                   },
-                  "width": 56
+                  "width": 56,
+                  "render": "number",
+                  "numberFormat": "0.0"
                 },
                 {
                   "field": "roast_degree",
@@ -570,7 +610,7 @@
                 "binding": {
                   "type": "expr",
                   "config": {
-                    "expression": "if({view.custom.showAllCols}, 'roast-table', 'roast-table roast-hidden')"
+                    "expression": "if(({view.custom.batchesCount} = 0 || ({view.custom.filterText} != '' && {view.custom.batchesShown} = 0)) || !{view.custom.showAllCols}, 'roast-table roast-hidden', 'roast-table')"
                   }
                 }
               }
@@ -581,7 +621,7 @@
                   "scope": "G",
                   "type": "script",
                   "config": {
-                    "script": "\timport roastery.batches\n\troastery.batches.select_row(self, event)\n"
+                    "script": "\timport roastery.batches\n\troastery.batches.select_row(self, event)\n\troastery.batches.open_detail(self)\n"
                   }
                 }
               }
@@ -598,7 +638,7 @@
               "name": "BatchEmptyLabelPhone"
             },
             "props": {
-              "text": "No batches yet. Save a roast or import an .alog file to add one.",
+              "text": "No batches yet; save a roast or import a .alog file.",
               "style": {
                 "classes": "roast-note-sm"
               }
@@ -619,6 +659,16 @@
           "grow": 0,
           "shrink": 0,
           "basis": "auto"
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'batches'"
+              }
+            }
+          }
         }
       },
       {
@@ -640,98 +690,12 @@
                 "expression": "if({view.custom.filterText} != '' && {view.custom.batchesShown} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
               }
             }
-          }
-        }
-      },
-      {
-        "type": "ia.container.flex",
-        "meta": {
-          "name": "ConfirmRow"
-        },
-        "props": {
-          "direction": "row",
-          "justify": "space-between",
-          "alignItems": "center",
-          "style": {
-            "classes": "roast-banner roast-gap-12"
-          }
-        },
-        "children": [
-          {
-            "type": "ia.display.label",
-            "meta": {
-              "name": "ConfirmLabel"
-            },
-            "props": {
-              "text": "",
-              "style": {
-                "classes": "roast-banner-text"
-              }
-            },
-            "propConfig": {
-              "props.text": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "'Delete batch ' + {view.custom.selBatchNumber} + '?'"
-                  }
-                }
-              }
-            }
           },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "ConfirmDeleteButton"
-            },
-            "props": {
-              "text": "Confirm Delete",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-charge"
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.confirm_delete(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "CancelDeleteButton"
-            },
-            "props": {
-              "text": "Cancel",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.cancel_delete(self)\n"
-                  }
-                }
-              }
-            }
-          }
-        ],
-        "propConfig": {
-          "props.style.classes": {
+          "position.display": {
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "if({view.custom.confirmDelete}, 'roast-banner roast-gap-12', 'roast-banner roast-gap-12 roast-hidden')"
+                "expression": "{session.custom.logTab} = 'batches'"
               }
             }
           }
@@ -752,7 +716,7 @@
               "name": "SelNote"
             },
             "props": {
-              "text": "Select a batch for its details, the editor, a ghost overlay, or delete.",
+              "text": "Tap a batch to open it.",
               "style": {
                 "classes": "roast-note"
               }
@@ -773,189 +737,39 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'batches'"
+              }
+            }
+          }
+        }
       },
       {
-        "type": "ia.container.flex",
+        "type": "ia.display.label",
         "meta": {
-          "name": "FootRow"
+          "name": "ImportHead"
         },
         "props": {
-          "direction": "row",
-          "justify": "flex-end",
-          "alignItems": "center",
-          "wrap": "wrap",
+          "text": "Import",
           "style": {
-            "classes": "roast-gap-12"
+            "classes": "roast-section-title"
           }
         },
-        "children": [
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "DetailsButton"
-            },
-            "props": {
-              "text": "Details",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-primary"
-              }
-            },
-            "propConfig": {
-              "props.enabled": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "({view.custom.selBatchNumber} > 0)"
-                  }
-                }
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.open_detail(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "EditButton"
-            },
-            "props": {
-              "text": "Edit",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
-              }
-            },
-            "propConfig": {
-              "props.enabled": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "({view.custom.selBatchNumber} > 0)"
-                  }
-                }
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.open_editor(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "BgButton"
-            },
-            "props": {
-              "text": "Use as Ghost",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-purple"
-              }
-            },
-            "propConfig": {
-              "props.enabled": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "({view.custom.selBatchNumber} > 0)"
-                  }
-                }
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.set_background(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "RoastAgainButton"
-            },
-            "props": {
-              "text": "Roast Again",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-primary"
-              }
-            },
-            "propConfig": {
-              "props.enabled": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "({view.custom.selBatchNumber} > 0)"
-                  }
-                }
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.roast_again(self)\n"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "DeleteButton"
-            },
-            "props": {
-              "text": "Delete",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-charge"
-              }
-            },
-            "propConfig": {
-              "props.enabled": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "({view.custom.selBatchNumber} > 0)"
-                  }
-                }
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.arm_delete(self)\n"
-                  }
-                }
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'import'"
               }
             }
           }
-        ]
+        }
       },
       {
         "type": "ia.container.flex",
@@ -977,7 +791,7 @@
               "name": "ImportLabel"
             },
             "props": {
-              "text": "Artisan import",
+              "text": "Import .alog",
               "style": {
                 "classes": "roast-note"
               }
@@ -1017,7 +831,17 @@
               "basis": "190px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'import'"
+              }
+            }
+          }
+        }
       },
       {
         "meta": {
@@ -1034,7 +858,7 @@
               "name": "ImportNote"
             },
             "props": {
-              "text": "Choose an Artisan .alog file to add that roast to the log.",
+              "text": "Choose a .alog file to add that roast to the log.",
               "style": {
                 "classes": "roast-note"
               }
@@ -1055,7 +879,39 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'import'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "BackupHead"
+        },
+        "props": {
+          "text": "Backup",
+          "style": {
+            "classes": "roast-section-title"
+          }
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'backup'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1148,7 +1004,7 @@
             "props": {
               "text": "Restore Backup",
               "style": {
-                "classes": "roast-btn roast-btn-sm"
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
             },
             "events": {
@@ -1190,7 +1046,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'backup'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1210,7 +1076,7 @@
               "name": "BackupNote"
             },
             "props": {
-              "text": "Back up the whole log to one file, or stage a backup file and restore it.",
+              "text": "Back up the whole log to one file, or restore it from a backup.",
               "style": {
                 "classes": "roast-note"
               }
@@ -1231,7 +1097,39 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'backup'"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "ia.display.label",
+        "meta": {
+          "name": "CompareHead"
+        },
+        "props": {
+          "text": "Compare Batches",
+          "style": {
+            "classes": "roast-section-title"
+          }
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1450,7 +1348,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.display.label",
@@ -1469,6 +1377,14 @@
               "type": "property",
               "config": {
                 "path": "view.custom.compareCaption"
+              }
+            }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare'"
               }
             }
           }
@@ -1512,6 +1428,14 @@
                       "code": "\treturn roastery.batches.compare_slot_classes(value)\n"
                     }
                   ]
+                }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpA} > 0"
+                  }
                 }
               }
             },
@@ -1557,6 +1481,14 @@
                     }
                   ]
                 }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpB} > 0"
+                  }
+                }
               }
             },
             "events": {
@@ -1601,6 +1533,14 @@
                     }
                   ]
                 }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpC} > 0"
+                  }
+                }
               }
             },
             "events": {
@@ -1620,7 +1560,17 @@
               "basis": "88px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare' && ({view.custom.cmpA} > 0 || {view.custom.cmpB} > 0 || {view.custom.cmpC} > 0)"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1660,6 +1610,14 @@
                       "code": "\treturn roastery.batches.compare_focus_classes('A', value)\n"
                     }
                   ]
+                }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpA} > 0"
+                  }
                 }
               }
             },
@@ -1705,6 +1663,14 @@
                     }
                   ]
                 }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpB} > 0"
+                  }
+                }
               }
             },
             "events": {
@@ -1748,6 +1714,14 @@
                       "code": "\treturn roastery.batches.compare_focus_classes('C', value)\n"
                     }
                   ]
+                }
+              },
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpC} > 0"
+                  }
                 }
               }
             },
@@ -1812,7 +1786,17 @@
               "basis": "88px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare' && ({view.custom.cmpA} > 0 || {view.custom.cmpB} > 0 || {view.custom.cmpC} > 0)"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1933,7 +1917,17 @@
               "basis": "88px"
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare' && ({view.custom.cmpA} > 0 || {view.custom.cmpB} > 0 || {view.custom.cmpC} > 0)"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -1955,7 +1949,7 @@
               "name": "CompareOffsetCap"
             },
             "props": {
-              "text": "BT offset",
+              "text": "Bean temp offset",
               "style": {
                 "classes": "roast-form-caption"
               }
@@ -2086,6 +2080,16 @@
               "grow": 0,
               "shrink": 1,
               "basis": "172px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpA} > 0"
+                  }
+                }
+              }
             }
           },
           {
@@ -2189,6 +2193,16 @@
               "grow": 0,
               "shrink": 1,
               "basis": "172px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpB} > 0"
+                  }
+                }
+              }
             }
           },
           {
@@ -2292,9 +2306,29 @@
               "grow": 0,
               "shrink": 1,
               "basis": "172px"
+            },
+            "propConfig": {
+              "position.display": {
+                "binding": {
+                  "type": "expr",
+                  "config": {
+                    "expression": "{view.custom.cmpC} > 0"
+                  }
+                }
+              }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare' && ({view.custom.cmpA} > 0 || {view.custom.cmpB} > 0 || {view.custom.cmpC} > 0)"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -2327,8 +2361,11 @@
                 },
                 "backgroundColor": "",
                 "colorPalette": [
+                  "#3b82f6",
+                  "#3b82f6",
                   "#f97316",
-                  "#14b8a6",
+                  "#f97316",
+                  "#8b5cf6",
                   "#8b5cf6"
                 ]
               },
@@ -2367,7 +2404,7 @@
                     },
                     "yAxis": 0
                   },
-                  "color": "#f97316",
+                  "color": "#3b82f6",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -2379,7 +2416,7 @@
                   },
                   "label": "A BT",
                   "lineStyle": "solid",
-                  "lineWidth": 2,
+                  "lineWidth": 3,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2421,7 +2458,7 @@
                     },
                     "yAxis": 1
                   },
-                  "color": "#f97316",
+                  "color": "#3b82f6",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -2433,7 +2470,7 @@
                   },
                   "label": "A RoR",
                   "lineStyle": "dashed",
-                  "lineWidth": 1,
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2475,7 +2512,7 @@
                     },
                     "yAxis": 0
                   },
-                  "color": "#14b8a6",
+                  "color": "#f97316",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -2487,7 +2524,7 @@
                   },
                   "label": "B BT",
                   "lineStyle": "solid",
-                  "lineWidth": 2,
+                  "lineWidth": 3,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2529,7 +2566,7 @@
                     },
                     "yAxis": 1
                   },
-                  "color": "#14b8a6",
+                  "color": "#f97316",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -2541,7 +2578,7 @@
                   },
                   "label": "B RoR",
                   "lineStyle": "dashed",
-                  "lineWidth": 1,
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2595,7 +2632,7 @@
                   },
                   "label": "C BT",
                   "lineStyle": "solid",
-                  "lineWidth": 2,
+                  "lineWidth": 3,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2649,7 +2686,7 @@
                   },
                   "label": "C RoR",
                   "lineStyle": "dashed",
-                  "lineWidth": 1,
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -2742,7 +2779,7 @@
                 "boundaryGap": false,
                 "field": "t_label",
                 "gridLines": {
-                  "color": "",
+                  "color": "rgba(127,139,155,0.25)",
                   "visible": false,
                   "width": 1
                 },
@@ -2752,7 +2789,7 @@
                   "fontSize": 11,
                   "overflow": "none",
                   "position": "bottom",
-                  "rotation": 30,
+                  "rotation": 0,
                   "visible": true
                 },
                 "max": "auto",
@@ -2792,15 +2829,15 @@
                   "boundaryGap": true,
                   "gridLines": {
                     "visible": true,
-                    "color": "",
+                    "color": "rgba(127,139,155,0.25)",
                     "width": 1
                   },
                   "labels": {
                     "color": "",
                     "elementStyle": {},
-                    "fontSize": 11,
+                    "fontSize": "",
                     "overflow": "none",
-                    "rotation": -90,
+                    "rotation": 0,
                     "visible": true,
                     "width": ""
                   },
@@ -2808,7 +2845,7 @@
                   "min": 120,
                   "ticks": {
                     "displayInside": false,
-                    "majorSplit": 6,
+                    "majorSplit": 3,
                     "minorSplit": 0,
                     "visible": true
                   },
@@ -2844,15 +2881,15 @@
                   "boundaryGap": true,
                   "gridLines": {
                     "visible": false,
-                    "color": "",
+                    "color": "rgba(127,139,155,0.25)",
                     "width": 1
                   },
                   "labels": {
                     "color": "",
                     "elementStyle": {},
-                    "fontSize": 11,
+                    "fontSize": "",
                     "overflow": "none",
-                    "rotation": -90,
+                    "rotation": 0,
                     "visible": true,
                     "width": ""
                   },
@@ -3354,8 +3391,11 @@
                 },
                 "backgroundColor": "",
                 "colorPalette": [
+                  "#3b82f6",
+                  "#3b82f6",
                   "#f97316",
-                  "#14b8a6",
+                  "#f97316",
+                  "#8b5cf6",
                   "#8b5cf6"
                 ]
               },
@@ -3394,7 +3434,7 @@
                     },
                     "yAxis": 0
                   },
-                  "color": "#f97316",
+                  "color": "#3b82f6",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -3406,7 +3446,7 @@
                   },
                   "label": "A BT",
                   "lineStyle": "solid",
-                  "lineWidth": 2,
+                  "lineWidth": 3,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3448,7 +3488,7 @@
                     },
                     "yAxis": 1
                   },
-                  "color": "#f97316",
+                  "color": "#3b82f6",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -3460,7 +3500,7 @@
                   },
                   "label": "A RoR",
                   "lineStyle": "dashed",
-                  "lineWidth": 1,
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3502,7 +3542,7 @@
                     },
                     "yAxis": 0
                   },
-                  "color": "#14b8a6",
+                  "color": "#f97316",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -3514,7 +3554,7 @@
                   },
                   "label": "B BT",
                   "lineStyle": "solid",
-                  "lineWidth": 2,
+                  "lineWidth": 3,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3556,7 +3596,7 @@
                     },
                     "yAxis": 1
                   },
-                  "color": "#14b8a6",
+                  "color": "#f97316",
                   "connectNulls": true,
                   "dataLabels": {
                     "color": "",
@@ -3568,7 +3608,7 @@
                   },
                   "label": "B RoR",
                   "lineStyle": "dashed",
-                  "lineWidth": 1,
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3622,7 +3662,7 @@
                   },
                   "label": "C BT",
                   "lineStyle": "solid",
-                  "lineWidth": 2,
+                  "lineWidth": 3,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3676,7 +3716,7 @@
                   },
                   "label": "C RoR",
                   "lineStyle": "dashed",
-                  "lineWidth": 1,
+                  "lineWidth": 2,
                   "points": {
                     "fillColor": "",
                     "outlineColor": "transparent",
@@ -3769,7 +3809,7 @@
                 "boundaryGap": false,
                 "field": "t_label",
                 "gridLines": {
-                  "color": "",
+                  "color": "rgba(127,139,155,0.25)",
                   "visible": false,
                   "width": 1
                 },
@@ -3779,7 +3819,7 @@
                   "fontSize": 11,
                   "overflow": "none",
                   "position": "bottom",
-                  "rotation": 30,
+                  "rotation": 0,
                   "visible": true
                 },
                 "max": "auto",
@@ -3819,15 +3859,15 @@
                   "boundaryGap": true,
                   "gridLines": {
                     "visible": true,
-                    "color": "",
+                    "color": "rgba(127,139,155,0.25)",
                     "width": 1
                   },
                   "labels": {
                     "color": "",
                     "elementStyle": {},
-                    "fontSize": 11,
+                    "fontSize": "",
                     "overflow": "none",
-                    "rotation": -90,
+                    "rotation": 0,
                     "visible": true,
                     "width": ""
                   },
@@ -3835,7 +3875,7 @@
                   "min": 120,
                   "ticks": {
                     "displayInside": false,
-                    "majorSplit": 6,
+                    "majorSplit": 3,
                     "minorSplit": 0,
                     "visible": true
                   },
@@ -3871,15 +3911,15 @@
                   "boundaryGap": true,
                   "gridLines": {
                     "visible": false,
-                    "color": "",
+                    "color": "rgba(127,139,155,0.25)",
                     "width": 1
                   },
                   "labels": {
                     "color": "",
                     "elementStyle": {},
-                    "fontSize": 11,
+                    "fontSize": "",
                     "overflow": "none",
-                    "rotation": -90,
+                    "rotation": 0,
                     "visible": true,
                     "width": ""
                   },
@@ -4364,6 +4404,16 @@
           "grow": 0,
           "shrink": 0,
           "basis": "300px"
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare' && !isNull({view.custom.compareDs})"
+              }
+            }
+          }
         }
       },
       {
@@ -4435,6 +4485,14 @@
                 "expression": "if(isNull({view.custom.compareMetricsDs}), 'roast-table-sm roast-hidden', 'roast-table-sm')"
               }
             }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'compare'"
+              }
+            }
           }
         },
         "position": {
@@ -4453,6 +4511,16 @@
           "style": {
             "classes": "roast-section-title roast-section-div"
           }
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
+          }
         }
       },
       {
@@ -4461,9 +4529,19 @@
           "name": "StockHelp"
         },
         "props": {
-          "text": "Green coffee on hand, in grams. Saving a roast deducts its charge weight from the row for the same bean name. Batches shows how many full charges the grams make at the charge weight set on the Roast page.",
+          "text": "Green coffee on hand, in grams; saving a roast takes its charge weight off the stock.",
           "style": {
             "classes": "roast-note-sm"
+          }
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
           }
         }
       },
@@ -4525,6 +4603,14 @@
                 "path": "view.custom.stockDs"
               }
             }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock' && {view.custom.stockCount} > 0"
+              }
+            }
           }
         },
         "position": {
@@ -4539,7 +4625,7 @@
           "name": "StockEmptyLabel"
         },
         "props": {
-          "text": "No beans in stock yet. Add one below.",
+          "text": "No beans in stock yet; add one below.",
           "style": {
             "classes": "roast-note-sm"
           }
@@ -4550,6 +4636,14 @@
               "type": "expr",
               "config": {
                 "expression": "if({view.custom.stockCount} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+              }
+            }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
               }
             }
           }
@@ -4713,7 +4807,7 @@
             "props": {
               "text": "Add",
               "style": {
-                "classes": "roast-btn roast-btn-sm"
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
             },
             "events": {
@@ -4736,7 +4830,7 @@
             "props": {
               "text": "Remove",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+                "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
               }
             },
             "events": {
@@ -4751,7 +4845,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.display.label",
@@ -4772,6 +4876,14 @@
                 "path": "view.custom.stockNote"
               }
             }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
           }
         }
       },
@@ -4785,6 +4897,16 @@
           "style": {
             "classes": "roast-section-title roast-section-div"
           }
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
+          }
         }
       },
       {
@@ -4793,9 +4915,19 @@
           "name": "SchedHelp"
         },
         "props": {
-          "text": "The to-roast list. Roast starts a fresh roast set up for the selected row and checks it off.",
+          "text": "Roast starts a fresh roast for the picked row and checks it off.",
           "style": {
             "classes": "roast-note-sm"
+          }
+        },
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
           }
         }
       },
@@ -4865,6 +4997,14 @@
                 "path": "view.custom.schedDs"
               }
             }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock' && {view.custom.schedCount} > 0"
+              }
+            }
           }
         },
         "position": {
@@ -4890,7 +5030,7 @@
           "name": "SchedEmptyLabel"
         },
         "props": {
-          "text": "Nothing scheduled. Add a bean below.",
+          "text": "Nothing scheduled; add a bean below.",
           "style": {
             "classes": "roast-note-sm"
           }
@@ -4901,6 +5041,14 @@
               "type": "expr",
               "config": {
                 "expression": "if({view.custom.schedCount} = 0, 'roast-note-sm', 'roast-note-sm roast-hidden')"
+              }
+            }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
               }
             }
           }
@@ -5112,7 +5260,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.container.flex",
@@ -5159,7 +5317,7 @@
             "props": {
               "text": "Done",
               "style": {
-                "classes": "roast-btn roast-btn-sm"
+                "classes": "roast-btn roast-btn-sm roast-btn-ghost"
               }
             },
             "events": {
@@ -5192,7 +5350,7 @@
             "props": {
               "text": "Remove",
               "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-charge"
+                "classes": "roast-btn roast-btn-sm roast-btn-danger-outline"
               }
             },
             "events": {
@@ -5207,7 +5365,17 @@
               }
             }
           }
-        ]
+        ],
+        "propConfig": {
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
+              }
+            }
+          }
+        }
       },
       {
         "type": "ia.display.label",
@@ -5226,6 +5394,14 @@
               "type": "property",
               "config": {
                 "path": "view.custom.schedNote"
+              }
+            }
+          },
+          "position.display": {
+            "binding": {
+              "type": "expr",
+              "config": {
+                "expression": "{session.custom.logTab} = 'stock'"
               }
             }
           }

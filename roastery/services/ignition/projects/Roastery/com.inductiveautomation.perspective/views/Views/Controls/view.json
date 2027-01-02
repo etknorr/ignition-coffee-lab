@@ -41,48 +41,8 @@
               "style": {
                 "classes": "roast-section-title"
               }
-            }
-          },
-          {
-            "type": "ia.input.button",
-            "meta": {
-              "name": "NewRoastButton"
             },
-            "props": {
-              "text": "New Roast",
-              "style": {
-                "classes": "roast-btn roast-btn-sm roast-btn-ghost roast-btn-nowrap"
-              }
-            },
-            "propConfig": {
-              "props.enabled": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "{[default]Roastery/CurrentBatch/State} = 'Idle' || {[default]Roastery/CurrentBatch/State} = 'Complete'"
-                  }
-                }
-              },
-              "position.display": {
-                "binding": {
-                  "type": "expr",
-                  "config": {
-                    "expression": "{[default]Roastery/CurrentBatch/State} = 'Complete'"
-                  }
-                }
-              }
-            },
-            "events": {
-              "dom": {
-                "onClick": {
-                  "scope": "G",
-                  "type": "script",
-                  "config": {
-                    "script": "\timport roastery.core, roastery.batches\n\troastery.batches.new_roast(self)\n"
-                  }
-                }
-              }
-            }
+            "children": []
           }
         ]
       },
@@ -132,7 +92,8 @@
               ]
             }
           }
-        }
+        },
+        "children": []
       },
       {
         "type": "ia.container.flex",
@@ -170,7 +131,8 @@
                   "style": {
                     "classes": "roast-caption"
                   }
-                }
+                },
+                "children": []
               },
               {
                 "type": "ia.container.flex",
@@ -212,7 +174,8 @@
                       "grow": 0,
                       "shrink": 0,
                       "basis": "54px"
-                    }
+                    },
+                    "children": []
                   },
                   {
                     "type": "ia.display.label",
@@ -249,7 +212,8 @@
                           ]
                         }
                       }
-                    }
+                    },
+                    "children": []
                   },
                   {
                     "type": "ia.input.button",
@@ -277,7 +241,8 @@
                       "grow": 0,
                       "shrink": 0,
                       "basis": "54px"
-                    }
+                    },
+                    "children": []
                   }
                 ]
               }
@@ -311,7 +276,8 @@
                   "style": {
                     "classes": "roast-caption"
                   }
-                }
+                },
+                "children": []
               },
               {
                 "type": "ia.container.flex",
@@ -353,7 +319,8 @@
                       "grow": 0,
                       "shrink": 0,
                       "basis": "54px"
-                    }
+                    },
+                    "children": []
                   },
                   {
                     "type": "ia.display.label",
@@ -390,7 +357,8 @@
                           ]
                         }
                       }
-                    }
+                    },
+                    "children": []
                   },
                   {
                     "type": "ia.input.button",
@@ -418,7 +386,8 @@
                       "grow": 0,
                       "shrink": 0,
                       "basis": "54px"
-                    }
+                    },
+                    "children": []
                   }
                 ]
               }
@@ -451,7 +420,7 @@
             "props": {
               "text": "Undo Stamp",
               "style": {
-                "classes": "roast-btn roast-btn-reset roast-btn-nowrap"
+                "classes": "roast-btn roast-btn-ghost roast-btn-nowrap"
               }
             },
             "propConfig": {
@@ -487,7 +456,8 @@
               "grow": 1,
               "shrink": 1,
               "basis": "0px"
-            }
+            },
+            "children": []
           },
           {
             "type": "ia.container.flex",
@@ -509,7 +479,7 @@
                 "props": {
                   "text": "Abort Roast",
                   "style": {
-                    "classes": "roast-btn roast-btn-reset roast-btn-nowrap roast-hidden"
+                    "classes": "roast-btn roast-btn-ghost roast-btn-nowrap roast-hidden"
                   }
                 },
                 "propConfig": {
@@ -525,7 +495,7 @@
                     "binding": {
                       "type": "expr",
                       "config": {
-                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && !{[default]Roastery/AbortArmed}, 'roast-btn roast-btn-reset roast-btn-nowrap', 'roast-btn roast-btn-reset roast-btn-nowrap roast-hidden')"
+                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Roasting' && !{[default]Roastery/AbortArmed}, 'roast-btn roast-btn-ghost roast-btn-nowrap', 'roast-btn roast-btn-ghost roast-btn-nowrap roast-hidden')"
                       }
                     }
                   }
@@ -545,7 +515,8 @@
                   "grow": 1,
                   "shrink": 1,
                   "basis": "0px"
-                }
+                },
+                "children": []
               },
               {
                 "type": "ia.input.button",
@@ -591,7 +562,8 @@
                   "grow": 1,
                   "shrink": 1,
                   "basis": "0px"
-                }
+                },
+                "children": []
               }
             ],
             "position": {

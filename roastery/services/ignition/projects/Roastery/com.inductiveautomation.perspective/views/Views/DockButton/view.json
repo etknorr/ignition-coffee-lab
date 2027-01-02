@@ -1,5 +1,7 @@
 {
-  "custom": {},
+  "custom": {
+    "chargeArmed": false
+  },
   "params": {
     "key": "",
     "label": "",
@@ -61,9 +63,9 @@
         "propConfig": {
           "props.text": {
             "binding": {
-              "type": "property",
+              "type": "expr",
               "config": {
-                "path": "view.params.label"
+                "expression": "if({view.params.key} = 'Charge' && {view.custom.chargeArmed} && {[default]Roastery/CurrentBatch/NoTempReading}, 'Charge anyway', {view.params.label})"
               }
             }
           },
@@ -71,7 +73,7 @@
             "binding": {
               "type": "expr",
               "config": {
-                "expression": "if({view.params.kind} = 'spacer', 'roast-btn roast-btn-dock roast-reserve', if({view.params.lead}, 'roast-btn roast-btn-primary roast-btn-dock-lead', if({view.params.kind} = 'custom', 'roast-btn roast-btn-dock', if({view.params.kind} = 'utility', 'roast-btn roast-btn-reset roast-btn-dock', 'roast-btn roast-btn-dock'))))"
+                "expression": "if({view.params.kind} = 'spacer', 'roast-btn roast-btn-dock roast-reserve', if({view.params.key} = 'Drop', if({view.params.lead}, 'roast-btn roast-btn-drop roast-btn-dock-lead', 'roast-btn roast-btn-drop roast-btn-dock'), if({view.params.lead}, 'roast-btn roast-btn-primary roast-btn-dock-lead', if({view.params.kind} = 'primary', 'roast-btn roast-btn-primary roast-btn-dock', 'roast-btn roast-btn-ghost roast-btn-dock'))))"
               }
             }
           }

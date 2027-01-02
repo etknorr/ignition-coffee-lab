@@ -195,7 +195,7 @@
                       "name": "BtProjectionTitle"
                     },
                     "props": {
-                      "text": "Bean temp projection",
+                      "text": "Bean temp guide",
                       "style": {
                         "classes": "roast-value-strong"
                       }
@@ -207,7 +207,7 @@
                       "name": "BtProjectionHint"
                     },
                     "props": {
-                      "text": "Where bean temp is heading. Needs the lead line on.",
+                      "text": "Where bean temp is heading; needs the lead line on.",
                       "style": {
                         "classes": "roast-note-sm"
                       }
@@ -494,7 +494,7 @@
                       "name": "BandsHint"
                     },
                     "props": {
-                      "text": "Colors the background by roast phase.",
+                      "text": "Colors the chart by roast phase.",
                       "style": {
                         "classes": "roast-note-sm"
                       }
@@ -634,7 +634,7 @@
                       "name": "AnalyzerHint"
                     },
                     "props": {
-                      "text": "Step through the curve, compare points, fit and plot.",
+                      "text": "Step through the curve and compare points.",
                       "style": {
                         "classes": "roast-note-sm"
                       }
@@ -757,6 +757,99 @@
                       "type": "tag",
                       "config": {
                         "tagPath": "[default]Roastery/ShowFanHeatChart",
+                        "mode": "direct",
+                        "bidirectional": true
+                      },
+                      "bidirectional": true
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "ia.container.flex",
+            "meta": {
+              "name": "GhostDeltaRow"
+            },
+            "props": {
+              "direction": "row",
+              "alignItems": "center",
+              "style": {
+                "classes": "roast-switch-row"
+              }
+            },
+            "position": {
+              "grow": 0,
+              "shrink": 0,
+              "basis": "auto"
+            },
+            "children": [
+              {
+                "type": "ia.container.flex",
+                "meta": {
+                  "name": "GhostDeltaText"
+                },
+                "props": {
+                  "direction": "column",
+                  "style": {
+                    "classes": ""
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px"
+                },
+                "children": [
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "GhostDeltaTitle"
+                    },
+                    "props": {
+                      "text": "Ghost difference",
+                      "style": {
+                        "classes": "roast-value-strong"
+                      }
+                    }
+                  },
+                  {
+                    "type": "ia.display.label",
+                    "meta": {
+                      "name": "GhostDeltaHint"
+                    },
+                    "props": {
+                      "text": "How far this roast is from the ghost.",
+                      "style": {
+                        "classes": "roast-note-sm"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "ia.input.toggle-switch",
+                "meta": {
+                  "name": "GhostDeltaSwitch"
+                },
+                "props": {
+                  "selected": false,
+                  "label": {
+                    "text": ""
+                  }
+                },
+                "position": {
+                  "grow": 0,
+                  "shrink": 0,
+                  "basis": "auto"
+                },
+                "propConfig": {
+                  "props.selected": {
+                    "binding": {
+                      "type": "tag",
+                      "config": {
+                        "tagPath": "[default]Roastery/ShowGhostDelta",
                         "mode": "direct",
                         "bidirectional": true
                       },

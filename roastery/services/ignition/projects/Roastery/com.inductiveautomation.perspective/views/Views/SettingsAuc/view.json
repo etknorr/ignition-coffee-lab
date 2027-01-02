@@ -63,7 +63,7 @@
                   "name": "AucBeginFieldCap"
                 },
                 "props": {
-                  "text": "Begin event",
+                  "text": "Start event",
                   "style": {
                     "classes": "roast-form-caption"
                   }
@@ -194,24 +194,13 @@
               "name": "AucBaseEvField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "AucBaseEvFieldCap"
-                },
-                "props": {
-                  "text": "Base from begin event temp",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -239,6 +228,18 @@
                       "enabled": true,
                       "script": "\timport roastery.core\n\troastery.core.auc_setting_submit(self, 'AucBaseFromEvent', currentValue.value, previousValue.value if previousValue is not None else None)\n"
                     }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AucBaseEvFieldCap"
+                },
+                "props": {
+                  "text": "Base from start event temp",
+                  "style": {
+                    "classes": "roast-form-caption"
                   }
                 }
               }
@@ -327,24 +328,13 @@
               "name": "AucGuideField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "AucGuideFieldCap"
-                },
-                "props": {
-                  "text": "Guide (projection)",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -370,6 +360,18 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AucGuideFieldCap"
+                },
+                "props": {
+                  "text": "Guide line",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
               }
             ],
             "position": {
@@ -384,24 +386,13 @@
               "name": "AucGhostTargetField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "AucGhostTargetFieldCap"
-                },
-                "props": {
-                  "text": "Target from ghost AUC",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -427,6 +418,18 @@
                     }
                   }
                 }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AucGhostTargetFieldCap"
+                },
+                "props": {
+                  "text": "Target from ghost AUC",
+                  "style": {
+                    "classes": "roast-form-caption"
+                  }
+                }
               }
             ],
             "position": {
@@ -441,24 +444,13 @@
               "name": "AucDeltaField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "AucDeltaFieldCap"
-                },
-                "props": {
-                  "text": "LCD delta vs ghost",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -482,6 +474,18 @@
                       },
                       "bidirectional": true
                     }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AucDeltaFieldCap"
+                },
+                "props": {
+                  "text": "Delta vs ghost",
+                  "style": {
+                    "classes": "roast-form-caption"
                   }
                 }
               }
@@ -566,24 +570,13 @@
               "name": "AucShowAreaField"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "AucShowAreaFieldCap"
-                },
-                "props": {
-                  "text": "Show area on charts",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -611,6 +604,18 @@
                       "enabled": true,
                       "script": "\timport roastery.core\n\troastery.core.display_toggle_submit(self, '[default]Roastery/AucShowArea', currentValue.value, previousValue.value if previousValue is not None else None, 'auc')\n"
                     }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "AucShowAreaFieldCap"
+                },
+                "props": {
+                  "text": "Show area on charts",
+                  "style": {
+                    "classes": "roast-form-caption"
                   }
                 }
               }

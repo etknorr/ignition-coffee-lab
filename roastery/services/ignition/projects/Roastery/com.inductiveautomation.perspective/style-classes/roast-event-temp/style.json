@@ -3,7 +3,7 @@
     "style": {
       "fontSize": "12px",
       "fontWeight": "600",
-      "color": "var(--neutral-70)",
+      "color": "var(--neutral-80)",
       "textAlign": "center"
     }
   }

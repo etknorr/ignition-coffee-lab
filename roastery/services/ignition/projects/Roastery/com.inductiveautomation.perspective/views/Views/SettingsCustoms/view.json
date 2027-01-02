@@ -40,7 +40,7 @@
           "name": "CustomSectionDesc"
         },
         "props": {
-          "text": "Add up to four buttons of your own to the roast controls. A blank name hides the button.",
+          "text": "Add up to four buttons of your own; a blank name hides one.",
           "style": {
             "classes": "roast-section-desc"
           }
@@ -183,10 +183,11 @@
               "name": "CustomShowField1"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "position": {
               "grow": 0,
@@ -194,18 +195,6 @@
               "basis": "140px"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomShowField1Cap"
-                },
-                "props": {
-                  "text": "Show on controls",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -229,6 +218,18 @@
                       },
                       "bidirectional": true
                     }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CustomShowField1Cap"
+                },
+                "props": {
+                  "text": "Show on controls",
+                  "style": {
+                    "classes": "roast-form-caption"
                   }
                 }
               }
@@ -373,10 +374,11 @@
               "name": "CustomShowField2"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "position": {
               "grow": 0,
@@ -384,18 +386,6 @@
               "basis": "140px"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomShowField2Cap"
-                },
-                "props": {
-                  "text": "Show on controls",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -419,6 +409,18 @@
                       },
                       "bidirectional": true
                     }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CustomShowField2Cap"
+                },
+                "props": {
+                  "text": "Show on controls",
+                  "style": {
+                    "classes": "roast-form-caption"
                   }
                 }
               }
@@ -563,10 +565,11 @@
               "name": "CustomShowField3"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "position": {
               "grow": 0,
@@ -574,18 +577,6 @@
               "basis": "140px"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomShowField3Cap"
-                },
-                "props": {
-                  "text": "Show on controls",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -609,6 +600,18 @@
                       },
                       "bidirectional": true
                     }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CustomShowField3Cap"
+                },
+                "props": {
+                  "text": "Show on controls",
+                  "style": {
+                    "classes": "roast-form-caption"
                   }
                 }
               }
@@ -753,10 +756,11 @@
               "name": "CustomShowField4"
             },
             "props": {
-              "direction": "column",
+              "direction": "row",
               "style": {
                 "classes": "roast-gap-8"
-              }
+              },
+              "alignItems": "center"
             },
             "position": {
               "grow": 0,
@@ -764,18 +768,6 @@
               "basis": "140px"
             },
             "children": [
-              {
-                "type": "ia.display.label",
-                "meta": {
-                  "name": "CustomShowField4Cap"
-                },
-                "props": {
-                  "text": "Show on controls",
-                  "style": {
-                    "classes": "roast-form-caption"
-                  }
-                }
-              },
               {
                 "type": "ia.input.checkbox",
                 "meta": {
@@ -799,6 +791,18 @@
                       },
                       "bidirectional": true
                     }
+                  }
+                }
+              },
+              {
+                "type": "ia.display.label",
+                "meta": {
+                  "name": "CustomShowField4Cap"
+                },
+                "props": {
+                  "text": "Show on controls",
+                  "style": {
+                    "classes": "roast-form-caption"
                   }
                 }
               }

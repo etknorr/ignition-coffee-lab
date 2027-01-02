@@ -1,9 +1,25 @@
 {
   "custom": {
-    "saveNote": ""
+    "saveNote": "",
+    "needsSave": true
   },
   "params": {},
-  "propConfig": {},
+  "propConfig": {
+    "custom.needsSave": {
+      "binding": {
+        "type": "expr",
+        "config": {
+          "expression": "{[default]Roastery/CurrentBatch/State} + '|' + {[default]Roastery/CurrentBatch/BatchNumber} + '|' + {[default]Roastery/CurrentBatch/WeightOutG} + '|' + {[default]Roastery/HistoryEpoch} + '|' + {[default]Roastery/DiscardUnsavedArmed}"
+        },
+        "transforms": [
+          {
+            "type": "script",
+            "code": "\timport roastery.core\n\treturn roastery.core.summary_needs_save()\n"
+          }
+        ]
+      }
+    }
+  },
   "props": {
     "defaultSize": {
       "width": 380,
@@ -1089,7 +1105,7 @@
               "name": "BgDevCap"
             },
             "props": {
-              "text": "Deviation vs background",
+              "text": "Deviation vs ghost",
               "style": {
                 "classes": "roast-caption"
               }
@@ -1154,7 +1170,7 @@
               "name": "BgRorDevCap"
             },
             "props": {
-              "text": "RoR deviation vs background",
+              "text": "RoR deviation vs ghost",
               "style": {
                 "classes": "roast-caption"
               }
@@ -1442,6 +1458,22 @@
                         "expression": "({[default]Roastery/CurrentBatch/State} = 'Dropped' || {[default]Roastery/CurrentBatch/State} = 'Cooling' || {[default]Roastery/CurrentBatch/State} = 'Complete') && {[default]Roastery/CurrentBatch/DropElapsedSec} >= 0"
                       }
                     }
+                  },
+                  "position.display": {
+                    "binding": {
+                      "type": "property",
+                      "config": {
+                        "path": "view.custom.needsSave"
+                      }
+                    }
+                  },
+                  "props.style.classes": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "if({[default]Roastery/CurrentBatch/State} = 'Complete', 'roast-btn roast-btn-green', 'roast-btn roast-btn-ghost')"
+                      }
+                    }
                   }
                 },
                 "events": {
@@ -1464,7 +1496,7 @@
                 "props": {
                   "text": "Discard Unsaved",
                   "style": {
-                    "classes": "roast-btn roast-btn-reset"
+                    "classes": "roast-btn roast-btn-ghost"
                   }
                 },
                 "position": {
@@ -1480,6 +1512,14 @@
                         "expression": "{[default]Roastery/DiscardUnsavedArmed} && {[default]Roastery/CurrentBatch/State} = 'Complete' && {[default]Roastery/CurrentBatch/DropElapsedSec} >= 0"
                       }
                     }
+                  },
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "{view.custom.needsSave} && {[default]Roastery/DiscardUnsavedArmed} && {[default]Roastery/CurrentBatch/State} = 'Complete'"
+                      }
+                    }
                   }
                 },
                 "events": {
@@ -1489,6 +1529,45 @@
                       "type": "script",
                       "config": {
                         "script": "\timport roastery.core, roastery.batches\n\troastery.batches.discard_unsaved(self)\n"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "ia.input.button",
+                "meta": {
+                  "name": "ViewBatchButton"
+                },
+                "props": {
+                  "text": "View Batch",
+                  "style": {
+                    "classes": "roast-btn roast-btn-ghost"
+                  }
+                },
+                "position": {
+                  "grow": 1,
+                  "shrink": 1,
+                  "basis": "0px",
+                  "display": false
+                },
+                "propConfig": {
+                  "position.display": {
+                    "binding": {
+                      "type": "expr",
+                      "config": {
+                        "expression": "!{view.custom.needsSave}"
+                      }
+                    }
+                  }
+                },
+                "events": {
+                  "dom": {
+                    "onClick": {
+                      "scope": "G",
+                      "type": "script",
+                      "config": {
+                        "script": "\timport roastery.batches\n\troastery.batches.view_current_batch(self)\n"
                       }
                     }
                   }
