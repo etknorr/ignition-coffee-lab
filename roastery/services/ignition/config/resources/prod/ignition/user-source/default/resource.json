@@ -1,6 +1,6 @@
 {
   "scope": "A",
-  "description": "Holds the production admin user.",
+  "description": "Has no users, so nobody can sign in with a local password.",
   "version": 1,
   "restricted": false,
   "overridable": true,
